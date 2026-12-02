@@ -1,11 +1,4 @@
-*.Gbx
-*.png
-*.jpg
-*.zip
-*.ogg
-*.wav
-*.jpeg
-*.db
-*.webm
-*.pdn
-*.dds
+Maps/*/*
+!Maps/Campaigns
+!Maps/MatchSettings/*
+Replays
