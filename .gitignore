@@ -1,4 +1,4 @@
 Maps/*/*
-!Maps/Campaigns
+!Maps/Campaigns/*
 !Maps/MatchSettings/*
 Replays
