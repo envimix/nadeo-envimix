@@ -1,0 +1,576 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="RatingSolo">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <framemodel id="FramemodelRating">
+        <frame pos="0 2.5" z-index="1">
+            <quad id="QuadGlow" z-index="0" size="64.5 9.5" halign="center" valign="center" style="Bgs1InRace" substyle="BgButtonGlow" opacity="0.3" />
+            <quad id="QuadBox" z-index="1" size="60 5" halign="center" valign="center" style="Bgs1InRace" substyle="BgCardList" scriptevents="1" opacity=".25" />
+            <quad id="QuadBlink" hidden="1" z-index="2" size="60 5" halign="center" valign="center" style="Bgs1" substyle="BgWindow4" opacity="0.1" />
+            <label id="LabelRateName" z-index="3" size="40 5" text="Rating is currently disabled" textfont="RajdhaniMono" textsize="1.25" halign="center" valign="center" opacity=".75" pos="0 .3" />
+            <frame id="FrameDraggable" z-index="4" pos="-28 0" hidden="1">
+                <quad z-index="0" size="4 5" halign="center" valign="center" style="Bgs1" substyle="BgMetalBar" />
+                <quad z-index="1" size="4 5" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".5" id="QuadDraggable" />
+            </frame>
+        </frame>
+        <label id="LabelRating" pos="29.5 -4.75" z-index="0" size="40 5" textprefix="$o" text="Rating" textfont="Oswald" halign="right" textsize="1.5" valign="bottom" />
+        <gauge pos="-32 -3" z-index="0" size="45 8" valign="center" drawbg="0" ratio="0" id="GaugeRating" />
+    </framemodel>
+    <quad id="QuadBlur" z-index="4" size="320 180" halign="center" valign="center" style="Bgs1" substyle="BgDialogBlur" scriptevents="1" />
+    <frame id="FrameRatingSoloWrap" z-index="5" clip="1" clipsizen="200 13">
+        <frame id="FrameRatingSolo">
+            <quad id="QuadRatingBg" halign="center" z-index="-1" size="200 13" style="Bgs1" substyle="BgCardList" valign="center" />
+            <quad id="QuadMyCar" z-index="0" size="10 10" valign="center" halign="center" image="file://Media/Images/Cars/CanyonCar.png" pos="-92 0" />
+            <label id="LabelMyCar" pos="-84 -0.3" z-index="0" size="40 8" text="CanyonCar" valign="center2" textfont="RajdhaniMono" textsize="4" />
+            <quad id="QuadStar" hidden="1" pos="-37.5 0.25" z-index="0" size="10 10" halign="center" valign="center" style="BgRaceScore2" substyle="Fame" opacity="0.9" scriptevents="1" />
+            <frameinstance pos="2.5 0" id="FrameDifficulty" modelid="FramemodelRating" />
+            <frameinstance pos="67.5 0" id="FrameQuality" modelid="FramemodelRating" />
+        </frame>
+    </frame>
+    <frame z-index="110" id="FrameTooltip" hidden="1">
+        <quad pos="0 0" z-index="-1" size="43.5 6" style="Bgs1" substyle="BgCardOnline" colorize="000" id="QuadTooltip" />
+        <label pos="2 -3.1" z-index="0" size="43.5 6" text="https://discord.envimix.gbx.tools" valign="center2" textsize="1.5" textfont="BiryaniDemiBold" id="LabelText" />
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SRating {
+	Real Difficulty;
+	Real Quality;
+}
+
+#Struct SRatingFilter {
+	Text Car;
+	Integer Gravity;
+	Text Type;
+}
+
+#Struct SFilteredRating {
+	SRatingFilter Filter;
+	SRating Rating;
+}
+
+#Struct SStar {
+	Text Login;
+	Text Nickname;
+}
+
+#Struct SRatingStarRequest {
+	Text MapUid;
+	SRatingFilter Filter;
+}
+
+// No consts
+
+// No settings
+
+declare Boolean G_MenuOpen;
+declare Boolean G_PreviousIsVisible;
+declare CMlFrame[] G_RatingFrames;
+declare CMlLabel G_LabelDifficulty;
+declare CMlLabel G_LabelQuality;
+declare CMlQuad G_QuadDifficultyBlink;
+declare CMlQuad G_QuadQualityBlink;
+declare CMlQuad G_QuadDifficultyGlow;
+declare CMlQuad G_QuadQualityGlow;
+declare CMlFrame G_Hold;
+declare Real G_Difficulty;
+declare Real G_Quality;
+declare Boolean G_PrevRatingEnabled;
+declare Integer G_PrevRatingsUpdatedAt;
+declare Text G_PrevCar;
+declare Real G_PrevScrollOffsetY;
+declare Boolean G_HoldsScrollbar;
+declare Real G_HoldsScrollbarMouseY;
+declare CHttpRequest G_StarRequest;
+declare Text[] G_Difficulties;
+declare Text[] G_Qualities;
+
+declare CMlFrame FrameRatingSolo; // Bound to "FrameRatingSolo"
+declare CMlFrame FrameRatingSoloWrap; // Bound to "FrameRatingSoloWrap"
+declare CMlQuad QuadBlur; // Bound to "QuadBlur"
+declare CMlQuad QuadMyCar; // Bound to "QuadMyCar"
+declare CMlLabel LabelMyCar; // Bound to "LabelMyCar"
+declare CMlQuad QuadRatingBg; // Bound to "QuadRatingBg"
+declare CMlQuad QuadStar; // Bound to "QuadStar"
+declare CMlFrame FrameDifficulty; // Bound to "FrameDifficulty"
+declare CMlFrame FrameQuality; // Bound to "FrameQuality"
+declare CMlFrame FrameTooltip; // Bound to "FrameTooltip"
+
+Integer GetFinishedAt() {
+	declare netread Integer Net_FinishedAt for Teams[0];
+	return Net_FinishedAt;
+}
+
+Boolean GetRatingOpen() {
+	declare netread Boolean Net_RatingOpen for Teams[0];
+	return Net_RatingOpen;
+}
+
+Boolean GetOutro() {
+	declare netread Boolean Net_Outro for Teams[0];
+	return Net_Outro;
+}
+
+Boolean GetRatingEnabled() {
+	declare netread Boolean Net_RatingEnabled for Teams[0];
+	return Net_RatingEnabled;
+}
+
+SRating[Text] GetRatings() {
+	declare netread SRating[Text] Net_Ratings for Teams[0];
+	return Net_Ratings;
+}
+
+SStar[Text] GetStars() {
+	declare netread SStar[Text] Net_Stars for Teams[0];
+	return Net_Stars;
+}
+
+Integer GetRatingsUpdatedAt() {
+	declare netread Integer Net_RatingsUpdatedAt for Teams[0];
+	return Net_RatingsUpdatedAt;
+}
+
+SFilteredRating[] GetMyRatings() {
+	declare netread SFilteredRating[] Net_MyRatings for UI;
+	return Net_MyRatings;
+}
+
+Text GetEnvimixWebAPI() {
+	declare netread Text Net_EnvimixWebAPI for Teams[0];
+	return Net_EnvimixWebAPI;
+}
+
+Text GetEnvimixTurboUserToken() {
+	declare Text EnvimixTurboUserToken for LocalUser;
+	return EnvimixTurboUserToken;
+}
+
+Void SetEnvimixTurboUserToken(Text _Value) {
+	declare Text EnvimixTurboUserToken for LocalUser;
+	EnvimixTurboUserToken = _Value;
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [187,9] */ {
+		return GUIPlayer; /* [189,13] */
+	}
+	return InputPlayer; /* [192,9] */
+}
+
+Boolean Private_IsExplore() {
+	return CurrentServerModeName == ""; /* [197,9] */
+}
+
+Boolean Private_IsVisible() {
+	if (Private_IsExplore()) /* [202,9] */ {
+		return False; /* [204,13] */
+	}
+	return !IsInGameMenuDisplayed && GetFinishedAt() == -1 && (GetRatingOpen() || GetOutro()); /* [207,9] */
+}
+
+Text Private_GetCar() {
+	declare netread Text Net_Car for Private_GetPlayer(); /* [212,9] */
+	return Net_Car; /* [213,9] */
+}
+
+Text Private_ConstructFilterKey(Text _Car, Integer _Gravity) {
+	return _Car ^ "_" ^ _Gravity ^ "_Time"; /* [218,9] */
+}
+
+Text Private_ConstructRatingFilterKey(SRatingFilter _Filter) {
+	return Private_ConstructFilterKey(_Filter.Car, _Filter.Gravity); /* [223,9] */
+}
+
+Text Private_ConstructRatingFilterKey() {
+	declare netread Integer Net_Gravity for Private_GetPlayer(); /* [228,9] */
+	return Private_ConstructFilterKey(Private_GetCar(), Net_Gravity); /* [230,9] */
+}
+
+Boolean Private_HasStar() {
+	return GetStars().existskey(Private_ConstructRatingFilterKey()); /* [235,9] */
+}
+
+Text[] Private_GetDifficultyNames() {
+	return ["Very easy", "Easy", "Simple", "Intermediate", "Advanced", "Hard", "Very hard", "Complicated", "Extreme", "Nearly impossible"]; /* [240,9] */
+}
+
+Text[] Private_GetQualityNames() {
+	return ["The worst", "Bad", "Weird", "Alright", "Not bad", "Good", "Enjoyable", "Great", "Very fun", "Incredible"]; /* [257,9] */
+}
+
+Void Private_UpdateRatings() {
+	declare Text FilterKey = Private_ConstructRatingFilterKey(); /* [485,9] */
+	if (!GetRatings().existskey(FilterKey)) /* [487,9] */ {
+		(FrameDifficulty.GetFirstChild("GaugeRating") as CMlGauge)/* Null is not expected */.Ratio = 0.0; /* [489,13] */
+		(FrameQuality.GetFirstChild("GaugeRating") as CMlGauge)/* Null is not expected */.Ratio = 0.0; /* [490,13] */
+	}
+	else {
+		declare SRating Rating = GetRatings()[FilterKey]; /* [494,13] */
+		if (Rating.Difficulty < 0) /* [496,13] */ {
+			AnimMgr.Add(FrameDifficulty.GetFirstChild("GaugeRating"), "<gauge ratio=\"0\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [498,17] */
+		}
+		else {
+			AnimMgr.Add(FrameDifficulty.GetFirstChild("GaugeRating"), "<gauge ratio=\"" ^ Rating.Difficulty * 0.9 + 0.1 ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [502,17] */
+		}
+		if (Rating.Quality < 0) /* [505,13] */ {
+			AnimMgr.Add(FrameQuality.GetFirstChild("GaugeRating"), "<gauge ratio=\"0\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [507,17] */
+		}
+		else {
+			AnimMgr.Add(FrameQuality.GetFirstChild("GaugeRating"), "<gauge ratio=\"" ^ Rating.Quality * 0.9 + 0.1 ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [511,17] */
+		}
+	}
+	declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [515,9] */
+	if (GetStars().existskey(FilterKey)) /* [517,9] */ {
+		declare SStar Star = GetStars()[FilterKey]; /* [519,13] */
+		QuadStar.Visible = True; /* [520,13] */
+		if (EnvimixTurboUserIsAdmin) /* [522,13] */ {
+			QuadStar.Opacity = 0.9; /* [524,17] */
+		}
+	}
+	else {
+		if (EnvimixTurboUserIsAdmin) /* [529,13] */ {
+			QuadStar.Visible = True; /* [531,17] */
+			QuadStar.Opacity = 0.1; /* [532,17] */
+		}
+		else {
+			QuadStar.Visible = False; /* [536,17] */
+		}
+	}
+}
+
+Void Private_ClearPersonalRating(CMlFrame _Frame) {
+	if (_Frame.ControlId == "FrameDifficulty") /* [545,9] */ {
+		G_QuadDifficultyBlink.Hide(); /* [547,13] */
+	}
+	else if (_Frame.ControlId == "FrameQuality") /* [549,14] */ {
+		G_QuadQualityBlink.Hide(); /* [551,13] */
+	}
+}
+
+Void Private_SetPersonalRating(CMlFrame _Frame, Real _Value) {
+	declare CMlControl Draggable = _Frame.GetFirstChild("FrameDraggable")/* Null is not expected */; /* [557,9] */
+	if (_Value < 0) /* [559,9] */ {
+		(_Frame.GetFirstChild("LabelRateName") as CMlLabel)/* Null is not expected */.SetText("Click to rate"); /* [562,13] */
+		if (_Frame.ControlId == "FrameDifficulty") /* [564,13] */ {
+			G_QuadDifficultyBlink.Show(); /* [566,17] */
+		}
+		else if (_Frame.ControlId == "FrameQuality") /* [568,18] */ {
+			G_QuadQualityBlink.Show(); /* [570,17] */
+		}
+		Draggable.Hide(); /* [573,13] */
+	}
+	else {
+		Private_ClearPersonalRating(_Frame); /* [577,13] */
+		if (_Frame.ControlId == "FrameDifficulty") /* [579,13] */ {
+			(_Frame.GetFirstChild("LabelRateName") as CMlLabel)/* Null is not expected */.SetText(G_Difficulties[MathLib::FloorInteger(_Value * (G_Difficulties.count - 1))]); /* [581,17] */
+		}
+		else if (_Frame.ControlId == "FrameQuality") /* [583,18] */ {
+			(_Frame.GetFirstChild("LabelRateName") as CMlLabel)/* Null is not expected */.SetText(G_Qualities[MathLib::FloorInteger(_Value * (G_Qualities.count - 1))]); /* [585,17] */
+		}
+		Draggable.RelativePosition_V3.X = _Value * 56 - 28; /* [588,13] */
+		Draggable.Show(); /* [589,13] */
+	}
+}
+
+Void Private_UpdatePersonalRatings() {
+	declare Boolean RatingsUpdated = False; /* [595,9] */
+	foreach (R in GetMyRatings()) /* [597,9] */ {
+		if (Private_ConstructRatingFilterKey(R.Filter) == Private_ConstructRatingFilterKey()) /* [599,13] */ {
+			Private_SetPersonalRating(FrameDifficulty, R.Rating.Difficulty); /* [601,17] */
+			Private_SetPersonalRating(FrameQuality, R.Rating.Quality); /* [602,17] */
+			RatingsUpdated = True; /* [604,17] */
+			break; /* [605,17] */
+		}
+	}
+	if (RatingsUpdated) /* [609,9] */ {
+		return; /* [611,13] */
+	}
+	Private_SetPersonalRating(FrameDifficulty, -1.0); /* [614,9] */
+	Private_SetPersonalRating(FrameQuality, -1.0); /* [615,9] */
+}
+
+Void Private_RatingSolo_MouseClick(CMlControl _Control, Text _ControlId) {
+	if (GetRatingEnabled()) /* [620,9] */ {
+		if (_ControlId == "QuadBox" || _ControlId == "QuadDraggable") /* [622,13] */ {
+			declare CMlFrame Frame; /* [624,17] */
+			if (_ControlId == "QuadBox") /* [626,17] */ {
+				Frame = _Control.Parent.Parent; /* [628,21] */
+			}
+			else {
+				Frame = _Control.Parent.Parent.Parent; /* [632,21] */
+			}
+			Private_ClearPersonalRating(Frame); /* [635,17] */
+		}
+		if (_ControlId == "QuadBox") /* [638,13] */ {
+			declare CMlFrame FrameDraggable = (_Control.Parent.Parent.GetFirstChild("FrameDraggable") as CMlFrame)/* Null is not expected */; /* [640,17] */
+			FrameDraggable.Show(); /* [641,17] */
+			G_Hold = FrameDraggable; /* [643,17] */
+		}
+		else if (_ControlId == "QuadDraggable") /* [645,18] */ {
+			G_Hold = _Control.Parent; /* [647,17] */
+		}
+	}
+}
+
+Void Private_UpdateTooltip(Text _Text) {
+	declare CMlLabel LabelText = (FrameTooltip.GetFirstChild("LabelText") as CMlLabel)/* Null is not expected */; /* [654,9] */
+	declare CMlQuad QuadTooltip = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [655,9] */
+	LabelText.Size.X = LabelText.ComputeWidth(_Text); /* [657,9] */
+	QuadTooltip.Size.X = LabelText.ComputeWidth(_Text) + 4; /* [658,9] */
+	LabelText.SetText(_Text); /* [659,9] */
+	FrameTooltip.Show(); /* [661,9] */
+}
+
+main() {
+
+	FrameRatingSolo = (Page.GetFirstChild("FrameRatingSolo") as CMlFrame);
+	FrameRatingSoloWrap = (Page.GetFirstChild("FrameRatingSoloWrap") as CMlFrame);
+	QuadBlur = (Page.GetFirstChild("QuadBlur") as CMlQuad);
+	QuadMyCar = (Page.GetFirstChild("QuadMyCar") as CMlQuad);
+	LabelMyCar = (Page.GetFirstChild("LabelMyCar") as CMlLabel);
+	QuadRatingBg = (Page.GetFirstChild("QuadRatingBg") as CMlQuad);
+	QuadStar = (Page.GetFirstChild("QuadStar") as CMlQuad);
+	FrameDifficulty = (Page.GetFirstChild("FrameDifficulty") as CMlFrame);
+	FrameQuality = (Page.GetFirstChild("FrameQuality") as CMlFrame);
+	FrameTooltip = (Page.GetFirstChild("FrameTooltip") as CMlFrame);
+
+	G_PreviousIsVisible = Private_IsVisible(); /* [274,9] */
+	FrameRatingSolo.Visible = Private_IsVisible(); /* [275,9] */
+	FrameRatingSolo.RelativePosition_V3.Y = -13.0; /* [276,9] */
+	QuadBlur.RelativeScale = 0.0; /* [277,9] */
+	G_Difficulty = -1.0; /* [279,9] */
+	G_Quality = -1.0; /* [280,9] */
+	G_LabelDifficulty = (FrameDifficulty.GetFirstChild("LabelRating") as CMlLabel)/* Null is not expected */; /* [281,9] */
+	G_LabelDifficulty.SetText("Difficulty"); /* [282,9] */
+	G_QuadDifficultyBlink = (FrameDifficulty.GetFirstChild("QuadBlink") as CMlQuad)/* Null is not expected */; /* [283,9] */
+	G_QuadDifficultyGlow = (FrameDifficulty.GetFirstChild("QuadGlow") as CMlQuad)/* Null is not expected */; /* [284,9] */
+	G_LabelQuality = (FrameQuality.GetFirstChild("LabelRating") as CMlLabel)/* Null is not expected */; /* [285,9] */
+	G_LabelQuality.SetText("Quality"); /* [286,9] */
+	G_QuadQualityBlink = (FrameQuality.GetFirstChild("QuadBlink") as CMlQuad)/* Null is not expected */; /* [287,9] */
+	G_QuadQualityGlow = (FrameDifficulty.GetFirstChild("QuadGlow") as CMlQuad)/* Null is not expected */; /* [288,9] */
+	G_RatingFrames.add(FrameDifficulty); /* [289,9] */
+	G_RatingFrames.add(FrameQuality); /* [290,9] */
+	declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [292,9] */
+	QuadStar.Visible = EnvimixTurboUserIsAdmin; /* [293,9] */
+	G_Difficulties = Private_GetDifficultyNames(); /* [295,9] */
+	G_Qualities = Private_GetQualityNames(); /* [296,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MenuNavigation: {
+					// Start of anonymous function
+					declare Action = Event.MenuNavAction;
+					switch (Action) {
+						case CMlScriptEvent::EMenuNavAction::Cancel: {
+							SendCustomEvent("CloseRating", [""]); /* [95,21] */
+						}
+					}
+					// End of anonymous function
+				}
+				case CMlScriptEvent::Type::MouseOver: {
+					switch (Event.Control) {
+						case QuadStar: {
+							// Start of anonymous function
+							declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [102,13] */
+							if (EnvimixTurboUserIsAdmin && G_StarRequest == Null) /* [104,13] */ {
+								if (Private_HasStar()) /* [106,17] */ {
+									QuadStar.Opacity = 1.0; /* [108,21] */
+								}
+								else {
+									QuadStar.Opacity = 0.7; /* [112,21] */
+								}
+							}
+							declare Text FilterKey = Private_ConstructRatingFilterKey(); /* [116,13] */
+							if (GetStars().existskey(FilterKey)) /* [118,13] */ {
+								declare SStar Star = GetStars()[FilterKey]; /* [120,17] */
+								Private_UpdateTooltip(Star.Nickname); /* [121,17] */
+							}
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::MouseOut: {
+					switch (Event.Control) {
+						case QuadStar: {
+							// Start of anonymous function
+							declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [127,13] */
+							if (EnvimixTurboUserIsAdmin && G_StarRequest == Null) /* [129,13] */ {
+								if (Private_HasStar()) /* [131,17] */ {
+									QuadStar.Opacity = 0.9; /* [133,21] */
+								}
+								else {
+									QuadStar.Opacity = 0.1; /* [137,21] */
+								}
+							}
+							// End of anonymous function
+						}
+					}
+					// Start of anonymous function
+					declare Control = Event.Control;
+					declare ControlId = Event.ControlId;
+					FrameTooltip.Hide(); /* [181,13] */
+					// End of anonymous function
+				}
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadStar: {
+							// Start of anonymous function
+							if (G_StarRequest == Null) /* [146,13] */ {
+								declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [148,17] */
+								if (EnvimixTurboUserIsAdmin) /* [149,17] */ {
+									declare netread Integer Net_Gravity for Private_GetPlayer(); /* [151,21] */
+									declare SRatingFilter Filter;
+									Filter.Car = Private_GetCar();
+									Filter.Gravity = Net_Gravity;
+									Filter.Type = "Time"; /* [153,21] */
+									declare SRatingStarRequest StarRequest;
+									StarRequest.MapUid = Map.MapInfo.MapUid;
+									StarRequest.Filter = Filter; /* [159,21] */
+									if (Private_HasStar()) /* [165,21] */ {
+										QuadStar.Opacity = 0.7; /* [167,25] */
+										G_StarRequest = Http.CreatePost(GetEnvimixWebAPI() ^ "/rate/unstar", StarRequest.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [168,25] */
+									}
+									else {
+										QuadStar.Opacity = 0.9; /* [172,25] */
+										G_StarRequest = Http.CreatePost(GetEnvimixWebAPI() ^ "/rate/star", StarRequest.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [173,25] */
+									}
+								}
+							}
+							// End of anonymous function
+						}
+					}
+					Private_RatingSolo_MouseClick(Event.Control, Event.ControlId);
+				}
+			}
+		}
+		if (Private_IsVisible() != G_PreviousIsVisible) /* [301,9] */ {
+			if (Private_IsVisible()) /* [303,13] */ {
+				if (!GetOutro()) /* [306,17] */ {
+					AnimMgr.Add(QuadBlur, "<quad scale=\"1\" hidden=\"0\" />", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [308,21] */
+				}
+				AnimMgr.Add(FrameRatingSolo, "<frame pos=\"0 0\" />", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [310,17] */
+			}
+			else {
+				AnimMgr.Flush(QuadBlur); /* [314,17] */
+				AnimMgr.Flush(FrameRatingSolo); /* [315,17] */
+				QuadBlur.RelativeScale = 0.0; /* [316,17] */
+				FrameRatingSolo.RelativePosition_V3.Y = -13.0; /* [317,17] */
+			}
+			G_PreviousIsVisible = Private_IsVisible(); /* [320,13] */
+		}
+		QuadBlur.Visible = Private_IsVisible(); /* [323,9] */
+		FrameRatingSolo.Visible = Private_IsVisible(); /* [324,9] */
+		EnableMenuNavigationInputs = Private_IsVisible() && !GetOutro(); /* [325,9] */
+		declare netread Text Net_Car for Private_GetPlayer(); /* [327,9] */
+		declare Text CurrentCarUrl = "file://Media/Images/Cars/" ^ Net_Car ^ ".png"; /* [328,9] */
+		if (QuadMyCar.ImageUrl != CurrentCarUrl) /* [330,9] */ {
+			QuadMyCar.ChangeImageUrl(CurrentCarUrl); /* [332,13] */
+		}
+		LabelMyCar.Value = Net_Car; /* [335,9] */
+		if (GetOutro()) /* [337,9] */ {
+			FrameRatingSoloWrap.RelativePosition_V3.X = -55.0; /* [339,13] */
+			FrameRatingSoloWrap.RelativePosition_V3.Y = 81.0; /* [340,13] */
+			QuadRatingBg.Visible = False; /* [341,13] */
+		}
+		else {
+			FrameRatingSoloWrap.RelativePosition_V3.X = 0.0; /* [345,13] */
+			FrameRatingSoloWrap.RelativePosition_V3.Y = 0.0; /* [346,13] */
+			QuadRatingBg.Visible = True; /* [347,13] */
+		}
+		if (GetRatingEnabled() != G_PrevRatingEnabled) /* [350,9] */ {
+			G_QuadDifficultyBlink.Visible = GetRatingEnabled(); /* [352,13] */
+			G_QuadQualityBlink.Visible = GetRatingEnabled(); /* [353,13] */
+			if (GetRatingEnabled()) /* [355,13] */ {
+				Private_UpdatePersonalRatings(); /* [357,17] */
+				G_QuadDifficultyGlow.Opacity = 0.25; /* [359,17] */
+				G_QuadQualityGlow.Opacity = 0.25; /* [360,17] */
+			}
+			else {
+				G_QuadDifficultyGlow.Opacity = 0.1; /* [364,17] */
+				G_QuadQualityGlow.Opacity = 0.1; /* [365,17] */
+			}
+			Private_UpdateRatings(); /* [368,13] */
+			foreach (Frame in G_RatingFrames) /* [370,13] */ {
+				if (GetRatingEnabled()) /* [372,17] */ {
+					(Frame.GetFirstChild("LabelRateName") as CMlLabel)/* Null is not expected */.SetText("Click to rate"); /* [374,21] */
+				}
+				else {
+					(Frame.GetFirstChild("LabelRateName") as CMlLabel)/* Null is not expected */.SetText("Rating is currently disabled"); /* [378,21] */
+				}
+			}
+			G_PrevRatingEnabled = GetRatingEnabled(); /* [382,13] */
+		}
+		if (GetRatingEnabled()) /* [385,9] */ {
+			if (G_QuadDifficultyBlink.Visible) /* [387,13] */ {
+				G_QuadDifficultyBlink.Opacity = (MathLib::Sin(Now / 100.) + 1) / 2. * 0.1; /* [389,17] */
+			}
+			if (G_QuadQualityBlink.Visible) /* [392,13] */ {
+				G_QuadQualityBlink.Opacity = (MathLib::Sin(Now / 100. + 180) + 1) / 2. * 0.1; /* [394,17] */
+			}
+			if (!(G_Hold == Null)) /* [397,13] */ {
+				if (MouseLeftButton) /* [399,17] */ {
+					declare CMlFrame Frame = G_Hold.Parent.Parent; /* [401,21] */
+					declare Real VisualValue = MathLib::Clamp(MouseX - Frame.RelativePosition_V3.X - FrameRatingSoloWrap.RelativePosition_V3.X, -28.0, 28.0); /* [403,21] */
+					declare Real RealValue = (VisualValue + 28) / 56; /* [404,21] */
+					G_Hold.RelativePosition_V3.X = VisualValue; /* [406,21] */
+					(G_Hold.GetFirstChild("QuadDraggable") as CMlQuad)/* Null is not expected */.StyleSelected = True; /* [408,21] */
+					if (Frame.ControlId == "FrameDifficulty") /* [410,21] */ {
+						G_Difficulty = RealValue; /* [412,25] */
+						(Frame.GetFirstChild("LabelRateName") as CMlLabel)/* Null is not expected */.SetText(G_Difficulties[MathLib::FloorInteger(G_Difficulty * (G_Difficulties.count - 1))]); /* [413,25] */
+					}
+					else if (Frame.ControlId == "FrameQuality") /* [415,26] */ {
+						G_Quality = RealValue; /* [417,25] */
+						(Frame.GetFirstChild("LabelRateName") as CMlLabel)/* Null is not expected */.SetText(G_Qualities[MathLib::FloorInteger(G_Quality * (G_Qualities.count - 1))]); /* [418,25] */
+					}
+				}
+				else {
+					(G_Hold.GetFirstChild("QuadDraggable") as CMlQuad)/* Null is not expected */.StyleSelected = False; /* [426,21] */
+					declare CMlFrame Frame = G_Hold.Parent.Parent; /* [428,21] */
+					if (Frame.ControlId == "FrameDifficulty") /* [430,21] */ {
+						SendCustomEvent("Rate", ["Difficulty", G_Difficulty ^ ""]); /* [432,25] */
+					}
+					else if (Frame.ControlId == "FrameQuality") /* [434,26] */ {
+						SendCustomEvent("Rate", ["Quality", G_Quality ^ ""]); /* [436,25] */
+					}
+					G_Hold = Null; /* [439,21] */
+				}
+			}
+		}
+		if (GetRatingsUpdatedAt() != G_PrevRatingsUpdatedAt) /* [444,9] */ {
+			Private_UpdateRatings(); /* [446,13] */
+			G_PrevRatingsUpdatedAt = GetRatingsUpdatedAt(); /* [448,13] */
+		}
+		if (Private_GetCar() != G_PrevCar) /* [451,9] */ {
+			if (GetRatingEnabled()) /* [453,13] */ {
+				Private_UpdateRatings(); /* [455,17] */
+				Private_UpdatePersonalRatings(); /* [456,17] */
+			}
+			G_PrevCar = Private_GetCar(); /* [459,13] */
+		}
+		if (!(G_StarRequest == Null) && G_StarRequest.IsCompleted) /* [462,9] */ {
+			if (G_StarRequest.StatusCode == 200) /* [464,13] */ {
+				log("Star/unstar request succeeded."); /* [466,17] */
+				SendCustomEvent("Star", [""]); /* [467,17] */
+			}
+			else {
+				log("Star/unstar request failed with status code " ^ G_StarRequest.StatusCode ^ "."); /* [471,17] */
+			}
+			Http.Destroy(G_StarRequest); /* [473,13] */
+			G_StarRequest = Null; /* [474,13] */
+		}
+		if (FrameTooltip.Visible) /* [477,9] */ {
+			FrameTooltip.RelativePosition_V3 = <MouseX, MouseY>; /* [479,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

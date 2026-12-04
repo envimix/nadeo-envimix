@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/BigBang1112/manialink-xsd/main/manialink_v3_ns.xsd" name="LiveRankingsCar2">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <framemodel id="FramemodelRecord">
+        <quad id="QuadTeam" pos="-2 0" z-index="0" size="0.75 4" bgcolor="F00" valign="center" />
+        <label pos="0 0.3" z-index="0" size="5 5" text="01" valign="center" textfont="RajdhaniMono" textsize="1.5" id="LabelRank" />
+        <frame pos="5.5 0.15" z-index="0">
+            <label size="20.5 5" text="$aaa[unknown]" valign="center" textfont="Oswald" textsize="1.5" id="LabelNickname" />
+        </frame>
+        <label pos="38 0.3" z-index="0" size="15 5" text="-:--.---" halign="right" valign="center" textfont="OswaldMono" textsize="1.75" id="LabelTime" />
+        <quad id="QuadCar" pos="43.5 0" z-index="0" size="4.5 4.5" halign="center" valign="center" image="file://Media/Images/Cars/CanyonCar.png" />
+        <frame pos="44.5 0" id="FramePoke" hidden="1">
+            <quad size="8 5" style="Bgs1InRace" substyle="BgCardList" halign="center" modulatecolor="258" valign="center" />
+            <quad size="8 4.75" style="Bgs1InRace" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" colorize="258" id="QuadPoke" valign="center" />
+            <label size="20.5 5" text="POKE" valign="center2" textfont="RajdhaniMono" textsize="0.8" z-index="1" halign="center" pos="0 -0.2" />
+        </frame>
+    </framemodel>
+    <frame pos="-162 12.5" id="FrameLiveRankingsCar" scale="0.85">
+        <frame pos="26 -3">
+            <frame id="FrameLiveRankingsCarBg">
+                <quad z-index="0" size="42.5 6" halign="center" valign="center" style="Bgs1" substyle="BgCardList" />
+            </frame>
+            <frame z-index="1" clip="1" clipsizen="42.5 5" id="FrameLabelCar">
+                <label pos="0 0.2" z-index="0" size="37 5" text="$aaa[unknown]" valign="center" textfont="RajdhaniMono" textsize="1.5" halign="center" id="LabelCar" />
+            </frame>
+        </frame>
+        <frame pos="0 -6" id="FrameLiveRankingsRecords">
+            <quad z-index="0" pos="26 0" size="42.5 52.5" style="Bgs1" substyle="BgCardList" halign="center" />
+            <frame pos="7 -3.5" z-index="3" id="FrameRecords" clip="1" clipposn="24 -23.25" clipsizen="53.5 52.5">
+                <frameinstance modelid="FramemodelRecord" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -5" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -10" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -15" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -20" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -25" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -30" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -35" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -40" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -45" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SCheckpoint {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+}
+
+#Struct SRecord {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+	SCheckpoint[] Checkpoints;
+}
+
+// No consts
+
+// No settings
+
+declare Boolean G_PreviousVisible;
+declare Integer G_VisibleTime;
+declare Text[Text] G_PreviousPlayerCars;
+declare Integer[Text] G_PokedAt;
+
+declare CMlFrame FrameLiveRankingsCar; // Bound to "FrameLiveRankingsCar"
+declare CMlFrame FrameLiveRankingsCarBg; // Bound to "FrameLiveRankingsCarBg"
+declare CMlFrame FrameLiveRankingsRecords; // Bound to "FrameLiveRankingsRecords"
+declare CMlFrame FrameLabelCar; // Bound to "FrameLabelCar"
+declare CMlLabel LabelCar; // Bound to "LabelCar"
+declare CMlFrame FrameRecords; // Bound to "FrameRecords"
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [45,9] */ {
+		return GUIPlayer; /* [47,13] */
+	}
+	return InputPlayer; /* [50,9] */
+}
+
+Text Private_TimeToTextWithMilli(Integer _Time) {
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [55,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [56,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [57,13] */
+	return Formatted; /* [58,9] */
+}
+
+Boolean Private_IsVisible() {
+	return !IsInGameMenuDisplayed && !(GUIPlayer == Null); /* [63,9] */
+}
+
+Integer Private_GetPokeFinishThreshold() {
+	if (!MapIsLapRace) /* [68,9] */ {
+		return 3; /* [70,13] */
+	}
+	if (IndependantLaps) /* [73,9] */ {
+		return 4; /* [75,13] */
+	}
+	return 2; /* [78,9] */
+}
+
+Void Private_LiveRankingsCar2_MouseClick(CMlControl _Control, Text _ControlId) {
+	if (_ControlId != "QuadPoke") /* [91,9] */ {
+		return; /* [93,13] */
+	}
+	declare Text TargetLogin = _Control.DataAttributeGet("login"); /* [96,9] */
+	if (TargetLogin == "") /* [98,9] */ {
+		return; /* [100,13] */
+	}
+	declare netread Text Net_Car for Private_GetPlayer(); /* [103,9] */
+	SendCustomEvent("Poke", [TargetLogin, Net_Car]); /* [104,9] */
+	G_PokedAt[TargetLogin] = Now; /* [105,9] */
+}
+
+Boolean[Text] GetPlayersOf(Text _CarName) {
+	declare Boolean[Text] PlayerLogins = []; /* [110,9] */
+	foreach (Player in Players) /* [112,9] */ {
+		declare netread Text Net_Car for Player; /* [114,13] */
+		if (_CarName == Net_Car) /* [116,13] */ {
+			PlayerLogins[Player.User.Login] = True; /* [118,17] */
+		}
+	}
+	return PlayerLogins; /* [122,9] */
+}
+
+Text Private_ConstructFilterKey(Text _Car) {
+	declare netread Integer Net_Gravity for Private_GetPlayer(); /* [127,9] */
+	return _Car ^ "_" ^ Net_Gravity ^ "_Time"; /* [129,9] */
+}
+
+Text[Text] Private_GetPlayerCars() {
+	declare Text[Text] PlayerCars = []; /* [134,9] */
+	foreach (Player in Players) /* [135,9] */ {
+		declare netread Text Net_Car for Player; /* [137,13] */
+		PlayerCars[Player.User.Login] = Net_Car; /* [138,13] */
+	}
+	return PlayerCars; /* [140,9] */
+}
+
+main() {
+	G_VisibleTime = -1;
+
+	FrameLiveRankingsCar = (Page.GetFirstChild("FrameLiveRankingsCar") as CMlFrame);
+	FrameLiveRankingsCarBg = (Page.GetFirstChild("FrameLiveRankingsCarBg") as CMlFrame);
+	FrameLiveRankingsRecords = (Page.GetFirstChild("FrameLiveRankingsRecords") as CMlFrame);
+	FrameLabelCar = (Page.GetFirstChild("FrameLabelCar") as CMlFrame);
+	LabelCar = (Page.GetFirstChild("LabelCar") as CMlLabel);
+	FrameRecords = (Page.GetFirstChild("FrameRecords") as CMlFrame);
+
+	FrameLiveRankingsCar.Visible = Private_IsVisible(); /* [83,9] */
+	G_PreviousVisible = FrameLiveRankingsCar.Visible; /* [84,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [86,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MouseClick: {
+					Private_LiveRankingsCar2_MouseClick(Event.Control, Event.ControlId);
+				}
+			}
+		}
+		declare netread Text Net_Car for Private_GetPlayer(); /* [145,9] */
+		declare Boolean[Text] PlayersOfThisCar = GetPlayersOf(Net_Car); /* [147,9] */
+		declare Text MyLogin = Private_GetPlayer().User.Login; /* [148,9] */
+		declare Text[Text] PlayerCars = Private_GetPlayerCars(); /* [150,9] */
+		foreach (Login => CurrentCar in PlayerCars) /* [153,9] */ {
+			if (G_PreviousPlayerCars.existskey(Login) && G_PreviousPlayerCars[Login] != CurrentCar) /* [155,13] */ {
+				G_PokedAt.removekey(Login); /* [157,17] */
+			}
+			G_PreviousPlayerCars[Login] = CurrentCar; /* [160,13] */
+		}
+		FrameLiveRankingsCar.Visible = Private_IsVisible(); /* [163,9] */
+		if (FrameLiveRankingsCar.Visible != G_PreviousVisible) /* [165,9] */ {
+			if (FrameLiveRankingsCar.Visible) /* [167,13] */ {
+				foreach (Control in FrameLiveRankingsCarBg.Controls) /* [169,17] */ {
+					Control.Size.X = 0.0; /* [171,21] */
+					AnimMgr.Add(Control, "<quad size=\"42.5 6\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [172,21] */
+				}
+				FrameLiveRankingsRecords.Controls[0].Size.X = 0.0; /* [175,17] */
+				AnimMgr.Add(FrameLiveRankingsRecords.Controls[0], "<quad size=\"42.5 52.5\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [176,17] */
+				G_VisibleTime = Now; /* [178,17] */
+			}
+			G_PreviousVisible = FrameLiveRankingsCar.Visible; /* [181,13] */
+		}
+		if (G_VisibleTime == -1) /* [184,9] */ {
+			FrameRecords.ClipWindowSize.X = 53.5; /* [186,13] */
+			FrameLabelCar.ClipWindowSize.X = 53.5; /* [187,13] */
+		}
+		else {
+			FrameRecords.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_VisibleTime, 0.0, 53.5, 500); /* [191,13] */
+			FrameLabelCar.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_VisibleTime, 0.0, 53.5, 500); /* [192,13] */
+		}
+		LabelCar.Value = Net_Car; /* [195,9] */
+		declare Integer[Text] PlayerTimes = []; /* [197,9] */
+		declare Text[] PlayerLogins = []; /* [198,9] */
+		declare Integer[Text] ScoreIndices = []; /* [199,9] */
+		declare Text Key = Private_ConstructFilterKey(Net_Car); /* [201,9] */
+		for (I, 0, Scores.count - 1) /* [203,9] */ {
+			declare netread SRecord[Text] Net_EnvimixBestRace for Scores[I]; /* [205,13] */
+			declare Text Login = Scores[I].User.Login; /* [207,13] */
+			if (Net_EnvimixBestRace.existskey(Key)) /* [209,13] */ {
+				PlayerTimes[Login] = Net_EnvimixBestRace[Key].Time; /* [211,17] */
+			}
+			else {
+				PlayerTimes[Login] = 2147483647; /* [215,17] */
+			}
+			ScoreIndices[Login] = I; /* [218,13] */
+		}
+		PlayerTimes = PlayerTimes.sort(); /* [221,9] */
+		foreach (Login => Time in PlayerTimes) /* [223,9] */ {
+			PlayerLogins.add(Login); /* [225,13] */
+		}
+		declare Integer Offset = 0; /* [228,9] */
+		declare Integer PreviousTime = 0; /* [229,9] */
+		for (I, 0, FrameRecords.Controls.count - 1) /* [231,9] */ {
+			declare CMlFrame Frame = (FrameRecords.Controls[I] as CMlFrame)/* Null is not expected */; /* [233,13] */
+			if (PlayerLogins.count <= I) /* [235,13] */ {
+				Frame.Hide(); /* [237,17] */
+				continue; /* [238,17] */
+			}
+			Frame.Show(); /* [241,13] */
+			declare Text Login = PlayerLogins[I]; /* [243,13] */
+			declare Integer Time = PlayerTimes[Login]; /* [244,13] */
+			declare Integer ScoreIndex = ScoreIndices[Login]; /* [245,13] */
+			declare CMlQuad QuadTeam = (Frame.GetFirstChild("QuadTeam") as CMlQuad)/* Null is not expected */; /* [247,13] */
+			declare CMlLabel LabelRank = (Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [248,13] */
+			declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [249,13] */
+			declare CMlLabel LabelTime = (Frame.GetFirstChild("LabelTime") as CMlLabel)/* Null is not expected */; /* [250,13] */
+			declare CMlQuad QuadCar = (Frame.GetFirstChild("QuadCar") as CMlQuad)/* Null is not expected */; /* [251,13] */
+			declare CMlFrame FramePoke = (Frame.GetFirstChild("FramePoke") as CMlFrame)/* Null is not expected */; /* [252,13] */
+			declare CMlQuad QuadPoke = (FramePoke.GetFirstChild("QuadPoke") as CMlQuad)/* Null is not expected */; /* [253,13] */
+			LabelNickname.Value = Scores[ScoreIndex].User.Name; /* [255,13] */
+			QuadTeam.Visible = UseClans; /* [257,13] */
+			QuadTeam.BgColor = Teams[Scores[ScoreIndex].TeamNum - 1].ColorPrimary; /* [258,13] */
+			if (Net_Car != "" && PlayersOfThisCar.existskey(Login)) /* [260,13] */ {
+				QuadCar.ChangeImageUrl("file://Media/Images/Cars/" ^ Net_Car ^ ".png"); /* [262,17] */
+				QuadCar.Show(); /* [263,17] */
+			}
+			else {
+				QuadCar.Hide(); /* [267,17] */
+			}
+			declare Boolean ShowPoke = False; /* [270,13] */
+			if (Login != MyLogin && !(Private_GetPlayer().Score == Null) && Scores[ScoreIndex].TeamNum == Private_GetPlayer().Score.TeamNum && Time == 2147483647 && PlayerCars.existskey(Login)) /* [272,13] */ {
+				declare Text OtherCar = PlayerCars[Login]; /* [274,17] */
+				if (OtherCar != "" && OtherCar != Net_Car) /* [276,17] */ {
+					declare netread Integer[Text] Net_EnvimixCarFinishCounts for Scores[ScoreIndex]; /* [278,21] */
+					if (Net_EnvimixCarFinishCounts.existskey(OtherCar) && Net_EnvimixCarFinishCounts[OtherCar] >= Private_GetPokeFinishThreshold()) /* [280,21] */ {
+						ShowPoke = True; /* [282,25] */
+					}
+				}
+			}
+			if (ShowPoke && G_PokedAt.existskey(Login) && Now - G_PokedAt[Login] < 30000) /* [287,13] */ {
+				ShowPoke = False; /* [289,17] */
+			}
+			if (ShowPoke) /* [292,13] */ {
+				QuadPoke.DataAttributeSet("login", Login); /* [294,17] */
+				FramePoke.Show(); /* [295,17] */
+			}
+			else {
+				FramePoke.Hide(); /* [299,17] */
+			}
+			if (Time == 2147483647) /* [302,13] */ {
+				LabelRank.Visible = False; /* [304,17] */
+				LabelNickname.Parent.RelativePosition_V3.X = 0.0; /* [305,17] */
+				LabelTime.Value = "-:--.---"; /* [306,17] */
+				continue; /* [307,17] */
+			}
+			if (Time == PreviousTime) /* [310,13] */ {
+				Offset += 1; /* [312,17] */
+			}
+			else {
+				Offset = 0; /* [316,17] */
+			}
+			PreviousTime = Time; /* [319,13] */
+			LabelRank.Value = TextLib::FormatInteger(I - Offset + 1, 2); /* [321,13] */
+			LabelRank.Size.X = LabelRank.ComputeWidth(LabelRank.Value); /* [323,13] */
+			LabelRank.Visible = True; /* [324,13] */
+			LabelNickname.Parent.RelativePosition_V3.X = LabelRank.Size.X + 1; /* [326,13] */
+			LabelTime.Value = Private_TimeToTextWithMilli(Time); /* [328,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

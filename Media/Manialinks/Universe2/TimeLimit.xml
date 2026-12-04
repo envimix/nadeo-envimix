@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="TimeLimit">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame id="FrameTimeLimit" pos="158 -40" scale="0.85">
+        <frame pos="-21.25 0">
+            <quad z-index="0" size="42.5 10" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+            <quad id="QuadMode" z-index="2" size="42 9.75" valign="center" halign="center" style="Bgs1" substyle="BgWindow4" colorize="FC6" opacity=".25" hidden="1" />
+            <frame id="FrameTimeLimitLabel" z-index="3" clip="1" clipsizen="40 9">
+                <label id="LabelTimeLimit" size="32.5 5" text="0:00" halign="center" valign="center2" textfont="RajdhaniMono" pos="0 -.45" textsize="4.5" />
+                <frame id="FrameExtend" pos="-16 -0.1" z-index="0">
+                    <label size="20 5" text="" valign="center" halign="center" scriptevents="1" style="TextButtonBig" />
+                </frame>
+            </frame>
+            <frame pos="-25.75 0" clip="1" clipsizen="8 10">
+                <frame id="FrameVote">
+                    <frame pos="0 2.8" id="FrameYes">
+                        <quad size="8 4.5" style="Bgs1InRace" substyle="BgCard" scriptevents="1" halign="center" pos="0 -0.125" colorize="0A0" id="QuadYes" valign="center" />
+                        <label size="20.5 5" text="YES" valign="center2" textfont="RajdhaniMono" textsize="0.8" z-index="1" halign="center" pos="0 -0.2" />
+                    </frame>
+                    <frame pos="0 -2.4" id="FrameNo">
+                        <quad size="8 4.5" style="Bgs1InRace" substyle="BgCard" scriptevents="1" halign="center" pos="0 -0.125" colorize="A00" id="QuadNo" valign="center" />
+                        <label size="20.5 5" text="NO" valign="center2" textfont="RajdhaniMono" textsize="0.8" z-index="1" halign="center" pos="0 -0.2" />
+                    </frame>
+                </frame>
+            </frame>
+            <label id="LabelVote" pos="-32 0.3" z-index="0" size="20 5" text="Extend?" textfont="RajdhaniMono" halign="right" valign="center" textemboss="1" />
+            <label id="LabelVoteYes" pos="-25.75 8" z-index="0" size="20 5" text="0" textfont="RajdhaniMono" valign="center" textemboss="1" halign="center" textsize="2" textcolor="0A0" />
+            <label id="LabelVoteNo" pos="-25.75 -7" z-index="0" size="20 5" text="0" textfont="RajdhaniMono" valign="center" textemboss="1" halign="center" textsize="2" textcolor="A00" />
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Integer G_Start;
+declare Integer G_StartVote;
+declare Boolean G_PreviousIsVisible;
+declare Integer G_PreviousCutOffTimeLimit;
+declare Text G_PreviousVoteType;
+
+declare CMlFrame FrameTimeLimit; // Bound to "FrameTimeLimit"
+declare CMlQuad QuadMode; // Bound to "QuadMode"
+declare CMlFrame FrameTimeLimitLabel; // Bound to "FrameTimeLimitLabel"
+declare CMlLabel LabelTimeLimit; // Bound to "LabelTimeLimit"
+declare CMlFrame FrameVote; // Bound to "FrameVote"
+declare CMlLabel LabelVote; // Bound to "LabelVote"
+declare CMlLabel LabelVoteYes; // Bound to "LabelVoteYes"
+declare CMlLabel LabelVoteNo; // Bound to "LabelVoteNo"
+declare CMlQuad QuadYes; // Bound to "QuadYes"
+declare CMlQuad QuadNo; // Bound to "QuadNo"
+declare CMlFrame FrameExtend; // Bound to "FrameExtend"
+
+Boolean GetCarSelectionMode() {
+	declare netread Boolean Net_CarSelectionMode for Teams[0];
+	return Net_CarSelectionMode;
+}
+
+Integer GetCurrentWarmUpNb() {
+	declare netread Integer Net_CurrentWarmUpNb for Teams[0];
+	return Net_CurrentWarmUpNb;
+}
+
+Integer GetCutOffTimeLimit() {
+	declare netread Integer Net_CutOffTimeLimit for Teams[0];
+	return Net_CutOffTimeLimit;
+}
+
+Boolean GetCanExtend() {
+	declare netread Boolean Net_CanExtend for Teams[0];
+	return Net_CanExtend;
+}
+
+Text GetVoteType() {
+	declare netread Text Net_VoteType for Teams[0];
+	return Net_VoteType;
+}
+
+Integer GetVoteYes() {
+	declare netread Integer Net_VoteYes for Teams[0];
+	return Net_VoteYes;
+}
+
+Integer GetVoteNo() {
+	declare netread Integer Net_VoteNo for Teams[0];
+	return Net_VoteNo;
+}
+
+Boolean Private_IsVisible() {
+	return !IsInGameMenuDisplayed; /* [33,9] */
+}
+
+Void Private_HideVote() {
+	FrameVote.Hide(); /* [60,9] */
+	LabelVote.Hide(); /* [61,9] */
+	LabelVoteYes.Hide(); /* [62,9] */
+	LabelVoteNo.Hide(); /* [63,9] */
+}
+
+Void Private_ShowVote() {
+	if (IsSpectator) /* [68,9] */ {
+		Private_HideVote(); /* [70,13] */
+		return; /* [71,13] */
+	}
+	FrameVote.Show(); /* [74,9] */
+	FrameVote.RelativePosition_V3.X = 25.0; /* [75,9] */
+	AnimMgr.Add(FrameVote, "<frame pos=\"0 0\"/>", 800, CAnimManager::EAnimManagerEasing::QuadOut); /* [76,9] */
+	LabelVote.Opacity = 0.0; /* [77,9] */
+	LabelVoteYes.Opacity = 0.0; /* [78,9] */
+	LabelVoteNo.Opacity = 0.0; /* [79,9] */
+	LabelVote.Show(); /* [81,9] */
+	LabelVoteYes.Show(); /* [82,9] */
+	LabelVoteNo.Show(); /* [83,9] */
+	G_StartVote = Now; /* [85,9] */
+	if (GetVoteType() == "Extend") /* [87,9] */ {
+		LabelVote.Value = "Extend?"; /* [89,13] */
+	}
+}
+
+main() {
+
+	FrameTimeLimit = (Page.GetFirstChild("FrameTimeLimit") as CMlFrame);
+	QuadMode = (Page.GetFirstChild("QuadMode") as CMlQuad);
+	FrameTimeLimitLabel = (Page.GetFirstChild("FrameTimeLimitLabel") as CMlFrame);
+	LabelTimeLimit = (Page.GetFirstChild("LabelTimeLimit") as CMlLabel);
+	FrameVote = (Page.GetFirstChild("FrameVote") as CMlFrame);
+	LabelVote = (Page.GetFirstChild("LabelVote") as CMlLabel);
+	LabelVoteYes = (Page.GetFirstChild("LabelVoteYes") as CMlLabel);
+	LabelVoteNo = (Page.GetFirstChild("LabelVoteNo") as CMlLabel);
+	QuadYes = (Page.GetFirstChild("QuadYes") as CMlQuad);
+	QuadNo = (Page.GetFirstChild("QuadNo") as CMlQuad);
+	FrameExtend = (Page.GetFirstChild("FrameExtend") as CMlFrame);
+
+	G_Start = Now; /* [95,9] */
+	G_StartVote = Now; /* [96,9] */
+	FrameTimeLimit.Visible = Private_IsVisible(); /* [98,9] */
+	G_PreviousIsVisible = Private_IsVisible(); /* [99,9] */
+	G_PreviousCutOffTimeLimit = GetCutOffTimeLimit(); /* [100,9] */
+	G_PreviousVoteType = GetVoteType(); /* [101,9] */
+	if (GetVoteType() == "") /* [103,9] */ {
+		Private_HideVote(); /* [105,13] */
+	}
+	else {
+		Private_ShowVote(); /* [109,13] */
+	}
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadYes: {
+							// Start of anonymous function
+							log("Sending extension vote: Yes."); /* [48,13] */
+							SendCustomEvent("Extend", ["Yes"]); /* [49,13] */
+							// End of anonymous function
+						}
+						case QuadNo: {
+							// Start of anonymous function
+							log("Sending extension vote: No."); /* [53,13] */
+							SendCustomEvent("Extend", ["No"]); /* [54,13] */
+							// End of anonymous function
+						}
+					}
+					// Start of anonymous function
+					declare Control = Event.Control;
+					declare ControlId = Event.ControlId;
+					if (Control.Parent.ControlId == "FrameExtend") /* [40,13] */ {
+						log("Sending extension vote start request."); /* [42,17] */
+						SendCustomEvent("Extend", [""]); /* [43,17] */
+					}
+					// End of anonymous function
+				}
+			}
+		}
+		if (Private_IsVisible() != G_PreviousIsVisible) /* [115,9] */ {
+			if (Private_IsVisible()) /* [117,13] */ {
+				declare CMlFrame Frame = (FrameTimeLimit.Controls[0] as CMlFrame)/* Null is not expected */; /* [119,17] */
+				Frame.Controls[0].Size.X = 0.0; /* [120,17] */
+				Frame.Controls[1].Size.X = 0.0; /* [121,17] */
+				Frame.Controls[2].Size.X = 0.0; /* [122,17] */
+				LabelTimeLimit.Opacity = 0.0; /* [123,17] */
+				AnimMgr.Add(Frame.Controls[0], "<quad size=\"0 10\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [125,17] */
+				AnimMgr.Add(Frame.Controls[1], "<quad size=\"0 10\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [126,17] */
+				AnimMgr.Add(Frame.Controls[2], "<quad size=\"0 8.5\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [127,17] */
+				AnimMgr.Add(LabelTimeLimit, "<label opacity=\"0\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [128,17] */
+				AnimMgr.AddChain(Frame.Controls[0], "<quad size=\"42.5 10\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [129,17] */
+				AnimMgr.AddChain(Frame.Controls[1], "<quad size=\"42 9.75\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [130,17] */
+				AnimMgr.AddChain(LabelTimeLimit, "<label opacity=\"1\"/>", 300, CAnimManager::EAnimManagerEasing::QuadIn); /* [131,17] */
+				G_Start = Now; /* [132,17] */
+				if (GetVoteType() != "") /* [134,17] */ {
+					Private_ShowVote(); /* [136,21] */
+				}
+			}
+			G_PreviousIsVisible = Private_IsVisible(); /* [140,13] */
+		}
+		if (GetVoteType() != G_PreviousVoteType) /* [143,9] */ {
+			if (GetVoteType() == "") /* [145,13] */ {
+				Private_HideVote(); /* [147,17] */
+			}
+			else {
+				Private_ShowVote(); /* [151,17] */
+			}
+			G_PreviousVoteType = GetVoteType(); /* [153,13] */
+		}
+		FrameExtend.Visible = !IsSpectator && !GetCarSelectionMode() && GetCanExtend() && GetVoteType() == ""; /* [156,9] */
+		if (GetCurrentWarmUpNb() > 0) /* [158,9] */ {
+			QuadMode.Colorize = ColorLib::HexToRgb("FC6"); /* [160,13] */
+			QuadMode.Show(); /* [161,13] */
+		}
+		else if (GetCarSelectionMode()) /* [163,14] */ {
+			QuadMode.Colorize = ColorLib::HexToRgb("6F6"); /* [165,13] */
+			QuadMode.Show(); /* [166,13] */
+		}
+		else {
+			QuadMode.Hide(); /* [170,13] */
+		}
+		if (GetCutOffTimeLimit() != G_PreviousCutOffTimeLimit) /* [173,9] */ {
+			G_PreviousCutOffTimeLimit = GetCutOffTimeLimit(); /* [175,13] */
+			LabelTimeLimit.Opacity = 0.0; /* [176,13] */
+			AnimMgr.Add(LabelTimeLimit, "<label opacity=\"1\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [177,13] */
+		}
+		FrameTimeLimit.Visible = Private_IsVisible(); /* [180,9] */
+		FrameTimeLimitLabel.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_Start - 100, 0.0, 40.0, 300); /* [182,9] */
+		if (LabelVote.Visible || LabelVoteYes.Visible || LabelVoteNo.Visible) /* [183,9] */ {
+			declare Real VoteLabelOpacity = AnimLib::EaseOutQuad(Now - G_StartVote - 700, 0.0, 1.0, 200); /* [185,13] */
+			declare Real Flash = (MathLib::Sin(Now / 1000. * MathLib::PI() * 2) + 1) / 4 + 0.5; /* [186,13] */
+			LabelVote.Opacity = VoteLabelOpacity * Flash; /* [187,13] */
+			LabelVote.RelativeScale = Flash * 0.25 + 0.75; /* [188,13] */
+			LabelVoteYes.Opacity = VoteLabelOpacity; /* [189,13] */
+			LabelVoteNo.Opacity = VoteLabelOpacity; /* [190,13] */
+			LabelVoteYes.Value = GetVoteYes() ^ ""; /* [191,13] */
+			LabelVoteNo.Value = GetVoteNo() ^ ""; /* [192,13] */
+		}
+		declare Integer TimeLeft = GetCutOffTimeLimit() - GameTime; /* [195,9] */
+		declare Real LastMinute = (60000 - TimeLeft) / 60000.; /* [196,9] */
+		if (60000 - TimeLeft < 0) /* [198,9] */ {
+			LastMinute = 1.0; /* [200,13] */
+		}
+		if (GetCutOffTimeLimit() <= 0) /* [203,9] */ {
+			LabelTimeLimit.Value = "-:--"; /* [205,13] */
+		}
+		else if (TimeLeft + 1 < 0) /* [207,14] */ {
+			LabelTimeLimit.Value = "0:00"; /* [209,13] */
+		}
+		else {
+			LabelTimeLimit.Value = TextLib::TimeToText(TimeLeft + 1); /* [213,13] */
+		}
+		if (TimeLeft >= 0 && TimeLeft < 60000) /* [216,9] */ {
+			LabelTimeLimit.RelativeScale = (MathLib::Sin(Now / 1000. * MathLib::PI() * 2 * 1.5 - MathLib::PI() / 2) + 1) / 2 * LastMinute * 0.1 + 1; /* [218,13] */
+		}
+		else {
+			LabelTimeLimit.RelativeScale = 1.0; /* [222,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

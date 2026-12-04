@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Multilap">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame id="FrameMultilap" pos="-121.8 -50" scale="0.85">
+        <frame pos="-21.25 0">
+            <quad z-index="0" size="42.5 10" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+            <quad id="QuadMode" z-index="2" size="42 9.75" valign="center" halign="center" style="Bgs1" substyle="BgWindow4" colorize="FC6" opacity=".25" hidden="1" />
+            <frame id="FrameMultilapLabel" z-index="3" clip="1" clipsizen="40 9">
+                <label id="LabelMultilap" size="32.5 5" text="🔁 1/1 " halign="center" valign="center2" textfont="RajdhaniMono" pos="0 -.45" textsize="4.5" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Integer G_Start;
+declare Boolean G_PreviousIsVisible;
+
+declare CMlFrame FrameMultilap; // Bound to "FrameMultilap"
+declare CMlQuad QuadMode; // Bound to "QuadMode"
+declare CMlFrame FrameMultilapLabel; // Bound to "FrameMultilapLabel"
+declare CMlLabel LabelMultilap; // Bound to "LabelMultilap"
+
+Integer GetFinishedAt() {
+	declare netread Integer Net_FinishedAt for Teams[0];
+	return Net_FinishedAt;
+}
+
+Boolean GetOutro() {
+	declare netread Boolean Net_Outro for Teams[0];
+	return Net_Outro;
+}
+
+Boolean Private_IsExplore() {
+	return CurrentServerModeName == ""; /* [18,9] */
+}
+
+Boolean Private_IsVisible() {
+	if (Private_IsExplore()) /* [23,9] */ {
+		return False; /* [25,13] */
+	}
+	return !IsInGameMenuDisplayed && MapIsLapRace && NbLaps > 1 && GetFinishedAt() == -1 && !GetOutro(); /* [28,9] */
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [33,9] */ {
+		return GUIPlayer; /* [35,13] */
+	}
+	return InputPlayer; /* [38,9] */
+}
+
+main() {
+
+	FrameMultilap = (Page.GetFirstChild("FrameMultilap") as CMlFrame);
+	QuadMode = (Page.GetFirstChild("QuadMode") as CMlQuad);
+	FrameMultilapLabel = (Page.GetFirstChild("FrameMultilapLabel") as CMlFrame);
+	LabelMultilap = (Page.GetFirstChild("LabelMultilap") as CMlLabel);
+
+	G_Start = Now; /* [43,9] */
+	FrameMultilap.Visible = Private_IsVisible(); /* [45,9] */
+	G_PreviousIsVisible = Private_IsVisible(); /* [46,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [48,9] */
+	while (True) {
+		yield;
+		if (Private_IsVisible() != G_PreviousIsVisible) /* [53,9] */ {
+			if (Private_IsVisible()) /* [55,13] */ {
+				declare CMlFrame Frame = (FrameMultilap.Controls[0] as CMlFrame)/* Null is not expected */; /* [57,17] */
+				Frame.Controls[0].Size.X = 0.0; /* [58,17] */
+				Frame.Controls[1].Size.X = 0.0; /* [59,17] */
+				Frame.Controls[2].Size.X = 0.0; /* [60,17] */
+				LabelMultilap.Opacity = 0.0; /* [61,17] */
+				AnimMgr.Add(Frame.Controls[0], "<quad size=\"0 10\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [63,17] */
+				AnimMgr.Add(Frame.Controls[1], "<quad size=\"0 10\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [64,17] */
+				AnimMgr.Add(Frame.Controls[2], "<quad size=\"0 8.5\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [65,17] */
+				AnimMgr.Add(LabelMultilap, "<label opacity=\"0\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [66,17] */
+				AnimMgr.AddChain(Frame.Controls[0], "<quad size=\"42.5 10\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [67,17] */
+				AnimMgr.AddChain(Frame.Controls[1], "<quad size=\"42 9.75\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [68,17] */
+				AnimMgr.AddChain(LabelMultilap, "<label opacity=\"1\"/>", 300, CAnimManager::EAnimManagerEasing::QuadIn); /* [69,17] */
+			}
+			G_PreviousIsVisible = Private_IsVisible(); /* [72,13] */
+		}
+		FrameMultilap.Visible = Private_IsVisible(); /* [75,9] */
+		FrameMultilapLabel.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_Start - 100, 0.0, 40.0, 300); /* [77,9] */
+		if (Private_GetPlayer().CurrentNbLaps >= NbLaps) /* [79,9] */ {
+			LabelMultilap.Value = "🔁  " ^ Private_GetPlayer().CurrentNbLaps ^ " / " ^ NbLaps; /* [81,13] */
+		}
+		else {
+			LabelMultilap.Value = "🔁  " ^ Private_GetPlayer().CurrentNbLaps + 1 ^ " / " ^ NbLaps; /* [85,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

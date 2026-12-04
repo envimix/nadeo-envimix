@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Notice">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame id="FrameNotice" pos="0 27.5">
+        <quad z-index="0" size="110 12" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+        <frame id="FrameClipNotice" z-index="2" clip="1" clipsizen="102.5 10">
+            <label size="102.5 10" halign="center" valign="center" text=" You will be able to switch the car after the intro ends for everyone." textfont="RajdhaniMono" textsize="2" autonewline="1" id="LabelNotice" />
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Text G_PreviousMessage;
+
+declare CMlFrame FrameNotice; // Bound to "FrameNotice"
+declare CMlLabel LabelNotice; // Bound to "LabelNotice"
+
+Boolean GetScoreTableIsVisible() {
+	declare netwrite Boolean Net_ScoreTableIsVisible for UI;
+	return Net_ScoreTableIsVisible;
+}
+
+Void SetScoreTableIsVisible(Boolean _Value) {
+	declare netwrite Boolean Net_ScoreTableIsVisible for UI;
+	Net_ScoreTableIsVisible = _Value;
+}
+
+Text GetNoticeMessage() {
+	declare netread Text Net_NoticeMessage for UI;
+	return Net_NoticeMessage;
+}
+
+Boolean Private_IsVisible() {
+	return !GetScoreTableIsVisible(); /* [16,9] */
+}
+
+main() {
+	G_PreviousMessage = "";
+
+	FrameNotice = (Page.GetFirstChild("FrameNotice") as CMlFrame);
+	LabelNotice = (Page.GetFirstChild("LabelNotice") as CMlLabel);
+
+	FrameNotice.Visible = Private_IsVisible(); /* [21,9] */
+	G_PreviousMessage = GetNoticeMessage(); /* [22,9] */
+	while (True) {
+		yield;
+		if (GetNoticeMessage() != G_PreviousMessage) /* [27,9] */ {
+			if (GetNoticeMessage() != "") /* [29,13] */ {
+				FrameNotice.Controls[0].Size.X = 0.0; /* [31,17] */
+				FrameNotice.Controls[1].Size.X = 0.0; /* [32,17] */
+				LabelNotice.Opacity = 0.0; /* [33,17] */
+				AnimMgr.Add(FrameNotice.Controls[0], "<quad size=\"110 12\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [34,17] */
+				AnimMgr.Add(FrameNotice.Controls[1], "<quad size=\"110 12\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [35,17] */
+				AnimMgr.Add(LabelNotice, "<label opacity=\"1\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [36,17] */
+			}
+			G_PreviousMessage = GetNoticeMessage(); /* [39,13] */
+		}
+		if (GetNoticeMessage() == "") /* [42,9] */ {
+			FrameNotice.Hide(); /* [44,13] */
+		}
+		else {
+			LabelNotice.Value = GetNoticeMessage(); /* [48,13] */
+			FrameNotice.Visible = Private_IsVisible(); /* [49,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

@@ -1,0 +1,227 @@
+#RequireContext CTmMode
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SUniverseWaypoint {
+	Text Login;
+	Boolean IsEndLap;
+	Integer LapTime;
+	Integer RaceTime;
+	Integer CheckpointInLap;
+	Integer CheckpointInRace;
+}
+
+#Const C_ScoreContextPrefix ""
+#Const C_ScoreContextSuffix "2"
+
+#Setting S_Car "" as _("Car")
+#Setting S_GhostUrl "" as _("Ghost URL")
+
+declare Integer G_StartTime;
+declare Integer G_GhostLength;
+declare Integer[] G_GhostCheckpoints;
+declare Integer G_GhostCheckpointIndex;
+declare CUILayer G_CheckpointLayer;
+declare Integer G_LapFinishTime;
+declare CUILayer[Text] G_Layers;
+
+Integer GetRaceStartTime() {
+	declare netwrite Integer Net_RaceStartTime for Teams[0];
+	return Net_RaceStartTime;
+}
+
+Void SetRaceStartTime(Integer _Value) {
+	declare netwrite Integer Net_RaceStartTime for Teams[0];
+	Net_RaceStartTime = _Value;
+}
+
+Integer GetCurrentNbLaps() {
+	declare netwrite Integer Net_CurrentNbLaps for Teams[0];
+	return Net_CurrentNbLaps;
+}
+
+Void SetCurrentNbLaps(Integer _Value) {
+	declare netwrite Integer Net_CurrentNbLaps for Teams[0];
+	Net_CurrentNbLaps = _Value;
+}
+
+Void Private_SpawnGhost(CGhost _Ghost) {
+	declare Ident GhostIdent = RaceGhost_AddWithOffset(_Ghost, 0); /* [33,9] */
+	UIManager.UIAll.SpectatorForcedTarget = GhostIdent; /* [35,9] */
+	UIManager.UIAll.SpectatorForceCameraType = 1; /* [36,9] */
+	UIManager.UIAll.SpectatorObserverMode = CUIConfig::EObserverMode::Forced; /* [37,9] */
+	UIManager.UIAll.UISequence = CUIConfig::EUISequence::EndRound; /* [38,9] */
+}
+
+Void Private_Reset() {
+	G_StartTime = Now; /* [43,9] */
+	SetRaceStartTime(G_StartTime + 2500); /* [44,9] */
+	G_GhostCheckpointIndex = -1; /* [45,9] */
+	G_LapFinishTime = -1; /* [46,9] */
+	declare SUniverseWaypoint ResetCp;
+	ResetCp.RaceTime = -1;
+	ResetCp.LapTime = -1;
+	ResetCp.CheckpointInLap = -1;
+	ResetCp.CheckpointInRace = -1;
+	ResetCp.IsEndLap = False;
+	ResetCp.Login = ""; /* [48,9] */
+	declare netwrite SUniverseWaypoint Net_Checkpoint for Players[0]; /* [58,9] */
+	Net_Checkpoint = ResetCp; /* [59,9] */
+}
+
+Text Private_GetScoreContext(Text _Car) {
+	return C_ScoreContextPrefix ^ _Car ^ C_ScoreContextSuffix; /* [65,9] */
+}
+
+Void Private_AddDistributionItems() {
+	ItemList_Add("CanyonVehicle.Item.Gbx"); /* [71,9] */
+	ItemList_Add("StadiumVehicle.Item.Gbx"); /* [72,9] */
+	ItemList_Add("ValleyVehicle.Item.Gbx"); /* [73,9] */
+	ItemList_Add("LagoonVehicle.Item.Gbx"); /* [74,9] */
+	ItemList_Add("DesertCarNew.Item.Gbx"); /* [76,9] */
+	ItemList_Add("SnowCarNew.Item.Gbx"); /* [77,9] */
+	ItemList_Add("RallyCarNew.Item.Gbx"); /* [78,9] */
+	ItemList_Add("BayCarNew.Item.Gbx"); /* [79,9] */
+	ItemList_Add("IslandCarNew.Item.Gbx"); /* [80,9] */
+	ItemList_Add("CoastCarNew.Item.Gbx"); /* [81,9] */
+	ItemList_Add("DesertCarOnStadium.Item.Gbx"); /* [83,9] */
+	ItemList_Add("SnowCarOnStadium.Item.Gbx"); /* [84,9] */
+	ItemList_Add("RallyCarOnStadium.Item.Gbx"); /* [85,9] */
+	ItemList_Add("BayCarOnStadium.Item.Gbx"); /* [86,9] */
+	ItemList_Add("IslandCarOnStadium.Item.Gbx"); /* [87,9] */
+	ItemList_Add("CoastCarOnStadium.Item.Gbx"); /* [88,9] */
+}
+
+Void DestroyLayer(Text _LayerName) {
+	UIManager.UILayerDestroy(G_Layers[_LayerName]); /* [245,9] */
+}
+
+CUILayer CreateLayer(Text _LayerName) {
+	if (G_Layers.existskey(_LayerName)) /* [250,9] */ {
+		DestroyLayer(_LayerName); /* [252,13] */
+	}
+	declare CHttpRequest Request = Http.CreateGet("file://Media/Manialinks/Universe2/" ^ _LayerName ^ ".xml"); /* [255,9] */
+	wait(Request.IsCompleted); /* [256,9] */
+	declare CUILayer Layer = UIManager.UILayerCreate(); /* [258,9] */
+	Layer.Type = CUILayer::EUILayerType::Normal; /* [259,9] */
+	Layer.ManialinkPage = Request.Result; /* [260,9] */
+	G_Layers[_LayerName] = Layer; /* [261,9] */
+	UIManager.UIAll.UILayers.add(Layer); /* [262,9] */
+	Http.Destroy(Request); /* [264,9] */
+	return Layer; /* [266,9] */
+}
+
+main() {
+	G_GhostCheckpointIndex = -1;
+	G_LapFinishTime = -1;
+
+	ItemList_Begin(); /* [93,9] */
+	ItemList_Add("CanyonCar"); /* [95,9] */
+	ItemList_Add("StadiumCar"); /* [96,9] */
+	ItemList_Add("ValleyCar"); /* [97,9] */
+	ItemList_Add("LagoonCar"); /* [98,9] */
+	ItemList_Add("TrafficCar"); /* [99,9] */
+	ItemList_Add("DesertCar"); /* [100,9] */
+	ItemList_Add("SnowCar"); /* [101,9] */
+	ItemList_Add("RallyCar"); /* [102,9] */
+	ItemList_Add("BayCar"); /* [103,9] */
+	ItemList_Add("IslandCar"); /* [104,9] */
+	ItemList_Add("CoastCar"); /* [105,9] */
+	ItemList_Add("Vehicles/BayCar.Item.Gbx"); /* [107,9] */
+	ItemList_Add("Vehicles/CanyonCar.Item.Gbx"); /* [108,9] */
+	ItemList_Add("Vehicles/CoastCar.Item.Gbx"); /* [109,9] */
+	ItemList_Add("Vehicles/DesertCar.Item.Gbx"); /* [110,9] */
+	ItemList_Add("Vehicles/IslandCar.Item.Gbx"); /* [111,9] */
+	ItemList_Add("Vehicles/LagoonCar.Item.Gbx"); /* [112,9] */
+	ItemList_Add("Vehicles/RallyCar.Item.Gbx"); /* [113,9] */
+	ItemList_Add("Vehicles/SnowCar.Item.Gbx"); /* [114,9] */
+	ItemList_Add("Vehicles/StadiumCar.Item.Gbx"); /* [115,9] */
+	ItemList_Add("Vehicles/TrafficCar.Item.Gbx"); /* [116,9] */
+	ItemList_Add("Vehicles/ValleyCar.Item.Gbx"); /* [117,9] */
+	Private_AddDistributionItems(); /* [119,9] */
+	ItemList_End(); /* [121,9] */
+	UIManager.UIAll.OverlayHideSpectatorControllers = True; /* [123,9] */
+	UIManager.UIAll.OverlayHidePosition = True; /* [124,9] */
+	UIManager.UIAll.OverlayHideBackground = True; /* [125,9] */
+	UIManager.UIAll.ScoreTableVisibility = CUIConfig::EVisibility::ForcedHidden; /* [126,9] */
+	UIManager.UIAll.SmallScoreTableVisibility = CUIConfig::EVisibility::ForcedHidden; /* [127,9] */
+	UIManager.UIAll.UISequence = CUIConfig::EUISequence::PlayersPresentation; /* [128,9] */
+	UIManager.UIAll.ScoreTableOnlyManialink = True; /* [129,9] */
+	UIManager.HoldLoadingScreen = True; /* [131,9] */
+	CreateLayer("321GoViewGhost"); /* [133,9] */
+	CreateLayer("MultilapViewGhost"); /* [134,9] */
+	G_CheckpointLayer = CreateLayer("Checkpoint2"); /* [135,9] */
+	RequestLoadMap(); /* [137,9] */
+	wait(MapLoaded && Players.count > 0); /* [138,9] */
+	Map.MapName = TextLib::StripFormatting(Map.MapInfo.Name ^ "." ^ S_Car); /* [140,9] */
+	RaceGhost_RemoveAll(); /* [142,9] */
+	declare CTaskResult_Ghost GhostTask; /* [144,9] */
+	if (S_GhostUrl == "") /* [145,9] */ {
+		GhostTask = ScoreMgr.Map_GetRecordGhost(NullId, Map.MapInfo.MapUid, Private_GetScoreContext(S_Car)); /* [147,13] */
+	}
+	else {
+		GhostTask = DataFileMgr.Ghost_Download("Replays/Downloaded/" ^ LoadedTitle.TitleId ^ "/Temp.Ghost.Gbx", S_GhostUrl); /* [151,13] */
+	}
+	wait(!GhostTask.IsProcessing); /* [154,9] */
+	if (GhostTask.HasFailed) /* [156,9] */ {
+		return; /* [158,13] */
+	}
+	if (GhostTask.Ghost == Null) /* [161,9] */ {
+		return; /* [164,13] */
+	}
+	UIManager.HoldLoadingScreen = False; /* [167,9] */
+	G_GhostLength = GhostTask.Ghost.Result.Time; /* [169,9] */
+	G_GhostCheckpoints.clear(); /* [171,9] */
+	foreach (Checkpoint in GhostTask.Ghost.Result.Checkpoints) /* [172,9] */ {
+		G_GhostCheckpoints.add(Checkpoint); /* [174,13] */
+	}
+	Private_Reset(); /* [177,9] */
+	Private_SpawnGhost(GhostTask.Ghost); /* [179,9] */
+	while (True) {
+		yield;
+		if (Now - G_StartTime > G_GhostLength + 3500) /* [184,9] */ {
+			UIManager.UIAll.UISequence = CUIConfig::EUISequence::PlayersPresentation; /* [186,13] */
+			sleep(100); /* [187,13] */
+			UIManager.UIAll.UISequence = CUIConfig::EUISequence::EndRound; /* [188,13] */
+			Private_Reset(); /* [189,13] */
+		}
+		if (G_GhostCheckpoints.count > 0) /* [192,9] */ {
+			if (G_GhostCheckpointIndex < G_GhostCheckpoints.count - 1 && Now - G_StartTime - 2500 > G_GhostCheckpoints[G_GhostCheckpointIndex + 1]) /* [194,13] */ {
+				G_GhostCheckpointIndex += 1; /* [196,17] */
+				declare Integer RaceTime = G_GhostCheckpoints[G_GhostCheckpointIndex]; /* [198,17] */
+				declare Integer LapTime = RaceTime; /* [199,17] */
+				declare Integer CheckpointIndexInLap = 0; /* [200,17] */
+				declare Boolean IsEndLap = False; /* [201,17] */
+				if (MapIsLapRace && MapCheckpointPos.count > 0) /* [202,17] */ {
+					CheckpointIndexInLap = G_GhostCheckpointIndex % MapCheckpointPos.count; /* [204,21] */
+					IsEndLap = (G_GhostCheckpointIndex + 1) % (MapCheckpointPos.count + 1) == 0; /* [205,21] */
+					if (G_LapFinishTime != -1) /* [207,21] */ {
+						LapTime = RaceTime - G_LapFinishTime; /* [209,25] */
+					}
+					if (IsEndLap) /* [212,21] */ {
+						G_LapFinishTime = G_GhostCheckpoints[G_GhostCheckpointIndex]; /* [214,25] */
+					}
+					SetCurrentNbLaps((G_GhostCheckpointIndex + 1) / MapCheckpointPos.count); /* [217,21] */
+					if (GetCurrentNbLaps() >= MapNbLaps) /* [219,21] */ {
+						SetCurrentNbLaps(MapNbLaps); /* [221,25] */
+					}
+				}
+				declare SUniverseWaypoint NewCp;
+				NewCp.RaceTime = RaceTime;
+				NewCp.LapTime = LapTime;
+				NewCp.CheckpointInLap = CheckpointIndexInLap;
+				NewCp.CheckpointInRace = G_GhostCheckpointIndex;
+				NewCp.IsEndLap = IsEndLap;
+				NewCp.Login = Players[0].User.Login; /* [225,17] */
+				declare netwrite SUniverseWaypoint Net_Checkpoint for Players[0]; /* [235,17] */
+				Net_Checkpoint = NewCp; /* [236,17] */
+			}
+		}
+	}
+}

@@ -1,0 +1,142 @@
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+Real[] Private_GetTimeOpacities(Text _CurrentLocalDateText) {
+	declare Text Time = TextLib::Split(" ", _CurrentLocalDateText)[1]; /* [9,9] */
+	declare Real Hour = TextLib::ToReal(TextLib::Split(":", Time)[0]); /* [10,9] */
+	declare Real Minute = TextLib::ToReal(TextLib::Split(":", Time)[1]); /* [11,9] */
+	declare Real RealHour = Hour + Minute / 60; /* [12,9] */
+	declare  Opacities = [0., 0., 0., 0.]; /* [14,9] */
+	if (RealHour >= 4 && RealHour <= 8) /* [15,9] */ {
+		Opacities[0] = (RealHour - 4) / 4.; /* [17,13] */
+		Opacities[1] = 0.; /* [18,13] */
+		Opacities[2] = 0.; /* [19,13] */
+		Opacities[3] = 1 - (RealHour - 4) / 4.; /* [20,13] */
+	}
+	else if (RealHour >= 8 && RealHour <= 12) /* [22,14] */ {
+		Opacities[0] = 1 - (RealHour - 8) / 4.; /* [24,13] */
+		Opacities[1] = (RealHour - 8) / 4.; /* [25,13] */
+		Opacities[2] = 0.; /* [26,13] */
+		Opacities[3] = 0.; /* [27,13] */
+	}
+	else if (RealHour >= 12 && RealHour <= 14) /* [29,14] */ {
+		Opacities[0] = 0.; /* [31,13] */
+		Opacities[1] = 1.; /* [32,13] */
+		Opacities[2] = 0.; /* [33,13] */
+		Opacities[3] = 0.; /* [34,13] */
+	}
+	else if (RealHour >= 14 && RealHour <= 18) /* [36,14] */ {
+		Opacities[0] = 0.; /* [38,13] */
+		Opacities[1] = 1 - (RealHour - 14) / 4.; /* [39,13] */
+		Opacities[2] = (RealHour - 14) / 4.; /* [40,13] */
+		Opacities[3] = 0.; /* [41,13] */
+	}
+	else if (RealHour >= 18 && RealHour <= 22) /* [43,14] */ {
+		Opacities[0] = 0.; /* [45,13] */
+		Opacities[1] = 0.; /* [46,13] */
+		Opacities[2] = 1 - (RealHour - 18) / 4.; /* [47,13] */
+		Opacities[3] = (RealHour - 18) / 4.; /* [48,13] */
+	}
+	else if (RealHour >= 22 || RealHour <= 4) /* [50,14] */ {
+		Opacities[0] = 0.; /* [52,13] */
+		Opacities[1] = 0.; /* [53,13] */
+		Opacities[2] = 0.; /* [54,13] */
+		Opacities[3] = 1.; /* [55,13] */
+	}
+	return Opacities; /* [57,9] */
+}
+
+Text[] Private_GetDistributionTips() {
+	declare Text[] Tips = []; /* [63,9] */
+	return Tips; /* [64,9] */
+}
+
+Text GetTip() {
+	declare Text[] Tips = ["TIP: Donating to BigBang1112 helps covering the server costs to keep the title pack running: ~25€/month (including domains)", "FUN FACT: Activity points have a base limit of 1000. If you received over 1000 activity points on a single combination, then it was given via extra points from a validation bonus.", "TIP: TrafficCar is a very fast car which has a lower gravity similar to ValleyCar. If a combination is possible with ValleyCar, then it is certainly possible with TrafficCar.", "FUN FACT: TrafficCar doesn't have an official car model. The one commonly used is based off Sommer SportCar, designed by Stéphane Sommer for the Valley environment and ported in by puriPictures.", "FUN FACT: Activity points are based on the WR/PB scoring formula invented by Poutrel.", "TIP: Activity points are tolerant to subtle differences on the leaderboard. If you're close to WR, you will get similar amount of activity points as the WR.", "TIP: Activity points are valuable on combinations with less records, while skillpoints are more valuable on combinations with many records.", "TIP: By validating maps, you receive extra activity points. The bonus becomes bigger with the age of the title pack. But be careful, someone who doesn't care about the points can grab your desired validation if you wait for too long.", "TIP: Think of the difficulty/quality rating bar as more filled => more difficult/superior.", "TIP: Skillpoints are rank-based. Just move up the leaderboard to receive exponentially more skillpoints. Improvement without a new rank doesn't count!", "FUN FACT: Envimix is a slightly incorrect naming of the project. It's a signature name taken from TMUF environment mixing map bases that were a lot popular outside of TMUnlimiter. Carmix would be the correct challenge name, especially with the latest TM2020 updates.", "TIP: All combinations are playable! The maps are validated using the default car and the gamemode just changes the car on the fly. Validate them yourself!", "FUN FACT: All envimix replays driven in Envimix title packs are invalid! The validation test is trying to use the default car instead of the car specified in the replay file.", "FUN FACT: Nadeo disallowed changing the default car of a map in Summer 2024 update of TM2020. It was restored by the Editor++ plugin 2 months later. The official restriction is there to this day.", "TIP: Reaching 100% envimix completion is impossible. Start with lower goals and set the final one to 90%-95% to keep the motivation going.", "TIP: Completion percentage and Track of the Day finishes don't count towards the activity points.", "FUN FACT: Several ingame UI pieces are taken straight from the Challenge title pack project.", "FUN FACT: If you see a vistamix somewhere, that's not us. :P", "TIP: To stay sane, prefer not calling Canyon 'Red Island', Valley 'Green Coast', and Lagoon 'Blue Bay'. Keep those Sunrise environments in their homes.", "TIP: Give yourself a rest after doing a hard validation. We don't want you burned out!", "TIP: You can use pad controls or keyboard keys to navigate the main menu now.", "TIP: Install the Replay Unlimiter OpenPlanet plugin to preserve data in your replays after the 1 hour 40 minute mark!", "TIP: Medals are not given for envimix combinations, but you can view your theoretical envimix medals in the ingame menu per car.", "TIP: Submarine is a trick to gather as much speed as possible in the water. It is a technique used to overcome larger obstacles.", "TIP: Stars are manually-given ratings of interesting combinations. It's worth checking them out!", "FUN FACT: Nadeo Envimix is a challenge invented by Poutrel and MrLag in 2014."]; /* [69,9] */
+	foreach (Tip in Private_GetDistributionTips()) /* [99,9] */ {
+		Tips.add(Tip); /* [101,13] */
+	}
+	declare Integer RandomIndex = MathLib::Rand(0, Tips.count - 1); /* [104,9] */
+	return Tips[RandomIndex]; /* [105,9] */
+}
+
+Text GetLoadingManialink(CMapInfo _MapInfo, Text _CurrentLocalDateText) {
+	declare Integer IsEnvimix = 0; /* [110,3] */
+	declare Integer IsExplore = 0; /* [111,3] */
+	if (_MapInfo.MapType == "TrackMania\\Envimix" || _MapInfo.MapType == "Envimix") /* [113,3] */ {
+		IsEnvimix = 1; /* [115,13] */
+	}
+	if (_MapInfo.MapType == "TrackMania\\EnvimixExplore" || _MapInfo.MapType == "EnvimixExplore") /* [118,9] */ {
+		IsEnvimix = 1; /* [120,13] */
+	}
+	declare Real[] Opacities = Private_GetTimeOpacities(_CurrentLocalDateText); /* [123,9] */
+	declare Text LoadingManialink = "<manialink version=\"3\" name=\"Loading\">"; /* [125,9] */
+	LoadingManialink = LoadingManialink ^ "<frame z-index=\"0\">"; /* [126,9] */
+	LoadingManialink = LoadingManialink ^ "    <quad pos=\"0 0\" z-index=\"-6\" size=\"320 180\" bgcolor=\"000D\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/Loading/" ^ _MapInfo.CollectionName ^ "_Sunrise.jpg\" opacity=\"" ^ Opacities[0] * 0.9 ^ "\" hidden=\"1\"/>"; /* [127,9] */
+	LoadingManialink = LoadingManialink ^ "    <quad pos=\"0 0\" z-index=\"-5\" size=\"320 180\" bgcolor=\"000D\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/Loading/" ^ _MapInfo.CollectionName ^ "_Day.jpg\" opacity=\"" ^ Opacities[1] * 0.9 ^ "\" hidden=\"1\"/>"; /* [128,9] */
+	LoadingManialink = LoadingManialink ^ "    <quad pos=\"0 0\" z-index=\"-4\" size=\"320 180\" bgcolor=\"000D\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/Loading/" ^ _MapInfo.CollectionName ^ "_Sunset.jpg\" opacity=\"" ^ Opacities[2] * 0.9 ^ "\" hidden=\"1\"/>"; /* [129,9] */
+	LoadingManialink = LoadingManialink ^ "    <quad pos=\"0 0\" z-index=\"-3\" size=\"320 180\" bgcolor=\"000D\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/Loading/" ^ _MapInfo.CollectionName ^ "_Night.jpg\" opacity=\"" ^ Opacities[3] * 0.9 ^ "\" hidden=\"1\"/>"; /* [130,9] */
+	LoadingManialink = LoadingManialink ^ "    <quad pos=\"0 0\" z-index=\"-2\" size=\"320 180\" bgcolor=\"111E\" halign=\"center\" valign=\"center\"/>"; /* [131,9] */
+	LoadingManialink = LoadingManialink ^ "    <frame pos=\"60\">"; /* [132,9] */
+	LoadingManialink = LoadingManialink ^ "        <frame pos=\"0 5\">"; /* [133,9] */
+	LoadingManialink = LoadingManialink ^ "            <quad pos=\"0 0\" z-index=\"0\" size=\"88 12.675\" image=\"file://Media/Images/EnvimixSmall.png\" halign=\"center\" valign=\"center\"/>"; /* [134,9] */
+	LoadingManialink = LoadingManialink ^ "            <quad pos=\"0.5 -0.5\" z-index=\"0\" size=\"88 12.675\" image=\"file://Media/Images/EnvimixSmall.png\" halign=\"center\" modulatecolor=\"222\" valign=\"center\"/>"; /* [135,9] */
+	LoadingManialink = LoadingManialink ^ "        </frame>"; /* [136,9] */
+	LoadingManialink = LoadingManialink ^ "        <label pos=\"25 -5\" z-index=\"0\" size=\"30 5\" text=\"LOADING...\" halign=\"center\" textemboss=\"1\" textfont=\"BiryaniDemiBold\"/>"; /* [137,9] */
+	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [138,9] */
+	LoadingManialink = LoadingManialink ^ "    <frame>"; /* [139,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"-1\" size=\"55 55\" halign=\"center\" valign=\"center\" style=\"Bgs1\" substyle=\"BgButtonGlow\" opacity=\".5\"/>"; /* [140,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"0\" size=\"50 50\" bgcolor=\"000\" halign=\"center\" valign=\"center\" image=\"file://Thumbnails/MapUid/" ^ _MapInfo.MapUid ^ "\"/>"; /* [141,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"1\" size=\"51 51\" halign=\"center\" valign=\"center\" style=\"Bgs1\" substyle=\"BgColorContour\"/>"; /* [142,9] */
+	LoadingManialink = LoadingManialink ^ "        <label pos=\"-50 20\" z-index=\"0\" size=\"60 5\" textprefix=\"$t\" text=\"Heading over to...\" textemboss=\"1\" textfont=\"BiryaniDemiBold\" textsize=\"2\"/>"; /* [143,9] */
+	LoadingManialink = LoadingManialink ^ "        <frame pos=\"-50 15\" clip=\"True\" clipsizen=\"60 6\" clipposn=\"30 -3\">"; /* [144,9] */
+	LoadingManialink = LoadingManialink ^ "            <label z-index=\"0\" size=\"200 6\" text=\"" ^ _MapInfo.Name ^ "\" textemboss=\"1\" textfont=\"Oswald\" textsize=\"5\"/>"; /* [145,9] */
+	LoadingManialink = LoadingManialink ^ "        </frame>"; /* [146,9] */
+	LoadingManialink = LoadingManialink ^ "        <frame pos=\"-50 8\" clip=\"True\" clipsizen=\"60 6\" clipposn=\"30 -3\" hidden=\"0\">"; /* [147,9] */
+	LoadingManialink = LoadingManialink ^ "            <label z-index=\"0\" size=\"60 6\" text=\"by " ^ _MapInfo.AuthorNickName ^ "\" textemboss=\"1\" textfont=\"Oswald\" textsize=\"2\"/>"; /* [148,9] */
+	LoadingManialink = LoadingManialink ^ "        </frame>"; /* [149,9] */
+	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [150,9] */
+	LoadingManialink = LoadingManialink ^ "    <label pos=\"0 -50\" z-index=\"0\" size=\"210 20\" text=\"" ^ GetTip() ^ "\" halign=\"center\" autonewline=\"1\" textsize=\"2\" textfont=\"BiryaniDemiBold\"/>"; /* [151,9] */
+	LoadingManialink = LoadingManialink ^ "</frame>"; /* [152,9] */
+	LoadingManialink = LoadingManialink ^ "</manialink>"; /* [153,9] */
+	return LoadingManialink; /* [155,9] */
+}
+
+Text GetLoadingManialink(Text _MapUid, Text _CurrentLocalDateText) {
+	declare Real[] Opacities = Private_GetTimeOpacities(_CurrentLocalDateText); /* [160,9] */
+	declare Text LoadingManialink = "<manialink version=\"3\" name=\"Loading\">"; /* [162,9] */
+	LoadingManialink = LoadingManialink ^ "<frame z-index=\"0\">"; /* [163,9] */
+	LoadingManialink = LoadingManialink ^ "    <quad pos=\"0 0\" z-index=\"-2\" size=\"320 180\" bgcolor=\"111E\" halign=\"center\" valign=\"center\"/>"; /* [164,9] */
+	LoadingManialink = LoadingManialink ^ "    <frame pos=\"60\">"; /* [165,9] */
+	LoadingManialink = LoadingManialink ^ "        <frame pos=\"0 5\">"; /* [166,9] */
+	LoadingManialink = LoadingManialink ^ "            <quad pos=\"0 0\" z-index=\"0\" size=\"88 12.675\" image=\"file://Media/Images/EnvimixSmall.png\" halign=\"center\" valign=\"center\"/>"; /* [167,9] */
+	LoadingManialink = LoadingManialink ^ "            <quad pos=\"0.5 -0.5\" z-index=\"0\" size=\"88 12.675\" image=\"file://Media/Images/EnvimixSmall.png\" halign=\"center\" modulatecolor=\"222\" valign=\"center\"/>"; /* [168,9] */
+	LoadingManialink = LoadingManialink ^ "        </frame>"; /* [169,9] */
+	LoadingManialink = LoadingManialink ^ "        <label pos=\"25 -5\" z-index=\"0\" size=\"30 5\" text=\"LOADING...\" halign=\"center\" textemboss=\"1\" textfont=\"BiryaniDemiBold\"/>"; /* [170,9] */
+	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [171,9] */
+	LoadingManialink = LoadingManialink ^ "    <frame>"; /* [172,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"-1\" size=\"55 55\" halign=\"center\" valign=\"center\" style=\"Bgs1\" substyle=\"BgButtonGlow\" opacity=\".5\"/>"; /* [173,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"0\" size=\"50 50\" bgcolor=\"000\" halign=\"center\" valign=\"center\" image=\"file://Thumbnails/MapUid/" ^ _MapUid ^ "\"/>"; /* [174,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"1\" size=\"51 51\" halign=\"center\" valign=\"center\" style=\"Bgs1\" substyle=\"BgColorContour\"/>"; /* [175,9] */
+	if (_MapUid == "qlLsZ8gthEsvOcfugdadY4DqWU8") /* [177,9] */ {
+		LoadingManialink = LoadingManialink ^ "        <label pos=\"-50 20\" z-index=\"0\" size=\"60 5\" textprefix=\"$t\" text=\"Heading over to...\" textemboss=\"1\" textfont=\"BiryaniDemiBold\" textsize=\"2\"/>"; /* [179,13] */
+		LoadingManialink = LoadingManialink ^ "        <frame pos=\"-50 15\" clip=\"True\" clipsizen=\"60 6\" clipposn=\"30 -3\">"; /* [180,13] */
+		LoadingManialink = LoadingManialink ^ "            <label z-index=\"0\" size=\"200 6\" text=\"...a mysterious place...\" textemboss=\"1\" textfont=\"Oswald\" textsize=\"5\"/>"; /* [181,13] */
+		LoadingManialink = LoadingManialink ^ "        </frame>"; /* [182,13] */
+	}
+	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [185,9] */
+	LoadingManialink = LoadingManialink ^ "    <label pos=\"0 -50\" z-index=\"0\" size=\"210 20\" text=\"" ^ GetTip() ^ "\" halign=\"center\" autonewline=\"1\" textsize=\"2\" textfont=\"BiryaniDemiBold\"/>"; /* [186,9] */
+	LoadingManialink = LoadingManialink ^ "</frame>"; /* [187,9] */
+	LoadingManialink = LoadingManialink ^ "</manialink>"; /* [188,9] */
+	return LoadingManialink; /* [190,9] */
+}
+

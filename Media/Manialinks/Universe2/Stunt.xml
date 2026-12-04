@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Stunt">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <label id="LabelStunt" pos="-110 60" z-index="0" size="87 10" text="Flipping Chaos 360!" textsize="5" textprefix="$i$o" textfont="Oswald" textemboss="1" hidden="0" />
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Integer G_PrevStuntLastTime;
+declare Text[CTmMlPlayer::ESceneVehiclePhyStuntFigure] G_StuntMappings;
+
+declare CMlLabel LabelStunt; // Bound to "LabelStunt"
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [12,9] */ {
+		return GUIPlayer; /* [14,13] */
+	}
+	return InputPlayer; /* [17,9] */
+}
+
+main() {
+
+	LabelStunt = (Page.GetFirstChild("LabelStunt") as CMlLabel);
+
+	G_StuntMappings = [CTmMlPlayer::ESceneVehiclePhyStuntFigure::Aerial => "Aerial", CTmMlPlayer::ESceneVehiclePhyStuntFigure::AlleyOop => "Alley Oop", CTmMlPlayer::ESceneVehiclePhyStuntFigure::BackFlip => "Backflip", CTmMlPlayer::ESceneVehiclePhyStuntFigure::Corkscrew => "Corkscrew", CTmMlPlayer::ESceneVehiclePhyStuntFigure::Flip => "Flip", CTmMlPlayer::ESceneVehiclePhyStuntFigure::FlipFlap => "Flip Flap", CTmMlPlayer::ESceneVehiclePhyStuntFigure::FlippingChaos => "Flipping Chaos", CTmMlPlayer::ESceneVehiclePhyStuntFigure::FreeStyle => "Free Style", CTmMlPlayer::ESceneVehiclePhyStuntFigure::Grind => "Grind", CTmMlPlayer::ESceneVehiclePhyStuntFigure::None => "None", CTmMlPlayer::ESceneVehiclePhyStuntFigure::Reset => "Reset", CTmMlPlayer::ESceneVehiclePhyStuntFigure::RespawnPenalty => "Respawn Penalty", CTmMlPlayer::ESceneVehiclePhyStuntFigure::Rodeo => "Rodeo", CTmMlPlayer::ESceneVehiclePhyStuntFigure::Roll => "Roll", CTmMlPlayer::ESceneVehiclePhyStuntFigure::RollingMadness => "Rolling Madness", CTmMlPlayer::ESceneVehiclePhyStuntFigure::Spin => "Spin", CTmMlPlayer::ESceneVehiclePhyStuntFigure::SpinningMix => "Spinning Mix", CTmMlPlayer::ESceneVehiclePhyStuntFigure::SpinOff => "Spin Off", CTmMlPlayer::ESceneVehiclePhyStuntFigure::StraightJump => "Straight Jump", CTmMlPlayer::ESceneVehiclePhyStuntFigure::TimePenalty => "Time Penalty", CTmMlPlayer::ESceneVehiclePhyStuntFigure::Twister => "Twister", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckAerial => "Wreck Aerial", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckAlleyOop => "Wreck Alley Oop", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckBackFlip => "Wreck Backflip", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckCorkscrew => "Wreck Backflip", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckFlip => "Wreck Flip", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckFlipFlap => "Wreck Flip Flap", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckFlippingChaos => "Wreck Flipping Chaos", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckFreeStyle => "Wreck Free Style", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckNone => "Wreck None", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckRodeo => "Wreck Rodeo", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckRoll => "Wreck Roll", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckRollingMadness => "Wreck Rolling Madness", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckSpin => "Wreck Spin", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckSpinningMix => "Wreck Spinning Mix", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckSpinOff => "Wreck Spin Off", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckStraightJump => "Wreck Straight Jump", CTmMlPlayer::ESceneVehiclePhyStuntFigure::WreckTwister => "Wreck Twister"]; /* [22,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [64,9] */
+	while (True) {
+		yield;
+		declare Integer StuntTime = Private_GetPlayer().StuntLastTime; /* [69,9] */
+		if (StuntTime != G_PrevStuntLastTime) /* [71,9] */ {
+			if (StuntTime == -1) /* [73,13] */ {
+				LabelStunt.Hide(); /* [75,17] */
+				continue; /* [76,17] */
+			}
+			if (Private_GetPlayer().StuntAngle == 0) /* [79,13] */ {
+				continue; /* [81,17] */
+			}
+			LabelStunt.SetText(G_StuntMappings[Private_GetPlayer().StuntLast] ^ " " ^ Private_GetPlayer().StuntAngle ^ "!"); /* [84,13] */
+			LabelStunt.Show(); /* [85,13] */
+			G_PrevStuntLastTime = StuntTime; /* [87,13] */
+		}
+		if (Private_GetPlayer().TimeElapsedSinceLastStunt > 2000) /* [90,9] */ {
+			LabelStunt.Hide(); /* [92,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

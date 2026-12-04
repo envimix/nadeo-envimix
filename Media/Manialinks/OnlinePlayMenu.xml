@@ -1,0 +1,557 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="OnlinePlayMenu">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <framemodel id="FramemodelServer">
+        <quad size="115 10" style="Bgs1" substyle="BgCardList" modulatecolor="258" opacity=".9" />
+        <quad id="QuadServer" size="115 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" pos="0 -.125" colorize="258" />
+        <label id="LabelServerName" pos="3 -5.2" z-index="1" size="62 5" textfont="RajdhaniMono" valign="center2" />
+        <label id="LabelMode" pos="82.5 -5.2" z-index="1" size="30 5" textfont="RajdhaniMono" textsize="1" valign="center2" halign="center" />
+        <label id="LabelPlayers" pos="111 -5.2" z-index="1" size="18 5" textfont="RajdhaniMono" textsize="2" halign="right" valign="center2" />
+    </framemodel>
+    <frame pos="45 75" clip="1" clipsizen="180 153" clipposn="-90.5 -76">
+        <frame id="FrameOnlinePlayMenu">
+            <quad size="180 135" style="Bgs1" substyle="BgCardList" halign="right" />
+            <quad size="180 135" style="Bgs1" substyle="BgCardList" halign="right" />
+            <frame z-index="1">
+                <frame pos="-150 -2.5">
+                    <quad size="55 112.5" style="Bgs1" substyle="BgCardList" halign="center" />
+                    <frame id="FrameServerPanel" pos="-25 0" z-index="1" clip="1" clipposn="25 -45" clipsizen="50 88">
+                        <label id="LabelPanelName" pos="25 -5" size="45 8" textfont="RajdhaniMono" textsize="3" text="My Server" halign="center" />
+                        <label id="LabelPanelLogin" pos="25 -11" size="45 8" textfont="BiryaniDemiBold" textsize="1" text="my_server" halign="center" textcolor="888" />
+                        <label id="LabelPanelMode" pos="25 -17.5" size="50 29" textfont="RajdhaniMono" text="EnvimixTeamAttack" halign="center" textsize="1.5" />
+                        <label id="LabelPanelPlayers" pos="13 -25" size="50 5" textfont="RajdhaniMono" textsize="2" textprefix="👥 " text="10/255$ff0🔒" halign="center" />
+                        <label id="LabelPanelSpectators" pos="37 -25" size="50 5" textfont="RajdhaniMono" textsize="2" textprefix="📷 " text="10/255$ff0🔒" halign="center" />
+                        <label id="LabelPanelZone" pos="0 -58" size="50 5" textfont="RajdhaniMono" textsize="1" hidden="1" />
+                        <label id="LabelPanelLadder" pos="0 -72" size="50 5" textfont="RajdhaniMono" textsize="1" hidden="1" />
+                        <label id="LabelPanelDescription" pos="2.5 -35" size="45 50" textfont="BiryaniDemiBold" textsize="1" text="Description" autonewline="1" />
+                    </frame>
+                    <label id="LabelStatus" pos="0 -107.5" z-index="1" size="50 10" text="Waiting for authentication..." textfont="RajdhaniMono" textsize="1" autonewline="1" valign="center2" halign="center" />
+                </frame>
+                <frame pos="-150 -117.5">
+                    <quad id="QuadJoinServerBase" size="55 15" style="Bgs1" substyle="BgTitle" halign="center" opacity=".5" colorize="111" />
+                    <quad id="QuadJoinServer" hidden="1" size="55 14.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -.125" />
+                    <label pos="0 -7.75" z-index="1" size="55 10" text="Join Server" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" textprefix="$t" />
+                </frame>
+                <frame>
+                    <frame pos="-5 -2.5">
+                        <quad size="2.5 130" style="Bgs1" substyle="BgCardList" />
+                        <quad id="QuadScroller" size="2.5 10" style="Bgs1" substyle="BgWindow4" z-index="1" opacity="0.8" scriptevents="1" />
+                    </frame>
+                    <frame pos="-120 -2.5" z-index="1" id="FrameServerListScrollable" scroll="1" scrollgrid="0 10" scrollmax="0 0" clip="1" clipposn="59 -65" clipsizen="116 130">
+                        <frame id="FrameServerList">
+                            <frameinstance modelid="FramemodelServer" pos="0 0" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -10" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -20" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -30" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -40" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -50" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -60" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -70" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -80" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -90" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -100" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -110" />
+                            <frameinstance modelid="FramemodelServer" pos="0 -120" />
+                        </frame>
+                    </frame>
+                </frame>
+            </frame>
+            <quad pos="0 -136" size="180 16" style="Bgs1" substyle="BgCardList" halign="right" />
+            <quad pos="0 -136" size="180 16" style="Bgs1" substyle="BgCardList" halign="right" />
+            <frame z-index="1" pos="0 -144">
+                <frame pos="-155 5">
+                    <quad size="40 10" style="Bgs1" substyle="BgCardList" opacity=".9" halign="center" />
+                    <quad id="QuadLegacyMenu" size="40 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -.125" colorize="258" />
+                    <label pos="0 -5.3" z-index="1" size="38 5" text="LEGACY MENU" textfont="RajdhaniMono" valign="center2" halign="center" />
+                </frame>
+                <frame pos="-117.5 5" hidden="1">
+                    <quad size="30 10" style="Bgs1" substyle="BgCardList" opacity=".9" halign="center" />
+                    <quad id="QuadFavorites" size="30 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -.125" colorize="258" />
+                    <label pos="0 -5.3" z-index="1" size="28 5" text="FAVORITES" textfont="RajdhaniMono" valign="center2" halign="center" textsize="1.75" />
+                </frame>
+                <frame pos="-85 5" hidden="1">
+                    <quad size="30 10" style="Bgs1" substyle="BgCardList" opacity=".9" halign="center" />
+                    <quad id="QuadAccess" size="30 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -.125" colorize="258" />
+                    <label id="LabelAccess" pos="0 -5.3" z-index="1" size="28 5" text="ALL" textfont="RajdhaniMono" valign="center2" halign="center" textsize="1.75" />
+                </frame>
+                <frame pos="-52.5 5" hidden="1">
+                    <quad size="30 10" style="Bgs1" substyle="BgCardList" opacity=".9" halign="center" />
+                    <quad id="QuadOrder" size="30 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -.125" colorize="258" />
+                    <label id="LabelOrder" pos="0 -5.3" z-index="1" size="28 5" text="PLAYERS" textfont="RajdhaniMono" valign="center2" halign="center" textsize="1.75" />
+                </frame>
+                <quad id="QuadRefresh" pos="-9 0" size="14 14" style="UIConstruction_Buttons" substyle="Reload" halign="center" valign="center" scriptevents="1" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SOnlineServer {
+	Text Name;
+	Text Description;
+	Text Login;
+	Text Title;
+	Integer LadderLimitMin;
+	Integer LadderLimitMax;
+	Integer AverageLadderPoints;
+	Integer PlayerCount;
+	Integer PlayerMax;
+	Integer SpectatorCount;
+	Text Zone;
+	Boolean IsPrivate;
+	Boolean IsSpectatorPrivate;
+	Boolean IsLobby;
+	Integer LevelClass1;
+	Integer LevelClass2;
+	Integer LevelClass3;
+	Integer LevelClass4;
+	Integer LevelClass5;
+	Text ScriptName;
+	Integer GameMode;
+	Text RelayOf;
+	Text Environment;
+}
+
+#Const C_ServersEndpoint "https://prod.live.maniaplanet.com/ingame/servers/online"
+#Const C_PageLength 20
+#Const C_VisibleServerCount 13
+#Const C_ServerRowHeight 10
+
+// No settings
+
+declare Text G_Token;
+declare Text G_SelectedServerLogin;
+declare Boolean G_IsOpen;
+declare Boolean G_OnlyFavorites;
+declare Integer G_AccessFilter;
+declare Boolean G_OrderByLadder;
+declare Integer G_Offset;
+declare Boolean G_AppendRequest;
+declare Boolean G_HasMoreServers;
+declare Real G_PrevScrollY;
+declare Boolean G_HoldScrollbar;
+declare Real G_HoldScrollbarPos;
+declare Boolean G_ScrollbarMouseOut;
+declare CHttpRequest G_ServersRequest;
+declare SOnlineServer[] G_Servers;
+
+declare CMlFrame FrameOnlinePlayMenu; // Bound to "FrameOnlinePlayMenu"
+declare CMlFrame FrameServerList; // Bound to "FrameServerList"
+declare CMlFrame FrameServerListScrollable; // Bound to "FrameServerListScrollable"
+declare CMlFrame FrameServerPanel; // Bound to "FrameServerPanel"
+declare CMlLabel LabelStatus; // Bound to "LabelStatus"
+declare CMlLabel LabelPanelName; // Bound to "LabelPanelName"
+declare CMlLabel LabelPanelLogin; // Bound to "LabelPanelLogin"
+declare CMlLabel LabelPanelPlayers; // Bound to "LabelPanelPlayers"
+declare CMlLabel LabelPanelSpectators; // Bound to "LabelPanelSpectators"
+declare CMlLabel LabelPanelZone; // Bound to "LabelPanelZone"
+declare CMlLabel LabelPanelMode; // Bound to "LabelPanelMode"
+declare CMlLabel LabelPanelLadder; // Bound to "LabelPanelLadder"
+declare CMlLabel LabelPanelDescription; // Bound to "LabelPanelDescription"
+declare CMlQuad QuadJoinServer; // Bound to "QuadJoinServer"
+declare CMlQuad QuadJoinServerBase; // Bound to "QuadJoinServerBase"
+declare CMlQuad QuadRefresh; // Bound to "QuadRefresh"
+declare CMlQuad QuadScroller; // Bound to "QuadScroller"
+declare CMlQuad QuadFavorites; // Bound to "QuadFavorites"
+declare CMlQuad QuadAccess; // Bound to "QuadAccess"
+declare CMlQuad QuadOrder; // Bound to "QuadOrder"
+declare CMlLabel LabelAccess; // Bound to "LabelAccess"
+declare CMlLabel LabelOrder; // Bound to "LabelOrder"
+declare CMlQuad QuadLegacyMenu; // Bound to "QuadLegacyMenu"
+
+Text Private_RegexReplace(Text _Pattern, Text _Text, Text _Flags, Text _Replacement) {
+	declare Text Final = _Text; /* [179,9] */
+	declare Text MatchFlags = TextLib::Replace(_Flags, "g", ""); /* [181,9] */
+	declare Text[] Finds = TextLib::RegexFind(_Pattern, _Text, _Flags); /* [183,9] */
+	for (I, 0, Finds.count - 1) /* [184,9] */ {
+		declare Text[] Matches = TextLib::RegexMatch(_Pattern, Finds[I], MatchFlags); /* [186,13] */
+		declare Text Replacement = _Replacement; /* [187,13] */
+		for (J, 0, Matches.count - 1) /* [188,13] */ 		Replacement = TextLib::Replace(Replacement, "\\" ^ J, Matches[J]); /* [189,17] */
+		Final = TextLib::Replace(Final, Finds[I], Replacement); /* [190,13] */
+	}
+	return Final; /* [193,9] */
+}
+
+Text Private_ToCleanerJson(Text _Json) {
+	declare Text Final = _Json; /* [198,9] */
+	declare  AllKeys = TextLib::RegexFind("\"(.*?)\":(.*?)(,|})", _Json, "g"); /* [199,9] */
+	foreach (Key in AllKeys) /* [200,9] */ {
+		declare Text PatternPrecise = "\"([a-z])(.*?)\":(.*?)(,|})"; /* [202,13] */
+		declare  MatchFirstLetter = TextLib::RegexMatch(PatternPrecise, Key, ""); /* [204,13] */
+		declare Text FirstLetter = TextLib::ToUpperCase(MatchFirstLetter[1]); /* [205,13] */
+		declare Text FixedRest = MatchFirstLetter[2]; /* [207,13] */
+		declare  FindInnerFirstLetters = TextLib::RegexFind("_([a-z])(.*?)", FixedRest, "g"); /* [208,13] */
+		foreach (InnerFirstLetter in FindInnerFirstLetters) /* [209,13] */ {
+			declare  MatchInnerFirstLetters = TextLib::RegexMatch("_([a-z])(.*?)", InnerFirstLetter, ""); /* [211,17] */
+			declare Text FirstInnerLetter = TextLib::ToUpperCase(MatchInnerFirstLetters[1]); /* [212,17] */
+			FixedRest = TextLib::Replace(FixedRest, InnerFirstLetter, Private_RegexReplace("_([a-z])(.*?)", InnerFirstLetter, "g", FirstInnerLetter ^ "\\2")); /* [213,17] */
+		}
+		declare Text Fixed = Private_RegexReplace(PatternPrecise, Key, "g", "\"" ^ FirstLetter ^ FixedRest ^ "\":\\3\\4"); /* [216,13] */
+		Final = TextLib::Replace(Final, Key, Fixed); /* [217,13] */
+	}
+	return Final; /* [220,9] */
+}
+
+Void Private_RequestServers(Boolean _Append) {
+	if (!(G_ServersRequest == Null) || G_Token == "") /* [225,9] */ {
+		if (G_Token == "") /* [227,13] */ 		LabelStatus.SetText("Waiting for authentication..."); /* [228,17] */
+		return; /* [229,13] */
+	}
+	G_AppendRequest = _Append; /* [232,9] */
+	declare Text Url = C_ServersEndpoint ^ "?titleUids[]=" ^ LoadedTitle.TitleId ^ "&length=" ^ C_PageLength; /* [234,9] */
+	if (G_OrderByLadder) /* [235,9] */ 	Url = Url ^ "&orderBy=levelClass1"; /* [236,13] */
+	if (G_OnlyFavorites) /* [237,9] */ 	Url = Url ^ "&onlyFavorite=1"; /* [238,13] */
+	if (G_AccessFilter == 1) /* [239,9] */ 	Url = Url ^ "&onlyPublic=1"; /* [240,13] */
+	else if (G_AccessFilter == 2) /* [241,14] */ 	Url = Url ^ "&onlyPrivate=1"; /* [242,13] */
+	if (G_Offset > 0) /* [243,9] */ 	Url = Url ^ "&offset=" ^ G_Offset; /* [244,13] */
+	LabelStatus.SetText("Loading servers..."); /* [246,9] */
+	G_ServersRequest = Http.CreateGet(Url, False, "Maniaplanet-Auth: Login=\"" ^ LocalUser.Login ^ "\", Token=\"" ^ G_Token ^ "\"\nAccept: application/json"); /* [247,9] */
+}
+
+Void Private_UpdateFilters() {
+	QuadFavorites.StyleSelected = G_OnlyFavorites; /* [252,9] */
+	if (G_AccessFilter == 0) /* [253,9] */ 	LabelAccess.SetText("ALL"); /* [254,13] */
+	else if (G_AccessFilter == 1) /* [255,14] */ 	LabelAccess.SetText("PUBLIC"); /* [256,13] */
+	else 	LabelAccess.SetText("PRIVATE"); /* [258,13] */
+	if (G_OrderByLadder) /* [260,9] */ 	LabelOrder.SetText("LADDER"); /* [261,13] */
+	else 	LabelOrder.SetText("PLAYERS"); /* [263,13] */
+}
+
+Void Private_UpdateServerList() {
+	FrameServerListScrollable.ScrollMax.Y = 1. * MathLib::Max(0, G_Servers.count - C_VisibleServerCount) * C_ServerRowHeight; /* [268,9] */
+	declare Integer ScrollOffset = MathLib::NearestInteger(FrameServerListScrollable.ScrollOffset.Y / C_ServerRowHeight); /* [269,9] */
+	if (G_Servers.count > C_VisibleServerCount) /* [271,9] */ {
+		QuadScroller.Show(); /* [273,13] */
+		QuadScroller.Size.Y = C_VisibleServerCount * 1. / G_Servers.count * 130.; /* [274,13] */
+		QuadScroller.RelativePosition_V3.Y = -FrameServerListScrollable.ScrollOffset.Y / FrameServerListScrollable.ScrollMax.Y * (130 - QuadScroller.Size.Y); /* [275,13] */
+	}
+	else {
+		QuadScroller.Hide(); /* [280,13] */
+	}
+	declare Integer Index = 0; /* [283,9] */
+	foreach (Control in FrameServerList.Controls) /* [284,9] */ {
+		declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [286,13] */
+		declare Integer ServerIndex = Index + ScrollOffset; /* [287,13] */
+		if (ServerIndex >= G_Servers.count) /* [289,13] */ {
+			Frame.Hide(); /* [291,17] */
+			Index += 1; /* [292,17] */
+			continue; /* [293,17] */
+		}
+		declare SOnlineServer Server = G_Servers[ServerIndex]; /* [296,13] */
+		declare CMlQuad QuadServer = (Frame.GetFirstChild("QuadServer") as CMlQuad)/* Null is not expected */; /* [297,13] */
+		declare CMlLabel LabelName = (Frame.GetFirstChild("LabelServerName") as CMlLabel)/* Null is not expected */; /* [298,13] */
+		declare CMlLabel LabelPlayers = (Frame.GetFirstChild("LabelPlayers") as CMlLabel)/* Null is not expected */; /* [299,13] */
+		declare CMlLabel LabelMode = (Frame.GetFirstChild("LabelMode") as CMlLabel)/* Null is not expected */; /* [300,13] */
+		QuadServer.DataAttributeSet("login", Server.Login); /* [302,13] */
+		QuadServer.StyleSelected = Server.Login == G_SelectedServerLogin; /* [303,13] */
+		LabelName.SetText(Server.Name); /* [304,13] */
+		LabelPlayers.SetText(Server.PlayerCount ^ "$888/" ^ Server.PlayerMax); /* [305,13] */
+		LabelMode.SetText(Server.ScriptName); /* [306,13] */
+		if (Server.IsPrivate) /* [307,13] */ 		LabelPlayers.SetText("$ff0🔒 $fff" ^ Server.PlayerCount ^ "$888/" ^ Server.PlayerMax); /* [308,17] */
+		Frame.Show(); /* [309,13] */
+		Index += 1; /* [310,13] */
+	}
+}
+
+Void Private_UpdateServerPanel() {
+	foreach (Server in G_Servers) /* [316,9] */ {
+		if (Server.Login != G_SelectedServerLogin) /* [318,13] */ 		continue; /* [319,17] */
+		LabelPanelName.SetText(Server.Name); /* [321,13] */
+		LabelPanelLogin.SetText(Server.Login); /* [322,13] */
+		LabelPanelPlayers.SetText(Server.PlayerCount ^ "/" ^ Server.PlayerMax); /* [323,13] */
+		if (Server.IsPrivate) /* [324,13] */ {
+			LabelPanelPlayers.SetText(Server.PlayerCount ^ "/" ^ Server.PlayerMax ^ "$ff0🔒"); /* [326,17] */
+		}
+		LabelPanelSpectators.SetText(Server.SpectatorCount ^ "/" ^ Server.PlayerMax); /* [328,13] */
+		if (Server.IsSpectatorPrivate) /* [329,13] */ {
+			LabelPanelSpectators.SetText(Server.SpectatorCount ^ "/" ^ Server.PlayerMax ^ "$ff0🔒"); /* [331,17] */
+		}
+		LabelPanelZone.SetText(Server.Zone); /* [333,13] */
+		LabelPanelMode.SetText(Server.ScriptName); /* [334,13] */
+		LabelPanelLadder.SetText("Ladder " ^ Server.LadderLimitMin ^ "-" ^ Server.LadderLimitMax); /* [335,13] */
+		LabelPanelDescription.SetText(Server.Description); /* [336,13] */
+		QuadJoinServerBase.Colorize = <0., 1., 0.>; /* [337,13] */
+		QuadJoinServer.Show(); /* [338,13] */
+		FrameServerPanel.Show(); /* [339,13] */
+		return; /* [340,13] */
+	}
+	G_SelectedServerLogin = ""; /* [343,9] */
+	QuadJoinServerBase.Colorize = <0.1, 0.1, 0.1>; /* [344,9] */
+	QuadJoinServer.Hide(); /* [345,9] */
+	FrameServerPanel.Hide(); /* [346,9] */
+}
+
+Void Private_FadeInServerList() {
+	foreach (Control in FrameServerList.Controls) /* [351,9] */ {
+		declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [353,13] */
+		if (!Frame.Visible) /* [354,13] */ 		continue; /* [355,17] */
+		declare CMlQuad Background = (Frame.Controls[0] as CMlQuad)/* Null is not expected */; /* [357,13] */
+		declare CMlQuad Server = (Frame.GetFirstChild("QuadServer") as CMlQuad)/* Null is not expected */; /* [358,13] */
+		declare CMlLabel Name = (Frame.GetFirstChild("LabelServerName") as CMlLabel)/* Null is not expected */; /* [359,13] */
+		declare CMlLabel Mode = (Frame.GetFirstChild("LabelMode") as CMlLabel)/* Null is not expected */; /* [360,13] */
+		declare CMlLabel Players = (Frame.GetFirstChild("LabelPlayers") as CMlLabel)/* Null is not expected */; /* [361,13] */
+		Background.Opacity = 0.0; /* [363,13] */
+		Server.Opacity = 0.0; /* [364,13] */
+		Name.Opacity = 0.0; /* [365,13] */
+		Mode.Opacity = 0.0; /* [366,13] */
+		Players.Opacity = 0.0; /* [367,13] */
+		AnimMgr.Add(Background, "<quad opacity=\"0.9\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [369,13] */
+		AnimMgr.Add(Server, "<quad opacity=\"0.75\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [370,13] */
+		AnimMgr.Add(Name, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [371,13] */
+		AnimMgr.Add(Mode, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [372,13] */
+		AnimMgr.Add(Players, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [373,13] */
+	}
+}
+
+Void Private_JoinSelectedServer() {
+	if (G_SelectedServerLogin == "") /* [379,9] */ 	return; /* [380,13] */
+	OpenLink("#join=" ^ G_SelectedServerLogin, CMlScript::LinkType::Goto); /* [381,9] */
+}
+
+Void Private_Show() {
+	AnimMgr.Add(FrameOnlinePlayMenu, "<frame pos=\"0 0\"/>", 600, CAnimManager::EAnimManagerEasing::QuadOut); /* [386,9] */
+}
+
+Void Private_Hide() {
+	AnimMgr.Add(FrameOnlinePlayMenu, "<frame pos=\"180 0\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [391,9] */
+}
+
+Void Private_UpdateScrolling() {
+	if (G_HoldScrollbar && MouseLeftButton) /* [396,9] */ {
+		declare Real NewY = MathLib::Clamp(MouseY - G_HoldScrollbarPos, QuadScroller.Size.Y - 130., 0.0); /* [398,13] */
+		declare Real TargetScrollOffset = NewY / (QuadScroller.Size.Y - 130) * FrameServerListScrollable.ScrollMax.Y; /* [399,13] */
+		declare Integer StepIndex = MathLib::NearestInteger(TargetScrollOffset / C_ServerRowHeight); /* [400,13] */
+		declare Real SteppedScrollOffset = MathLib::Clamp(StepIndex * C_ServerRowHeight * 1., 0.0, FrameServerListScrollable.ScrollMax.Y); /* [401,13] */
+		if (FrameServerListScrollable.ScrollMax.Y > 0) /* [402,13] */ 		QuadScroller.RelativePosition_V3.Y = -(SteppedScrollOffset / FrameServerListScrollable.ScrollMax.Y) * (130 - QuadScroller.Size.Y); /* [403,17] */
+		FrameServerListScrollable.ScrollOffset.Y = SteppedScrollOffset; /* [404,13] */
+	}
+	else if (G_HoldScrollbar) /* [406,14] */ {
+		if (G_ScrollbarMouseOut) /* [408,13] */ {
+			AnimMgr.Add(QuadScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [410,17] */
+			G_ScrollbarMouseOut = False; /* [411,17] */
+		}
+		G_HoldScrollbar = False; /* [413,13] */
+	}
+	if (FrameServerListScrollable.ScrollOffset.Y != G_PrevScrollY) /* [416,9] */ {
+		G_PrevScrollY = FrameServerListScrollable.ScrollOffset.Y; /* [418,13] */
+		FrameServerList.RelativePosition_V3.Y = -G_PrevScrollY; /* [419,13] */
+		Private_UpdateServerList(); /* [420,13] */
+	}
+	if (G_ServersRequest == Null && G_HasMoreServers && G_Servers.count > 0 && FrameServerListScrollable.ScrollAnimOffset.Y > FrameServerListScrollable.ScrollMax.Y) /* [423,9] */ {
+		G_Offset += C_PageLength; /* [426,13] */
+		Private_RequestServers(True); /* [427,13] */
+	}
+}
+
+Void Private_ResetAndRequestServers() {
+	if (!(G_ServersRequest == Null)) /* [433,9] */ {
+		Http.Destroy(G_ServersRequest); /* [435,13] */
+		G_ServersRequest = Null; /* [436,13] */
+	}
+	G_Offset = 0; /* [438,9] */
+	G_Servers = []; /* [439,9] */
+	G_HasMoreServers = True; /* [440,9] */
+	G_SelectedServerLogin = ""; /* [441,9] */
+	FrameServerListScrollable.ScrollOffset.Y = 0.0; /* [442,9] */
+	G_PrevScrollY = 0.0; /* [443,9] */
+	FrameServerList.RelativePosition_V3.Y = 0.0; /* [444,9] */
+	Private_UpdateServerList(); /* [445,9] */
+	Private_UpdateServerPanel(); /* [446,9] */
+	Private_RequestServers(False); /* [447,9] */
+}
+
+main() {
+	G_Token = "";
+	G_SelectedServerLogin = "";
+
+	FrameOnlinePlayMenu = (Page.GetFirstChild("FrameOnlinePlayMenu") as CMlFrame);
+	FrameServerList = (Page.GetFirstChild("FrameServerList") as CMlFrame);
+	FrameServerListScrollable = (Page.GetFirstChild("FrameServerListScrollable") as CMlFrame);
+	FrameServerPanel = (Page.GetFirstChild("FrameServerPanel") as CMlFrame);
+	LabelStatus = (Page.GetFirstChild("LabelStatus") as CMlLabel);
+	LabelPanelName = (Page.GetFirstChild("LabelPanelName") as CMlLabel);
+	LabelPanelLogin = (Page.GetFirstChild("LabelPanelLogin") as CMlLabel);
+	LabelPanelPlayers = (Page.GetFirstChild("LabelPanelPlayers") as CMlLabel);
+	LabelPanelSpectators = (Page.GetFirstChild("LabelPanelSpectators") as CMlLabel);
+	LabelPanelZone = (Page.GetFirstChild("LabelPanelZone") as CMlLabel);
+	LabelPanelMode = (Page.GetFirstChild("LabelPanelMode") as CMlLabel);
+	LabelPanelLadder = (Page.GetFirstChild("LabelPanelLadder") as CMlLabel);
+	LabelPanelDescription = (Page.GetFirstChild("LabelPanelDescription") as CMlLabel);
+	QuadJoinServer = (Page.GetFirstChild("QuadJoinServer") as CMlQuad);
+	QuadJoinServerBase = (Page.GetFirstChild("QuadJoinServerBase") as CMlQuad);
+	QuadRefresh = (Page.GetFirstChild("QuadRefresh") as CMlQuad);
+	QuadScroller = (Page.GetFirstChild("QuadScroller") as CMlQuad);
+	QuadFavorites = (Page.GetFirstChild("QuadFavorites") as CMlQuad);
+	QuadAccess = (Page.GetFirstChild("QuadAccess") as CMlQuad);
+	QuadOrder = (Page.GetFirstChild("QuadOrder") as CMlQuad);
+	LabelAccess = (Page.GetFirstChild("LabelAccess") as CMlLabel);
+	LabelOrder = (Page.GetFirstChild("LabelOrder") as CMlLabel);
+	QuadLegacyMenu = (Page.GetFirstChild("QuadLegacyMenu") as CMlQuad);
+
+	FrameOnlinePlayMenu.RelativePosition_V3.X = 180.0; /* [452,9] */
+	Private_UpdateFilters(); /* [453,9] */
+	Private_UpdateServerList(); /* [454,9] */
+	Private_UpdateServerPanel(); /* [455,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::PluginCustomEvent: {
+					// Start of anonymous function
+					declare Type = Event.CustomEventType;
+					declare Text[] Data;
+					foreach (Element in Event.CustomEventData) {
+						Data.add(Element);
+					}
+					switch (Type) {
+						case "AnimateOpen": {
+							G_IsOpen = True; /* [86,21] */
+							Private_Show(); /* [87,21] */
+							Private_ResetAndRequestServers(); /* [88,21] */
+						}
+						case "AnimateClose": {
+							G_IsOpen = False; /* [91,21] */
+							Private_Hide(); /* [92,21] */
+						}
+						case "Authenticate": {
+							if (Data.count < 1) /* [95,21] */ 							break; /* [96,25] */
+							G_Token = Data[0]; /* [97,21] */
+							if (G_IsOpen) /* [98,21] */ 							Private_ResetAndRequestServers(); /* [99,25] */
+						}
+					}
+					// End of anonymous function
+				}
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadJoinServer: {
+							// Start of anonymous function
+							Private_JoinSelectedServer(); /* [125,13] */
+							// End of anonymous function
+						}
+						case QuadRefresh: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [129,13] */
+							Private_ResetAndRequestServers(); /* [130,13] */
+							// End of anonymous function
+						}
+						case QuadFavorites: {
+							// Start of anonymous function
+							G_OnlyFavorites = !G_OnlyFavorites; /* [134,13] */
+							Private_UpdateFilters(); /* [135,13] */
+							Private_ResetAndRequestServers(); /* [136,13] */
+							// End of anonymous function
+						}
+						case QuadAccess: {
+							// Start of anonymous function
+							G_AccessFilter = (G_AccessFilter + 1) % 3; /* [140,13] */
+							Private_UpdateFilters(); /* [141,13] */
+							Private_ResetAndRequestServers(); /* [142,13] */
+							// End of anonymous function
+						}
+						case QuadOrder: {
+							// Start of anonymous function
+							G_OrderByLadder = !G_OrderByLadder; /* [146,13] */
+							Private_UpdateFilters(); /* [147,13] */
+							Private_ResetAndRequestServers(); /* [148,13] */
+							// End of anonymous function
+						}
+						case QuadScroller: {
+							// Start of anonymous function
+							G_HoldScrollbar = True; /* [152,13] */
+							G_HoldScrollbarPos = MouseY - QuadScroller.RelativePosition_V3.Y; /* [153,13] */
+							// End of anonymous function
+						}
+						case QuadLegacyMenu: {
+							// Start of anonymous function
+							SendCustomEvent("MenuInternetLegacy", [""]); /* [168,13] */
+							// End of anonymous function
+						}
+					}
+					// Start of anonymous function
+					declare Control = Event.Control;
+					declare ControlId = Event.ControlId;
+					if (ControlId == "QuadServer") /* [106,13] */ {
+						declare Text ServerLogin = Control.DataAttributeGet("login"); /* [108,17] */
+						if (ServerLogin != "") /* [109,17] */ {
+							if (G_SelectedServerLogin == ServerLogin) /* [111,21] */ 							Private_JoinSelectedServer(); /* [112,25] */
+							else 							G_SelectedServerLogin = ServerLogin; /* [114,25] */
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [116,21] */
+							Private_UpdateServerList(); /* [117,21] */
+							Private_UpdateServerPanel(); /* [118,21] */
+						}
+					}
+					// End of anonymous function
+				}
+				case CMlScriptEvent::Type::MouseOver: {
+					switch (Event.Control) {
+						case QuadScroller: {
+							// Start of anonymous function
+							AnimMgr.Add(QuadScroller, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [157,13] */
+							// End of anonymous function
+						}
+						case QuadLegacyMenu: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [173,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::MouseOut: {
+					switch (Event.Control) {
+						case QuadScroller: {
+							// Start of anonymous function
+							if (G_HoldScrollbar) /* [161,13] */ 							G_ScrollbarMouseOut = True; /* [162,17] */
+							else 							AnimMgr.Add(QuadScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [164,17] */
+							// End of anonymous function
+						}
+					}
+				}
+			}
+		}
+		Private_UpdateScrolling(); /* [460,9] */
+		if (G_ServersRequest == Null || !G_ServersRequest.IsCompleted) /* [462,9] */ 		continue; /* [463,13] */
+		if (G_ServersRequest.StatusCode == 200) /* [465,9] */ {
+			declare SOnlineServer[] Response = []; /* [467,13] */
+			declare Text CleanerResult = Private_ToCleanerJson(G_ServersRequest.Result); /* [468,13] */
+			if (Response.fromjson(CleanerResult)) /* [469,13] */ {
+			}
+			if (G_AppendRequest) /* [472,13] */ {
+				foreach (Server in Response) /* [474,17] */ {
+					declare Boolean AlreadyLoaded = False; /* [476,21] */
+					foreach (LoadedServer in G_Servers) /* [477,21] */ {
+						if (LoadedServer.Login == Server.Login) /* [479,25] */ {
+							AlreadyLoaded = True; /* [481,29] */
+							break; /* [482,29] */
+						}
+					}
+					if (!AlreadyLoaded) /* [485,21] */ 					G_Servers.add(Server); /* [486,25] */
+				}
+			}
+			else {
+				G_Servers = Response; /* [491,17] */
+			}
+			G_HasMoreServers = Response.count == C_PageLength; /* [493,13] */
+			if (G_Servers.count == 0) /* [494,13] */ 			LabelStatus.SetText("No servers found"); /* [495,17] */
+			else 			LabelStatus.SetText(""); /* [497,17] */
+		}
+		else {
+			if (!G_AppendRequest) /* [501,13] */ 			G_Servers = []; /* [502,17] */
+			else 			G_Offset = MathLib::Max(0, G_Offset - C_PageLength); /* [504,17] */
+			LabelStatus.SetText("Server list unavailable (" ^ G_ServersRequest.StatusCode ^ ")"); /* [505,13] */
+		}
+		Http.Destroy(G_ServersRequest); /* [508,9] */
+		G_ServersRequest = Null; /* [509,9] */
+		Private_UpdateServerList(); /* [510,9] */
+		Private_UpdateServerPanel(); /* [511,9] */
+		if (!G_AppendRequest && G_Servers.count > 0) /* [513,9] */ 		Private_FadeInServerList(); /* [514,13] */
+	}
+}
+]]></script>
+</manialink>

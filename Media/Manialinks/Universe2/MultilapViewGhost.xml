@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="MultilapViewGhost">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame id="FrameMultilap" pos="-121.8 -50" scale="0.85">
+        <frame pos="-21.25 0">
+            <quad z-index="0" size="42.5 10" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+            <quad id="QuadMode" z-index="2" size="42 9.75" valign="center" halign="center" style="Bgs1" substyle="BgWindow4" colorize="FC6" opacity=".25" hidden="1" />
+            <frame id="FrameMultilapLabel" z-index="3" clip="1" clipsizen="40 9">
+                <label id="LabelMultilap" size="32.5 5" text="🔁 1/1 " halign="center" valign="center2" textfont="RajdhaniMono" pos="0 -.45" textsize="4.5" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Integer G_Start;
+declare Boolean G_PreviousIsVisible;
+
+declare CMlFrame FrameMultilap; // Bound to "FrameMultilap"
+declare CMlQuad QuadMode; // Bound to "QuadMode"
+declare CMlFrame FrameMultilapLabel; // Bound to "FrameMultilapLabel"
+declare CMlLabel LabelMultilap; // Bound to "LabelMultilap"
+
+Integer GetCurrentNbLaps() {
+	declare netread Integer Net_CurrentNbLaps for Teams[0];
+	return Net_CurrentNbLaps;
+}
+
+Boolean Private_IsVisible() {
+	return MapIsLapRace && MapNbLaps > 1; /* [17,9] */
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [22,9] */ {
+		return GUIPlayer; /* [24,13] */
+	}
+	return InputPlayer; /* [27,9] */
+}
+
+main() {
+
+	FrameMultilap = (Page.GetFirstChild("FrameMultilap") as CMlFrame);
+	QuadMode = (Page.GetFirstChild("QuadMode") as CMlQuad);
+	FrameMultilapLabel = (Page.GetFirstChild("FrameMultilapLabel") as CMlFrame);
+	LabelMultilap = (Page.GetFirstChild("LabelMultilap") as CMlLabel);
+
+	G_Start = Now; /* [32,9] */
+	FrameMultilap.Visible = Private_IsVisible(); /* [34,9] */
+	G_PreviousIsVisible = Private_IsVisible(); /* [35,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [37,9] */
+	while (True) {
+		yield;
+		if (Private_IsVisible() != G_PreviousIsVisible) /* [42,9] */ {
+			if (Private_IsVisible()) /* [44,13] */ {
+				declare CMlFrame Frame = (FrameMultilap.Controls[0] as CMlFrame)/* Null is not expected */; /* [46,17] */
+				Frame.Controls[0].Size.X = 0.0; /* [47,17] */
+				Frame.Controls[1].Size.X = 0.0; /* [48,17] */
+				Frame.Controls[2].Size.X = 0.0; /* [49,17] */
+				LabelMultilap.Opacity = 0.0; /* [50,17] */
+				AnimMgr.Add(Frame.Controls[0], "<quad size=\"0 10\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [52,17] */
+				AnimMgr.Add(Frame.Controls[1], "<quad size=\"0 10\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [53,17] */
+				AnimMgr.Add(Frame.Controls[2], "<quad size=\"0 8.5\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [54,17] */
+				AnimMgr.Add(LabelMultilap, "<label opacity=\"0\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [55,17] */
+				AnimMgr.AddChain(Frame.Controls[0], "<quad size=\"42.5 10\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [56,17] */
+				AnimMgr.AddChain(Frame.Controls[1], "<quad size=\"42 9.75\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [57,17] */
+				AnimMgr.AddChain(LabelMultilap, "<label opacity=\"1\"/>", 300, CAnimManager::EAnimManagerEasing::QuadIn); /* [58,17] */
+			}
+			G_PreviousIsVisible = Private_IsVisible(); /* [61,13] */
+		}
+		FrameMultilap.Visible = Private_IsVisible(); /* [64,9] */
+		FrameMultilapLabel.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_Start - 100, 0.0, 40.0, 300); /* [66,9] */
+		if (GetCurrentNbLaps() >= NbLaps) /* [68,9] */ {
+			LabelMultilap.Value = "🔁  " ^ GetCurrentNbLaps() ^ " / " ^ NbLaps; /* [70,13] */
+		}
+		else {
+			LabelMultilap.Value = "🔁  " ^ GetCurrentNbLaps() + 1 ^ " / " ^ NbLaps; /* [74,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

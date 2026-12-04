@@ -1,0 +1,1018 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="ScoreboardTimeAttack">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <framemodel id="FramemodelRating">
+        <frame pos="0 2.5" z-index="1">
+            <quad id="QuadGlow" z-index="-2" size="64.5 9.5" halign="center" valign="center" style="Bgs1InRace" substyle="BgButtonGlow" opacity="0.1" />
+            <quad id="QuadBox" z-index="-1" size="60 5" halign="center" valign="center" style="Bgs1InRace" substyle="BgCardList" scriptevents="1" opacity=".25" />
+            <quad id="QuadBlink" hidden="1" z-index="0" size="60 5" halign="center" valign="center" style="Bgs1" substyle="BgWindow4" opacity="0.1" />
+            <label id="LabelRateName" z-index="1" size="40 5" text="Rating is currently disabled" textfont="RajdhaniMono" textsize="1.25" halign="center" valign="center" opacity=".75" pos="0 .3" />
+            <frame id="FrameDraggable" z-index="2" pos="-28 0" hidden="1">
+                <quad z-index="0" size="4 5" halign="center" valign="center" style="Bgs1" substyle="BgMetalBar" />
+                <quad z-index="1" size="4 5" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".5" id="QuadDraggable" />
+            </frame>
+        </frame>
+        <label id="LabelRating" pos="29.5 -4.75" z-index="0" size="40 5" textprefix="$o" text="Rating" textfont="Oswald" halign="right" textsize="1.5" valign="bottom" />
+        <gauge pos="-32 -3" z-index="0" size="45 8" valign="center" drawbg="0" ratio="0" id="GaugeRating" />
+    </framemodel>
+    <framemodel id="FramemodelRecord">
+        <quad id="QuadRowHelper" pos="0.2 0" z-index="-1" size="144.6 6" bgcolor="000" valign="center" opacity=".0" scriptevents="1" />
+        <label id="LabelRank" pos="5 -0.3" z-index="0" size="7 5" text="--" valign="center2" textfont="RajdhaniMono" halign="center" textsize="2" />
+        <label id="LabelScore" pos="9 -0.3" z-index="0" size="28 5" text="-:--.---" valign="center2" textfont="RajdhaniMono" textsize="2" />
+        <label id="LabelPlayerName" scriptevents="1" style="TextCardRaceRank" pos="28 -0.4" z-index="0" size="60 5" text="$aaa[unknown]" valign="center2" textfont="Oswald" textsize="2" />
+    </framemodel>
+    <framemodel id="FramemodelLeaderboard">
+        <quad z-index="-1" size="54 80" style="Bgs1" substyle="BgCardList" valign="center" halign="center" />
+        <quad id="QuadCar" z-index="0" size="7.5 7.5" valign="center" halign="center" image="file://Media/Images/Cars/StadiumCar.png" pos="-20 34.5" scriptevents="1" />
+        <label id="LabelCar" pos="0 35" z-index="0" size="30 5" text="StadiumCar" valign="center" textfont="RajdhaniMono" textsize="3" halign="center" />
+        <gauge id="GaugeDifficulty" pos="15 35.5" z-index="3" size="11 6.5" drawbg="0" valign="center" ratio="0" />
+        <gauge id="GaugeQuality" pos="15 33.5" z-index="3" size="11 6.5" drawbg="0" valign="center" ratio="0" />
+        <frame id="FrameOuterRecords" pos="-27 27" clip="1" clipposn="25.5 -27.5" clipsizen="50 60" scroll="1" scrollgrid="0 5" scrollmax="0 0">
+            <frame id="FrameRecords">
+                <frameinstance modelid="FramemodelRecord" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -5" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -10" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -15" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -20" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -25" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -30" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -35" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -40" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -45" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -50" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -55" />
+            </frame>
+        </frame>
+        <frame pos="25 29.5">
+            <quad z-index="0" size="1.5 60" style="Bgs1" substyle="BgCardList" id="QuadRecordsScrollable" opacity="0.5" scriptevents="1" halign="center" />
+            <quad z-index="1" size="1.5 30" style="Bgs1" substyle="BgWindow4" opacity=".75" id="QuadRecordsScrollbar" scriptevents="1" halign="center" hidden="1" />
+        </frame>
+        <frame pos="-27 27">
+            <frameinstance modelid="FramemodelRecord" id="FrameYourRecord" pos="0 -62" />
+        </frame>
+    </framemodel>
+    <quad id="QuadBlur" z-index="-1" size="320 180" halign="center" valign="center" style="Bgs1" substyle="BgDialogBlur" hidden="0" />
+    <frame id="FrameScoreboard" z-index="500">
+        <frame pos="0 61">
+            <quad halign="center" z-index="-1" size="200 13" style="Bgs1" substyle="BgCardList" valign="center" />
+            <label id="LabelYourName" pos="-92.5 0.3" z-index="0" size="45 6" text="$aaa[unknown]" textsize="3" textfont="RajdhaniMono" valign="center" />
+            <frame pos="-21 0" z-index="0">
+                <quad size="42 10" halign="center" valign="center" style="Bgs1" substyle="BgWindow1" opacity=".5" />
+                <label z-index="1" size="40 10" text="0.0" halign="center" valign="center2" textsize="5" textfont="RajdhaniMono" pos="0 -0.5" opacity=".9" textcolor="CB6" id="LabelLadderPoints" />
+                <quad pos="-17 -3.2" z-index="1" size="5 5" halign="center" valign="center" style="BgRaceScore2" substyle="LadderPoints" />
+            </frame>
+            <frame pos="26 0" z-index="0">
+                <quad z-index="1" pos="0 0" size="52 10" halign="center" valign="center" style="Bgs1" substyle="BgWindow1" opacity=".5" />
+                <quad z-index="3" size="6 6" halign="center" valign="center" opacity=".9" pos="-21.75 1" id="QuadEchelonCurrent" image="file://Media/Manialinks/Common/Echelons/echelon3.dds" />
+                <label z-index="4" pos="-21.75 1" size="8 5" text="1" valign="center" halign="center" textfont="RajdhaniMono" textsize="1.5" id="LabelEchelonCurrent" opacity="1" />
+                <quad z-index="3" size="6 6" halign="center" valign="center" opacity=".9" pos="21.75 1" id="QuadEchelonNext" image="file://Media/Manialinks/Common/Echelons/echelon4.dds" />
+                <label z-index="4" pos="21.75 1" size="8 5" text="1" valign="center" halign="center" textfont="RajdhaniMono" textsize="1.5" id="LabelEchelonNext" opacity="1" />
+                <label z-index="3" size="50 5" text="Not ranked" halign="center" valign="center2" textsize="1.5" textfont="RajdhaniMono" pos="0 0.6" id="LabelLadderZone" />
+                <quad z-index="2" size="50 1.5" halign="center" valign="center" style="Bgs1" pos="0 -3.5" substyle="BgWindow4" opacity=".1" />
+                <quad size="20 1.5" valign="center" style="Bgs1" substyle="BgWindow4" opacity=".75" pos="-25 -3.5" id="QuadEchelonPercent" colorize="CB6" />
+            </frame>
+            <quad pos="76 0" z-index="0" size="45 6.48" halign="center" valign="center" image="file://Media/Images/EnvimixSmall.png" scale="0.75" />
+        </frame>
+        <frameinstance id="FrameLeaderboard0" pos="-80.2 24.5" scale="0.73" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard1" pos="-40 24.5" scale="0.73" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard2" pos="0 24.5" scale="0.73" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard3" pos="40 24.5" scale="0.73" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard4" pos="80.2 24.5" scale="0.73" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard5" pos="-83.5 -29.5" scale="0.605" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard6" pos="-50.1 -29.5" scale="0.605" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard7" pos="-16.7 -29.5" scale="0.605" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard8" pos="16.7 -29.5" scale="0.605" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard9" pos="50.1 -29.5" scale="0.605" modelid="FramemodelLeaderboard" />
+        <frameinstance id="FrameLeaderboard10" pos="83.5 -29.5" scale="0.605" modelid="FramemodelLeaderboard" />
+        <frame id="FrameMyCar" pos="0 -61">
+            <quad halign="center" z-index="-1" size="200 13" style="Bgs1" substyle="BgCardList" valign="center" />
+            <quad id="QuadMyCar" z-index="0" size="10 10" valign="center" halign="center" image="file://Media/Images/Cars/CanyonCar.png" pos="-92 0" scriptevents="1" />
+            <label id="LabelMyCar" pos="-84 -0.3" z-index="0" size="40 8" text="CanyonCar" valign="center2" textfont="RajdhaniMono" textsize="4" />
+            <quad id="QuadStar" hidden="1" pos="-37.5 0.25" z-index="0" size="10 10" halign="center" valign="center" style="BgRaceScore2" substyle="Fame" opacity="0.9" scriptevents="1" />
+            <frameinstance pos="2.5 0" id="FrameDifficulty" modelid="FramemodelRating" />
+            <frameinstance pos="67.5 0" id="FrameQuality" modelid="FramemodelRating" />
+        </frame>
+    </frame>
+    <frame z-index="510" id="FrameTooltip" hidden="1">
+        <quad pos="0 0" z-index="-1" size="43.5 6" style="Bgs1" substyle="BgCardOnline" colorize="000" id="QuadTooltip" />
+        <label pos="2 -3.1" z-index="0" size="43.5 6" text="https://discord.envimix.gbx.tools" valign="center2" textsize="1.5" textfont="BiryaniDemiBold" id="LabelText" />
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SCheckpoint {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+}
+
+#Struct SRecord {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+	SCheckpoint[] Checkpoints;
+}
+
+#Struct SRating {
+	Real Difficulty;
+	Real Quality;
+}
+
+#Struct SRatingFilter {
+	Text Car;
+	Integer Gravity;
+	Text Type;
+}
+
+#Struct SFilteredRating {
+	SRatingFilter Filter;
+	SRating Rating;
+}
+
+#Struct SStar {
+	Text Login;
+	Text Nickname;
+}
+
+#Struct SRatingStarRequest {
+	Text MapUid;
+	SRatingFilter Filter;
+}
+
+// No consts
+
+// No settings
+
+declare CMlFrame[] G_Leaderboards;
+declare Text[] G_LeaderboardCars;
+declare CMlFrame[] G_RatingFrames;
+declare CMlLabel G_LabelDifficulty;
+declare CMlLabel G_LabelQuality;
+declare CMlQuad G_QuadDifficultyBlink;
+declare CMlQuad G_QuadQualityBlink;
+declare CMlQuad G_QuadDifficultyGlow;
+declare CMlQuad G_QuadQualityGlow;
+declare Boolean[Text] G_ConnectedPlayers;
+declare Real[Text] G_PreviousUserLadderPoints;
+declare CMlFrame G_HeldRating;
+declare CMlFrame G_HeldLeaderboard;
+declare CMlQuad G_HeldScrollbar;
+declare Real G_HeldScrollbarMouseY;
+declare Boolean G_HeldScrollbarMouseOut;
+declare CHttpRequest G_StarRequest;
+declare Real G_Difficulty;
+declare Real G_Quality;
+declare Text G_PrevCar;
+declare Boolean G_PrevRatingEnabled;
+declare Integer G_PrevRatingsUpdatedAt;
+declare Boolean G_PrevScoreTableIsVisible;
+declare Integer G_PrevUpdateAt;
+declare Integer G_PrevPodiumStartTime;
+declare Integer G_LocalPodiumStartTime;
+declare Real G_PreviousLadderPoints;
+declare Integer G_PreviousLadderRank;
+declare Integer G_PreviousLadderTotal;
+declare Integer G_PreviousNextEchelonPercent;
+declare Boolean G_IsLadderPointsAnimating;
+declare Boolean G_IsLadderPointsAnimationDone;
+
+declare CMlFrame FrameLeaderboard0; // Bound to "FrameLeaderboard0"
+declare CMlFrame FrameLeaderboard1; // Bound to "FrameLeaderboard1"
+declare CMlFrame FrameLeaderboard2; // Bound to "FrameLeaderboard2"
+declare CMlFrame FrameLeaderboard3; // Bound to "FrameLeaderboard3"
+declare CMlFrame FrameLeaderboard4; // Bound to "FrameLeaderboard4"
+declare CMlFrame FrameLeaderboard5; // Bound to "FrameLeaderboard5"
+declare CMlFrame FrameLeaderboard6; // Bound to "FrameLeaderboard6"
+declare CMlFrame FrameLeaderboard7; // Bound to "FrameLeaderboard7"
+declare CMlFrame FrameLeaderboard8; // Bound to "FrameLeaderboard8"
+declare CMlFrame FrameLeaderboard9; // Bound to "FrameLeaderboard9"
+declare CMlFrame FrameLeaderboard10; // Bound to "FrameLeaderboard10"
+declare CMlLabel LabelYourName; // Bound to "LabelYourName"
+declare CMlLabel LabelLadderPoints; // Bound to "LabelLadderPoints"
+declare CMlLabel LabelLadderZone; // Bound to "LabelLadderZone"
+declare CMlQuad QuadEchelonPercent; // Bound to "QuadEchelonPercent"
+declare CMlQuad QuadEchelonCurrent; // Bound to "QuadEchelonCurrent"
+declare CMlQuad QuadEchelonNext; // Bound to "QuadEchelonNext"
+declare CMlLabel LabelEchelonCurrent; // Bound to "LabelEchelonCurrent"
+declare CMlLabel LabelEchelonNext; // Bound to "LabelEchelonNext"
+declare CMlFrame FrameMyCar; // Bound to "FrameMyCar"
+declare CMlFrame FrameDifficulty; // Bound to "FrameDifficulty"
+declare CMlFrame FrameQuality; // Bound to "FrameQuality"
+declare CMlQuad QuadMyCar; // Bound to "QuadMyCar"
+declare CMlLabel LabelMyCar; // Bound to "LabelMyCar"
+declare CMlQuad QuadStar; // Bound to "QuadStar"
+declare CMlFrame FrameTooltip; // Bound to "FrameTooltip"
+declare CMlQuad QuadBlur; // Bound to "QuadBlur"
+declare CMlFrame FrameScoreboard; // Bound to "FrameScoreboard"
+
+Boolean GetScoreTableIsVisible() {
+	declare netwrite Boolean Net_ScoreTableIsVisible for UI;
+	return Net_ScoreTableIsVisible;
+}
+
+Void SetScoreTableIsVisible(Boolean _Value) {
+	declare netwrite Boolean Net_ScoreTableIsVisible for UI;
+	Net_ScoreTableIsVisible = _Value;
+}
+
+Boolean GetRatingEnabled() {
+	declare netread Boolean Net_RatingEnabled for Teams[0];
+	return Net_RatingEnabled;
+}
+
+Boolean GetShowIndividualLadderPointsDiffEnabled() {
+	declare netread Boolean Net_ShowIndividualLadderPointsDiffEnabled for Teams[0];
+	return Net_ShowIndividualLadderPointsDiffEnabled;
+}
+
+SRating[Text] GetRatings() {
+	declare netread SRating[Text] Net_Ratings for Teams[0];
+	return Net_Ratings;
+}
+
+SStar[Text] GetStars() {
+	declare netread SStar[Text] Net_Stars for Teams[0];
+	return Net_Stars;
+}
+
+Integer GetRatingsUpdatedAt() {
+	declare netread Integer Net_RatingsUpdatedAt for Teams[0];
+	return Net_RatingsUpdatedAt;
+}
+
+SFilteredRating[] GetMyRatings() {
+	declare netread SFilteredRating[] Net_MyRatings for UI;
+	return Net_MyRatings;
+}
+
+Text[] GetDisplayedCars() {
+	declare netread Text[] Net_DisplayedCars for Teams[0];
+	return Net_DisplayedCars;
+}
+
+Text GetEnvimixWebAPI() {
+	declare netread Text Net_EnvimixWebAPI for Teams[0];
+	return Net_EnvimixWebAPI;
+}
+
+Integer GetPodiumStartTime() {
+	declare netread Integer Net_PodiumStartTime for Teams[0];
+	return Net_PodiumStartTime;
+}
+
+Text GetEnvimixTurboUserToken() {
+	declare Text EnvimixTurboUserToken for LocalUser;
+	return EnvimixTurboUserToken;
+}
+
+Void SetEnvimixTurboUserToken(Text _Value) {
+	declare Text EnvimixTurboUserToken for LocalUser;
+	EnvimixTurboUserToken = _Value;
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [183,9] */ {
+		return GUIPlayer; /* [185,13] */
+	}
+	return InputPlayer; /* [188,9] */
+}
+
+Text Private_TimeToTextWithMilli(Integer _Time) {
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [193,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [194,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [195,13] */
+	return Formatted; /* [196,9] */
+}
+
+Text Private_GetCar() {
+	declare netread Text Net_Car for Private_GetPlayer(); /* [201,9] */
+	return Net_Car; /* [202,9] */
+}
+
+Text Private_ConstructFilterKey(Text _Car, Integer _Gravity) {
+	return _Car ^ "_" ^ _Gravity ^ "_Time"; /* [207,9] */
+}
+
+Text Private_ConstructRatingFilterKey(SRatingFilter _Filter) {
+	return Private_ConstructFilterKey(_Filter.Car, _Filter.Gravity); /* [212,9] */
+}
+
+Text Private_ConstructRatingFilterKey() {
+	declare netread Integer Net_Gravity for Private_GetPlayer(); /* [217,9] */
+	return Private_ConstructFilterKey(Private_GetCar(), Net_Gravity); /* [218,9] */
+}
+
+Boolean Private_HasStar() {
+	return GetStars().existskey(Private_ConstructRatingFilterKey()); /* [223,9] */
+}
+
+Integer Private_EchelonToInteger(CUser::EEchelon _Echelon) {
+	switch (_Echelon) {
+		case CUser::EEchelon::Bronze1: {
+			return 1; /* [230,42] */
+		}
+		case CUser::EEchelon::Bronze2: {
+			return 2; /* [231,42] */
+		}
+		case CUser::EEchelon::Bronze3: {
+			return 3; /* [232,42] */
+		}
+		case CUser::EEchelon::Silver1: {
+			return 4; /* [233,42] */
+		}
+		case CUser::EEchelon::Silver2: {
+			return 5; /* [234,42] */
+		}
+		case CUser::EEchelon::Silver3: {
+			return 6; /* [235,42] */
+		}
+		case CUser::EEchelon::Gold1: {
+			return 7; /* [236,40] */
+		}
+		case CUser::EEchelon::Gold2: {
+			return 8; /* [237,40] */
+		}
+		case CUser::EEchelon::Gold3: {
+			return 9; /* [238,40] */
+		}
+	}
+	return 0; /* [241,9] */
+}
+
+Void Private_UpdateTooltip(Text _Text) {
+	declare CMlLabel LabelText = (FrameTooltip.GetFirstChild("LabelText") as CMlLabel)/* Null is not expected */; /* [246,9] */
+	declare CMlQuad QuadTooltip = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [247,9] */
+	LabelText.Size.X = LabelText.ComputeWidth(_Text); /* [249,9] */
+	QuadTooltip.Size.X = LabelText.ComputeWidth(_Text) + 4; /* [250,9] */
+	LabelText.SetText(_Text); /* [251,9] */
+	FrameTooltip.Show(); /* [252,9] */
+}
+
+Void Private_ToggleStar() {
+	if (!(G_StarRequest == Null)) /* [257,9] */ {
+		return; /* [259,13] */
+	}
+	declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [262,9] */
+	if (!EnvimixTurboUserIsAdmin) /* [263,9] */ {
+		return; /* [265,13] */
+	}
+	declare netread Integer Net_Gravity for Private_GetPlayer(); /* [268,9] */
+	declare SRatingFilter Filter;
+	Filter.Car = Private_GetCar();
+	Filter.Gravity = Net_Gravity;
+	Filter.Type = "Time"; /* [269,9] */
+	declare SRatingStarRequest StarRequest;
+	StarRequest.MapUid = Map.MapInfo.MapUid;
+	StarRequest.Filter = Filter; /* [275,9] */
+	if (Private_HasStar()) /* [281,9] */ {
+		QuadStar.Opacity = 0.7; /* [283,13] */
+		G_StarRequest = Http.CreatePost(GetEnvimixWebAPI() ^ "/rate/unstar", StarRequest.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [284,13] */
+	}
+	else {
+		QuadStar.Opacity = 0.9; /* [288,13] */
+		G_StarRequest = Http.CreatePost(GetEnvimixWebAPI() ^ "/rate/star", StarRequest.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [289,13] */
+	}
+}
+
+Void Private_Scoreboard_MouseOver(CMlControl _Control, Text _ControlId) {
+	declare Text Car = _Control.DataAttributeGet("car"); /* [295,9] */
+	if (Car != "") /* [296,9] */ {
+		Private_UpdateTooltip(Car); /* [298,13] */
+	}
+	if (_ControlId == "QuadRecordsScrollbar") /* [301,9] */ {
+		AnimMgr.Add(_Control, "<quad opacity=\"0.9\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [303,13] */
+	}
+}
+
+Void Private_Scoreboard_MouseOut(CMlControl _Control, Text _ControlId) {
+	FrameTooltip.Hide(); /* [309,9] */
+	if (_ControlId != "QuadRecordsScrollbar") /* [311,9] */ {
+		return; /* [313,13] */
+	}
+	if (G_HeldScrollbar == _Control) /* [316,9] */ {
+		G_HeldScrollbarMouseOut = True; /* [318,13] */
+	}
+	else {
+		AnimMgr.Add(_Control, "<quad opacity=\"0.75\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [322,13] */
+	}
+}
+
+Void Private_ClearPersonalRating(CMlFrame _Frame) {
+	_Frame.GetFirstChild("LabelRateName").Hide(); /* [328,9] */
+	if (_Frame.ControlId == "FrameDifficulty") /* [329,9] */ 	G_QuadDifficultyBlink.Hide(); /* [329,51] */
+	if (_Frame.ControlId == "FrameQuality") /* [330,9] */ 	G_QuadQualityBlink.Hide(); /* [330,48] */
+}
+
+Void Private_Scoreboard_MouseClick(CMlControl _Control, Text _ControlId) {
+	if (_ControlId == "LabelPlayerName") /* [335,9] */ {
+		ShowProfile(_Control.DataAttributeGet("login")); /* [337,13] */
+	}
+	if (_ControlId == "QuadRecordsScrollbar") /* [340,9] */ {
+		G_HeldScrollbar = (_Control as CMlQuad)/* Null is not expected */; /* [342,13] */
+		G_HeldLeaderboard = _Control.Parent.Parent; /* [343,13] */
+		G_HeldScrollbarMouseY = MouseY - G_HeldScrollbar.RelativePosition_V3.Y; /* [344,13] */
+	}
+	if (!GetRatingEnabled() || (_ControlId != "QuadBox" && _ControlId != "QuadDraggable")) /* [347,9] */ {
+		return; /* [349,13] */
+	}
+	declare CMlFrame Frame; /* [352,9] */
+	if (_ControlId == "QuadBox") /* [353,9] */ {
+		Frame = _Control.Parent.Parent; /* [355,13] */
+		G_HeldRating = (Frame.GetFirstChild("FrameDraggable") as CMlFrame)/* Null is not expected */; /* [356,13] */
+		G_HeldRating.Show(); /* [357,13] */
+	}
+	else {
+		G_HeldRating = _Control.Parent; /* [361,13] */
+		Frame = G_HeldRating.Parent.Parent; /* [362,13] */
+	}
+	Private_ClearPersonalRating(Frame); /* [365,9] */
+}
+
+Void Private_SetLeaderboardRating(CMlFrame _Leaderboard, Text _Car) {
+	declare CMlGauge GaugeDifficulty = (_Leaderboard.GetFirstChild("GaugeDifficulty") as CMlGauge)/* Null is not expected */; /* [370,9] */
+	declare CMlGauge GaugeQuality = (_Leaderboard.GetFirstChild("GaugeQuality") as CMlGauge)/* Null is not expected */; /* [371,9] */
+	declare Text Key = Private_ConstructFilterKey(_Car, 0); /* [372,9] */
+	if (!GetRatings().existskey(Key)) /* [374,9] */ {
+		GaugeDifficulty.Ratio = 0.0; /* [376,13] */
+		GaugeQuality.Ratio = 0.0; /* [377,13] */
+		return; /* [378,13] */
+	}
+	declare SRating Rating = GetRatings()[Key]; /* [381,9] */
+	GaugeDifficulty.Ratio = 0.0; /* [382,9] */
+	GaugeQuality.Ratio = 0.0; /* [383,9] */
+	if (Rating.Difficulty >= 0) /* [384,9] */ {
+		GaugeDifficulty.Ratio = Rating.Difficulty * 0.9 + 0.1; /* [386,13] */
+	}
+	if (Rating.Quality >= 0) /* [388,9] */ {
+		GaugeQuality.Ratio = Rating.Quality * 0.9 + 0.1; /* [390,13] */
+	}
+}
+
+Void Private_UpdateRatings() {
+	declare Text FilterKey = Private_ConstructRatingFilterKey(); /* [396,9] */
+	declare CMlGauge GaugeDifficulty = (FrameDifficulty.GetFirstChild("GaugeRating") as CMlGauge)/* Null is not expected */; /* [397,9] */
+	declare CMlGauge GaugeQuality = (FrameQuality.GetFirstChild("GaugeRating") as CMlGauge)/* Null is not expected */; /* [398,9] */
+	if (!GetRatings().existskey(FilterKey)) /* [400,9] */ {
+		GaugeDifficulty.Ratio = 0.0; /* [402,13] */
+		GaugeQuality.Ratio = 0.0; /* [403,13] */
+	}
+	else {
+		declare SRating Rating = GetRatings()[FilterKey]; /* [407,13] */
+		declare Real DifficultyRatio = 0.; /* [408,13] */
+		declare Real QualityRatio = 0.; /* [409,13] */
+		if (Rating.Difficulty >= 0) /* [410,13] */ {
+			DifficultyRatio = Rating.Difficulty * 0.9 + 0.1; /* [412,17] */
+		}
+		if (Rating.Quality >= 0) /* [414,13] */ {
+			QualityRatio = Rating.Quality * 0.9 + 0.1; /* [416,17] */
+		}
+		AnimMgr.Add(GaugeDifficulty, "<gauge ratio=\"" ^ DifficultyRatio ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [418,13] */
+		AnimMgr.Add(GaugeQuality, "<gauge ratio=\"" ^ QualityRatio ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [419,13] */
+	}
+	declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [422,9] */
+	if (GetStars().existskey(FilterKey)) /* [423,9] */ {
+		QuadStar.Show(); /* [425,13] */
+		if (EnvimixTurboUserIsAdmin) /* [426,13] */ 		QuadStar.Opacity = 0.9; /* [426,48] */
+	}
+	else if (EnvimixTurboUserIsAdmin) /* [428,14] */ {
+		QuadStar.Show(); /* [430,13] */
+		QuadStar.Opacity = 0.1; /* [431,13] */
+	}
+	else {
+		QuadStar.Hide(); /* [435,13] */
+	}
+}
+
+Void Private_SetPersonalRating(CMlFrame _Frame, Real _Value) {
+	declare CMlControl Draggable = _Frame.GetFirstChild("FrameDraggable")/* Null is not expected */; /* [441,9] */
+	if (_Value < 0) /* [442,9] */ {
+		_Frame.GetFirstChild("LabelRateName").Show(); /* [444,13] */
+		if (_Frame.ControlId == "FrameDifficulty") /* [445,13] */ 		G_QuadDifficultyBlink.Show(); /* [445,55] */
+		if (_Frame.ControlId == "FrameQuality") /* [446,13] */ 		G_QuadQualityBlink.Show(); /* [446,52] */
+		Draggable.Hide(); /* [447,13] */
+	}
+	else {
+		Private_ClearPersonalRating(_Frame); /* [451,13] */
+		Draggable.RelativePosition_V3.X = _Value * 56 - 28; /* [452,13] */
+		Draggable.Show(); /* [453,13] */
+	}
+}
+
+Void Private_UpdatePersonalRatings() {
+	foreach (Rating in GetMyRatings()) /* [459,9] */ {
+		if (Private_ConstructRatingFilterKey(Rating.Filter) == Private_ConstructRatingFilterKey()) /* [461,13] */ {
+			Private_SetPersonalRating(FrameDifficulty, Rating.Rating.Difficulty); /* [463,17] */
+			Private_SetPersonalRating(FrameQuality, Rating.Rating.Quality); /* [464,17] */
+			return; /* [465,17] */
+		}
+	}
+	Private_SetPersonalRating(FrameDifficulty, -1.0); /* [469,9] */
+	Private_SetPersonalRating(FrameQuality, -1.0); /* [470,9] */
+}
+
+Void Private_SetRecordRow(CMlFrame _Row, Text _Login, Integer _Time, Integer _Rank, Integer _ScoreIndex) {
+	declare CMlLabel LabelRank = (_Row.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [475,9] */
+	declare CMlLabel LabelPlayerName = (_Row.GetFirstChild("LabelPlayerName") as CMlLabel)/* Null is not expected */; /* [476,9] */
+	declare CMlLabel LabelScore = (_Row.GetFirstChild("LabelScore") as CMlLabel)/* Null is not expected */; /* [477,9] */
+	declare Boolean IsConnected = G_ConnectedPlayers.existskey(_Login) && G_ConnectedPlayers[_Login]; /* [478,9] */
+	if (_ScoreIndex >= 0) /* [480,9] */ {
+		LabelPlayerName.SetText(Scores[_ScoreIndex].User.Name); /* [482,13] */
+	}
+	else {
+		LabelPlayerName.SetText(LocalUser.Name); /* [486,13] */
+	}
+	LabelPlayerName.DataAttributeSet("login", _Login); /* [488,9] */
+	if (_Time == 2147483647) /* [490,9] */ {
+		LabelRank.SetText("--"); /* [492,13] */
+		LabelScore.SetText("-:--.---"); /* [493,13] */
+	}
+	else {
+		LabelRank.SetText(TextLib::FormatInteger(_Rank, 2)); /* [497,13] */
+		LabelScore.SetText(Private_TimeToTextWithMilli(_Time)); /* [498,13] */
+	}
+	if (GetShowIndividualLadderPointsDiffEnabled() && G_LocalPodiumStartTime != -1 && Now - G_LocalPodiumStartTime >= 10000 && _ScoreIndex >= 0) /* [501,9] */ {
+		declare Real LadderPointsDiff = 0.; /* [503,13] */
+		if (G_PreviousUserLadderPoints.existskey(_Login)) /* [504,13] */ {
+			LadderPointsDiff = Scores[_ScoreIndex].User.LadderPoints - G_PreviousUserLadderPoints[_Login]; /* [506,17] */
+		}
+		declare Text DiffText = TextLib::FormatReal(LadderPointsDiff, 1, False, False); /* [509,13] */
+		if (LadderPointsDiff >= 0) /* [510,13] */ {
+			DiffText = "+" ^ DiffText; /* [512,17] */
+		}
+		LabelScore.SetText(DiffText ^ " LP"); /* [515,13] */
+		LabelScore.TextColor = <0.8, 0.733, 0.4>; /* [516,13] */
+	}
+	else {
+		LabelScore.TextColor = <1., 1., 1.>; /* [520,13] */
+	}
+	if (IsConnected) /* [523,9] */ {
+		LabelRank.Opacity = 1.0; /* [525,13] */
+		LabelPlayerName.Opacity = 1.0; /* [526,13] */
+		LabelScore.Opacity = 1.0; /* [527,13] */
+	}
+	else {
+		LabelRank.Opacity = 0.3; /* [531,13] */
+		LabelPlayerName.Opacity = 0.3; /* [532,13] */
+		LabelScore.Opacity = 0.3; /* [533,13] */
+	}
+	LabelPlayerName.RelativePosition_V3.X = 12 + LabelScore.ComputeWidth(LabelScore.Value); /* [536,9] */
+}
+
+Void Private_UpdateLeaderboard(CMlFrame _Leaderboard, Text _Car) {
+	_Leaderboard.Show(); /* [541,9] */
+	declare CMlQuad QuadCar = (_Leaderboard.GetFirstChild("QuadCar") as CMlQuad)/* Null is not expected */; /* [543,9] */
+	declare CMlLabel LabelCar = (_Leaderboard.GetFirstChild("LabelCar") as CMlLabel)/* Null is not expected */; /* [544,9] */
+	declare Real CarOpacity = 0.5; /* [545,9] */
+	if (GetDisplayedCars().exists(_Car)) /* [546,9] */ {
+		CarOpacity = 1.0; /* [548,13] */
+	}
+	QuadCar.ChangeImageUrl("file://Media/Images/Cars/" ^ _Car ^ ".png"); /* [550,9] */
+	QuadCar.DataAttributeSet("car", _Car); /* [551,9] */
+	QuadCar.Opacity = CarOpacity; /* [552,9] */
+	LabelCar.SetText(_Car); /* [553,9] */
+	LabelCar.Opacity = CarOpacity; /* [554,9] */
+	Private_SetLeaderboardRating(_Leaderboard, _Car); /* [555,9] */
+	declare CMlFrame OuterRecords = (_Leaderboard.GetFirstChild("FrameOuterRecords") as CMlFrame)/* Null is not expected */; /* [557,9] */
+	declare CMlFrame Records = (_Leaderboard.GetFirstChild("FrameRecords") as CMlFrame)/* Null is not expected */; /* [558,9] */
+	declare CMlFrame YourRecord = (_Leaderboard.GetFirstChild("FrameYourRecord") as CMlFrame)/* Null is not expected */; /* [559,9] */
+	declare CMlQuad Scrollbar = (_Leaderboard.GetFirstChild("QuadRecordsScrollbar") as CMlQuad)/* Null is not expected */; /* [560,9] */
+	declare CMlQuad Scrollable = (_Leaderboard.GetFirstChild("QuadRecordsScrollable") as CMlQuad)/* Null is not expected */; /* [561,9] */
+	declare Text Key = Private_ConstructFilterKey(_Car, 0); /* [562,9] */
+	declare Integer[Text] PlayerTimes = []; /* [564,9] */
+	declare Integer[Text] ScoreIndices = []; /* [565,9] */
+	declare Text[] PlayerLogins = []; /* [566,9] */
+	for (I, 0, Scores.count - 1) /* [568,9] */ {
+		declare netread SRecord[Text] Net_EnvimixBestRace for Scores[I]; /* [570,13] */
+		declare Text Login = Scores[I].User.Login; /* [571,13] */
+		PlayerTimes[Login] = 2147483647; /* [572,13] */
+		if (Net_EnvimixBestRace.existskey(Key)) /* [573,13] */ {
+			PlayerTimes[Login] = Net_EnvimixBestRace[Key].Time; /* [575,17] */
+		}
+		ScoreIndices[Login] = I; /* [577,13] */
+	}
+	PlayerTimes = PlayerTimes.sort(); /* [580,9] */
+	foreach (Login => Time in PlayerTimes) /* [581,9] */ {
+		PlayerLogins.add(Login); /* [583,13] */
+	}
+	declare Integer[Text] Ranks = []; /* [586,9] */
+	declare Integer PreviousTime = -1; /* [587,9] */
+	declare Integer CurrentRank = 0; /* [588,9] */
+	for (I, 0, PlayerLogins.count - 1) /* [589,9] */ {
+		declare Text Login = PlayerLogins[I]; /* [591,13] */
+		declare Integer Time = PlayerTimes[Login]; /* [592,13] */
+		if (Time == 2147483647) /* [593,13] */ {
+			Ranks[Login] = 0; /* [595,17] */
+			continue; /* [596,17] */
+		}
+		if (Time != PreviousTime) /* [599,13] */ 		CurrentRank = I + 1; /* [599,39] */
+		Ranks[Login] = CurrentRank; /* [600,13] */
+		PreviousTime = Time; /* [601,13] */
+	}
+	declare Integer VisibleRows = Records.Controls.count; /* [604,9] */
+	if (PlayerLogins.count > VisibleRows) /* [605,9] */ {
+		OuterRecords.ScrollMax = <0., (PlayerLogins.count - VisibleRows) * 5.>; /* [607,13] */
+		Scrollbar.Size.Y = VisibleRows * 1. / PlayerLogins.count * 60; /* [608,13] */
+		Scrollbar.RelativePosition_V3.Y = -(OuterRecords.ScrollOffset.Y / OuterRecords.ScrollMax.Y) * (Scrollable.Size.Y - Scrollbar.Size.Y); /* [609,13] */
+		Scrollbar.Show(); /* [610,13] */
+	}
+	else {
+		OuterRecords.ScrollOffset = <0., 0.>; /* [614,13] */
+		OuterRecords.ScrollMax = <0., 0.>; /* [615,13] */
+		Scrollbar.Hide(); /* [616,13] */
+	}
+	for (I, 0, Records.Controls.count - 1) /* [619,9] */ {
+		declare CMlFrame Row = (Records.Controls[I] as CMlFrame)/* Null is not expected */; /* [621,13] */
+		declare Integer Index = I + MathLib::FloorInteger(OuterRecords.ScrollOffset.Y / 5); /* [622,13] */
+		if (Index >= PlayerLogins.count) /* [623,13] */ {
+			Row.Hide(); /* [625,17] */
+			continue; /* [626,17] */
+		}
+		Row.Show(); /* [629,13] */
+		Private_SetRecordRow(Row, PlayerLogins[Index], PlayerTimes[PlayerLogins[Index]], Ranks[PlayerLogins[Index]], ScoreIndices[PlayerLogins[Index]]); /* [630,13] */
+	}
+	Records.RelativePosition_V3 = <-OuterRecords.ScrollOffset.X, -OuterRecords.ScrollOffset.Y>; /* [633,9] */
+	if (!(InputPlayer == Null) && !(InputPlayer.Score == Null)) /* [635,9] */ {
+		declare Text Login = InputPlayer.User.Login; /* [637,13] */
+		declare Integer Time = 2147483647; /* [638,13] */
+		declare Integer Rank = 0; /* [639,13] */
+		declare Integer ScoreIndex = -1; /* [640,13] */
+		if (PlayerTimes.existskey(Login)) /* [641,13] */ {
+			Time = PlayerTimes[Login]; /* [643,17] */
+		}
+		if (Ranks.existskey(Login)) /* [645,13] */ {
+			Rank = Ranks[Login]; /* [647,17] */
+		}
+		if (ScoreIndices.existskey(Login)) /* [649,13] */ {
+			ScoreIndex = ScoreIndices[Login]; /* [651,17] */
+		}
+		Private_SetRecordRow(YourRecord, Login, Time, Rank, ScoreIndex); /* [653,13] */
+		YourRecord.Show(); /* [654,13] */
+	}
+	else {
+		YourRecord.Hide(); /* [658,13] */
+	}
+}
+
+Void Private_UpdateScoreboard() {
+	LabelYourName.SetText(LocalUser.Name); /* [664,9] */
+	foreach (Login => IsConnected in G_ConnectedPlayers) /* [666,9] */ {
+		G_ConnectedPlayers[Login] = False; /* [668,13] */
+	}
+	foreach (Player in Players) /* [671,9] */ {
+		G_ConnectedPlayers[Player.User.Login] = True; /* [673,13] */
+	}
+	declare Text Car = Private_GetCar(); /* [676,9] */
+	FrameMyCar.Visible = Car != "" && !(GUIPlayer == Null); /* [677,9] */
+	if (Car != "") /* [679,9] */ {
+		QuadMyCar.ChangeImageUrl("file://Media/Images/Cars/" ^ Car ^ ".png"); /* [681,13] */
+		QuadMyCar.DataAttributeSet("car", Car); /* [682,13] */
+		LabelMyCar.SetText(Car); /* [683,13] */
+		QuadMyCar.Show(); /* [684,13] */
+		LabelMyCar.Show(); /* [685,13] */
+	}
+	else {
+		QuadMyCar.Hide(); /* [689,13] */
+		LabelMyCar.Hide(); /* [690,13] */
+	}
+	for (I, 0, G_Leaderboards.count - 1) /* [693,9] */ {
+		Private_UpdateLeaderboard(G_Leaderboards[I], G_LeaderboardCars[I]); /* [695,13] */
+	}
+}
+
+Void Private_SetEchelon() {
+	declare Integer Echelon = Private_EchelonToInteger(LocalUser.Echelon); /* [701,9] */
+	QuadEchelonCurrent.ChangeImageUrl("file://Media/Manialinks/Common/Echelons/echelon" ^ Echelon ^ ".dds"); /* [702,9] */
+	LabelEchelonCurrent.Value = Echelon ^ ""; /* [703,9] */
+	if (Echelon + 1 < 10) /* [705,9] */ {
+		QuadEchelonNext.ChangeImageUrl("file://Media/Manialinks/Common/Echelons/echelon" ^ Echelon + 1 ^ ".dds"); /* [707,13] */
+		LabelEchelonNext.Value = (Echelon + 1) ^ ""; /* [708,13] */
+	}
+	else {
+		QuadEchelonNext.ChangeImageUrl(""); /* [712,13] */
+		LabelEchelonNext.Value = ""; /* [713,13] */
+	}
+}
+
+Void Private_SetLadderDisplay(Real _Points, Integer _Rank, Integer _Total, Real _NextEchelonPercent) {
+	LabelLadderPoints.SetText(TextLib::FormatReal(_Points, 1, False, False)); /* [719,9] */
+	if (_Rank == -1) /* [720,9] */ {
+		LabelLadderZone.Value = "Not ranked"; /* [722,13] */
+	}
+	else {
+		LabelLadderZone.Value = LocalUser.LadderZoneName ^ ": $ff0" ^ _Rank ^ "$aaa / " ^ _Total; /* [726,13] */
+	}
+	QuadEchelonPercent.Size.X = _NextEchelonPercent / 100. * 50; /* [728,9] */
+}
+
+Void Private_UpdateLadderPoints() {
+	if (G_LocalPodiumStartTime == -1 || Now - G_LocalPodiumStartTime <= 5000 || G_IsLadderPointsAnimationDone) /* [733,9] */ {
+		return; /* [735,13] */
+	}
+	if (!G_IsLadderPointsAnimating) /* [738,9] */ {
+		G_IsLadderPointsAnimating = True; /* [740,13] */
+		if (LocalUser.LadderPoints != G_PreviousLadderPoints) /* [741,13] */ {
+			for (I, 0, 10 - 1) /* [743,17] */ {
+				Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 0, 0.8, I * 100); /* [745,21] */
+			}
+		}
+	}
+	declare Integer Time = Now - G_LocalPodiumStartTime - 5000; /* [750,9] */
+	declare Real Points = AnimLib::EaseOutQuad(Time, G_PreviousLadderPoints, LocalUser.LadderPoints - G_PreviousLadderPoints, 1000); /* [751,9] */
+	declare Integer Rank = MathLib::NearestInteger(AnimLib::EaseOutQuad(Time, G_PreviousLadderRank * 1., LocalUser.LadderRank - G_PreviousLadderRank * 1., 1000)); /* [752,9] */
+	declare Integer Total = MathLib::NearestInteger(AnimLib::EaseOutQuad(Time, G_PreviousLadderTotal * 1., LocalUser.LadderTotal - G_PreviousLadderTotal * 1., 1000)); /* [753,9] */
+	declare Real Percent = AnimLib::EaseOutQuad(Time, G_PreviousNextEchelonPercent * 1., LocalUser.NextEchelonPercent - G_PreviousNextEchelonPercent * 1., 1000); /* [754,9] */
+	Private_SetLadderDisplay(Points, Rank, Total, Percent); /* [755,9] */
+	if (Time >= 1000) /* [757,9] */ {
+		G_PreviousLadderPoints = LocalUser.LadderPoints; /* [759,13] */
+		G_PreviousLadderRank = LocalUser.LadderRank; /* [760,13] */
+		G_PreviousLadderTotal = LocalUser.LadderTotal; /* [761,13] */
+		G_PreviousNextEchelonPercent = LocalUser.NextEchelonPercent; /* [762,13] */
+		G_IsLadderPointsAnimating = False; /* [763,13] */
+		G_IsLadderPointsAnimationDone = True; /* [764,13] */
+		Private_SetEchelon(); /* [765,13] */
+	}
+}
+
+main() {
+	G_PrevCar = "";
+	G_LocalPodiumStartTime = -1;
+
+	FrameLeaderboard0 = (Page.GetFirstChild("FrameLeaderboard0") as CMlFrame);
+	FrameLeaderboard1 = (Page.GetFirstChild("FrameLeaderboard1") as CMlFrame);
+	FrameLeaderboard2 = (Page.GetFirstChild("FrameLeaderboard2") as CMlFrame);
+	FrameLeaderboard3 = (Page.GetFirstChild("FrameLeaderboard3") as CMlFrame);
+	FrameLeaderboard4 = (Page.GetFirstChild("FrameLeaderboard4") as CMlFrame);
+	FrameLeaderboard5 = (Page.GetFirstChild("FrameLeaderboard5") as CMlFrame);
+	FrameLeaderboard6 = (Page.GetFirstChild("FrameLeaderboard6") as CMlFrame);
+	FrameLeaderboard7 = (Page.GetFirstChild("FrameLeaderboard7") as CMlFrame);
+	FrameLeaderboard8 = (Page.GetFirstChild("FrameLeaderboard8") as CMlFrame);
+	FrameLeaderboard9 = (Page.GetFirstChild("FrameLeaderboard9") as CMlFrame);
+	FrameLeaderboard10 = (Page.GetFirstChild("FrameLeaderboard10") as CMlFrame);
+	LabelYourName = (Page.GetFirstChild("LabelYourName") as CMlLabel);
+	LabelLadderPoints = (Page.GetFirstChild("LabelLadderPoints") as CMlLabel);
+	LabelLadderZone = (Page.GetFirstChild("LabelLadderZone") as CMlLabel);
+	QuadEchelonPercent = (Page.GetFirstChild("QuadEchelonPercent") as CMlQuad);
+	QuadEchelonCurrent = (Page.GetFirstChild("QuadEchelonCurrent") as CMlQuad);
+	QuadEchelonNext = (Page.GetFirstChild("QuadEchelonNext") as CMlQuad);
+	LabelEchelonCurrent = (Page.GetFirstChild("LabelEchelonCurrent") as CMlLabel);
+	LabelEchelonNext = (Page.GetFirstChild("LabelEchelonNext") as CMlLabel);
+	FrameMyCar = (Page.GetFirstChild("FrameMyCar") as CMlFrame);
+	FrameDifficulty = (Page.GetFirstChild("FrameDifficulty") as CMlFrame);
+	FrameQuality = (Page.GetFirstChild("FrameQuality") as CMlFrame);
+	QuadMyCar = (Page.GetFirstChild("QuadMyCar") as CMlQuad);
+	LabelMyCar = (Page.GetFirstChild("LabelMyCar") as CMlLabel);
+	QuadStar = (Page.GetFirstChild("QuadStar") as CMlQuad);
+	FrameTooltip = (Page.GetFirstChild("FrameTooltip") as CMlFrame);
+	QuadBlur = (Page.GetFirstChild("QuadBlur") as CMlQuad);
+	FrameScoreboard = (Page.GetFirstChild("FrameScoreboard") as CMlFrame);
+
+	G_Difficulty = -1.0; /* [771,9] */
+	G_Quality = -1.0; /* [772,9] */
+	G_Leaderboards.add(FrameLeaderboard0); /* [774,9] */
+	G_Leaderboards.add(FrameLeaderboard1); /* [775,9] */
+	G_Leaderboards.add(FrameLeaderboard2); /* [776,9] */
+	G_Leaderboards.add(FrameLeaderboard3); /* [777,9] */
+	G_Leaderboards.add(FrameLeaderboard4); /* [778,9] */
+	G_Leaderboards.add(FrameLeaderboard5); /* [779,9] */
+	G_Leaderboards.add(FrameLeaderboard6); /* [780,9] */
+	G_Leaderboards.add(FrameLeaderboard7); /* [781,9] */
+	G_Leaderboards.add(FrameLeaderboard8); /* [782,9] */
+	G_Leaderboards.add(FrameLeaderboard9); /* [783,9] */
+	G_Leaderboards.add(FrameLeaderboard10); /* [784,9] */
+	G_LeaderboardCars.add("CanyonCar"); /* [786,9] */
+	G_LeaderboardCars.add("StadiumCar"); /* [787,9] */
+	G_LeaderboardCars.add("ValleyCar"); /* [788,9] */
+	G_LeaderboardCars.add("LagoonCar"); /* [789,9] */
+	G_LeaderboardCars.add("TrafficCar"); /* [790,9] */
+	G_LeaderboardCars.add("DesertCar"); /* [791,9] */
+	G_LeaderboardCars.add("SnowCar"); /* [792,9] */
+	G_LeaderboardCars.add("RallyCar"); /* [793,9] */
+	G_LeaderboardCars.add("IslandCar"); /* [794,9] */
+	G_LeaderboardCars.add("BayCar"); /* [795,9] */
+	G_LeaderboardCars.add("CoastCar"); /* [796,9] */
+	G_LabelDifficulty = (FrameDifficulty.GetFirstChild("LabelRating") as CMlLabel)/* Null is not expected */; /* [798,9] */
+	G_LabelDifficulty.SetText("Difficulty"); /* [799,9] */
+	G_QuadDifficultyBlink = (FrameDifficulty.GetFirstChild("QuadBlink") as CMlQuad)/* Null is not expected */; /* [800,9] */
+	G_QuadDifficultyGlow = (FrameDifficulty.GetFirstChild("QuadGlow") as CMlQuad)/* Null is not expected */; /* [801,9] */
+	G_LabelQuality = (FrameQuality.GetFirstChild("LabelRating") as CMlLabel)/* Null is not expected */; /* [802,9] */
+	G_LabelQuality.SetText("Quality"); /* [803,9] */
+	G_QuadQualityBlink = (FrameQuality.GetFirstChild("QuadBlink") as CMlQuad)/* Null is not expected */; /* [804,9] */
+	G_QuadQualityGlow = (FrameQuality.GetFirstChild("QuadGlow") as CMlQuad)/* Null is not expected */; /* [805,9] */
+	G_RatingFrames.add(FrameDifficulty); /* [806,9] */
+	G_RatingFrames.add(FrameQuality); /* [807,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [809,9] */
+	Private_SetLadderDisplay(LocalUser.LadderPoints, LocalUser.LadderRank, LocalUser.LadderTotal, LocalUser.NextEchelonPercent * 1.); /* [811,9] */
+	Private_SetEchelon(); /* [812,9] */
+	G_PreviousLadderPoints = LocalUser.LadderPoints; /* [813,9] */
+	G_PreviousLadderRank = LocalUser.LadderRank; /* [814,9] */
+	G_PreviousLadderTotal = LocalUser.LadderTotal; /* [815,9] */
+	G_PreviousNextEchelonPercent = LocalUser.NextEchelonPercent; /* [816,9] */
+	foreach (Score in Scores) /* [818,9] */ {
+		G_PreviousUserLadderPoints[Score.User.Login] = Score.User.LadderPoints; /* [820,13] */
+	}
+	G_PrevCar = Private_GetCar(); /* [823,9] */
+	Private_UpdateRatings(); /* [824,9] */
+	Private_UpdatePersonalRatings(); /* [825,9] */
+	Private_UpdateScoreboard(); /* [826,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadStar: {
+							Private_ToggleStar();
+						}
+					}
+					Private_Scoreboard_MouseClick(Event.Control, Event.ControlId);
+				}
+				case CMlScriptEvent::Type::MouseOver: {
+					switch (Event.Control) {
+						case QuadStar: {
+							// Start of anonymous function
+							declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [140,13] */
+							if (EnvimixTurboUserIsAdmin && G_StarRequest == Null) /* [142,13] */ {
+								if (Private_HasStar()) /* [144,17] */ {
+									QuadStar.Opacity = 1.0; /* [146,21] */
+								}
+								else {
+									QuadStar.Opacity = 0.7; /* [150,21] */
+								}
+							}
+							declare Text FilterKey = Private_ConstructRatingFilterKey(); /* [154,13] */
+							if (GetStars().existskey(FilterKey)) /* [155,13] */ {
+								Private_UpdateTooltip(GetStars()[FilterKey].Nickname); /* [157,17] */
+							}
+							// End of anonymous function
+						}
+					}
+					Private_Scoreboard_MouseOver(Event.Control, Event.ControlId);
+				}
+				case CMlScriptEvent::Type::MouseOut: {
+					switch (Event.Control) {
+						case QuadStar: {
+							// Start of anonymous function
+							declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [163,13] */
+							if (EnvimixTurboUserIsAdmin && G_StarRequest == Null) /* [165,13] */ {
+								if (Private_HasStar()) /* [167,17] */ {
+									QuadStar.Opacity = 0.9; /* [169,21] */
+								}
+								else {
+									QuadStar.Opacity = 0.1; /* [173,21] */
+								}
+							}
+							// End of anonymous function
+						}
+					}
+					Private_Scoreboard_MouseOut(Event.Control, Event.ControlId);
+				}
+			}
+		}
+		SetScoreTableIsVisible(PageIsVisible); /* [831,9] */
+		FrameScoreboard.Visible = !IsInGameMenuDisplayed; /* [832,9] */
+		if (PageIsVisible != G_PrevScoreTableIsVisible) /* [834,9] */ {
+			if (PageIsVisible && (ClientUI.ScoreTableVisibility == CUIConfig::EVisibility::ForcedVisible || UI.ScoreTableVisibility == CUIConfig::EVisibility::ForcedVisible)) /* [836,13] */ {
+				QuadBlur.RelativeScale = 0.0; /* [838,17] */
+				AnimMgr.Add(QuadBlur, "<quad scale=\"1\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [839,17] */
+				Private_UpdateScoreboard(); /* [840,17] */
+			}
+			else {
+				QuadBlur.RelativeScale = 1.0; /* [844,17] */
+			}
+			G_PrevScoreTableIsVisible = PageIsVisible; /* [846,13] */
+		}
+		if (GetPodiumStartTime() != -1 && GetPodiumStartTime() != G_PrevPodiumStartTime && G_LocalPodiumStartTime == -1 && UI.ScoreTableVisibility == CUIConfig::EVisibility::ForcedVisible) /* [851,9] */ {
+			G_LocalPodiumStartTime = Now; /* [853,13] */
+			G_PrevPodiumStartTime = GetPodiumStartTime(); /* [854,13] */
+			G_IsLadderPointsAnimating = False; /* [855,13] */
+			G_IsLadderPointsAnimationDone = False; /* [856,13] */
+		}
+		if (G_LocalPodiumStartTime != -1 && (UI.ScoreTableVisibility != CUIConfig::EVisibility::ForcedVisible || GetPodiumStartTime() == -1)) /* [861,9] */ {
+			foreach (Score in Scores) /* [863,13] */ {
+				G_PreviousUserLadderPoints[Score.User.Login] = Score.User.LadderPoints; /* [865,17] */
+			}
+			Private_SetLadderDisplay(LocalUser.LadderPoints, LocalUser.LadderRank, LocalUser.LadderTotal, LocalUser.NextEchelonPercent * 1.); /* [870,13] */
+			Private_SetEchelon(); /* [871,13] */
+			G_PreviousLadderPoints = LocalUser.LadderPoints; /* [872,13] */
+			G_PreviousLadderRank = LocalUser.LadderRank; /* [873,13] */
+			G_PreviousLadderTotal = LocalUser.LadderTotal; /* [874,13] */
+			G_PreviousNextEchelonPercent = LocalUser.NextEchelonPercent; /* [875,13] */
+			G_IsLadderPointsAnimating = False; /* [876,13] */
+			G_IsLadderPointsAnimationDone = True; /* [877,13] */
+			G_LocalPodiumStartTime = -1; /* [879,13] */
+		}
+		foreach (Score in Scores) /* [882,9] */ {
+			if (!G_PreviousUserLadderPoints.existskey(Score.User.Login)) /* [884,13] */ {
+				G_PreviousUserLadderPoints[Score.User.Login] = Score.User.LadderPoints; /* [886,17] */
+			}
+		}
+		Private_UpdateLadderPoints(); /* [890,9] */
+		if (PageIsVisible && Now - G_PrevUpdateAt >= 250) /* [892,9] */ {
+			Private_UpdateScoreboard(); /* [894,13] */
+			G_PrevUpdateAt = Now; /* [895,13] */
+		}
+		if (GetRatingEnabled() != G_PrevRatingEnabled) /* [898,9] */ {
+			G_QuadDifficultyBlink.Visible = GetRatingEnabled(); /* [900,13] */
+			G_QuadQualityBlink.Visible = GetRatingEnabled(); /* [901,13] */
+			if (GetRatingEnabled()) /* [902,13] */ {
+				G_QuadDifficultyGlow.Opacity = 0.25; /* [904,17] */
+				G_QuadQualityGlow.Opacity = 0.25; /* [905,17] */
+			}
+			else {
+				G_QuadDifficultyGlow.Opacity = 0.1; /* [909,17] */
+				G_QuadQualityGlow.Opacity = 0.1; /* [910,17] */
+			}
+			if (GetRatingEnabled()) /* [913,13] */ 			Private_UpdatePersonalRatings(); /* [913,32] */
+			foreach (Frame in G_RatingFrames) /* [914,13] */ {
+				declare CMlLabel LabelRateName = (Frame.GetFirstChild("LabelRateName") as CMlLabel)/* Null is not expected */; /* [916,17] */
+				if (GetRatingEnabled()) /* [917,17] */ {
+					LabelRateName.SetText("Click to rate"); /* [919,21] */
+				}
+				else {
+					LabelRateName.SetText("Rating is currently disabled"); /* [923,21] */
+				}
+			}
+			Private_UpdateRatings(); /* [927,13] */
+			G_PrevRatingEnabled = GetRatingEnabled(); /* [928,13] */
+		}
+		if (GetRatingEnabled()) /* [931,9] */ {
+			if (G_QuadDifficultyBlink.Visible) /* [933,13] */ 			G_QuadDifficultyBlink.Opacity = (MathLib::Sin(Now / 100.) + 1) / 2. * 0.1; /* [933,46] */
+			if (G_QuadQualityBlink.Visible) /* [934,13] */ 			G_QuadQualityBlink.Opacity = (MathLib::Sin(Now / 100. + 180) + 1) / 2. * 0.1; /* [934,43] */
+			if (!(G_HeldRating == Null)) /* [936,13] */ {
+				declare CMlFrame Frame = G_HeldRating.Parent.Parent; /* [938,17] */
+				if (MouseLeftButton) /* [939,17] */ {
+					declare Real VisualValue = MathLib::Clamp(MouseX - Frame.RelativePosition_V3.X, -28.0, 28.0); /* [941,21] */
+					declare Real RealValue = (VisualValue + 28) / 56; /* [942,21] */
+					G_HeldRating.RelativePosition_V3.X = VisualValue; /* [943,21] */
+					(G_HeldRating.GetFirstChild("QuadDraggable") as CMlQuad)/* Null is not expected */.StyleSelected = True; /* [944,21] */
+					if (Frame.ControlId == "FrameDifficulty") /* [945,21] */ 					G_Difficulty = RealValue; /* [945,63] */
+					if (Frame.ControlId == "FrameQuality") /* [946,21] */ 					G_Quality = RealValue; /* [946,60] */
+				}
+				else {
+					(G_HeldRating.GetFirstChild("QuadDraggable") as CMlQuad)/* Null is not expected */.StyleSelected = False; /* [950,21] */
+					if (Frame.ControlId == "FrameDifficulty") /* [951,21] */ 					SendCustomEvent("Rate", ["Difficulty", G_Difficulty ^ ""]); /* [951,63] */
+					if (Frame.ControlId == "FrameQuality") /* [952,21] */ 					SendCustomEvent("Rate", ["Quality", G_Quality ^ ""]); /* [952,60] */
+					G_HeldRating = Null; /* [953,21] */
+				}
+			}
+		}
+		if (GetRatingsUpdatedAt() != G_PrevRatingsUpdatedAt) /* [958,9] */ {
+			Private_UpdateRatings(); /* [960,13] */
+			Private_UpdatePersonalRatings(); /* [961,13] */
+			G_PrevRatingsUpdatedAt = GetRatingsUpdatedAt(); /* [962,13] */
+		}
+		if (Private_GetCar() != G_PrevCar) /* [965,9] */ {
+			G_PrevCar = Private_GetCar(); /* [967,13] */
+			Private_UpdateRatings(); /* [968,13] */
+			Private_UpdatePersonalRatings(); /* [969,13] */
+			Private_UpdateScoreboard(); /* [970,13] */
+		}
+		if (!(G_HeldScrollbar == Null) && !(G_HeldLeaderboard == Null)) /* [973,9] */ {
+			if (MouseLeftButton) /* [975,13] */ {
+				declare CMlFrame OuterRecords = (G_HeldLeaderboard.GetFirstChild("FrameOuterRecords") as CMlFrame)/* Null is not expected */; /* [977,17] */
+				declare CMlQuad Scrollable = (G_HeldLeaderboard.GetFirstChild("QuadRecordsScrollable") as CMlQuad)/* Null is not expected */; /* [978,17] */
+				declare Real TrackHeight = Scrollable.Size.Y; /* [979,17] */
+				declare Real NewY = MathLib::Clamp(MouseY - G_HeldScrollbarMouseY, G_HeldScrollbar.Size.Y - TrackHeight, 0.0); /* [980,17] */
+				declare Real TargetOffset = NewY / (G_HeldScrollbar.Size.Y - TrackHeight) * OuterRecords.ScrollMax.Y; /* [981,17] */
+				declare Real SteppedOffset = MathLib::NearestInteger(TargetOffset / 5.) * 5.; /* [982,17] */
+				SteppedOffset = MathLib::Clamp(SteppedOffset, 0., OuterRecords.ScrollMax.Y); /* [983,17] */
+				if (OuterRecords.ScrollMax.Y > 0) /* [985,17] */ {
+					G_HeldScrollbar.RelativePosition_V3.Y = -(SteppedOffset / OuterRecords.ScrollMax.Y) * (TrackHeight - G_HeldScrollbar.Size.Y); /* [987,21] */
+				}
+				OuterRecords.ScrollOffset.Y = SteppedOffset; /* [989,17] */
+			}
+			else {
+				if (G_HeldScrollbarMouseOut) /* [993,17] */ 				AnimMgr.Add(G_HeldScrollbar, "<quad opacity=\"0.75\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [993,44] */
+				G_HeldScrollbar = Null; /* [994,17] */
+				G_HeldLeaderboard = Null; /* [995,17] */
+				G_HeldScrollbarMouseOut = False; /* [996,17] */
+			}
+		}
+		if (!(G_StarRequest == Null) && G_StarRequest.IsCompleted) /* [1000,9] */ {
+			if (G_StarRequest.StatusCode == 200) /* [1002,13] */ {
+				log("Star/unstar request succeeded."); /* [1004,17] */
+				SendCustomEvent("Star", [""]); /* [1005,17] */
+			}
+			else {
+				log("Star/unstar request failed with status code " ^ G_StarRequest.StatusCode ^ "."); /* [1009,17] */
+			}
+			Http.Destroy(G_StarRequest); /* [1011,13] */
+			G_StarRequest = Null; /* [1012,13] */
+		}
+		if (FrameTooltip.Visible) /* [1015,9] */ {
+			FrameTooltip.RelativePosition_V3 = <MouseX, MouseY>; /* [1017,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

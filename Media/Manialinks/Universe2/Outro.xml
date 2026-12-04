@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Outro">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <label id="LabelMapName" z-index="0" size="90 12" textsize="6" textfont="Oswald" halign="right" pos="156 86.5" />
+    <label id="LabelMapAuthor" z-index="0" size="90 12" textsize="2" textfont="Oswald" halign="right" pos="155.5 79" textprefix="by " />
+    <frame pos="-120 -81">
+        <label id="LabelReplaySavedAs" pos="0 15" z-index="-1" size="65 5" halign="center" textsize="1.5" textprefix="Saved as " textfont="Oswald" textcolor="FF0" textemboss="1" />
+        <quad id="QuadSaveReplayBg" size="65 12.5" halign="center" style="Bgs1InRace" substyle="BgCard" modulatecolor="036" opacity=".9" valign="center" />
+        <quad id="QuadSaveReplay" size="65 12.25" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" valign="center" pos="0 -0.125" colorize="258" />
+        <label pos="0 -0.5" z-index="1" size="55 10" text="Save replay" valign="center2" textfont="RajdhaniMono" halign="center" textsize="5" textprefix="$t" />
+    </frame>
+    <frame pos="-55 -81">
+        <quad size="12.5 12.5" halign="center" style="Bgs1InRace" substyle="BgCard" modulatecolor="036" opacity=".9" valign="center" />
+        <quad id="QuadPrevMap" size="12.5 12.25" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" valign="center" pos="0 -0.125" colorize="258" />
+        <label pos="-3 -0.5" z-index="1" size="55 10" text="⏴" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" />
+        <label pos="1 -0.5" z-index="1" size="55 10" text="" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" />
+    </frame>
+    <frame pos="-42 -81">
+        <quad size="12.5 12.5" halign="center" style="Bgs1InRace" substyle="BgCard" modulatecolor="036" opacity=".9" valign="center" />
+        <quad id="QuadPrevCar" size="12.5 12.25" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" valign="center" pos="0 -0.125" colorize="258" />
+        <label pos="-3 -0.5" z-index="1" size="55 10" text="⏴" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" />
+        <label pos="1 -1.25" z-index="1" size="55 10" text="" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4.5" />
+    </frame>
+    <frame pos="0 -81">
+        <quad size="65 12.5" halign="center" style="Bgs1InRace" substyle="BgCard" modulatecolor="036" opacity=".9" valign="center" />
+        <quad id="QuadContinue" size="65 12.25" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" valign="center" pos="0 -0.125" colorize="258" styleselected="1" />
+        <label pos="0 -0.5" z-index="1" size="55 10" text="Continue" valign="center2" textfont="RajdhaniMono" halign="center" textsize="5" textprefix="$t" />
+    </frame>
+    <frame pos="42 -81">
+        <quad size="12.5 12.5" halign="center" style="Bgs1InRace" substyle="BgCard" modulatecolor="036" opacity=".9" valign="center" />
+        <quad id="QuadNextCar" size="12.5 12.25" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" valign="center" pos="0 -0.125" colorize="258" />
+        <label pos="-1 -1.25" z-index="1" size="55 10" text="" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4.5" />
+        <label pos="3.25 -0.5" z-index="1" size="55 10" text="⏵" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" />
+    </frame>
+    <frame pos="55 -81">
+        <quad size="12.5 12.5" halign="center" style="Bgs1InRace" substyle="BgCard" modulatecolor="036" opacity=".9" valign="center" />
+        <quad id="QuadNextMap" size="12.5 12.25" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" valign="center" pos="0 -0.125" colorize="258" />
+        <label pos="-1 -0.5" z-index="1" size="55 10" text="" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" />
+        <label pos="3.25 -0.5" z-index="1" size="55 10" text="⏵" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" />
+    </frame>
+    <frame pos="120 -81">
+        <quad size="65 12.5" halign="center" style="Bgs1InRace" substyle="BgCard" modulatecolor="A00" opacity=".9" valign="center" />
+        <quad id="QuadExit" size="65 12.25" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" valign="center" pos="0 -0.125" colorize="F00" />
+        <label pos="0 -0.5" z-index="1" size="55 10" text="Exit" valign="center2" textfont="RajdhaniMono" halign="center" textsize="5" textprefix="$t" />
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare CMlQuad G_SelectedButton;
+declare CAudioSource G_AudioClick;
+declare Boolean G_SavingReplay;
+declare Text G_PrevReplaySavedAs;
+
+declare CMlQuad QuadSaveReplayBg; // Bound to "QuadSaveReplayBg"
+declare CMlQuad QuadSaveReplay; // Bound to "QuadSaveReplay"
+declare CMlQuad QuadPrevMap; // Bound to "QuadPrevMap"
+declare CMlQuad QuadPrevCar; // Bound to "QuadPrevCar"
+declare CMlQuad QuadContinue; // Bound to "QuadContinue"
+declare CMlQuad QuadNextCar; // Bound to "QuadNextCar"
+declare CMlQuad QuadNextMap; // Bound to "QuadNextMap"
+declare CMlQuad QuadExit; // Bound to "QuadExit"
+declare CMlLabel LabelMapName; // Bound to "LabelMapName"
+declare CMlLabel LabelMapAuthor; // Bound to "LabelMapAuthor"
+declare CMlLabel LabelReplaySavedAs; // Bound to "LabelReplaySavedAs"
+
+Text GetClientCar() {
+	declare netwrite Text Net_ClientCar for UI;
+	return Net_ClientCar;
+}
+
+Void SetClientCar(Text _Value) {
+	declare netwrite Text Net_ClientCar for UI;
+	Net_ClientCar = _Value;
+}
+
+Text[] GetDisplayedCars() {
+	declare netread Text[] Net_DisplayedCars for Teams[0];
+	return Net_DisplayedCars;
+}
+
+Boolean GetReplaySaved() {
+	declare netread Boolean Net_ReplaySaved for Teams[0];
+	return Net_ReplaySaved;
+}
+
+Text GetEnvimixOpenMapUid() {
+	declare Text EnvimixOpenMapUid for LocalUser;
+	return EnvimixOpenMapUid;
+}
+
+Void SetEnvimixOpenMapUid(Text _Value) {
+	declare Text EnvimixOpenMapUid for LocalUser;
+	EnvimixOpenMapUid = _Value;
+}
+
+Text[Text] GetLockedWorldMaps() {
+	declare Text[Text] LockedWorldMaps for LocalUser;
+	return LockedWorldMaps;
+}
+
+Void SetLockedWorldMaps(Text[Text] _Value) {
+	declare Text[Text] LockedWorldMaps for LocalUser;
+	LockedWorldMaps = _Value;
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [260,9] */ {
+		return GUIPlayer; /* [262,13] */
+	}
+	return InputPlayer; /* [265,9] */
+}
+
+Void Private_SaveReplay() {
+	G_SavingReplay = True; /* [319,9] */
+	SendCustomEvent("SaveOutroReplay", [""]); /* [320,9] */
+	G_AudioClick.Play(); /* [321,9] */
+}
+
+Text[] Private_GetAllMaps() {
+	declare Text[] AllMaps = []; /* [326,9] */
+	declare Text[Text] LockedWorldMaps = GetLockedWorldMaps(); /* [327,9] */
+	foreach (Campaign in DataFileMgr.Campaigns) /* [328,9] */ {
+		foreach (MapGroup in Campaign.MapGroups) /* [330,13] */ {
+			for (I, 0, MapGroup.MapInfos.count - 1) /* [332,17] */ {
+				declare CMapInfo MapInfo = MapGroup.MapInfos[I]; /* [334,21] */
+				if (MapInfo.MapUid != Map.MapInfo.MapUid && LockedWorldMaps.existskey(MapInfo.MapUid)) /* [338,21] */ {
+					continue; /* [340,25] */
+				}
+				AllMaps.add(MapInfo.MapUid); /* [343,21] */
+			}
+		}
+	}
+	return AllMaps; /* [347,9] */
+}
+
+Void Private_Exit() {
+	G_AudioClick.Play(); /* [352,9] */
+	Playground.QuitServer(True); /* [353,9] */
+}
+
+Void Private_PreviousMap() {
+	declare Text[] AllMaps = Private_GetAllMaps(); /* [358,9] */
+	declare Integer CurrentIndex = AllMaps.keyof(Map.MapInfo.MapUid); /* [359,9] */
+	if (CurrentIndex > 0) /* [360,9] */ {
+		SetEnvimixOpenMapUid(AllMaps[CurrentIndex - 1]); /* [362,13] */
+	}
+	else {
+		SetEnvimixOpenMapUid(AllMaps[AllMaps.count - 1]); /* [366,13] */
+	}
+	Private_Exit(); /* [368,9] */
+}
+
+Void Private_Continue() {
+	SendCustomEvent("OutroContinue", [""]); /* [373,9] */
+	G_AudioClick.Play(); /* [374,9] */
+	G_SelectedButton = QuadContinue; /* [377,9] */
+	G_SelectedButton.StyleSelected = True; /* [378,9] */
+}
+
+Void Private_PreviousCar() {
+	declare netread Text Net_Car for Private_GetPlayer(); /* [383,9] */
+	declare Integer CurrentIndex = GetDisplayedCars().keyof(Net_Car); /* [384,9] */
+	if (CurrentIndex > 0) /* [386,9] */ {
+		SetClientCar(GetDisplayedCars()[CurrentIndex - 1]); /* [388,13] */
+	}
+	else {
+		SetClientCar(GetDisplayedCars()[GetDisplayedCars().count - 1]); /* [392,13] */
+	}
+	Private_Continue(); /* [395,9] */
+}
+
+Void Private_NextCar() {
+	declare netread Text Net_Car for Private_GetPlayer(); /* [400,9] */
+	declare Integer CurrentIndex = GetDisplayedCars().keyof(Net_Car); /* [401,9] */
+	if (CurrentIndex < GetDisplayedCars().count - 1) /* [403,9] */ {
+		SetClientCar(GetDisplayedCars()[CurrentIndex + 1]); /* [405,13] */
+	}
+	else {
+		SetClientCar(GetDisplayedCars()[0]); /* [409,13] */
+	}
+	Private_Continue(); /* [412,9] */
+}
+
+Void Private_NextMap() {
+	declare Text[] AllMaps = Private_GetAllMaps(); /* [417,9] */
+	declare Integer CurrentIndex = AllMaps.keyof(Map.MapInfo.MapUid); /* [418,9] */
+	if (CurrentIndex < AllMaps.count - 1) /* [419,9] */ {
+		SetEnvimixOpenMapUid(AllMaps[CurrentIndex + 1]); /* [421,13] */
+	}
+	else {
+		SetEnvimixOpenMapUid(AllMaps[0]); /* [425,13] */
+	}
+	Private_Exit(); /* [427,9] */
+}
+
+main() {
+	G_PrevReplaySavedAs = "";
+
+	QuadSaveReplayBg = (Page.GetFirstChild("QuadSaveReplayBg") as CMlQuad);
+	QuadSaveReplay = (Page.GetFirstChild("QuadSaveReplay") as CMlQuad);
+	QuadPrevMap = (Page.GetFirstChild("QuadPrevMap") as CMlQuad);
+	QuadPrevCar = (Page.GetFirstChild("QuadPrevCar") as CMlQuad);
+	QuadContinue = (Page.GetFirstChild("QuadContinue") as CMlQuad);
+	QuadNextCar = (Page.GetFirstChild("QuadNextCar") as CMlQuad);
+	QuadNextMap = (Page.GetFirstChild("QuadNextMap") as CMlQuad);
+	QuadExit = (Page.GetFirstChild("QuadExit") as CMlQuad);
+	LabelMapName = (Page.GetFirstChild("LabelMapName") as CMlLabel);
+	LabelMapAuthor = (Page.GetFirstChild("LabelMapAuthor") as CMlLabel);
+	LabelReplaySavedAs = (Page.GetFirstChild("LabelReplaySavedAs") as CMlLabel);
+
+	EnableMenuNavigationInputs = True; /* [270,9] */
+	G_SelectedButton = QuadContinue; /* [272,9] */
+	LabelReplaySavedAs.Opacity = 0.0; /* [274,9] */
+	G_AudioClick = Audio.CreateSound("file://Media/Sounds/Click.wav"); /* [276,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadSaveReplay: {
+							// Start of anonymous function
+							Private_SaveReplay(); /* [38,13] */
+							// End of anonymous function
+						}
+						case QuadPrevMap: {
+							// Start of anonymous function
+							Private_PreviousMap(); /* [48,13] */
+							// End of anonymous function
+						}
+						case QuadPrevCar: {
+							// Start of anonymous function
+							Private_PreviousCar(); /* [58,13] */
+							// End of anonymous function
+						}
+						case QuadContinue: {
+							// Start of anonymous function
+							Private_Continue(); /* [68,13] */
+							// End of anonymous function
+						}
+						case QuadNextCar: {
+							// Start of anonymous function
+							Private_NextCar(); /* [78,13] */
+							// End of anonymous function
+						}
+						case QuadNextMap: {
+							// Start of anonymous function
+							Private_NextMap(); /* [88,13] */
+							// End of anonymous function
+						}
+						case QuadExit: {
+							// Start of anonymous function
+							Private_Exit(); /* [98,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::MouseOver: {
+					switch (Event.Control) {
+						case QuadSaveReplay: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [43,13] */
+							// End of anonymous function
+						}
+						case QuadPrevMap: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [53,13] */
+							// End of anonymous function
+						}
+						case QuadPrevCar: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [63,13] */
+							// End of anonymous function
+						}
+						case QuadContinue: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [73,13] */
+							// End of anonymous function
+						}
+						case QuadNextCar: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [83,13] */
+							// End of anonymous function
+						}
+						case QuadNextMap: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [93,13] */
+							// End of anonymous function
+						}
+						case QuadExit: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [103,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::PluginCustomEvent: {
+					// Start of anonymous function
+					declare Type = Event.CustomEventType;
+					declare Text[] Data;
+					foreach (Element in Event.CustomEventData) {
+						Data.add(Element);
+					}
+					switch (Type) {
+						case "OutroVisible": {
+							if (Data[0] == "True") /* [111,21] */ {
+								G_SelectedButton = QuadContinue; /* [113,25] */
+								G_SelectedButton.StyleSelected = True; /* [114,25] */
+							}
+						}
+					}
+					// End of anonymous function
+				}
+				case CMlScriptEvent::Type::MenuNavigation: {
+					// Start of anonymous function
+					declare Action = Event.MenuNavAction;
+					switch (Action) {
+						case CMlScriptEvent::EMenuNavAction::Select: {
+							G_SelectedButton.StyleSelected = False; /* [125,21] */
+							if (G_SelectedButton == QuadSaveReplay) /* [126,21] */ {
+								if (!GetReplaySaved()) /* [128,25] */ {
+									Private_SaveReplay(); /* [130,29] */
+								}
+							}
+							else if (G_SelectedButton == QuadPrevMap) /* [133,26] */ {
+								Private_PreviousMap(); /* [135,25] */
+							}
+							else if (G_SelectedButton == QuadPrevCar) /* [137,26] */ {
+								Private_PreviousCar(); /* [139,25] */
+							}
+							else if (G_SelectedButton == QuadContinue) /* [141,26] */ {
+								Private_Continue(); /* [143,25] */
+							}
+							else if (G_SelectedButton == QuadNextCar) /* [145,26] */ {
+								Private_NextCar(); /* [147,25] */
+							}
+							else if (G_SelectedButton == QuadNextMap) /* [149,26] */ {
+								Private_NextMap(); /* [151,25] */
+							}
+							else if (G_SelectedButton == QuadExit) /* [153,26] */ {
+								Private_Exit(); /* [155,25] */
+							}
+						}
+						case CMlScriptEvent::EMenuNavAction::Left: {
+							if (G_SelectedButton == Null) /* [159,21] */ {
+								G_SelectedButton = QuadContinue; /* [161,25] */
+								G_SelectedButton.StyleSelected = True; /* [162,25] */
+								break; /* [163,25] */
+							}
+							G_SelectedButton.StyleSelected = False; /* [166,21] */
+							if (G_SelectedButton == QuadContinue) /* [168,21] */ {
+								G_SelectedButton = QuadPrevCar; /* [170,25] */
+							}
+							else if (G_SelectedButton == QuadPrevCar) /* [172,26] */ {
+								G_SelectedButton = QuadPrevMap; /* [174,25] */
+							}
+							else if (G_SelectedButton == QuadPrevMap) /* [176,26] */ {
+								if (GetReplaySaved()) /* [178,25] */ {
+									G_SelectedButton = QuadExit; /* [180,29] */
+								}
+								else {
+									G_SelectedButton = QuadSaveReplay; /* [184,29] */
+								}
+							}
+							else if (G_SelectedButton == QuadSaveReplay) /* [187,26] */ {
+								G_SelectedButton = QuadExit; /* [189,25] */
+							}
+							else if (G_SelectedButton == QuadExit) /* [191,26] */ {
+								G_SelectedButton = QuadNextMap; /* [193,25] */
+							}
+							else if (G_SelectedButton == QuadNextMap) /* [195,26] */ {
+								G_SelectedButton = QuadNextCar; /* [197,25] */
+							}
+							else if (G_SelectedButton == QuadNextCar) /* [199,26] */ {
+								G_SelectedButton = QuadContinue; /* [201,25] */
+							}
+							G_SelectedButton.StyleSelected = True; /* [204,21] */
+						}
+						case CMlScriptEvent::EMenuNavAction::Right: {
+							if (G_SelectedButton == Null) /* [207,21] */ {
+								G_SelectedButton = QuadContinue; /* [209,25] */
+								G_SelectedButton.StyleSelected = True; /* [210,25] */
+								break; /* [211,25] */
+							}
+							G_SelectedButton.StyleSelected = False; /* [214,21] */
+							if (G_SelectedButton == QuadContinue) /* [216,21] */ {
+								G_SelectedButton = QuadNextCar; /* [218,25] */
+							}
+							else if (G_SelectedButton == QuadNextCar) /* [220,26] */ {
+								G_SelectedButton = QuadNextMap; /* [222,25] */
+							}
+							else if (G_SelectedButton == QuadNextMap) /* [224,26] */ {
+								G_SelectedButton = QuadExit; /* [226,25] */
+							}
+							else if (G_SelectedButton == QuadExit) /* [228,26] */ {
+								if (GetReplaySaved()) /* [230,25] */ {
+									G_SelectedButton = QuadPrevMap; /* [232,29] */
+								}
+								else {
+									G_SelectedButton = QuadSaveReplay; /* [236,29] */
+								}
+							}
+							else if (G_SelectedButton == QuadSaveReplay) /* [239,26] */ {
+								G_SelectedButton = QuadPrevMap; /* [241,25] */
+							}
+							else if (G_SelectedButton == QuadPrevMap) /* [243,26] */ {
+								G_SelectedButton = QuadPrevCar; /* [245,25] */
+							}
+							else if (G_SelectedButton == QuadPrevCar) /* [247,26] */ {
+								G_SelectedButton = QuadContinue; /* [249,25] */
+							}
+							G_SelectedButton.StyleSelected = True; /* [252,21] */
+						}
+					}
+					// End of anonymous function
+				}
+			}
+		}
+		LabelMapName.Value = Map.MapInfo.Name; /* [284,9] */
+		LabelMapAuthor.Value = Map.MapInfo.AuthorNickName; /* [285,9] */
+		if (GetReplaySaved()) /* [287,9] */ {
+			QuadSaveReplayBg.ModulateColor = <0.125, 0.125, 0.125>; /* [289,13] */
+			QuadSaveReplay.Visible = False; /* [290,13] */
+		}
+		else {
+			QuadSaveReplayBg.ModulateColor = <0., 0.1875, 0.375>; /* [294,13] */
+			QuadSaveReplay.Visible = True; /* [295,13] */
+		}
+		if (G_SavingReplay) /* [298,9] */ {
+			declare netread Text Net_ReplaySavedAs for UI; /* [300,13] */
+			if (Net_ReplaySavedAs != G_PrevReplaySavedAs) /* [301,13] */ {
+				G_PrevReplaySavedAs = Net_ReplaySavedAs; /* [303,17] */
+				if (Net_ReplaySavedAs != "") /* [304,17] */ {
+					LabelReplaySavedAs.RelativePosition_V3.Y = 9.0; /* [306,21] */
+					LabelReplaySavedAs.Opacity = 0.0; /* [307,21] */
+					LabelReplaySavedAs.Value = Net_ReplaySavedAs; /* [308,21] */
+					AnimMgr.Add(LabelReplaySavedAs, "<label pos=\"0 15\" opacity=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [309,21] */
+					AnimMgr.AddChain(LabelReplaySavedAs, "<label opacity=\"0\"/>", 750, CAnimManager::EAnimManagerEasing::QuadOut); /* [310,21] */
+					G_SavingReplay = False; /* [311,21] */
+				}
+			}
+		}
+	}
+}
+]]></script>
+</manialink>

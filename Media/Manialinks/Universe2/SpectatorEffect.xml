@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="SpectatorEffect">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame id="FrameSpectatorEffect">
+        <quad pos="114 65" z-index="0" size="39 1" bgcolor="FFF" valign="top" halign="right" />
+        <quad pos="115 65" z-index="0" size="1 40" bgcolor="FFF" halign="right" />
+        <quad pos="115 -65" z-index="0" size="1 40" bgcolor="FFF" valign="bottom" halign="right" />
+        <quad pos="114 -65" z-index="0" size="39 1" bgcolor="FFF" valign="bottom" halign="right" />
+        <quad pos="-114 65" z-index="0" size="39 1" bgcolor="FFF" valign="top" halign="left" />
+        <quad pos="-115 65" z-index="0" size="1 40" bgcolor="FFF" halign="left" />
+        <quad pos="-115 -65" z-index="0" size="1 40" bgcolor="FFF" valign="bottom" halign="left" />
+        <quad pos="-114 -65" z-index="0" size="39 1" bgcolor="FFF" valign="bottom" halign="left" />
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare CMlFrame FrameSpectatorEffect; // Bound to "FrameSpectatorEffect"
+
+Boolean Private_IsVisible() {
+	return !IsInGameMenuDisplayed && IsSpectatorClient; /* [9,9] */
+}
+
+main() {
+	FrameSpectatorEffect = (Page.GetFirstChild("FrameSpectatorEffect") as CMlFrame);
+
+	FrameSpectatorEffect.Visible = Private_IsVisible(); /* [14,9] */
+	while (True) {
+		yield;
+		FrameSpectatorEffect.Visible = Private_IsVisible(); /* [19,9] */
+	}
+}
+]]></script>
+</manialink>

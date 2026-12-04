@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/BigBang1112/manialink-xsd/main/manialink_v3_ns.xsd" name="Map">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame id="FrameMap" scale="0.85" pos="158 88">
+        <frame id="FrameMapName" pos="-40 -7.5">
+            <frame id="FrameMapNameBg" pos="40 0" data-size="80">
+                <quad z-index="0" size="80 15" valign="center" halign="right" style="Bgs1" substyle="BgCardList" />
+                <quad id="QuadMapName" z-index="2" size="79.5 14.5" valign="center" halign="right" style="Bgs1InRace" substyle="BgCardInventoryItem" scriptevents="1" colorize="369" opacity=".75" />
+            </frame>
+            <frame id="FrameLabelMapName" pos="37.5 7" clip="1" clipposn="-38 -7.5" clipsizen="74.5 13" z-index="3">
+                <label id="LabelMapName" z-index="0" size="90 12" textsize="12" textfont="Oswald" halign="right" pos="0 -1.25" />
+                <label id="LabelMapName2" z-index="0" size="90 12" textsize="12" textfont="Oswald" halign="right" pos="0 -1.25" />
+            </frame>
+        </frame>
+        <frame id="FrameMapAuthor" pos="-27.5 -20">
+            <frame id="FrameMapAuthorBg" pos="27.5 0">
+                <quad z-index="0" size="55 8" valign="center" halign="right" style="Bgs1" substyle="BgCardList" />
+                <quad hidden="1" z-index="2" size="54.5 7.5" valign="center" halign="right" style="Bgs1InRace" substyle="BgCardInventoryItem" scriptevents="1" colorize="369" opacity=".75" pos="-0.25 0" />
+            </frame>
+            <frame id="FrameLabelMapAuthor" pos="25 4.5" clip="1" clipposn="-25 -5" clipsizen="50 10" z-index="3">
+                <label id="LabelMapAuthor" z-index="0" size="90 7" textsize="4" textfont="Oswald" halign="right" pos="0 -1.9" />
+                <label id="LabelMapAuthor2" z-index="0" size="90 7" textsize="4" textfont="Oswald" halign="right" pos="0 -1.9" />
+            </frame>
+        </frame>
+        <frame id="FrameCar" pos="-27.5 -30">
+            <frame id="FrameCarBg" pos="27.5 0">
+                <quad z-index="0" size="55 10" valign="center" halign="right" style="Bgs1" substyle="BgCardList" />
+                <quad hidden="1" z-index="2" size="54.5 7.5" valign="center" halign="right" style="Bgs1InRace" substyle="BgCardInventoryItem" scriptevents="1" colorize="369" opacity=".75" pos="-0.25 0" />
+            </frame>
+            <frame id="FrameLabelCar" pos="25 5.5" clip="1" clipposn="-25 -5" clipsizen="50 10" z-index="3">
+                <label id="LabelCar" z-index="0" size="90 9" textsize="6" textfont="Oswald" halign="right" pos="0 -2" textprefix="$o" />
+                <label id="LabelCar2" z-index="0" size="90 9" textsize="6" textfont="Oswald" halign="right" pos="0 -2" textprefix="$o" />
+            </frame>
+        </frame>
+    </frame>
+    <quad id="QuadBlur" z-index="-1" size="320 180" halign="center" valign="center" style="Bgs1" substyle="BgEmpty" scriptevents="1" hidden="1" />
+    <frame id="FrameSpecials" z-index="10">
+        <frame id="FrameSpecialsCar" hidden="1">
+            <quad pos="0 0" halign="center" z-index="-1" size="100 30" style="Bgs1" substyle="BgCardList" valign="center" />
+            <label id="LabelMapName" z-index="0" size="90 7" textsize="6" textfont="Oswald" pos="0 5" textemboss="1" halign="center" valign="center2" />
+            <frame pos="42 -7.5">
+                <quad id="QuadButtonExit" z-index="0" size="10 10" halign="center" style="Bgs1InRace" substyle="BgCard" scriptevents="1" modulatecolor="600" valign="center" />
+                <label z-index="1" size="10 10" text="" valign="center2" textfont="RajdhaniMono" halign="center" pos="0 -0.8" textsize="3" />
+            </frame>
+        </frame>
+        <frame id="FrameSpecialsCar" hidden="1">
+            <quad pos="0 0" halign="center" z-index="-1" size="100 30" style="Bgs1" substyle="BgCardList" valign="center" />
+            <label id="LabelCarName" z-index="0" size="90 7" textsize="6" textfont="Oswald" pos="0 5" textemboss="1" halign="center" valign="center2" />
+            <frame pos="42 -7.5">
+                <quad id="QuadButtonExit" z-index="0" size="10 10" halign="center" style="Bgs1InRace" substyle="BgCard" scriptevents="1" modulatecolor="600" valign="center" />
+                <label z-index="1" size="10 10" text="" valign="center2" textfont="RajdhaniMono" halign="center" pos="0 -0.8" textsize="3" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Text G_PreviousMapName;
+declare Text G_PreviousMapAuthor;
+declare Text G_PreviousCar;
+declare Boolean G_PreviousIsVisible;
+declare Text G_MapNameInExplore;
+declare Boolean G_MenuOpen;
+
+declare CMlFrame FrameMap; // Bound to "FrameMap"
+declare CMlFrame FrameMapName; // Bound to "FrameMapName"
+declare CMlFrame FrameMapNameBg; // Bound to "FrameMapNameBg"
+declare CMlFrame FrameLabelMapName; // Bound to "FrameLabelMapName"
+declare CMlLabel LabelMapName; // Bound to "LabelMapName"
+declare CMlLabel LabelMapName2; // Bound to "LabelMapName2"
+declare CMlFrame FrameMapAuthor; // Bound to "FrameMapAuthor"
+declare CMlFrame FrameMapAuthorBg; // Bound to "FrameMapAuthorBg"
+declare CMlFrame FrameLabelMapAuthor; // Bound to "FrameLabelMapAuthor"
+declare CMlLabel LabelMapAuthor; // Bound to "LabelMapAuthor"
+declare CMlLabel LabelMapAuthor2; // Bound to "LabelMapAuthor2"
+declare CMlFrame FrameCar; // Bound to "FrameCar"
+declare CMlFrame FrameCarBg; // Bound to "FrameCarBg"
+declare CMlFrame FrameLabelCar; // Bound to "FrameLabelCar"
+declare CMlLabel LabelCar; // Bound to "LabelCar"
+declare CMlLabel LabelCar2; // Bound to "LabelCar2"
+declare CMlQuad QuadMapName; // Bound to "QuadMapName"
+
+Integer GetFinishedAt() {
+	declare netread Integer Net_FinishedAt for Teams[0];
+	return Net_FinishedAt;
+}
+
+Boolean GetOutro() {
+	declare netread Boolean Net_Outro for Teams[0];
+	return Net_Outro;
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [58,9] */ {
+		return GUIPlayer; /* [60,13] */
+	}
+	return InputPlayer; /* [63,9] */
+}
+
+Boolean Private_IsExplore() {
+	return CurrentServerModeName == ""; /* [70,9] */
+}
+
+Text Private_GetMapUid() {
+	if (Private_IsExplore()) /* [76,9] */ {
+		declare metadata Text OriginalMapUid for Map; /* [78,13] */
+		if (OriginalMapUid != "") /* [80,13] */ {
+			return OriginalMapUid; /* [82,17] */
+		}
+	}
+	return Map.MapInfo.MapUid; /* [86,9] */
+}
+
+Text Private_GetMapUrl() {
+	declare Text Url = "https://envimix.gbx.tools/maps/" ^ Private_GetMapUid(); /* [91,9] */
+	if (Private_GetPlayer() == Null) /* [93,9] */ {
+		return Url; /* [95,13] */
+	}
+	declare netread Text Net_Car for Private_GetPlayer(); /* [98,9] */
+	if (Net_Car == "") /* [100,9] */ {
+		return Url; /* [102,13] */
+	}
+	return Url ^ "?car=" ^ Net_Car; /* [105,9] */
+}
+
+Boolean Private_IsVisible() {
+	if (Private_IsExplore()) /* [110,9] */ {
+		return !G_MenuOpen; /* [112,13] */
+	}
+	return !IsInGameMenuDisplayed && GetFinishedAt() == -1 && !GetOutro(); /* [115,9] */
+}
+
+Void Private_SetSlidingText(CMlFrame _Frame, Text _Value) {
+	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [120,9] */
+	L1.Value = _Value; /* [121,9] */
+	L1.Size.X = L1.ComputeWidth(_Value); /* [122,9] */
+	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [124,9] */
+	L2.Value = _Value; /* [125,9] */
+	L2.Size.X = L2.ComputeWidth(_Value); /* [126,9] */
+}
+
+Void Private_MoveSlidingText(CMlFrame _Frame, Integer _Distance, Real _Speed) {
+	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [131,9] */
+	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [132,9] */
+	if (_Frame.ClipWindowSize.X >= L1.Size.X) /* [134,9] */ {
+		L2.Hide(); /* [136,13] */
+		L1.RelativePosition_V3.X = 0.0; /* [137,13] */
+		return; /* [138,13] */
+	}
+	L1.RelativePosition_V3.X -= Period * _Speed; /* [141,9] */
+	L2.RelativePosition_V3.X -= Period * _Speed; /* [142,9] */
+	L2.Show(); /* [143,9] */
+	if (_Speed > 0) /* [145,9] */ {
+		if (L1.RelativePosition_V3.X + L1.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X > L2.RelativePosition_V3.X) /* [147,13] */ {
+			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X + L2.Size.X + _Distance; /* [149,17] */
+		}
+		if (L2.RelativePosition_V3.X + L2.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X < L2.RelativePosition_V3.X) /* [152,13] */ {
+			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X + L1.Size.X + _Distance; /* [154,17] */
+		}
+	}
+	else if (_Speed < 0) /* [157,14] */ {
+		if (L1.RelativePosition_V3.X - L1.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X < L2.RelativePosition_V3.X) /* [159,13] */ {
+			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X - L2.Size.X - _Distance; /* [161,17] */
+		}
+		if (L2.RelativePosition_V3.X - L2.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X > L2.RelativePosition_V3.X) /* [164,13] */ {
+			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X - L1.Size.X - _Distance; /* [166,17] */
+		}
+	}
+}
+
+Void Private_AnimateVisiblity() {
+	foreach (Control in FrameMapNameBg.Controls) /* [209,9] */ {
+		Control.Size.X = 0.0; /* [211,13] */
+		AnimMgr.Add(Control, "<quad size=\"" ^ FrameMapNameBg.DataAttributeGet("size") ^ " 15\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [212,13] */
+	}
+	foreach (Control in FrameLabelMapName.Controls) /* [215,9] */ {
+		if (!(Control is CMlLabel)) /* [217,13] */ {
+			continue; /* [219,17] */
+		}
+		declare Label = (Control as CMlLabel);
+		Label.Opacity = 0.0; /* [222,13] */
+		AnimMgr.Add(Label, "<label opacity=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [223,13] */
+		AnimMgr.AddChain(Label, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [224,13] */
+	}
+	foreach (Control in FrameMapAuthorBg.Controls) /* [227,9] */ {
+		Control.Size.X = 0.0; /* [229,13] */
+		AnimMgr.Add(Control, "<quad size=\"" ^ FrameMapAuthorBg.DataAttributeGet("size") ^ " 8\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [230,13] */
+	}
+	foreach (Control in FrameLabelMapAuthor.Controls) /* [233,9] */ {
+		if (!(Control is CMlLabel)) /* [235,13] */ {
+			continue; /* [237,17] */
+		}
+		declare Label = (Control as CMlLabel);
+		Label.Opacity = 0.0; /* [240,13] */
+		AnimMgr.Add(Label, "<label opacity=\"0\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [241,13] */
+		AnimMgr.AddChain(Label, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [242,13] */
+	}
+	foreach (Control in FrameCarBg.Controls) /* [245,9] */ {
+		Control.Size.X = 0.0; /* [247,13] */
+		AnimMgr.Add(Control, "<quad size=\"" ^ FrameCarBg.DataAttributeGet("size") ^ " 10\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [248,13] */
+	}
+	foreach (Control in FrameLabelCar.Controls) /* [251,9] */ {
+		if (!(Control is CMlLabel)) /* [253,13] */ {
+			continue; /* [255,17] */
+		}
+		declare Label = (Control as CMlLabel);
+		Label.Opacity = 0.0; /* [258,13] */
+		AnimMgr.Add(Label, "<label opacity=\"0\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [259,13] */
+		AnimMgr.AddChain(Label, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [260,13] */
+	}
+}
+
+Void Private_TryAnimateVisibility() {
+	if (FrameMap.Visible == G_PreviousIsVisible) /* [266,9] */ {
+		return; /* [268,13] */
+	}
+	if (FrameMap.Visible) /* [271,9] */ {
+		Private_AnimateVisiblity(); /* [273,13] */
+	}
+	G_PreviousIsVisible = FrameMap.Visible; /* [276,9] */
+}
+
+Void Private_HideFrames() {
+	Private_SetSlidingText(FrameLabelMapName, ""); /* [281,9] */
+	FrameMapName.Visible = False; /* [282,9] */
+	FrameCar.Visible = False; /* [283,9] */
+}
+
+Text Private_GetMapName() {
+	if (Private_IsExplore()) /* [288,9] */ {
+		return G_MapNameInExplore; /* [290,13] */
+	}
+	return Map.MapInfo.Name; /* [292,9] */
+}
+
+Void Private_AdjustCarFrame() {
+	if (GUIPlayer == Null) /* [297,9] */ {
+		FrameCar.Visible = False; /* [299,13] */
+		G_PreviousCar = ""; /* [300,13] */
+		return; /* [301,13] */
+	}
+	declare netread Text Net_Car for Private_GetPlayer(); /* [304,9] */
+	LabelCar.Value = Net_Car; /* [305,9] */
+	if (Net_Car == G_PreviousCar) /* [307,9] */ {
+		return; /* [309,13] */
+	}
+	Map.MapName = Private_GetMapName() ^ "." ^ Net_Car; /* [312,9] */
+	foreach (Control in FrameCarBg.Controls) /* [314,9] */ {
+		if (Control is CMlQuad) /* [316,13] */ {
+			declare Quad = (Control as CMlQuad);
+			Quad.Size.X = LabelCar.ComputeWidth(LabelCar.Value) + 6; /* [318,17] */
+		}
+	}
+	FrameCarBg.DataAttributeSet("size", (LabelCar.ComputeWidth(LabelCar.Value) + 6) ^ ""); /* [322,9] */
+	G_PreviousCar = Net_Car; /* [324,9] */
+	if (G_PreviousCar == "") /* [326,9] */ {
+		FrameCar.Visible = False; /* [328,13] */
+	}
+	else {
+		FrameCar.Visible = True; /* [332,13] */
+	}
+	foreach (Control in FrameCarBg.Controls) /* [335,9] */ {
+		Control.Size.X = 0.0; /* [337,13] */
+		AnimMgr.Add(Control, "<quad size=\"" ^ FrameCarBg.DataAttributeGet("size") ^ " 10\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [338,13] */
+	}
+	foreach (Control in FrameLabelCar.Controls) /* [341,9] */ {
+		if (!(Control is CMlLabel)) /* [343,13] */ {
+			continue; /* [345,17] */
+		}
+		declare Label = (Control as CMlLabel);
+		Label.Opacity = 0.0; /* [348,13] */
+		AnimMgr.Add(Label, "<label opacity=\"0\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [349,13] */
+		AnimMgr.AddChain(Label, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [350,13] */
+	}
+}
+
+Void Private_AdjustMapNameFrame() {
+	if (Private_GetMapName() == G_PreviousMapName) /* [356,9] */ {
+		return; /* [358,13] */
+	}
+	foreach (Control in FrameMapNameBg.Controls) /* [361,9] */ {
+		if (!(Control is CMlQuad)) /* [363,13] */ {
+			continue; /* [365,17] */
+		}
+		declare Quad = (Control as CMlQuad);
+		Quad.Size.X = LabelMapName.ComputeWidth(Private_GetMapName()) + 5; /* [368,13] */
+		if (Quad.Size.X > 80) /* [370,13] */ {
+			Quad.Size.X = 80.0; /* [372,17] */
+		}
+		FrameMapNameBg.DataAttributeSet("size", Quad.Size.X ^ ""); /* [375,13] */
+	}
+	Private_SetSlidingText(FrameLabelMapName, Private_GetMapName()); /* [378,9] */
+	G_PreviousMapName = Private_GetMapName(); /* [379,9] */
+	if (G_PreviousMapName == "") /* [381,9] */ {
+		FrameMapName.Visible = False; /* [383,13] */
+	}
+	else {
+		FrameMapName.Visible = True; /* [387,13] */
+	}
+}
+
+Text Private_GetAuthorName() {
+	if (Private_IsExplore()) /* [393,9] */ {
+		return "EXPLORE MODE"; /* [396,13] */
+	}
+	return Map.MapInfo.AuthorNickName; /* [398,9] */
+}
+
+Void Private_AdjustMapAuthorFrame() {
+	if (Private_GetAuthorName() == G_PreviousMapAuthor) /* [403,9] */ {
+		return; /* [405,13] */
+	}
+	foreach (Control in FrameMapAuthorBg.Controls) /* [408,9] */ {
+		if (!(Control is CMlQuad)) /* [410,13] */ {
+			continue; /* [412,17] */
+		}
+		declare Quad = (Control as CMlQuad);
+		Quad.Size.X = LabelMapAuthor.ComputeWidth(Private_GetAuthorName()) + 5; /* [415,13] */
+		if (Quad.Size.X > 80) /* [417,13] */ {
+			Quad.Size.X = 80.0; /* [419,17] */
+		}
+		FrameMapAuthorBg.DataAttributeSet("size", Quad.Size.X ^ ""); /* [422,13] */
+	}
+	Private_SetSlidingText(FrameLabelMapAuthor, Private_GetAuthorName()); /* [425,9] */
+	G_PreviousMapAuthor = Private_GetAuthorName(); /* [426,9] */
+	if (G_PreviousMapAuthor == "") /* [428,9] */ {
+		FrameMapAuthor.Visible = False; /* [430,13] */
+	}
+	else {
+		FrameMapAuthor.Visible = True; /* [434,13] */
+	}
+}
+
+main() {
+	G_PreviousMapName = "";
+	G_PreviousMapAuthor = " ";
+	G_PreviousCar = "";
+
+	FrameMap = (Page.GetFirstChild("FrameMap") as CMlFrame);
+	FrameMapName = (Page.GetFirstChild("FrameMapName") as CMlFrame);
+	FrameMapNameBg = (Page.GetFirstChild("FrameMapNameBg") as CMlFrame);
+	FrameLabelMapName = (Page.GetFirstChild("FrameLabelMapName") as CMlFrame);
+	LabelMapName = (Page.GetFirstChild("LabelMapName") as CMlLabel);
+	LabelMapName2 = (Page.GetFirstChild("LabelMapName2") as CMlLabel);
+	FrameMapAuthor = (Page.GetFirstChild("FrameMapAuthor") as CMlFrame);
+	FrameMapAuthorBg = (Page.GetFirstChild("FrameMapAuthorBg") as CMlFrame);
+	FrameLabelMapAuthor = (Page.GetFirstChild("FrameLabelMapAuthor") as CMlFrame);
+	LabelMapAuthor = (Page.GetFirstChild("LabelMapAuthor") as CMlLabel);
+	LabelMapAuthor2 = (Page.GetFirstChild("LabelMapAuthor2") as CMlLabel);
+	FrameCar = (Page.GetFirstChild("FrameCar") as CMlFrame);
+	FrameCarBg = (Page.GetFirstChild("FrameCarBg") as CMlFrame);
+	FrameLabelCar = (Page.GetFirstChild("FrameLabelCar") as CMlFrame);
+	LabelCar = (Page.GetFirstChild("LabelCar") as CMlLabel);
+	LabelCar2 = (Page.GetFirstChild("LabelCar2") as CMlLabel);
+	QuadMapName = (Page.GetFirstChild("QuadMapName") as CMlQuad);
+
+	if (Private_IsExplore()) /* [173,9] */ {
+		declare metadata Text ExploreMapName for Map; /* [175,13] */
+		G_MapNameInExplore = ExploreMapName; /* [176,13] */
+	}
+	FrameMapName.Hide(); /* [179,9] */
+	FrameCar.Hide(); /* [180,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [182,9] */
+	G_PreviousIsVisible = Private_IsVisible(); /* [184,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadMapName: {
+							// Start of anonymous function
+							OpenLink(Private_GetMapUrl(), CMlScript::LinkType::ExternalBrowser); /* [37,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::MouseOver: {
+					switch (Event.Control) {
+						case QuadMapName: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [42,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::PluginCustomEvent: {
+					// Start of anonymous function
+					declare EventName = Event.CustomEventType;
+					declare Text[] EventParams;
+					foreach (Element in Event.CustomEventData) {
+						EventParams.add(Element);
+					}
+					switch (EventName) {
+						case "MenuOpen": {
+							G_MenuOpen = EventParams.count > 0 && EventParams[0] == "True"; /* [50,21] */
+						}
+					}
+					// End of anonymous function
+				}
+			}
+		}
+		FrameMap.Visible = Private_IsVisible(); /* [189,9] */
+		if (Map == Null) /* [191,9] */ {
+			Private_HideFrames(); /* [193,13] */
+		}
+		else {
+			Private_AdjustMapNameFrame(); /* [197,13] */
+			Private_AdjustMapAuthorFrame(); /* [198,13] */
+			Private_AdjustCarFrame(); /* [199,13] */
+		}
+		Private_TryAnimateVisibility(); /* [202,9] */
+		Private_MoveSlidingText(FrameLabelMapName, 10, 0.01); /* [204,9] */
+	}
+}
+]]></script>
+</manialink>

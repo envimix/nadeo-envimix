@@ -1,0 +1,83 @@
+#RequireContext CManiaAppPlayground
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare CUILayer[Text] G_Layers;
+
+Text ReadFile(Text _FileName) {
+	declare CHttpRequest Request = Http.CreateGet("file://Media/" ^ _FileName); /* [41,9] */
+	wait(Request.IsCompleted); /* [42,9] */
+	declare Text Result = Request.Result; /* [44,9] */
+	if (Result == "") /* [45,9] */ {
+		log("Warning: File located in file://Media/" ^ _FileName ^ " does not exist or is empty."); /* [47,13] */
+	}
+	Http.Destroy(Request); /* [50,9] */
+	return Result; /* [51,9] */
+}
+
+Void DestroyLayer(Text _LayerName) {
+	UILayerDestroy(G_Layers[_LayerName]); /* [56,9] */
+}
+
+CUILayer CreateLayer(Text _LayerName, CUILayer::EUILayerType _LayerType, Text _ManialinkXml, Text _ToReplace, Text _ReplaceWith) {
+	if (G_Layers.existskey(_LayerName)) /* [61,9] */ {
+		DestroyLayer(_LayerName); /* [63,13] */
+	}
+	declare CUILayer Layer = UILayerCreate(); /* [66,9] */
+	Layer.Type = _LayerType; /* [67,9] */
+	Layer.ManialinkPage = TextLib::Replace(ReadFile(_ManialinkXml), _ToReplace, _ReplaceWith); /* [68,9] */
+	G_Layers[_LayerName] = Layer; /* [69,9] */
+	return Layer; /* [70,9] */
+}
+
+CUILayer CreateLayer(Text _LayerName, CUILayer::EUILayerType _LayerType, Text _ManialinkXml) {
+	return CreateLayer(_LayerName, _LayerType, _ManialinkXml, "", ""); /* [75,9] */
+}
+
+Void CreateLayer(Text _LayerName, CUILayer::EUILayerType _LayerType) {
+	log("Creating layer " ^ _LayerName ^ "..."); /* [80,9] */
+	CreateLayer(_LayerName, _LayerType, "Manialinks/Universe2/" ^ _LayerName ^ ".xml"); /* [81,9] */
+}
+
+main() {
+
+	ClientUI.OverlayHide321Go = True; /* [86,9] */
+	CreateLayer("321Go", CUILayer::EUILayerType::Normal); /* [88,9] */
+	CreateLayer("MultiplayerEvents", CUILayer::EUILayerType::Normal); /* [89,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			// Start of anonymous function
+			declare E <=> Event;
+			switch (E.Type) {
+				case CManiaAppPlaygroundEvent::EType::LayerCustomEvent: {
+					if (E.CustomEventType == "Countdown" && E.CustomEventData.count == 1 && G_Layers.existskey("321Go") && E.CustomEventLayer == G_Layers["321Go"]) /* [14,21] */ {
+						if (E.CustomEventData[0] == "Start") /* [16,25] */ {
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Countdown, 0, 1.0); /* [18,29] */
+						}
+						else {
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Countdown, 1, 1.0); /* [22,29] */
+						}
+					}
+					else if (E.CustomEventLayer == G_Layers["MultiplayerEvents"]) /* [25,26] */ {
+						switch (E.CustomEventType) {
+							case "Finish": {
+							}
+						}
+					}
+				}
+			}
+			// End of anonymous function
+		}
+	}
+}

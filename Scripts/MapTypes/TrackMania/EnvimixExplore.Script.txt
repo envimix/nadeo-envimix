@@ -1,0 +1,77 @@
+#RequireContext CTmMapType
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+#Setting S_EnvimixWebAPI "https://api.envimix.gbx.tools"
+
+declare CUILayer G_ExploreLayer;
+declare CHttpRequest G_VisitMapRequest;
+declare Boolean G_MapVisitRequested;
+
+Text ReadFile(Text _FileName) {
+	declare CHttpRequest Request = Http.CreateGet("file://Media/" ^ _FileName); /* [23,9] */
+	wait(Request.IsCompleted); /* [24,9] */
+	declare Text Result = Request.Result; /* [26,9] */
+	if (Result == "") /* [27,9] */ {
+		log("Warning: File located in file://Media/" ^ _FileName ^ " does not exist or is empty."); /* [29,13] */
+	}
+	Http.Destroy(Request); /* [32,9] */
+	return Result; /* [33,9] */
+}
+
+main() {
+
+	HideEditorInterface = True; /* [38,9] */
+	EnableMapTypeStartTest = True; /* [39,9] */
+	G_ExploreLayer = UILayerCreate(); /* [41,9] */
+	G_ExploreLayer.ManialinkPage = ReadFile("Manialinks/Universe2/Explore.xml"); /* [42,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMapEditorPluginEvent::Type::StartTest: {
+					// Start of anonymous function
+					TestMapWithMode("Scripts/Modes/TrackMania/EnvimixSolo.Script.txt", "<mode_script_settings><setting name=\"S_MenuAsNormalLayer\" type=\"boolean\" value=\"1\" /><setting name=\"S_CustomCountdown\" type=\"integer\" value=\"0\" /><setting name=\"S_EnableDefaultCar\" type=\"boolean\" value=\"1\"/><setting name=\"S_ExploreMode\" type=\"boolean\" value=\"1\"/></mode_script_settings>"); /* [16,13] */
+					LayerCustomEvent(G_ExploreLayer, "StartTest", [""]); /* [17,13] */
+					// End of anonymous function
+				}
+			}
+		}
+		declare Text EnvimixTurboUserBanReason for LocalUser; /* [47,9] */
+		if (EnvimixTurboUserBanReason != "") /* [48,9] */ {
+			log("Forcing quit due to a ban."); /* [50,13] */
+			QuickQuit(); /* [51,13] */
+		}
+		declare metadata Text OriginalMapUid for Map; /* [54,9] */
+		declare Text[Text] LockedWorldMaps for LocalUser; /* [57,9] */
+		if (OriginalMapUid != "" && LockedWorldMaps.existskey(OriginalMapUid)) /* [58,9] */ {
+			log("Forcing quit as the map is locked: " ^ LockedWorldMaps[OriginalMapUid] ^ "."); /* [60,13] */
+			QuickQuit(); /* [61,13] */
+		}
+		declare Text EnvimixTurboUserToken for LocalUser; /* [64,9] */
+		if (!G_MapVisitRequested && OriginalMapUid != "" && EnvimixTurboUserToken != "") /* [65,9] */ {
+			G_MapVisitRequested = True; /* [68,13] */
+			G_VisitMapRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/maps/" ^ OriginalMapUid, "", "Authorization: Bearer " ^ EnvimixTurboUserToken); /* [69,13] */
+		}
+		if (!(G_VisitMapRequest == Null) && G_VisitMapRequest.IsCompleted) /* [72,9] */ {
+			declare Boolean ForceQuit = False; /* [74,13] */
+			if (G_VisitMapRequest.StatusCode == 401 || G_VisitMapRequest.StatusCode == 403) /* [76,13] */ {
+				ForceQuit = True; /* [78,17] */
+			}
+			Http.Destroy(G_VisitMapRequest); /* [81,13] */
+			G_VisitMapRequest = Null; /* [82,13] */
+			if (ForceQuit) /* [85,13] */ {
+				log("Forcing quit due to authorization failure."); /* [87,17] */
+				QuickQuit(); /* [88,17] */
+			}
+		}
+	}
+}

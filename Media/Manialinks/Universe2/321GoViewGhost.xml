@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="321GoViewGhost">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame pos="120 -50" scale="0.75">
+        <label pos="1 10" z-index="0" size="100 25" text="3" halign="center" valign="center2" textsize="25" textfont="RajdhaniMono" textprefix="$o$i" textemboss="1" id="LabelCountdown" />
+        <label pos="1 10" z-index="1" size="100 25" text="3" halign="center" valign="center2" textsize="25" textfont="RajdhaniMono" textprefix="$o$i" id="LabelCountdownEffect" />
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Integer G_PreviousSecond;
+declare Boolean G_PreviousIsVisible;
+
+declare CMlLabel LabelCountdown; // Bound to "LabelCountdown"
+declare CMlLabel LabelCountdownEffect; // Bound to "LabelCountdownEffect"
+
+Integer GetRaceStartTime() {
+	declare netread Integer Net_RaceStartTime for Teams[0];
+	return Net_RaceStartTime;
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [15,9] */ {
+		return GUIPlayer; /* [17,13] */
+	}
+	return InputPlayer; /* [20,9] */
+}
+
+Boolean Private_IsVisible() {
+	return GameTime - GetRaceStartTime() > -3000; /* [25,9] */
+}
+
+main() {
+
+	LabelCountdown = (Page.GetFirstChild("LabelCountdown") as CMlLabel);
+	LabelCountdownEffect = (Page.GetFirstChild("LabelCountdownEffect") as CMlLabel);
+
+	G_PreviousSecond = MathLib::FloorInteger(Now / 1000.); /* [30,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [32,9] */
+	LabelCountdown.Visible = Private_IsVisible(); /* [34,9] */
+	LabelCountdownEffect.Visible = Private_IsVisible(); /* [35,9] */
+	G_PreviousIsVisible = Private_IsVisible(); /* [36,9] */
+	while (True) {
+		yield;
+		if (Private_IsVisible() != G_PreviousIsVisible) /* [41,9] */ {
+			LabelCountdown.Visible = Private_IsVisible(); /* [43,13] */
+			LabelCountdownEffect.Visible = Private_IsVisible(); /* [44,13] */
+			G_PreviousIsVisible = Private_IsVisible(); /* [45,13] */
+		}
+		if (!Private_IsVisible()) /* [48,9] */ {
+			continue; /* [50,13] */
+		}
+		declare Integer Time = GameTime - GetRaceStartTime(); /* [53,9] */
+		declare Integer AnimTime = Time % 1000; /* [54,9] */
+		if (AnimTime < 0) /* [56,9] */ {
+			AnimTime = 1000 - AnimTime * -1; /* [58,13] */
+		}
+		if (MathLib::FloorInteger(Time / 1000.) != G_PreviousSecond && AnimTime < 500) /* [61,9] */ {
+			G_PreviousSecond = MathLib::FloorInteger(Time / 1000.); /* [63,13] */
+			if (G_PreviousSecond < 0) {
+				Audio.PlaySoundEvent(CAudioManager::ELibSound::Countdown, 1, 1.0); /* [68,21] */
+				SendCustomEvent("Countdown", [""]); /* [69,21] */
+			}
+			else if (G_PreviousSecond == 0) {
+				Audio.PlaySoundEvent(CAudioManager::ELibSound::Countdown, 0, 1.0); /* [72,21] */
+				SendCustomEvent("Countdown", ["Start"]); /* [73,21] */
+			}
+		}
+		if (AnimTime <= 100) /* [78,9] */ {
+			LabelCountdown.Opacity = AnimLib::EaseLinear(AnimTime, 0.0, 1.0, 100); /* [80,13] */
+			LabelCountdown.RelativeScale = AnimLib::EaseLinear(AnimTime, 0.5, 0.5, 100); /* [81,13] */
+			LabelCountdownEffect.Opacity = AnimLib::EaseLinear(AnimTime, 0.0, 1.0, 100); /* [82,13] */
+			LabelCountdownEffect.RelativeScale = AnimLib::EaseLinear(AnimTime, 0.5, 0.5, 100); /* [83,13] */
+		}
+		else if (AnimTime >= 900 && Time <= 0) /* [85,14] */ {
+			LabelCountdown.Opacity = AnimLib::EaseLinear(AnimTime - 900, 1.0, -1.0, 100); /* [87,13] */
+			LabelCountdown.RelativeScale = AnimLib::EaseLinear(AnimTime - 900, 1.0, -0.5, 100); /* [88,13] */
+			LabelCountdownEffect.Opacity = AnimLib::EaseLinear(AnimTime - 900, 1.0, -1.0, 100); /* [89,13] */
+			LabelCountdownEffect.RelativeScale = AnimLib::EaseLinear(AnimTime - 900, 1.0, -0.5, 100); /* [90,13] */
+		}
+		else if (Time >= 0) /* [92,14] */ {
+			LabelCountdown.Opacity = AnimLib::EaseLinear(AnimTime - 250, 1.0, -1.0, 500); /* [94,13] */
+			LabelCountdownEffect.RelativeScale = AnimLib::EaseLinear(AnimTime, 1.0, 1.0, 750); /* [95,13] */
+			LabelCountdownEffect.Opacity = AnimLib::EaseLinear(AnimTime, 0.5, -0.5, 750); /* [96,13] */
+		}
+		else {
+			LabelCountdown.Opacity = 1.0; /* [100,13] */
+			LabelCountdown.RelativeScale = 1.0; /* [101,13] */
+			LabelCountdownEffect.Opacity = AnimLib::EaseOutQuad(AnimTime, 0.75, -0.75, 1000); /* [102,13] */
+			LabelCountdownEffect.RelativeScale = AnimLib::EaseOutQuad(AnimTime, 1.0, 1.0, 1000); /* [103,13] */
+		}
+		if (Time < 0) /* [106,9] */ {
+			LabelCountdown.Value = MathLib::CeilingInteger(Time / -1000.) ^ ""; /* [108,13] */
+			LabelCountdownEffect.Value = MathLib::CeilingInteger(Time / -1000.) ^ ""; /* [109,13] */
+		}
+		else if (Time < 1000) /* [111,14] */ {
+			LabelCountdown.Value = "Go!"; /* [113,13] */
+			LabelCountdownEffect.Value = "Go!"; /* [114,13] */
+		}
+		else {
+			LabelCountdown.Value = ""; /* [118,13] */
+			LabelCountdownEffect.Value = ""; /* [119,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

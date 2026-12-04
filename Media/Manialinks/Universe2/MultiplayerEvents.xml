@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="MultiplayerEvents">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+while (True) {
+	yield;
+	foreach (Event in RaceEvents) {
+		// Start of anonymous function
+		declare E <=> Event;
+		switch (E.Type) {
+			case CTmRaceClientEvent::EType::Respawn: {
+				SendCustomEvent("Respawn", [""]); /* [12,21] */
+			}
+			case CTmRaceClientEvent::EType::WayPoint: {
+				if (E.IsEndRace) /* [15,21] */ {
+				}
+				else if (E.IsEndLap) /* [19,26] */ {
+					SendCustomEvent("Lap", [E.RaceTime ^ ""]); /* [21,25] */
+				}
+				else {
+					SendCustomEvent("Checkpoint", [E.RaceTime ^ ""]); /* [25,25] */
+				}
+			}
+		}
+		// End of anonymous function
+	}
+}
+]]></script>
+</manialink>

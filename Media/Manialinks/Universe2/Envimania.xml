@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Envimania">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <framemodel id="FramemodelRecord">
+        <label pos="-19 0.3" z-index="0" size="5 5" text="01" valign="center" textfont="RajdhaniMono" textsize="1.5" id="LabelRank" />
+        <frame pos="-13.5 0.15" z-index="0">
+            <label size="20.5 5" text="$aaa[unknown]" valign="center" textfont="Oswald" textsize="1.5" id="LabelNickname" />
+        </frame>
+        <label pos="19 0.3" z-index="0" size="15 5" text="-:--.---" halign="right" valign="center" textfont="OswaldMono" textsize="1.75" id="LabelTime" />
+    </framemodel>
+    <frame pos="162 46" id="FrameEnvimania" scale=".85">
+        <frame pos="-26 -2">
+            <frame id="FrameEnvimaniaTitleBg">
+                <quad z-index="0" size="42.5 8" halign="center" valign="center" style="Bgs1" substyle="BgCardList" />
+            </frame>
+            <frame z-index="1" clip="1" clipsizen="42.5 4" id="FrameLabelCar">
+                <label pos="0 0.2" z-index="0" size="37 5" text="ENVIMANIA" valign="center" textfont="RajdhaniMono" textsize="2.5" halign="center" id="LabelCar" />
+            </frame>
+        </frame>
+        <frame pos="-26 -6">
+            <frame id="FrameEnvimaniaRecordsBg" pos="0 0">
+                <quad z-index="0" size="42.5 82.5" style="Bgs1" substyle="BgCardList" halign="center" />
+            </frame>
+            <frame pos="0 -3.5" z-index="3" clip="1" clipposn="0 -40" clipsizen="42.5 85" id="FrameRecords" hidden="0">
+                <frameinstance modelid="FramemodelRecord" hidden="1" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -4" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -8" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -12" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -16" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -20" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -24" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -28" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -32" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -36" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -40" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -44" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -48" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -52" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -56" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -60" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -64" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -68" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -72" />
+                <frameinstance modelid="FramemodelRecord" hidden="1" pos="0 -76" />
+            </frame>
+            <frame id="FrameEnvimaniaStatus" z-index="1" pos="0 -41" clip="1" clipposn="0 0" clipsizen="42.5 80">
+                <label id="LabelEnvimaniaStatus" size="35 20" text="Envimania not connected" halign="center" autonewline="1" textfont="RajdhaniMono" textsize="2" valign="center2" />
+            </frame>
+        </frame>
+        <frame pos="-26 -88.5">
+            <frame id="FrameEnvimaniaYourRecordBg">
+                <quad z-index="0" size="42.5 6" style="Bgs1" substyle="BgCardList" halign="center" />
+            </frame>
+            <frame pos="0 -3" z-index="3" id="FrameYourRecord" clip="1" clipposn="0 0" clipsizen="42.5 6">
+                <frameinstance modelid="FramemodelRecord" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SCheckpoint {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+}
+
+#Struct SRecord {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+	SCheckpoint[] Checkpoints;
+}
+
+#Struct SUserInfo {
+	Text Login;
+	Text Nickname;
+	Text Zone;
+	Text AvatarUrl;
+	Text Language;
+	Text Description;
+	Vec3 Color;
+	Text SteamUserId;
+	Integer FameStars;
+	Real LadderPoints;
+}
+
+#Struct SEnvimaniaRecord {
+	SUserInfo User;
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+	Boolean Verified;
+	Boolean Projected;
+	Text GhostUrl;
+	Text DrivenAt;
+	Boolean Removed;
+}
+
+#Struct SEnvimaniaRecordsFilter {
+	Text Car;
+	Integer Gravity;
+	Integer Laps;
+	Text Type;
+}
+
+#Struct SEnvimaniaRecordsResponse {
+	SEnvimaniaRecordsFilter Filter;
+	Text Zone;
+	SEnvimaniaRecord[] Records;
+	SEnvimaniaRecord[] Validation;
+	Integer[] Skillpoints;
+	Text TitlePackReleaseTimestamp;
+}
+
+// No consts
+
+// No settings
+
+declare Boolean G_PreviousVisible;
+declare Integer G_VisibleTime;
+declare Integer G_PreviousEnvimaniaRecordsUpdatedAt;
+declare Text G_PreviousCar;
+declare Text G_PreviousEnvimaniaStatusMessage;
+declare CMlLabel G_LabelYourRecordRank;
+declare CMlLabel G_LabelYourRecordNickname;
+declare CMlLabel G_LabelYourRecordTime;
+
+declare CMlFrame FrameEnvimania; // Bound to "FrameEnvimania"
+declare CMlFrame FrameEnvimaniaTitleBg; // Bound to "FrameEnvimaniaTitleBg"
+declare CMlFrame FrameLabelCar; // Bound to "FrameLabelCar"
+declare CMlFrame FrameEnvimaniaRecordsBg; // Bound to "FrameEnvimaniaRecordsBg"
+declare CMlFrame FrameRecords; // Bound to "FrameRecords"
+declare CMlFrame FrameEnvimaniaYourRecordBg; // Bound to "FrameEnvimaniaYourRecordBg"
+declare CMlFrame FrameYourRecord; // Bound to "FrameYourRecord"
+declare CMlFrame FrameEnvimaniaStatus; // Bound to "FrameEnvimaniaStatus"
+declare CMlLabel LabelEnvimaniaStatus; // Bound to "LabelEnvimaniaStatus"
+
+SEnvimaniaRecordsResponse[Text] GetEnvimaniaRecords() {
+	declare netread SEnvimaniaRecordsResponse[Text] Net_EnvimaniaRecords for Teams[0];
+	return Net_EnvimaniaRecords;
+}
+
+Integer GetEnvimaniaRecordsUpdatedAt() {
+	declare netread Integer Net_EnvimaniaRecordsUpdatedAt for Teams[0];
+	return Net_EnvimaniaRecordsUpdatedAt;
+}
+
+Text GetEnvimaniaStatusMessage() {
+	declare netread Text Net_EnvimaniaStatusMessage for Teams[0];
+	return Net_EnvimaniaStatusMessage;
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [100,9] */ {
+		return GUIPlayer; /* [102,13] */
+	}
+	return InputPlayer; /* [105,9] */
+}
+
+Text Private_TimeToTextWithMilli(Integer _Time) {
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [110,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [111,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [112,13] */
+	return Formatted; /* [113,9] */
+}
+
+Boolean Private_IsVisible() {
+	return !IsInGameMenuDisplayed && !(GUIPlayer == Null); /* [118,9] */
+}
+
+Text Private_GetCar() {
+	declare netread Text Net_Car for Private_GetPlayer(); /* [123,9] */
+	return Net_Car; /* [124,9] */
+}
+
+Text Private_ConstructFilterKey(SEnvimaniaRecordsFilter _Filter) {
+	return _Filter.Car ^ "_" ^ _Filter.Gravity ^ "_" ^ _Filter.Laps ^ "_" ^ _Filter.Type; /* [129,9] */
+}
+
+Integer GetLaps() {
+	if (!MapIsLapRace) /* [222,9] */ {
+		return 1; /* [224,13] */
+	}
+	if (IndependantLaps) /* [227,9] */ {
+		return 0; /* [229,13] */
+	}
+	if (NbLaps == -1) /* [232,9] */ {
+		return Map.TMObjective_NbLaps; /* [234,13] */
+	}
+	return NbLaps; /* [237,9] */
+}
+
+SEnvimaniaRecordsFilter Private_GetFilter() {
+	declare netread Integer Net_Gravity for Private_GetPlayer(); /* [242,9] */
+	declare SEnvimaniaRecordsFilter Filter;
+	Filter.Car = Private_GetCar();
+	Filter.Gravity = Net_Gravity;
+	Filter.Laps = GetLaps();
+	Filter.Type = "Time"; /* [244,9] */
+	return Filter; /* [252,9] */
+}
+
+Void Private_SetYouCouldBeHere() {
+	foreach (Control in FrameRecords.Controls) /* [257,9] */ {
+		Control.Visible = False; /* [259,13] */
+	}
+	declare CMlFrame FirstFrame = (FrameRecords.Controls[0] as CMlFrame)/* Null is not expected */; /* [262,9] */
+	FirstFrame.Visible = True; /* [263,9] */
+	declare CMlLabel LabelRank = (FirstFrame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [265,9] */
+	declare CMlLabel LabelNickname = (FirstFrame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [266,9] */
+	declare CMlLabel LabelTime = (FirstFrame.GetFirstChild("LabelTime") as CMlLabel)/* Null is not expected */; /* [267,9] */
+	AnimMgr.Add(LabelRank, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [269,9] */
+	AnimMgr.Add(LabelNickname, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [270,9] */
+	AnimMgr.Add(LabelTime, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [271,9] */
+	LabelNickname.SetText("$i$888you could be here!"); /* [273,9] */
+	LabelTime.SetText("-:--.---"); /* [274,9] */
+}
+
+Void Private_ResetYourRecord() {
+	G_LabelYourRecordRank.SetText("--"); /* [280,9] */
+	G_LabelYourRecordTime.SetText("-:--.---"); /* [281,9] */
+}
+
+Void Private_UpdateYourRecord(SEnvimaniaRecordsResponse _RecResponse) {
+	Private_ResetYourRecord(); /* [286,9] */
+	declare SEnvimaniaRecord PreviousRecord; /* [288,9] */
+	declare Integer RankOffset = 0; /* [289,9] */
+	for (I, 0, _RecResponse.Records.count - 1) /* [291,9] */ {
+		declare SEnvimaniaRecord Record = _RecResponse.Records[I]; /* [293,13] */
+		if (I > 0 && Record.Time == PreviousRecord.Time && Record.Score == PreviousRecord.Score && Record.NbRespawns == PreviousRecord.NbRespawns && Record.Distance == PreviousRecord.Distance && Record.Speed == PreviousRecord.Speed) /* [295,13] */ {
+			RankOffset += 1; /* [297,17] */
+		}
+		if (Record.User.Login == Private_GetPlayer().User.Login) /* [300,13] */ {
+			G_LabelYourRecordRank.SetText(TextLib::FormatInteger(I + 1 - RankOffset, 2)); /* [302,17] */
+			G_LabelYourRecordTime.SetText(Private_TimeToTextWithMilli(Record.Time)); /* [303,17] */
+			return; /* [304,17] */
+		}
+		PreviousRecord = Record; /* [307,13] */
+	}
+}
+
+Void Private_UpdateRecords() {
+	if (!(GetEnvimaniaStatusMessage() == "")) /* [313,9] */ {
+		foreach (Control in FrameRecords.Controls) /* [315,13] */ {
+			Control.Visible = False; /* [317,17] */
+		}
+		Private_ResetYourRecord(); /* [320,13] */
+		return; /* [321,13] */
+	}
+	declare SEnvimaniaRecordsFilter Filter = Private_GetFilter(); /* [324,9] */
+	declare Text FilterKey = Private_ConstructFilterKey(Filter); /* [325,9] */
+	if (!GetEnvimaniaRecords().existskey(FilterKey)) /* [327,9] */ {
+		Private_SetYouCouldBeHere(); /* [329,13] */
+		Private_ResetYourRecord(); /* [330,13] */
+		return; /* [331,13] */
+	}
+	declare SEnvimaniaRecordsResponse RecResponse = GetEnvimaniaRecords()[FilterKey]; /* [334,9] */
+	Private_UpdateYourRecord(RecResponse); /* [336,9] */
+	if (RecResponse.Records.count == 0) /* [338,9] */ {
+		Private_SetYouCouldBeHere(); /* [340,13] */
+		return; /* [341,13] */
+	}
+	declare SEnvimaniaRecord PrevRecord; /* [344,9] */
+	declare Integer RankOffset = 0; /* [345,9] */
+	for (I, 0, FrameRecords.Controls.count - 1) /* [347,9] */ {
+		declare CMlFrame Frame = (FrameRecords.Controls[I] as CMlFrame)/* Null is not expected */; /* [349,13] */
+		if (I >= RecResponse.Records.count) /* [351,13] */ {
+			Frame.Visible = False; /* [353,17] */
+			continue; /* [354,17] */
+		}
+		declare SEnvimaniaRecord Record = RecResponse.Records[I]; /* [357,13] */
+		if (I > 0 && Record.Time == PrevRecord.Time && Record.Score == PrevRecord.Score && Record.NbRespawns == PrevRecord.NbRespawns && Record.Distance == PrevRecord.Distance && Record.Speed == PrevRecord.Speed) /* [359,13] */ {
+			RankOffset += 1; /* [361,17] */
+		}
+		declare Integer Rank = I + 1 - RankOffset; /* [364,13] */
+		declare CMlLabel LabelRank = (Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [366,13] */
+		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [367,13] */
+		declare CMlLabel LabelTime = (Frame.GetFirstChild("LabelTime") as CMlLabel)/* Null is not expected */; /* [368,13] */
+		LabelRank.SetText(TextLib::FormatInteger(Rank, 2)); /* [370,13] */
+		LabelNickname.SetText(Record.User.Nickname); /* [371,13] */
+		LabelTime.SetText(Private_TimeToTextWithMilli(Record.Time)); /* [372,13] */
+		declare Real Opacity = 0.5; /* [374,13] */
+		declare Real ProjectedOpacity = 1.; /* [375,13] */
+		if (Record.Verified) /* [377,13] */ {
+			if (Record.Projected) /* [379,17] */ {
+				ProjectedOpacity = 0.8; /* [381,21] */
+			}
+			else {
+				ProjectedOpacity = 1.0; /* [385,21] */
+			}
+			Opacity = 1.0; /* [388,17] */
+		}
+		if (Frame.Visible) /* [391,13] */ {
+		}
+		else {
+			Frame.Visible = True; /* [399,17] */
+			LabelRank.Opacity = 0.0; /* [401,17] */
+			LabelNickname.Opacity = 0.0; /* [402,17] */
+			LabelTime.Opacity = 0.0; /* [403,17] */
+		}
+		AnimMgr.Add(LabelRank, "<label opacity=\"" ^ ProjectedOpacity ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [406,13] */
+		AnimMgr.Add(LabelNickname, "<label opacity=\"" ^ Opacity ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [407,13] */
+		AnimMgr.Add(LabelTime, "<label opacity=\"" ^ ProjectedOpacity ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [408,13] */
+		PrevRecord = Record; /* [410,13] */
+	}
+}
+
+main() {
+	G_VisibleTime = -1;
+	G_PreviousCar = "";
+	G_PreviousEnvimaniaStatusMessage = "";
+
+	FrameEnvimania = (Page.GetFirstChild("FrameEnvimania") as CMlFrame);
+	FrameEnvimaniaTitleBg = (Page.GetFirstChild("FrameEnvimaniaTitleBg") as CMlFrame);
+	FrameLabelCar = (Page.GetFirstChild("FrameLabelCar") as CMlFrame);
+	FrameEnvimaniaRecordsBg = (Page.GetFirstChild("FrameEnvimaniaRecordsBg") as CMlFrame);
+	FrameRecords = (Page.GetFirstChild("FrameRecords") as CMlFrame);
+	FrameEnvimaniaYourRecordBg = (Page.GetFirstChild("FrameEnvimaniaYourRecordBg") as CMlFrame);
+	FrameYourRecord = (Page.GetFirstChild("FrameYourRecord") as CMlFrame);
+	FrameEnvimaniaStatus = (Page.GetFirstChild("FrameEnvimaniaStatus") as CMlFrame);
+	LabelEnvimaniaStatus = (Page.GetFirstChild("LabelEnvimaniaStatus") as CMlLabel);
+
+	FrameEnvimania.Visible = Private_IsVisible(); /* [134,9] */
+	G_PreviousVisible = FrameEnvimania.Visible; /* [135,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [137,9] */
+	G_PreviousEnvimaniaRecordsUpdatedAt = GetEnvimaniaRecordsUpdatedAt(); /* [139,9] */
+	G_PreviousCar = Private_GetCar(); /* [140,9] */
+	G_PreviousEnvimaniaStatusMessage = GetEnvimaniaStatusMessage(); /* [141,9] */
+	G_LabelYourRecordRank = (FrameYourRecord.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [143,9] */
+	G_LabelYourRecordNickname = (FrameYourRecord.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [144,9] */
+	G_LabelYourRecordTime = (FrameYourRecord.GetFirstChild("LabelTime") as CMlLabel)/* Null is not expected */; /* [145,9] */
+	LabelEnvimaniaStatus.SetText(GetEnvimaniaStatusMessage()); /* [147,9] */
+	Private_UpdateRecords(); /* [148,9] */
+	while (True) {
+		yield;
+		FrameEnvimania.Visible = Private_IsVisible(); /* [153,9] */
+		if (FrameEnvimania.Visible != G_PreviousVisible) /* [155,9] */ {
+			if (FrameEnvimania.Visible) /* [157,13] */ {
+				foreach (Control in FrameEnvimaniaTitleBg.Controls) /* [159,17] */ {
+					Control.Size.X = 0.0; /* [161,21] */
+					AnimMgr.Add(Control, "<quad size=\"42.5 8\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [162,21] */
+				}
+				foreach (Control in FrameEnvimaniaRecordsBg.Controls) /* [165,17] */ {
+					Control.Size.X = 0.0; /* [167,21] */
+					AnimMgr.Add(Control, "<quad size=\"42.5 82.5\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [168,21] */
+				}
+				foreach (Control in FrameEnvimaniaYourRecordBg.Controls) /* [171,17] */ {
+					Control.Size.X = 0.0; /* [173,21] */
+					AnimMgr.Add(Control, "<quad size=\"42.5 6\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [174,21] */
+				}
+				G_VisibleTime = Now; /* [177,17] */
+			}
+			G_PreviousVisible = FrameEnvimania.Visible; /* [180,13] */
+		}
+		if (G_VisibleTime == -1) /* [183,9] */ {
+			FrameLabelCar.ClipWindowSize.X = 45.0; /* [185,13] */
+			FrameRecords.ClipWindowSize.X = 45.0; /* [186,13] */
+			FrameYourRecord.ClipWindowSize.X = 45.0; /* [187,13] */
+			FrameEnvimaniaStatus.ClipWindowSize.X = 45.0; /* [188,13] */
+		}
+		else {
+			FrameLabelCar.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_VisibleTime, 0.0, 45.0, 400); /* [192,13] */
+			FrameRecords.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_VisibleTime, 0.0, 45.0, 500); /* [193,13] */
+			FrameYourRecord.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_VisibleTime, 0.0, 45.0, 400); /* [194,13] */
+			FrameEnvimaniaStatus.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_VisibleTime, 0.0, 45.0, 500); /* [195,13] */
+		}
+		if (GetEnvimaniaRecordsUpdatedAt() != G_PreviousEnvimaniaRecordsUpdatedAt) /* [198,9] */ {
+			LabelEnvimaniaStatus.SetText(GetEnvimaniaStatusMessage()); /* [200,13] */
+			Private_UpdateRecords(); /* [201,13] */
+			G_PreviousEnvimaniaRecordsUpdatedAt = GetEnvimaniaRecordsUpdatedAt(); /* [202,13] */
+		}
+		if (Private_GetCar() != G_PreviousCar) /* [205,9] */ {
+			Private_UpdateRecords(); /* [207,13] */
+			G_PreviousCar = Private_GetCar(); /* [208,13] */
+		}
+		if (GetEnvimaniaStatusMessage() != G_PreviousEnvimaniaStatusMessage) /* [211,9] */ {
+			LabelEnvimaniaStatus.SetText(GetEnvimaniaStatusMessage()); /* [213,13] */
+			G_PreviousEnvimaniaStatusMessage = GetEnvimaniaStatusMessage(); /* [214,13] */
+		}
+		G_LabelYourRecordNickname.SetText(Private_GetPlayer().User.Name); /* [217,9] */
+	}
+}
+]]></script>
+</manialink>

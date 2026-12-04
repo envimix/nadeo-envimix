@@ -1,0 +1,97 @@
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SMapInfo {
+	Text Name;
+	Text Uid;
+	Text Collection;
+	Text DefaultCar;
+	Text AuthorLogin;
+	Text AuthorNickname;
+	Integer AuthorTime;
+	Integer GoldTime;
+	Integer SilverTime;
+	Integer BronzeTime;
+	Integer Laps;
+}
+
+#Struct SRating {
+	Real Difficulty;
+	Real Quality;
+}
+
+#Struct SRatingFilter {
+	Text Car;
+	Integer Gravity;
+	Text Type;
+}
+
+#Struct SFilteredRating {
+	SRatingFilter Filter;
+	SRating Rating;
+}
+
+#Struct SUserInfo {
+	Text Login;
+	Text Nickname;
+	Text Zone;
+	Text AvatarUrl;
+	Text Language;
+	Text Description;
+	Vec3 Color;
+	Text SteamUserId;
+	Integer FameStars;
+	Real LadderPoints;
+}
+
+#Struct SEnvimaniaRecord {
+	SUserInfo User;
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+	Boolean Verified;
+	Boolean Projected;
+	Text GhostUrl;
+	Text DrivenAt;
+	Boolean Removed;
+}
+
+#Struct SRatingServerRequest {
+	SUserInfo User;
+	Text Car;
+	Integer Gravity;
+	SRating Rating;
+}
+
+#Struct SStar {
+	Text Login;
+	Text Nickname;
+}
+
+#Struct SEnvimaniaRecordsFilter {
+	Text Car;
+	Integer Gravity;
+	Integer Laps;
+	Text Type;
+}
+
+#Struct SEnvimaniaRecordsResponse {
+	SEnvimaniaRecordsFilter Filter;
+	Text Zone;
+	SEnvimaniaRecord[] Records;
+	SEnvimaniaRecord[] Validation;
+	Integer[] Skillpoints;
+	Text TitlePackReleaseTimestamp;
+}
+
+// No consts
+
+// No settings
+

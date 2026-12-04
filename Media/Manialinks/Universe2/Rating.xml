@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Rating">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame pos="158 53" id="FrameRating" scale="0.85">
+        <quad z-index="0" size="42.5 10" valign="center" halign="right" style="Bgs1" substyle="BgCardList" />
+        <quad id="QuadRating" z-index="2" size="42 9.5" valign="center" halign="right" style="Bgs1InRace" substyle="BgCardInventoryItem" scriptevents="1" colorize="369" opacity=".75" hidden="0" />
+        <frame z-index="1" pos="-21.25 0" clip="1" clipsizen="41.5 10">
+            <quad id="QuadStar" pos="-25 0" z-index="0" size="10 10" valign="center" style="BgRaceScore2" substyle="Fame" hidden="1" />
+        </frame>
+        <frame z-index="3" pos="-26.25 0" clip="1" clipsizen="50 10">
+            <gauge pos="-15 2" z-index="0" size="27 7" valign="center" drawbg="0" id="GaugeDifficulty" />
+            <label pos="23.5 2" z-index="0" size="12.5 5" textprefix="$o" text="Difficulty" valign="center" textsize="1" textfont="Oswald" halign="right" id="LabelDifficulty" />
+            <gauge pos="-15 -2" z-index="0" size="27 7" valign="center" drawbg="0" id="GaugeQuality" />
+            <label pos="23.5 -1.7" z-index="0" size="12.5 5" textprefix="$o" text="Quality" valign="center" textsize="1" textfont="Oswald" halign="right" id="LabelQuality" />
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SRating {
+	Real Difficulty;
+	Real Quality;
+}
+
+#Struct SStar {
+	Text Login;
+	Text Nickname;
+}
+
+#Struct SUserInfo {
+	Text Login;
+	Text Nickname;
+	Text Zone;
+	Text AvatarUrl;
+	Text Language;
+	Text Description;
+	Vec3 Color;
+	Text SteamUserId;
+	Integer FameStars;
+	Real LadderPoints;
+}
+
+#Struct SEnvimaniaRecord {
+	SUserInfo User;
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+	Boolean Verified;
+	Boolean Projected;
+	Text GhostUrl;
+	Text DrivenAt;
+	Boolean Removed;
+}
+
+// No consts
+
+// No settings
+
+declare Boolean G_PreviousVisible;
+declare Integer G_VisibleTime;
+declare Text G_PreviousCar;
+declare Integer G_PrevRatingsUpdatedAt;
+declare Integer G_PrevValidationsUpdatedAt;
+declare Boolean G_MenuOpen;
+
+declare CMlFrame FrameRating; // Bound to "FrameRating"
+declare CMlGauge GaugeDifficulty; // Bound to "GaugeDifficulty"
+declare CMlGauge GaugeQuality; // Bound to "GaugeQuality"
+declare CMlLabel LabelDifficulty; // Bound to "LabelDifficulty"
+declare CMlLabel LabelQuality; // Bound to "LabelQuality"
+declare CMlQuad QuadRating; // Bound to "QuadRating"
+declare CMlQuad QuadStar; // Bound to "QuadStar"
+
+SRating[Text] GetRatings() {
+	declare netread SRating[Text] Net_Ratings for Teams[0];
+	return Net_Ratings;
+}
+
+SStar[Text] GetStars() {
+	declare netread SStar[Text] Net_Stars for Teams[0];
+	return Net_Stars;
+}
+
+Integer GetRatingsUpdatedAt() {
+	declare netread Integer Net_RatingsUpdatedAt for Teams[0];
+	return Net_RatingsUpdatedAt;
+}
+
+Integer GetValidationsUpdatedAt() {
+	declare netread Integer Net_ValidationsUpdatedAt for Teams[0];
+	return Net_ValidationsUpdatedAt;
+}
+
+Integer GetFinishedAt() {
+	declare netread Integer Net_FinishedAt for Teams[0];
+	return Net_FinishedAt;
+}
+
+Boolean GetOutro() {
+	declare netread Boolean Net_Outro for Teams[0];
+	return Net_Outro;
+}
+
+Text GetMapPlayerModelName() {
+	declare netread Text Net_MapPlayerModelName for Teams[0];
+	return Net_MapPlayerModelName;
+}
+
+Boolean Private_IsExplore() {
+	return CurrentServerModeName == ""; /* [97,9] */
+}
+
+Boolean Private_IsSolo() {
+	return CurrentServerLogin == ""; /* [102,9] */
+}
+
+Boolean Private_IsVisible() {
+	if (Private_IsExplore()) /* [107,9] */ {
+		return !G_MenuOpen; /* [109,13] */
+	}
+	return !IsInGameMenuDisplayed && GetFinishedAt() == -1 && !GetOutro() && !(GUIPlayer == Null); /* [112,9] */
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [117,9] */ {
+		return GUIPlayer; /* [119,13] */
+	}
+	return InputPlayer; /* [122,9] */
+}
+
+Text Private_ConstructRatingFilterKey() {
+	declare netread Text Net_Car for Private_GetPlayer(); /* [127,9] */
+	declare netread Integer Net_Gravity for Private_GetPlayer(); /* [128,9] */
+	return Net_Car ^ "_" ^ Net_Gravity ^ "_Time"; /* [130,9] */
+}
+
+Integer Private_GetLaps() {
+	if (!MapIsLapRace) /* [135,9] */ {
+		return 1; /* [137,13] */
+	}
+	if (IndependantLaps) /* [140,9] */ {
+		return 0; /* [142,13] */
+	}
+	if (NbLaps == -1) /* [145,9] */ {
+		return Map.TMObjective_NbLaps; /* [147,13] */
+	}
+	return NbLaps; /* [150,9] */
+}
+
+Text Private_ConstructValidationFilterKey() {
+	declare netread Text Net_Car for Private_GetPlayer(); /* [155,9] */
+	declare netread Integer Net_Gravity for Private_GetPlayer(); /* [156,9] */
+	return Net_Car ^ "_" ^ Net_Gravity ^ "_" ^ Private_GetLaps(); /* [158,9] */
+}
+
+Text Private_GetCar() {
+	declare netread Text Net_Car for Private_GetPlayer(); /* [163,9] */
+	return Net_Car; /* [164,9] */
+}
+
+Void UpdateRatings() {
+	declare Text FilterKey = Private_ConstructRatingFilterKey(); /* [177,9] */
+	if (GetRatings().existskey(FilterKey)) /* [179,9] */ {
+		declare SRating Rating = GetRatings()[FilterKey]; /* [181,13] */
+		if (Rating.Difficulty < 0) /* [183,13] */ {
+			AnimMgr.AddChain(GaugeDifficulty, "<gauge ratio=\"0\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [185,17] */
+			GaugeDifficulty.Ratio = 0.0; /* [186,17] */
+		}
+		else {
+			AnimMgr.AddChain(GaugeDifficulty, "<gauge ratio=\"" ^ Rating.Difficulty * 0.84 + 0.16 ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [190,17] */
+		}
+		if (Rating.Quality < 0) /* [193,13] */ {
+			AnimMgr.AddChain(GaugeQuality, "<gauge ratio=\"0\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [195,17] */
+			GaugeQuality.Ratio = 0.0; /* [196,17] */
+		}
+		else {
+			AnimMgr.AddChain(GaugeQuality, "<gauge ratio=\"" ^ Rating.Quality * 0.84 + 0.16 ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [200,17] */
+		}
+	}
+	else {
+		GaugeDifficulty.Ratio = 0.0; /* [205,13] */
+		GaugeQuality.Ratio = 0.0; /* [206,13] */
+	}
+	if (GetStars().existskey(FilterKey)) /* [209,9] */ {
+		declare SStar Star = GetStars()[FilterKey]; /* [211,13] */
+		QuadStar.Visible = True; /* [212,13] */
+	}
+	else {
+		QuadStar.Visible = False; /* [216,13] */
+	}
+	declare netread SEnvimaniaRecord[Text] Net_Validations for Teams[0]; /* [219,9] */
+	declare Text ValidationKey = Private_ConstructValidationFilterKey(); /* [222,9] */
+	declare netread Text Net_Car for Private_GetPlayer(); /* [224,9] */
+	if (Net_Validations.existskey(ValidationKey) || GetMapPlayerModelName() == Net_Car) /* [227,9] */ {
+		GaugeDifficulty.Color = <1., 1., 1.>; /* [229,13] */
+		GaugeQuality.Color = <1., 1., 1.>; /* [230,13] */
+	}
+	else {
+		GaugeDifficulty.Color = <1., 0., 0.>; /* [235,13] */
+		GaugeQuality.Color = <1., 0., 0.>; /* [236,13] */
+	}
+}
+
+main() {
+	G_VisibleTime = -1;
+	G_PreviousCar = "";
+	G_PrevRatingsUpdatedAt = -1;
+	G_PrevValidationsUpdatedAt = -1;
+
+	FrameRating = (Page.GetFirstChild("FrameRating") as CMlFrame);
+	GaugeDifficulty = (Page.GetFirstChild("GaugeDifficulty") as CMlGauge);
+	GaugeQuality = (Page.GetFirstChild("GaugeQuality") as CMlGauge);
+	LabelDifficulty = (Page.GetFirstChild("LabelDifficulty") as CMlLabel);
+	LabelQuality = (Page.GetFirstChild("LabelQuality") as CMlLabel);
+	QuadRating = (Page.GetFirstChild("QuadRating") as CMlQuad);
+	QuadStar = (Page.GetFirstChild("QuadStar") as CMlQuad);
+
+	FrameRating.Visible = Private_IsVisible(); /* [169,9] */
+	G_PreviousVisible = FrameRating.Visible; /* [170,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [172,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadRating: {
+							// Start of anonymous function
+							SendCustomEvent("OpenRating", [""]); /* [75,13] */
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [76,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::MouseOver: {
+					switch (Event.Control) {
+						case QuadRating: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 3, 1.0); /* [81,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::PluginCustomEvent: {
+					// Start of anonymous function
+					declare EventName = Event.CustomEventType;
+					declare Text[] EventParams;
+					foreach (Element in Event.CustomEventData) {
+						EventParams.add(Element);
+					}
+					switch (EventName) {
+						case "MenuOpen": {
+							G_MenuOpen = EventParams.count > 0 && EventParams[0] == "True"; /* [89,21] */
+						}
+					}
+					// End of anonymous function
+				}
+			}
+		}
+		FrameRating.Visible = Private_IsVisible(); /* [242,9] */
+		if (Private_GetCar() != G_PreviousCar) /* [244,9] */ {
+			UpdateRatings(); /* [246,13] */
+			G_PreviousCar = Private_GetCar(); /* [248,13] */
+		}
+		if (GetRatingsUpdatedAt() != G_PrevRatingsUpdatedAt) /* [251,9] */ {
+			UpdateRatings(); /* [253,13] */
+			G_PrevRatingsUpdatedAt = GetRatingsUpdatedAt(); /* [255,13] */
+		}
+		if (GetValidationsUpdatedAt() != G_PrevValidationsUpdatedAt) /* [258,9] */ {
+			UpdateRatings(); /* [260,13] */
+			G_PrevValidationsUpdatedAt = GetValidationsUpdatedAt(); /* [262,13] */
+		}
+		if (FrameRating.Visible != G_PreviousVisible) /* [265,9] */ {
+			if (FrameRating.Visible) /* [267,13] */ {
+				(FrameRating.Controls[0] as CMlQuad)/* Null is not expected */.Size.X = 0.0; /* [269,17] */
+				(FrameRating.Controls[1] as CMlQuad)/* Null is not expected */.Size.X = 0.0; /* [270,17] */
+				AnimMgr.Add(FrameRating.Controls[0], "<quad size=\"42.5 10\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [271,17] */
+				AnimMgr.Add(FrameRating.Controls[1], "<quad size=\"42.5 10\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [272,17] */
+				GaugeDifficulty.Size.X = 0.0; /* [274,17] */
+				AnimMgr.Add(GaugeDifficulty, "<gauge size=\"0 7\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [275,17] */
+				AnimMgr.AddChain(GaugeDifficulty, "<gauge size=\"27 7\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [276,17] */
+				GaugeQuality.Size.X = 0.0; /* [278,17] */
+				AnimMgr.Add(GaugeQuality, "<gauge size=\"0 7\"/>", 350, CAnimManager::EAnimManagerEasing::QuadOut); /* [279,17] */
+				AnimMgr.AddChain(GaugeQuality, "<gauge size=\"27 7\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [280,17] */
+				LabelDifficulty.RelativePosition_V3.X = 40.0; /* [282,17] */
+				LabelQuality.RelativePosition_V3.X = 40.0; /* [283,17] */
+				AnimMgr.Add(LabelDifficulty, "<label pos=\"23.5 2\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [284,17] */
+				AnimMgr.Add(LabelQuality, "<label pos=\"23.5 -1.7\"/>", 350, CAnimManager::EAnimManagerEasing::QuadOut); /* [285,17] */
+				QuadStar.RelativePosition_V3.X = -50.0; /* [287,17] */
+				AnimMgr.Add(QuadStar, "<quad pos=\"-25 0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [288,17] */
+				UpdateRatings(); /* [290,17] */
+				G_PreviousCar = Private_GetCar(); /* [291,17] */
+			}
+			G_PreviousVisible = FrameRating.Visible; /* [294,13] */
+		}
+		QuadRating.Visible = Private_IsSolo(); /* [297,9] */
+	}
+}
+]]></script>
+</manialink>

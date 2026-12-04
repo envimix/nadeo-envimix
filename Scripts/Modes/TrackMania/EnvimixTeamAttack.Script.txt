@@ -1,0 +1,405 @@
+#Extends "Modes/TrackMania/Envimix.Script.txt"
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Const ScriptName "EnvimixTeamAttack.Script.txt"
+#Const Version "2026-09-09"
+
+#Setting S_TimeLimit 900 as _("Time limit")
+#Setting S_CarSelectTime 5 as _("Car select time")
+#Setting S_CustomCountdown -1 as _("Custom countdown")
+#Setting S_AutoRespawnTime 6 as _("Auto-respawn time")
+#Setting S_ClearScoresOnMapEnd False as "<hidden>"
+
+declare Integer[Text] G_AutoRespawn;
+
+Text GetModeHelp() {
+	declare netwrite Text Net_ModeHelp for Teams[0];
+	return Net_ModeHelp;
+}
+
+Void SetModeHelp(Text _Value) {
+	declare netwrite Text Net_ModeHelp for Teams[0];
+	Net_ModeHelp = _Value;
+}
+
+***OnServerInit***
+***
+CreateServersideLayers(); /* [36,9] */
+CreateLayer("ScoreboardTeamAttack", CUILayer::EUILayerType::ScoresTable); /* [37,9] */
+IndependantLaps = True; /* [38,9] */
+SetModeHelp("OBJECTIVE: Two teams compare collective skill on different cars. Pick any car at any time. Receive points by finishing the track as fast as possible with the most amount of cars possible under a time limit."); /* [39,9] */
+ModeStatusMessage = GetModeHelp(); /* [40,9] */
+UseClans = True; /* [42,9] */
+UseForcedClans = True; /* [43,9] */
+Teams[0].Name = "Team Red"; /* [44,9] */
+Teams[0].ColorPrimary = <1., 0., 0.>; /* [45,9] */
+Teams[0].PresentationManialinkUrl = "envimix?team=red"; /* [46,9] */
+Teams[1].Name = "Team Blue"; /* [47,9] */
+Teams[1].ColorPrimary = <0., 0., 1.>; /* [48,9] */
+Teams[1].PresentationManialinkUrl = "envimix?team=blue"; /* [49,9] */
+if (S_AllowRespawn) /* [51,9] */ {
+	RespawnBehaviour = CTmMode::ETMRespawnBehaviour::GiveUpBeforeFirstCheckPoint; /* [53,13] */
+}
+else {
+	RespawnBehaviour = CTmMode::ETMRespawnBehaviour::AlwaysGiveUp; /* [57,13] */
+}
+***
+
+***OnServerStart***
+***
+if (S_IsChannelServer) /* [63,9] */ {
+	Ladder_SetResultsVersion(1); /* [65,13] */
+}
+***
+
+***OnMapStart***
+***
+if (!(S_EnvimixWebAPI == "")) /* [72,9] */ {
+	RequestUnauthorizedMapInfo(); /* [74,13] */
+}
+***
+
+***OnUIEvent***
+***
+switch (_E.Type) {
+	case CUIConfigEvent::EType::OnLayerCustomEvent: {
+		ProcessGeneralEnvimixEvents(_E); /* [83,17] */
+		ProcessUpdateSkinEvent(_E); /* [84,17] */
+		Private_ProcessUpdateCarEvent(_E, False); /* [85,17] */
+	}
+}
+***
+
+***OnMapInit***
+***
+if (!S_ClearScoresOnMapEnd) /* [94,9] */ {
+	ClearScores(); /* [96,13] */
+}
+***
+
+***OnMapLoad***
+***
+SetLaps(); /* [102,9] */
+PrespawnEnvimixPlayers(); /* [104,9] */
+SetCarSelectionMode(True); /* [107,9] */
+SetTeamSelectionMode(True); /* [108,9] */
+foreach (Player in Players) /* [110,9] */ {
+	NoticeMessage(UIManager.GetUI(Player), "$ff0Select your starting car!$g\nYou will be able to change it anytime later."); /* [112,13] */
+}
+***
+
+***WhileMapIntro***
+***
+Private_ProcessUiEvents(); /* [118,9] */
+***
+
+***WhileSynchro***
+***
+Private_ProcessUiEvents(); /* [123,9] */
+***
+
+***OnGameStart***
+***
+SetCutOffTimeLimit(Now + S_CarSelectTime * 1000); /* [129,9] */
+while (GetCutOffTimeLimit() - Now > 0 && !TerminatedMatch()) /* [132,9] */ {
+	Private_ProcessUiEvents(); /* [134,13] */
+	foreach (E in PendingEvents) /* [136,13] */ {
+		switch (E.Type) {
+			case CTmModeEvent::EType::OnPlayerAdded: {
+				PrespawnPlayer(E.Player); /* [141,25] */
+			}
+		}
+	}
+	foreach (Player in PlayersWaiting) /* [146,13] */ {
+		PrespawnPlayer(Player); /* [148,17] */
+	}
+	CheckEnvimaniaSession(); /* [151,13] */
+	CheckMapInfoUnauthorized(); /* [152,13] */
+	CheckRatings(); /* [153,13] */
+	CheckUserInfoRequests(); /* [154,13] */
+	UpdateSpectatorLists(); /* [155,13] */
+	yield; /* [157,13] */
+}
+Private_AutobalanceTeams(); /* [160,9] */
+SetCarSelectionMode(False); /* [162,9] */
+SetTeamSelectionMode(False); /* [163,9] */
+OpenNewLadder(); /* [165,9] */
+foreach (Player in Players) /* [167,9] */ {
+	NoticeMessage(UIManager.GetUI(Player), ""); /* [169,13] */
+}
+if (S_TimeLimit < 0) /* [172,9] */ {
+	SetCutOffTimeLimit(-1); /* [174,13] */
+}
+else {
+	SetCutOffTimeLimit(Now + S_TimeLimit * 1000 + 3000); /* [178,13] */
+}
+foreach (Player in Players) /* [181,9] */ {
+	NoticeMessage(UIManager.GetUI(Player), ""); /* [184,13] */
+	Private_TrySpawnEnvimixTeamAttackPlayer(Player, False); /* [186,13] */
+}
+declare Integer RedTeamPlayers = 0; /* [189,9] */
+declare Integer BlueTeamPlayers = 0; /* [190,9] */
+foreach (Score in Scores) /* [192,9] */ {
+	if (Score.TeamNum == 1) /* [194,13] */ {
+		RedTeamPlayers += 1; /* [196,17] */
+	}
+	else if (Score.TeamNum == 2) /* [198,18] */ {
+		BlueTeamPlayers += 1; /* [200,17] */
+	}
+}
+SendXmlRpcCallbackArray("Envimix.TeamAttack.GameStart", [S_TimeLimit ^ "", GetCutOffTimeLimit() ^ "", Teams[0].Name, RedTeamPlayers ^ "", Teams[1].Name, BlueTeamPlayers ^ ""]); /* [204,9] */
+***
+
+Boolean Private_TrySpawnEnvimixTeamAttackPlayer(CTmPlayer _Player, Boolean _Frozen) {
+	if (_Frozen) /* [217,9] */ {
+		return TrySpawnEnvimixPlayer(_Player, _Frozen); /* [219,13] */
+	}
+	if (GetCutOffTimeLimit() - Now >= S_TimeLimit * 1000 && GetCutOffTimeLimit() - Now <= S_TimeLimit * 1000 + 3000) /* [222,9] */ {
+		return TrySpawnEnvimixPlayer(_Player, GetCutOffTimeLimit() - S_TimeLimit * 1000); /* [225,13] */
+	}
+	if (S_CustomCountdown < 0) /* [228,9] */ {
+		return TrySpawnEnvimixPlayer(_Player, -1); /* [230,13] */
+	}
+	return TrySpawnEnvimixPlayer(_Player, Now + S_CustomCountdown); /* [233,9] */
+}
+
+Boolean SpawnEnvimixTeamAttackPlayer(CTmPlayer _Player, Text _Car, Boolean _Frozen) {
+	declare Boolean Spawned; /* [238,9] */
+	if (_Frozen) /* [240,9] */ {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, _Frozen); /* [242,13] */
+	}
+	else if (GetCutOffTimeLimit() - Now >= S_TimeLimit * 1000 && GetCutOffTimeLimit() - Now <= S_TimeLimit * 1000 + 3000) /* [244,14] */ {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, GetCutOffTimeLimit() - S_TimeLimit * 1000); /* [247,13] */
+	}
+	else if (S_CustomCountdown < 0) /* [249,14] */ {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, -1); /* [251,13] */
+	}
+	else {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, Now + S_CustomCountdown); /* [255,13] */
+	}
+	UpdateDisabledCarNotice(_Player, "Default car is currently disabled."); /* [258,9] */
+	return Spawned; /* [260,9] */
+}
+
+Void ChangePlayerClan(CTmPlayer _Player, Integer _Clan) {
+	declare Integer PreviousClan = _Player.Score.TeamNum; /* [265,9] */
+	UnspawnPlayer(_Player); /* [266,9] */
+	SetPlayerClan(_Player, _Clan); /* [267,9] */
+	declare netwrite Text Net_Car for _Player; /* [268,9] */
+	SpawnEnvimixTeamAttackPlayer(_Player, Net_Car, True); /* [269,9] */
+	SendXmlRpcCallbackArray("Envimix.TeamAttack.TeamChanged", [_Player.User.Login, PreviousClan ^ "", _Clan ^ ""]); /* [270,9] */
+}
+
+Void Private_AutobalanceTeams() {
+	declare CTmScore[] Team1 = []; /* [280,9] */
+	declare CTmScore[] Team2 = []; /* [281,9] */
+	foreach (Score in Scores) /* [283,9] */ {
+		if (Score.TeamNum == 1) /* [285,13] */ 		Team1.add(Score); /* [285,37] */
+		else if (Score.TeamNum == 2) /* [286,18] */ 		Team2.add(Score); /* [286,42] */
+	}
+	if (MathLib::Abs(Team1.count - Team2.count) <= 1) /* [289,9] */ {
+		return; /* [291,13] */
+	}
+	declare CTmScore[] LargerTeam; /* [294,9] */
+	declare Integer TargetTeamNum; /* [295,9] */
+	if (Team1.count > Team2.count) /* [297,9] */ {
+		LargerTeam = Team1; /* [299,13] */
+		TargetTeamNum = 2; /* [300,13] */
+	}
+	else {
+		LargerTeam = Team2; /* [304,13] */
+		TargetTeamNum = 1; /* [305,13] */
+	}
+	declare Text NewTeamName; /* [308,9] */
+	if (TargetTeamNum == 1) /* [309,9] */ {
+		NewTeamName = Teams[0].ColorizedName; /* [311,13] */
+	}
+	else {
+		NewTeamName = Teams[1].ColorizedName; /* [315,13] */
+	}
+	declare Integer AmountToMove = MathLib::Abs(Team1.count - Team2.count) / 2; /* [318,9] */
+	for (I, 0, AmountToMove - 1) /* [320,9] */ {
+		declare Integer RandomIndex = MathLib::Rand(0, LargerTeam.count - 1); /* [322,13] */
+		declare CTmScore ScoreToMove = LargerTeam[RandomIndex]; /* [323,13] */
+		LargerTeam.removekey(RandomIndex); /* [324,13] */
+		declare CTmPlayer Player = GetPlayer(ScoreToMove.User.Login); /* [326,13] */
+		if (Player == Null) /* [328,13] */ {
+			continue; /* [330,17] */
+		}
+		ChangePlayerClan(Player, TargetTeamNum); /* [333,13] */
+		UIManager.UIAll.SendChat("$<" ^ ScoreToMove.User.Name ^ "$> has been autobalanced to " ^ NewTeamName ^ "."); /* [334,13] */
+	}
+}
+
+Void RespawnAllWaiting() {
+	foreach (Player in PlayersWaiting) /* [340,9] */ {
+		if (IsWaitingDueToDisabledDefaultCar(Player)) /* [342,13] */ {
+			continue; /* [344,17] */
+		}
+		Private_TrySpawnEnvimixTeamAttackPlayer(Player, False); /* [348,13] */
+	}
+}
+
+Void CheckForAutoRespawn() {
+	declare Text[] AutoRespawnToClean = []; /* [354,9] */
+	foreach (PlayerToAutoRespawn => WhenFinished in G_AutoRespawn) /* [356,9] */ {
+		if (S_AutoRespawnTime < 0) /* [358,13] */ {
+			AutoRespawnToClean.add(PlayerToAutoRespawn); /* [360,17] */
+			continue; /* [361,17] */
+		}
+		if (Now > WhenFinished + S_AutoRespawnTime * 1000) /* [364,13] */ {
+			Private_TrySpawnEnvimixTeamAttackPlayer(GetPlayer(PlayerToAutoRespawn), False); /* [366,17] */
+			SendXmlRpcCallbackArray("Envimix.TeamAttack.AutoRespawn", [PlayerToAutoRespawn, WhenFinished ^ ""]); /* [367,17] */
+			AutoRespawnToClean.add(PlayerToAutoRespawn); /* [373,17] */
+		}
+	}
+	foreach (PlayerToAutoRespawn in AutoRespawnToClean) /* [377,9] */ {
+		G_AutoRespawn.removekey(PlayerToAutoRespawn); /* [379,13] */
+		UIManager.GetUI(GetPlayer(PlayerToAutoRespawn)).ScoreTableVisibility = CUIConfig::EVisibility::None; /* [380,13] */
+	}
+}
+
+Void ResetAutoRespawn() {
+	foreach (Login => WhenFinished in G_AutoRespawn) /* [386,9] */ {
+		declare CTmPlayer Player = GetPlayer(Login); /* [388,13] */
+		if (!(Player == Null)) /* [389,13] */ {
+			UIManager.GetUI(Player).ScoreTableVisibility = CUIConfig::EVisibility::None; /* [391,17] */
+		}
+	}
+	G_AutoRespawn.clear(); /* [395,9] */
+}
+
+***OnEvent***
+***
+ProcessExtendCommand(_E); /* [400,9] */
+switch (_E.Type) {
+	case CTmModeEvent::EType::OnPlayerAdded: {
+		PrespawnPlayer(_E.Player); /* [405,17] */
+	}
+	case CTmModeEvent::EType::WayPoint: {
+		if (_E.IsEndRace && S_AutoRespawnTime > -1) /* [408,17] */ {
+			G_AutoRespawn[_E.Player.User.Login] = Now; /* [410,21] */
+			UIManager.GetUI(_E.Player).ScoreTableVisibility = CUIConfig::EVisibility::ForcedVisible; /* [411,21] */
+		}
+	}
+	case CTmModeEvent::EType::GiveUp: {
+		if (G_AutoRespawn.existskey(_E.Player.User.Login)) /* [415,17] */ {
+			G_AutoRespawn.removekey(_E.Player.User.Login); /* [417,21] */
+			UIManager.GetUI(_E.Player).ScoreTableVisibility = CUIConfig::EVisibility::None; /* [418,21] */
+		}
+	}
+}
+***
+
+***OnWarmUpLoop***
+***
+RespawnAllWaiting(); /* [426,9] */
+***
+
+***OnGameLoop***
+***
+foreach (Spectator in Spectators) /* [431,9] */ {
+	NoticeMessage(UIManager.GetUI(Spectator), ""); /* [434,13] */
+	if (G_AutoRespawn.existskey(Spectator.User.Login)) /* [437,13] */ {
+		G_AutoRespawn.removekey(Spectator.User.Login); /* [439,17] */
+		UIManager.GetUI(Spectator).ScoreTableVisibility = CUIConfig::EVisibility::None; /* [440,17] */
+	}
+}
+RespawnAllWaiting(); /* [444,9] */
+if (!G_IsWarmUp && GetCutOffTimeLimit() != -1 && GetCutOffTimeLimit() < Now) /* [446,9] */ {
+	MatchEndRequested = True; /* [448,13] */
+}
+CheckForAutoRespawn(); /* [451,9] */
+***
+
+***OnGameEnd***
+***
+ResetAutoRespawn(); /* [456,9] */
+Ladder_ComputeRank(CTmMode::ETmScoreSortOrder::TotalPoints); /* [458,9] */
+foreach (Score in Scores) /* [460,9] */ {
+	Score.LadderRankSortValue = -1 - Score.Points; /* [462,13] */
+	Score.LadderMatchScoreValue = Score.Points * 1.; /* [463,13] */
+}
+CloseLadder(); /* [466,9] */
+***
+
+***OnPodiumStart***
+***
+UIManager.UIAll.UISequence = CUIConfig::EUISequence::None; /* [471,9] */
+UIManager.UIAll.ScoreTableVisibility = CUIConfig::EVisibility::ForcedVisible; /* [472,9] */
+***
+
+***OnPodiumLoop***
+***
+foreach (E in UIManager.PendingEvents) /* [477,9] */ {
+}
+***
+
+***OnMapEnd***
+***
+UIManager.UIAll.ScoreTableVisibility = CUIConfig::EVisibility::Normal; /* [485,9] */
+SetCutOffTimeLimit(-1); /* [486,9] */
+if (S_ClearScoresOnMapEnd) /* [488,9] */ {
+	ClearScores(); /* [490,13] */
+}
+***
+
+Void Private_ProcessUpdateCarEvent(CUIConfigEvent _E, Boolean _ForceFreeze) {
+	switch (_E.CustomEventType) {
+		case "Car": {
+			if (_E.CustomEventData.count > 0) /* [499,17] */ {
+				declare Text CarName = _E.CustomEventData[0]; /* [501,21] */
+				declare CTmPlayer Player = GetPlayer(_E.UI); /* [502,21] */
+				SetValidClientCar(Player, CarName); /* [503,21] */
+				declare netwrite Text Net_Car for Player; /* [505,21] */
+				G_AutoRespawn.removekey(Player.User.Login); /* [507,21] */
+				_E.UI.ScoreTableVisibility = CUIConfig::EVisibility::None; /* [508,21] */
+				declare Boolean Frozen = _ForceFreeze || _E.CustomEventData.count > 2 && _E.CustomEventData[2] == "True"; /* [510,21] */
+				declare Boolean Spawned = SpawnEnvimixTeamAttackPlayer(Player, Net_Car, Frozen); /* [511,21] */
+				declare Boolean IsMenuEscape = _E.CustomEventData.count > 3 && _E.CustomEventData[3] == "True"; /* [513,21] */
+				if (Spawned || IsMenuEscape) /* [515,21] */ {
+					RequestEnvimaniaRecords(CarName, MathLib::NearestInteger(Player.GravityCoef * 10) - 10, GetLaps()); /* [517,25] */
+				}
+			}
+		}
+	}
+}
+
+Void Private_ProcessUiEvents() {
+	foreach (E in UIManager.PendingEvents) /* [526,9] */ {
+		switch (E.Type) {
+			case CUIConfigEvent::EType::OnLayerCustomEvent: {
+				ProcessGeneralEnvimixEvents(E); /* [531,21] */
+				ProcessUpdateSkinEvent(E); /* [532,21] */
+				Private_ProcessUpdateCarEvent(E, True); /* [533,21] */
+				switch (E.CustomEventType) {
+					case "JoinTeam": {
+						declare Integer Team = TextLib::ToInteger(E.CustomEventData[0]); /* [538,29] */
+						if (Team == 1 || Team == 2) /* [540,29] */ {
+							declare Integer[Integer] TeamPlayerCounts = [1 => 0, 2 => 0]; /* [542,33] */
+							foreach (Score in Scores) /* [548,33] */ {
+								if (TeamPlayerCounts.existskey(Score.TeamNum)) /* [550,37] */ {
+									TeamPlayerCounts[Score.TeamNum] += 1; /* [552,41] */
+								}
+							}
+							foreach (T => Count in TeamPlayerCounts) /* [556,33] */ {
+								if (TeamPlayerCounts[Team] < Count) /* [558,37] */ {
+									ChangePlayerClan(GetPlayer(E.UI), Team); /* [560,41] */
+									break; /* [561,41] */
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+

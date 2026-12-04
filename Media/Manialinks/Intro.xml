@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Intro">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame z-index="10000">
+        <quad pos="0 0" z-index="0" size="60 25" style="TitleLogos" substyle="Title" halign="center" valign="center" id="QuadTitleLogo" scale="1" />
+        <quad pos="0.3 -0.3" z-index="-1" size="60 25" style="TitleLogos" substyle="Title" halign="center" valign="center" id="QuadTitleLogoShadow" scale="1" modulatecolor="222" />
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Integer G_StartedAt;
+
+declare CMlQuad QuadTitleLogo; // Bound to "QuadTitleLogo"
+declare CMlQuad QuadTitleLogoShadow; // Bound to "QuadTitleLogoShadow"
+
+Boolean GetIntroEnded() {
+	declare Boolean IntroEnded for LocalUser;
+	return IntroEnded;
+}
+
+Void SetIntroEnded(Boolean _Value) {
+	declare Boolean IntroEnded for LocalUser;
+	IntroEnded = _Value;
+}
+
+main() {
+
+	QuadTitleLogo = (Page.GetFirstChild("QuadTitleLogo") as CMlQuad);
+	QuadTitleLogoShadow = (Page.GetFirstChild("QuadTitleLogoShadow") as CMlQuad);
+
+	SetIntroEnded(False); /* [14,9] */
+	G_StartedAt = Now; /* [15,9] */
+	QuadTitleLogo.Opacity = 0.0; /* [17,9] */
+	QuadTitleLogo.RelativeScale = 0.0; /* [18,9] */
+	QuadTitleLogoShadow.Opacity = 0.0; /* [19,9] */
+	QuadTitleLogoShadow.RelativeScale = 0.0; /* [20,9] */
+	AnimMgr.Add(QuadTitleLogo, "<quad scale=\"0.9\" hidden=\"0\" opacity=\"1\"/>", Now, 1000, CAnimManager::EAnimManagerEasing::QuadOut); /* [21,9] */
+	AnimMgr.Add(QuadTitleLogo, "<quad scale=\"0.97\"/>", Now + 1000, 1000, CAnimManager::EAnimManagerEasing::Linear); /* [22,9] */
+	AnimMgr.Add(QuadTitleLogo, "<quad scale=\"1\" hidden=\"1\" opacity=\"0\"/>", Now + 2000, 1000, CAnimManager::EAnimManagerEasing::QuadOut); /* [23,9] */
+	AnimMgr.Add(QuadTitleLogoShadow, "<quad scale=\"0.9\" hidden=\"0\" opacity=\"1\"/>", Now, 1000, CAnimManager::EAnimManagerEasing::QuadOut); /* [24,9] */
+	AnimMgr.Add(QuadTitleLogoShadow, "<quad scale=\"0.97\"/>", Now + 1000, 1000, CAnimManager::EAnimManagerEasing::Linear); /* [25,9] */
+	AnimMgr.Add(QuadTitleLogoShadow, "<quad scale=\"1\" hidden=\"1\" opacity=\"0\"/>", Now + 2000, 1000, CAnimManager::EAnimManagerEasing::QuadOut); /* [26,9] */
+	while (True) {
+		yield;
+		if (G_StartedAt != -1 && Now - G_StartedAt > 2000) /* [31,9] */ {
+			SetIntroEnded(True); /* [33,13] */
+			G_StartedAt = -1; /* [34,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/BigBang1112/manialink-xsd/main/manialink_v3_ns.xsd" name="LiveRankingsCar">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <framemodel id="FramemodelRecord">
+        <label pos="0 0.3" z-index="0" size="5 5" text="01" valign="center" textfont="RajdhaniMono" textsize="1.5" id="LabelRank" />
+        <frame pos="5.5 0.15" z-index="0">
+            <label size="20.5 5" text="$aaa[unknown]" valign="center" textfont="Oswald" textsize="1.5" id="LabelNickname" />
+        </frame>
+        <label pos="38 0.3" z-index="0" size="15 5" text="-:--.---" halign="right" valign="center" textfont="OswaldMono" textsize="1.75" id="LabelTime" />
+    </framemodel>
+    <frame pos="-162 12.5" id="FrameLiveRankingsCar" scale="0.85">
+        <frame pos="26 -3">
+            <frame id="FrameLiveRankingsCarBg">
+                <quad z-index="0" size="42.5 6" halign="center" valign="center" style="Bgs1" substyle="BgCardList" />
+            </frame>
+            <frame z-index="1" clip="1" clipsizen="42.5 5" id="FrameLabelCar">
+                <label pos="0 0.2" z-index="0" size="37 5" text="$aaa[unknown]" valign="center" textfont="RajdhaniMono" textsize="1.5" halign="center" id="LabelCar" />
+            </frame>
+        </frame>
+        <frame pos="0 -6" id="FrameLiveRankingsRecords">
+            <quad z-index="0" pos="26 0" size="42.5 52.5" style="Bgs1" substyle="BgCardList" halign="center" />
+            <frame pos="7 -3.5" z-index="3" id="FrameRecords" clip="1" clipposn="19 -23.25" clipsizen="38 52.5">
+                <frameinstance modelid="FramemodelRecord" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -5" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -10" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -15" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -20" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -25" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -30" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -35" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -40" />
+                <frameinstance modelid="FramemodelRecord" pos="0 -45" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SCheckpoint {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+}
+
+#Struct SRecord {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+	SCheckpoint[] Checkpoints;
+}
+
+// No consts
+
+// No settings
+
+declare Boolean G_PreviousVisible;
+declare Integer G_VisibleTime;
+
+declare CMlFrame FrameLiveRankingsCar; // Bound to "FrameLiveRankingsCar"
+declare CMlFrame FrameLiveRankingsCarBg; // Bound to "FrameLiveRankingsCarBg"
+declare CMlFrame FrameLiveRankingsRecords; // Bound to "FrameLiveRankingsRecords"
+declare CMlFrame FrameLabelCar; // Bound to "FrameLabelCar"
+declare CMlLabel LabelCar; // Bound to "LabelCar"
+declare CMlFrame FrameRecords; // Bound to "FrameRecords"
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [38,9] */ {
+		return GUIPlayer; /* [40,13] */
+	}
+	return InputPlayer; /* [43,9] */
+}
+
+Text Private_TimeToTextWithMilli(Integer _Time) {
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [48,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [49,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [50,13] */
+	return Formatted; /* [51,9] */
+}
+
+Boolean Private_IsVisible() {
+	return !IsInGameMenuDisplayed; /* [56,9] */
+}
+
+main() {
+	G_VisibleTime = -1;
+
+	FrameLiveRankingsCar = (Page.GetFirstChild("FrameLiveRankingsCar") as CMlFrame);
+	FrameLiveRankingsCarBg = (Page.GetFirstChild("FrameLiveRankingsCarBg") as CMlFrame);
+	FrameLiveRankingsRecords = (Page.GetFirstChild("FrameLiveRankingsRecords") as CMlFrame);
+	FrameLabelCar = (Page.GetFirstChild("FrameLabelCar") as CMlFrame);
+	LabelCar = (Page.GetFirstChild("LabelCar") as CMlLabel);
+	FrameRecords = (Page.GetFirstChild("FrameRecords") as CMlFrame);
+
+	FrameLiveRankingsCar.Visible = Private_IsVisible(); /* [61,9] */
+	G_PreviousVisible = FrameLiveRankingsCar.Visible; /* [62,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [64,9] */
+	while (True) {
+		yield;
+		declare netread Text Net_Car for Private_GetPlayer(); /* [69,9] */
+		FrameLiveRankingsCar.Visible = Private_IsVisible(); /* [71,9] */
+		if (FrameLiveRankingsCar.Visible != G_PreviousVisible) /* [73,9] */ {
+			if (FrameLiveRankingsCar.Visible) /* [75,13] */ {
+				foreach (Control in FrameLiveRankingsCarBg.Controls) /* [77,17] */ {
+					Control.Size.X = 0.0; /* [79,21] */
+					AnimMgr.Add(Control, "<quad size=\"42.5 6\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [80,21] */
+				}
+				FrameLiveRankingsRecords.Controls[0].Size.X = 0.0; /* [82,17] */
+				AnimMgr.Add(FrameLiveRankingsRecords.Controls[0], "<quad size=\"42.5 52.5\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [83,17] */
+				G_VisibleTime = Now; /* [85,17] */
+			}
+			G_PreviousVisible = FrameLiveRankingsCar.Visible; /* [88,13] */
+		}
+		if (G_VisibleTime == -1) /* [91,9] */ {
+			FrameRecords.ClipWindowSize.X = 52.5; /* [93,13] */
+			FrameLabelCar.ClipWindowSize.X = 52.5; /* [94,13] */
+		}
+		else {
+			FrameRecords.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_VisibleTime, 0.0, 52.5, 500); /* [98,13] */
+			FrameLabelCar.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_VisibleTime, 0.0, 52.5, 500); /* [99,13] */
+		}
+		LabelCar.Value = Net_Car; /* [102,9] */
+		declare Integer[Text] LoginSort = []; /* [104,9] */
+		for (I, 0, Scores.count - 1) /* [106,9] */ {
+			declare netread Integer[Text] Net_EnvimixPoints for Scores[I]; /* [108,13] */
+			if (Net_EnvimixPoints.existskey(Net_Car)) /* [110,13] */ {
+				LoginSort[Scores[I].User.Login] = Net_EnvimixPoints[Net_Car]; /* [112,17] */
+			}
+			else {
+				LoginSort[Scores[I].User.Login] = 0; /* [116,17] */
+			}
+		}
+		LoginSort = LoginSort.sortreverse(); /* [120,9] */
+		declare Integer[] CarScores = []; /* [122,9] */
+		foreach (Login => S in LoginSort) /* [124,9] */ {
+			for (I, 0, Scores.count - 1) /* [126,13] */ {
+				if (Login == Scores[I].User.Login) /* [128,17] */ {
+					CarScores.add(I); /* [130,21] */
+				}
+			}
+		}
+		declare Integer Offset = 0; /* [135,9] */
+		declare Integer PreviousScore = 0; /* [136,9] */
+		for (I, 0, FrameRecords.Controls.count - 1) /* [138,9] */ {
+			declare CMlFrame Frame = (FrameRecords.Controls[I] as CMlFrame)/* Null is not expected */; /* [140,13] */
+			if (CarScores.count <= I) /* [142,13] */ {
+				Frame.Hide(); /* [144,17] */
+				continue; /* [145,17] */
+			}
+			declare CMlLabel LabelRank = (Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [148,13] */
+			declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [149,13] */
+			declare CMlLabel LabelTime = (Frame.GetFirstChild("LabelTime") as CMlLabel)/* Null is not expected */; /* [150,13] */
+			declare netread Integer[Text] Net_EnvimixPoints for Scores[CarScores[I]]; /* [152,13] */
+			declare netread SRecord[Text] Net_EnvimixBestRace for Scores[CarScores[I]]; /* [153,13] */
+			if (Net_EnvimixPoints.existskey(Net_Car)) /* [155,13] */ {
+				if (Net_EnvimixPoints[Net_Car] > 0) /* [157,17] */ {
+					if (Net_EnvimixPoints[Net_Car] == PreviousScore) /* [159,21] */ {
+						Offset += 1; /* [161,25] */
+					}
+					else {
+						Offset = 0; /* [165,25] */
+					}
+					PreviousScore = Net_EnvimixPoints[Net_Car]; /* [168,21] */
+					LabelRank.Value = TextLib::FormatInteger(I - Offset + 1, 2); /* [169,21] */
+					LabelRank.Size.X = LabelRank.ComputeWidth(LabelRank.Value); /* [171,21] */
+					LabelRank.Visible = True; /* [172,21] */
+					LabelNickname.Parent.RelativePosition_V3.X = LabelRank.Size.X + 1; /* [174,21] */
+				}
+				else {
+					LabelRank.Visible = False; /* [178,21] */
+					LabelNickname.Parent.RelativePosition_V3.X = 0.0; /* [179,21] */
+				}
+				if (Net_EnvimixBestRace.existskey(Net_Car)) /* [182,17] */ {
+					LabelTime.Value = Private_TimeToTextWithMilli(Net_EnvimixBestRace[Net_Car].Time); /* [184,21] */
+				}
+				else {
+					LabelTime.Value = "-:--.---"; /* [188,21] */
+				}
+			}
+			else {
+				LabelRank.Visible = False; /* [193,17] */
+				LabelNickname.Parent.RelativePosition_V3.X = 0.0; /* [194,17] */
+				LabelTime.Value = "-:--.---"; /* [195,17] */
+			}
+			LabelNickname.Value = Scores[CarScores[I]].User.Name; /* [198,13] */
+			Frame.Show(); /* [200,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

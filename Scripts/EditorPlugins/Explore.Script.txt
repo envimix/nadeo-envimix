@@ -1,0 +1,28 @@
+#RequireContext CMapEditorPlugin
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+#Setting S_OriginalMapName ""
+#Setting S_OriginalMapUid ""
+#Setting S_OriginalAuthorNickName ""
+
+if (S_OriginalMapName != "") /* [16,9] */ {
+	Map.MapName = S_OriginalMapName; /* [18,13] */
+}
+declare metadata Text ExploreMapName for Map; /* [21,9] */
+ExploreMapName = S_OriginalMapName; /* [22,9] */
+declare metadata Text OriginalMapUid for Map; /* [24,9] */
+OriginalMapUid = S_OriginalMapUid; /* [25,9] */
+declare metadata Text OriginalMapAuthorNickName for Map; /* [27,9] */
+OriginalMapAuthorNickName = S_OriginalAuthorNickName; /* [28,9] */
+while (True) {
+	yield;
+}

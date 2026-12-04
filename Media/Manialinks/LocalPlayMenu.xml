@@ -1,0 +1,821 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="LocalPlayMenu">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <framemodel id="FramemodelItem">
+        <quad size="115 10" style="Bgs1" substyle="BgCardList" modulatecolor="258" opacity=".9" />
+        <quad id="QuadItem" size="115 10" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" pos="0 -0.125" colorize="258" />
+        <quad id="QuadIcon" pos="5 -5" z-index="1" size="7 7" halign="center" valign="center" />
+        <label id="LabelMapName" pos="10.5 -5.3" z-index="1" size="90 5" text="A06" textfont="RajdhaniMono" valign="center2" />
+        <quad id="QuadEnvironment" pos="109.5 -5" z-index="1" size="7 7" halign="center" valign="center" image="file://Media/Images/Environments/Lagoon.png" />
+    </framemodel>
+    <framemodel id="FramemodelLanServer">
+        <quad size="115 10" style="Bgs1" substyle="BgCardList" modulatecolor="258" opacity=".9" />
+        <quad id="QuadLanServer" size="115 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" pos="0 -.125" colorize="258" />
+        <label id="LabelLanServerName" pos="3 -5.2" z-index="1" size="62 5" textfont="RajdhaniMono" valign="center2" />
+        <label id="LabelLanMode" pos="82.5 -5.2" z-index="1" size="30 5" textfont="RajdhaniMono" textsize="1" valign="center2" halign="center" />
+        <label id="LabelLanPlayers" pos="111 -5.2" z-index="1" size="18 5" textfont="RajdhaniMono" textsize="2" halign="right" valign="center2" />
+    </framemodel>
+    <frame pos="45 75" clip="1" clipsizen="180 153" clipposn="-90.5 -76">
+        <frame id="FrameLocalPlayMenu">
+            <quad z-index="0" size="180 135" style="Bgs1" substyle="BgCardList" halign="right" />
+            <quad z-index="0" size="180 135" style="Bgs1" substyle="BgCardList" halign="right" />
+            <frame z-index="2" pos="-150 -2.5">
+                <frame pos="0 0">
+                    <quad size="55 10" style="Bgs1" substyle="BgCardList" modulatecolor="258" opacity=".9" halign="center" />
+                    <quad id="QuadLocalMaps" halign="center" size="55 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" pos="0 -0.125" colorize="258" styleselected="1" />
+                    <label pos="0 -5.3" z-index="1" size="53 5" text="LOCAL MAPS" textfont="RajdhaniMono" valign="center2" halign="center" />
+                </frame>
+                <frame pos="0 -10">
+                    <quad size="55 10" style="Bgs1" substyle="BgCardList" modulatecolor="258" opacity=".9" halign="center" />
+                    <quad id="QuadLocalNetwork" halign="center" size="55 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" pos="0 -0.125" colorize="258" />
+                    <label pos="0 -5.3" z-index="1" size="53 5" text="LOCAL NETWORK" textfont="RajdhaniMono" valign="center2" halign="center" />
+                </frame>
+            </frame>
+            <frame id="FrameMapPage" z-index="1">
+                <frame pos="-150 -25">
+                    <quad z-index="0" size="55 32.5" halign="center" style="Bgs1" substyle="BgCardList" valign="center" pos="0 -16.25" />
+                    <frame pos="0 -16.25" z-index="1" clip="1" clipsizen="53 30.5">
+                        <quad id="QuadPanelMapThumbnail" size="53 53" halign="center" valign="center" />
+                    </frame>
+                    <quad pos="0 -35" z-index="0" size="55 55" halign="center" style="Bgs1" substyle="BgCardList" />
+                    <frame pos="0 -35" id="FramePanelMap" z-index="1" clip="1" clipposn="0 -27.5" clipsizen="50 55">
+                        <quad id="QuadPanelMapEnvironment" pos="-22.5 -5" z-index="1" size="5 5" halign="center" image="file://Media/Images/Environments/Canyon.png" valign="center" />
+                        <label id="LabelPanelMapName" pos="-18.5 -5.2" z-index="1" size="300 5" text="A01" textfont="RajdhaniMono" valign="center2" />
+                        <label id="LabelPanelAuthor" pos="-18.5 -9.5" z-index="1" size="42 5" text="Nadeo" textfont="RajdhaniMono" valign="center2" textprefix="by " textsize="1" />
+                        <quad pos="-22.5 -14.8" z-index="1" size="4 4" halign="center" style="Icons64x64_1" substyle="TrackInfo" valign="center" />
+                        <label id="LabelPanelCost" pos="-18.5 -15" z-index="1" size="42 5" text="300cc" textfont="RajdhaniMono" valign="center2" textsize="1" />
+                        <frame pos="-22.5 -22.5" z-index="1">
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/CanyonCar.png" valign="center" />
+                            <label id="LabelCanyonCarTime" pos="4.5 0" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/StadiumCar.png" valign="center" pos="0 -5.5" />
+                            <label id="LabelStadiumCarTime" pos="4.5 -5.5" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/ValleyCar.png" valign="center" pos="0 -11" />
+                            <label id="LabelValleyCarTime" pos="4.5 -11" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/LagoonCar.png" valign="center" pos="0 -16.5" />
+                            <label id="LabelLagoonCarTime" pos="4.5 -16.5" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/TrafficCar.png" valign="center" pos="0 -22" />
+                            <label id="LabelTrafficCarTime" pos="4.5 -22" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/DesertCar.png" valign="center" pos="25 0" />
+                            <label id="LabelDesertCarTime" pos="29.5 0" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/SnowCar.png" valign="center" pos="25 -5.5" />
+                            <label id="LabelSnowCarTime" pos="29.5 -5.5" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/RallyCar.png" valign="center" pos="25 -11" />
+                            <label id="LabelRallyCarTime" pos="29.5 -11" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/IslandCar.png" valign="center" pos="25 -16.5" />
+                            <label id="LabelIslandCarTime" pos="29.5 -16.5" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/BayCar.png" valign="center" pos="25 -22" />
+                            <label id="LabelBayCarTime" pos="29.5 -22" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                            <quad size="5 5" halign="center" image="file://Media/Images/Cars/CoastCar.png" valign="center" pos="25 -27.5" />
+                            <label id="LabelCoastCarTime" pos="29.5 -27.5" z-index="0" size="20 5" text="-:--.---" valign="center2" textsize="1" textfont="RajdhaniMono" />
+                        </frame>
+                    </frame>
+                </frame>
+                <frame pos="-150 -117.5">
+                    <quad id="QuadPlayMapBase" size="55 15" style="Bgs1" substyle="BgTitle" halign="center" opacity=".5" colorize="111" />
+                    <quad id="QuadPlayMap" hidden="1" size="55 14.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" />
+                    <label pos="0 -7.75" z-index="1" size="55 10" text="Play Map" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" textprefix="$t" />
+                </frame>
+                <frame>
+                    <frame pos="-5 -2.5">
+                        <quad size="2.5 130" style="Bgs1" substyle="BgCardList" />
+                        <quad size="2.5 10" style="Bgs1" substyle="BgWindow4" z-index="1" opacity="0.8" id="QuadScroller" scriptevents="1" />
+                    </frame>
+                    <frame pos="-120 -2.5" z-index="1" id="FrameMapListScrollable" scroll="1" scrollgrid="0 10" scrollmax="0 120" clip="1" clipposn="59 -65" clipsizen="116 130">
+                        <frame id="FrameMapList">
+                            <frameinstance modelid="FramemodelItem" pos="0 0" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -10" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -20" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -30" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -40" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -50" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -60" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -70" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -80" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -90" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -100" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -110" />
+                            <frameinstance modelid="FramemodelItem" pos="0 -120" />
+                        </frame>
+                    </frame>
+                </frame>
+            </frame>
+            <frame id="FrameLanPage" z-index="1" hidden="1">
+                <frame pos="-150 -25">
+                    <quad size="55 90" style="Bgs1" substyle="BgCardList" halign="center" />
+                    <frame id="FrameLanServerPanel" pos="-25 0" z-index="1" clip="1" clipposn="25 -45" clipsizen="50 88">
+                        <label id="LabelLanPanelName" pos="25 -5" size="45 8" textfont="RajdhaniMono" textsize="3" text="My Server" halign="center" />
+                        <label id="LabelLanPanelLogin" pos="25 -11" size="45 8" textfont="GameFontRegular" textsize="1" text="my_server" halign="center" textcolor="888" />
+                        <label id="LabelLanPanelMode" pos="25 -17.5" size="50 29" textfont="RajdhaniMono" text="EnvimixTeamAttack" halign="center" textsize="1.5" />
+                        <label id="LabelLanPanelPlayers" pos="13 -25" size="50 5" textfont="RajdhaniMono" textsize="2" textprefix="👥 " text="10/255$ff0🔒" halign="center" />
+                        <label id="LabelLanPanelSpectators" pos="37 -25" size="50 5" textfont="RajdhaniMono" textsize="2" textprefix="📷 " text="10/255$ff0🔒" halign="center" />
+                        <label id="LabelLanPanelZone" pos="0 -58" size="50 5" textfont="RajdhaniMono" textsize="1" hidden="1" />
+                        <label id="LabelLanPanelLadder" pos="0 -72" size="50 5" textfont="RajdhaniMono" textsize="1" hidden="1" />
+                        <label id="LabelLanPanelDescription" pos="2.5 -35" size="45 50" textfont="GameFontRegular" textsize="1" text="Description" autonewline="1" />
+                    </frame>
+                    <label id="LabelLanStatus" pos="0 -85" z-index="1" size="50 10" text="Searching for local servers..." textfont="RajdhaniMono" textsize="1" autonewline="1" valign="center2" halign="center" />
+                </frame>
+                <frame pos="-150 -117.5">
+                    <quad id="QuadJoinLanServerBase" size="55 15" style="Bgs1" substyle="BgTitle" halign="center" opacity=".5" colorize="111" />
+                    <quad id="QuadJoinLanServer" hidden="1" size="55 14.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -.125" />
+                    <label pos="0 -7.75" z-index="1" size="55 10" text="Join Server" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" textprefix="$t" />
+                </frame>
+                <frame>
+                    <frame pos="-5 -2.5">
+                        <quad size="2.5 130" style="Bgs1" substyle="BgCardList" />
+                        <quad id="QuadLanScroller" size="2.5 10" style="Bgs1" substyle="BgWindow4" z-index="1" opacity="0.8" scriptevents="1" />
+                    </frame>
+                    <frame pos="-120 -2.5" z-index="1" id="FrameLanServerListScrollable" scroll="1" scrollgrid="0 10" scrollmax="0 0" clip="1" clipposn="59 -65" clipsizen="116 130">
+                        <frame id="FrameLanServerList">
+                            <frameinstance modelid="FramemodelLanServer" pos="0 0" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -10" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -20" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -30" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -40" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -50" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -60" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -70" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -80" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -90" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -100" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -110" />
+                            <frameinstance modelid="FramemodelLanServer" pos="0 -120" />
+                        </frame>
+                    </frame>
+                </frame>
+            </frame>
+            <quad z-index="0" pos="0 -136" size="180 16" style="Bgs1" substyle="BgCardList" halign="right" />
+            <quad z-index="0" pos="0 -136" size="180 16" style="Bgs1" substyle="BgCardList" halign="right" />
+            <frame z-index="1" pos="0 -144">
+                <frame pos="-155 5">
+                    <quad size="40 10" style="Bgs1" substyle="BgCardList" modulatecolor="258" opacity=".9" halign="center" />
+                    <quad id="QuadLegacyMenu" halign="center" size="40 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" pos="0 -0.125" colorize="258" />
+                    <label pos="0 -5.3" z-index="1" size="90 5" text="LEGACY MENU" textfont="RajdhaniMono" valign="center2" halign="center" />
+                </frame>
+                <quad pos="-9 0" size="14 14" style="UIConstruction_Buttons" substyle="Reload" halign="center" valign="center" scriptevents="1" id="QuadRefresh" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Const C_VisibleLanServerCount 13
+#Const C_LanServerRowHeight 10
+
+// No settings
+
+declare CTaskResult_MapList G_MapListTask;
+declare Boolean G_MapListLoaded;
+declare Text G_SelectedFolderPath;
+declare Text G_SelectedFilePath;
+declare Text G_ScoreContextPrefix;
+declare Text G_ScoreContextSuffix;
+declare Text G_EnvironmentImageVariant;
+declare Boolean G_HoldScrollbar;
+declare Real G_HoldScrollbarPos;
+declare Boolean G_ScrollbarMouseOut;
+declare Boolean G_LocalNetworkMode;
+declare Text G_SelectedLanServerLogin;
+declare Real G_PrevLanScrollY;
+declare Boolean G_HoldLanScrollbar;
+declare Real G_HoldLanScrollbarPos;
+declare Boolean G_LanScrollbarMouseOut;
+declare Integer G_LocalServerDiscoveryStartedAt;
+declare CAudioSource G_AudioClick;
+declare Real G_PrevScrollY;
+
+declare CMlFrame FrameLocalPlayMenu; // Bound to "FrameLocalPlayMenu"
+declare CMlFrame FrameMapPage; // Bound to "FrameMapPage"
+declare CMlFrame FrameLanPage; // Bound to "FrameLanPage"
+declare CMlFrame FrameMapList; // Bound to "FrameMapList"
+declare CMlFrame FrameMapListScrollable; // Bound to "FrameMapListScrollable"
+declare CMlQuad QuadPanelMapThumbnail; // Bound to "QuadPanelMapThumbnail"
+declare CMlQuad QuadPanelMapEnvironment; // Bound to "QuadPanelMapEnvironment"
+declare CMlLabel LabelPanelMapName; // Bound to "LabelPanelMapName"
+declare CMlLabel LabelPanelAuthor; // Bound to "LabelPanelAuthor"
+declare CMlQuad QuadPlayMap; // Bound to "QuadPlayMap"
+declare CMlQuad QuadPlayMapBase; // Bound to "QuadPlayMapBase"
+declare CMlQuad QuadLegacyMenu; // Bound to "QuadLegacyMenu"
+declare CMlFrame FramePanelMap; // Bound to "FramePanelMap"
+declare CMlLabel LabelPanelCost; // Bound to "LabelPanelCost"
+declare CMlLabel LabelCanyonCarTime; // Bound to "LabelCanyonCarTime"
+declare CMlLabel LabelStadiumCarTime; // Bound to "LabelStadiumCarTime"
+declare CMlLabel LabelValleyCarTime; // Bound to "LabelValleyCarTime"
+declare CMlLabel LabelLagoonCarTime; // Bound to "LabelLagoonCarTime"
+declare CMlLabel LabelTrafficCarTime; // Bound to "LabelTrafficCarTime"
+declare CMlLabel LabelDesertCarTime; // Bound to "LabelDesertCarTime"
+declare CMlLabel LabelSnowCarTime; // Bound to "LabelSnowCarTime"
+declare CMlLabel LabelRallyCarTime; // Bound to "LabelRallyCarTime"
+declare CMlLabel LabelIslandCarTime; // Bound to "LabelIslandCarTime"
+declare CMlLabel LabelBayCarTime; // Bound to "LabelBayCarTime"
+declare CMlLabel LabelCoastCarTime; // Bound to "LabelCoastCarTime"
+declare CMlQuad QuadRefresh; // Bound to "QuadRefresh"
+declare CMlQuad QuadScroller; // Bound to "QuadScroller"
+declare CMlQuad QuadLocalMaps; // Bound to "QuadLocalMaps"
+declare CMlQuad QuadLocalNetwork; // Bound to "QuadLocalNetwork"
+declare CMlFrame FrameLanServerList; // Bound to "FrameLanServerList"
+declare CMlFrame FrameLanServerListScrollable; // Bound to "FrameLanServerListScrollable"
+declare CMlFrame FrameLanServerPanel; // Bound to "FrameLanServerPanel"
+declare CMlLabel LabelLanStatus; // Bound to "LabelLanStatus"
+declare CMlLabel LabelLanPanelName; // Bound to "LabelLanPanelName"
+declare CMlLabel LabelLanPanelLogin; // Bound to "LabelLanPanelLogin"
+declare CMlLabel LabelLanPanelPlayers; // Bound to "LabelLanPanelPlayers"
+declare CMlLabel LabelLanPanelSpectators; // Bound to "LabelLanPanelSpectators"
+declare CMlLabel LabelLanPanelZone; // Bound to "LabelLanPanelZone"
+declare CMlLabel LabelLanPanelMode; // Bound to "LabelLanPanelMode"
+declare CMlLabel LabelLanPanelLadder; // Bound to "LabelLanPanelLadder"
+declare CMlLabel LabelLanPanelDescription; // Bound to "LabelLanPanelDescription"
+declare CMlQuad QuadJoinLanServer; // Bound to "QuadJoinLanServer"
+declare CMlQuad QuadJoinLanServerBase; // Bound to "QuadJoinLanServerBase"
+declare CMlQuad QuadLanScroller; // Bound to "QuadLanScroller"
+
+Void Private_AudioPlayClick() {
+	G_AudioClick.Stop(); /* [256,9] */
+	G_AudioClick.Play(); /* [257,9] */
+}
+
+Void Private_ShowLocalMaps() {
+	G_LocalNetworkMode = False; /* [334,9] */
+	QuadLocalMaps.StyleSelected = True; /* [335,9] */
+	QuadLocalNetwork.StyleSelected = False; /* [336,9] */
+	FrameMapPage.Show(); /* [337,9] */
+	FrameLanPage.Hide(); /* [338,9] */
+}
+
+Void Private_DiscoverLocalServers() {
+	G_LocalServerDiscoveryStartedAt = Now; /* [343,9] */
+	LabelLanStatus.SetText("Searching for local servers..."); /* [344,9] */
+	TitleControl.DiscoverLocalServers(); /* [345,9] */
+}
+
+Void Private_UpdateLanServerList() {
+	FrameLanServerListScrollable.ScrollMax.Y = MathLib::Max(0, TitleControl.LocalServers_CurrentTitle.count - C_VisibleLanServerCount) * C_LanServerRowHeight * 1.; /* [350,9] */
+	declare Integer ScrollOffset = MathLib::NearestInteger(FrameLanServerListScrollable.ScrollOffset.Y / C_LanServerRowHeight); /* [351,9] */
+	if (TitleControl.LocalServers_CurrentTitle.count > C_VisibleLanServerCount) /* [353,9] */ {
+		QuadLanScroller.Show(); /* [355,13] */
+		QuadLanScroller.Size.Y = C_VisibleLanServerCount * 1. / TitleControl.LocalServers_CurrentTitle.count * 130.; /* [356,13] */
+		QuadLanScroller.RelativePosition_V3.Y = -FrameLanServerListScrollable.ScrollOffset.Y / FrameLanServerListScrollable.ScrollMax.Y * (130 - QuadLanScroller.Size.Y); /* [357,13] */
+	}
+	else {
+		QuadLanScroller.Hide(); /* [362,13] */
+	}
+	declare Integer Index = 0; /* [365,9] */
+	foreach (Control in FrameLanServerList.Controls) /* [366,9] */ {
+		declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [368,13] */
+		declare Integer ServerIndex = Index + ScrollOffset; /* [369,13] */
+		if (ServerIndex >= TitleControl.LocalServers_CurrentTitle.count) /* [371,13] */ {
+			Frame.Hide(); /* [373,17] */
+			Index += 1; /* [374,17] */
+			continue; /* [375,17] */
+		}
+		declare CMlQuad QuadServer = (Frame.GetFirstChild("QuadLanServer") as CMlQuad)/* Null is not expected */; /* [378,13] */
+		declare CMlLabel LabelName = (Frame.GetFirstChild("LabelLanServerName") as CMlLabel)/* Null is not expected */; /* [379,13] */
+		declare CMlLabel LabelPlayers = (Frame.GetFirstChild("LabelLanPlayers") as CMlLabel)/* Null is not expected */; /* [380,13] */
+		declare CMlLabel LabelMode = (Frame.GetFirstChild("LabelLanMode") as CMlLabel)/* Null is not expected */; /* [381,13] */
+		QuadServer.DataAttributeSet("login", TitleControl.LocalServers_CurrentTitle[ServerIndex].ServerLogin); /* [383,13] */
+		QuadServer.StyleSelected = TitleControl.LocalServers_CurrentTitle[ServerIndex].ServerLogin == G_SelectedLanServerLogin; /* [384,13] */
+		LabelName.SetText(TitleControl.LocalServers_CurrentTitle[ServerIndex].ServerName); /* [385,13] */
+		LabelPlayers.SetText(TitleControl.LocalServers_CurrentTitle[ServerIndex].PlayerCount ^ "$888/" ^ TitleControl.LocalServers_CurrentTitle[ServerIndex].MaxPlayerCount); /* [386,13] */
+		LabelMode.SetText(TitleControl.LocalServers_CurrentTitle[ServerIndex].ModeName); /* [387,13] */
+		if (TitleControl.LocalServers_CurrentTitle[ServerIndex].IsPrivate) /* [388,13] */ 		LabelPlayers.SetText("$ff0🔒 $fff" ^ TitleControl.LocalServers_CurrentTitle[ServerIndex].PlayerCount ^ "$888/" ^ TitleControl.LocalServers_CurrentTitle[ServerIndex].MaxPlayerCount); /* [389,17] */
+		Frame.Show(); /* [390,13] */
+		Index += 1; /* [391,13] */
+	}
+}
+
+Void Private_UpdateLanServerPanel() {
+	foreach (Server in TitleControl.LocalServers_CurrentTitle) /* [397,9] */ {
+		if (Server.ServerLogin != G_SelectedLanServerLogin) /* [399,13] */ 		continue; /* [400,17] */
+		LabelLanPanelName.SetText(Server.ServerName); /* [402,13] */
+		LabelLanPanelLogin.SetText(Server.ServerLogin); /* [403,13] */
+		LabelLanPanelPlayers.SetText(Server.PlayerCount ^ "/" ^ Server.MaxPlayerCount); /* [404,13] */
+		if (Server.IsPrivate) /* [405,13] */ 		LabelLanPanelPlayers.SetText(Server.PlayerCount ^ "/" ^ Server.MaxPlayerCount ^ "$ff0🔒"); /* [406,17] */
+		LabelLanPanelSpectators.SetText(Server.SpectatorCount ^ "/" ^ Server.MaxSpectatorCount); /* [407,13] */
+		if (Server.IsPrivateForSpectator) /* [408,13] */ 		LabelLanPanelSpectators.SetText(Server.SpectatorCount ^ "/" ^ Server.MaxSpectatorCount ^ "$ff0🔒"); /* [409,17] */
+		LabelLanPanelZone.SetText(""); /* [410,13] */
+		LabelLanPanelMode.SetText(Server.ModeName); /* [411,13] */
+		LabelLanPanelLadder.SetText("Ladder " ^ Server.LadderServerLimitMin ^ "-" ^ Server.LadderServerLimitMax); /* [412,13] */
+		LabelLanPanelDescription.SetText(Server.Comment); /* [413,13] */
+		QuadJoinLanServerBase.Colorize = <0., 1., 0.>; /* [414,13] */
+		QuadJoinLanServer.Show(); /* [415,13] */
+		FrameLanServerPanel.Show(); /* [416,13] */
+		return; /* [417,13] */
+	}
+	G_SelectedLanServerLogin = ""; /* [420,9] */
+	QuadJoinLanServerBase.Colorize = <0.1, 0.1, 0.1>; /* [421,9] */
+	QuadJoinLanServer.Hide(); /* [422,9] */
+	FrameLanServerPanel.Hide(); /* [423,9] */
+}
+
+Void Private_ShowLocalNetwork() {
+	G_LocalNetworkMode = True; /* [428,9] */
+	QuadLocalMaps.StyleSelected = False; /* [429,9] */
+	QuadLocalNetwork.StyleSelected = True; /* [430,9] */
+	FrameMapPage.Hide(); /* [431,9] */
+	FrameLanPage.Show(); /* [432,9] */
+	G_SelectedLanServerLogin = ""; /* [433,9] */
+	FrameLanServerListScrollable.ScrollOffset.Y = 0.0; /* [434,9] */
+	G_PrevLanScrollY = 0.0; /* [435,9] */
+	FrameLanServerList.RelativePosition_V3.Y = 0.0; /* [436,9] */
+	Private_DiscoverLocalServers(); /* [437,9] */
+	Private_UpdateLanServerList(); /* [438,9] */
+	Private_UpdateLanServerPanel(); /* [439,9] */
+}
+
+Void Private_JoinSelectedLanServer() {
+	foreach (Server in TitleControl.LocalServers_CurrentTitle) /* [444,9] */ {
+		if (Server.ServerLogin == G_SelectedLanServerLogin) /* [446,13] */ {
+			OpenLink(Server.JoinLink, CMlScript::LinkType::Goto); /* [448,17] */
+			return; /* [449,17] */
+		}
+	}
+}
+
+Void Private_UpdateLanScrolling() {
+	if (G_HoldLanScrollbar && MouseLeftButton) /* [456,9] */ {
+		declare Real NewY = MathLib::Clamp(MouseY - G_HoldLanScrollbarPos, QuadLanScroller.Size.Y - 130., 0.0); /* [458,13] */
+		declare Real TargetScrollOffset = NewY / (QuadLanScroller.Size.Y - 130) * FrameLanServerListScrollable.ScrollMax.Y; /* [459,13] */
+		declare Integer StepIndex = MathLib::NearestInteger(TargetScrollOffset / C_LanServerRowHeight); /* [460,13] */
+		declare Real SteppedScrollOffset = MathLib::Clamp(StepIndex * C_LanServerRowHeight * 1., 0.0, FrameLanServerListScrollable.ScrollMax.Y); /* [461,13] */
+		if (FrameLanServerListScrollable.ScrollMax.Y > 0) /* [462,13] */ 		QuadLanScroller.RelativePosition_V3.Y = -(SteppedScrollOffset / FrameLanServerListScrollable.ScrollMax.Y) * (130 - QuadLanScroller.Size.Y); /* [463,17] */
+		FrameLanServerListScrollable.ScrollOffset.Y = SteppedScrollOffset; /* [464,13] */
+	}
+	else if (G_HoldLanScrollbar) /* [466,14] */ {
+		if (G_LanScrollbarMouseOut) /* [468,13] */ {
+			AnimMgr.Add(QuadLanScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [470,17] */
+			G_LanScrollbarMouseOut = False; /* [471,17] */
+		}
+		G_HoldLanScrollbar = False; /* [473,13] */
+	}
+	if (FrameLanServerListScrollable.ScrollOffset.Y != G_PrevLanScrollY) /* [476,9] */ {
+		G_PrevLanScrollY = FrameLanServerListScrollable.ScrollOffset.Y; /* [478,13] */
+		FrameLanServerList.RelativePosition_V3.Y = -G_PrevLanScrollY; /* [479,13] */
+		Private_UpdateLanServerList(); /* [480,13] */
+	}
+}
+
+Void Private_LoadMapList(Text _FolderPath) {
+	G_MapListTask = DataFileMgr.Map_GetFilteredGameList(7, _FolderPath, False); /* [486,9] */
+	G_MapListLoaded = False; /* [487,9] */
+}
+
+Void Private_UpdateMapList() {
+	declare Integer TotalCount = 0; /* [492,9] */
+	declare Boolean HasParentEntry = False; /* [493,9] */
+	declare Text[] VisibleFolders = []; /* [494,9] */
+	declare CMapInfo[] PlayableMaps = []; /* [495,9] */
+	if (!(G_MapListTask == Null)) /* [496,9] */ {
+		foreach (SubFolder in G_MapListTask.SubFolders) /* [498,13] */ {
+			if (G_MapListTask.Path == "" && SubFolder == "Campaigns\\") /* [500,17] */ {
+				continue; /* [502,21] */
+			}
+			VisibleFolders.add(SubFolder); /* [505,17] */
+		}
+		foreach (MapInfo in G_MapListTask.MapInfos) /* [508,13] */ {
+			if (MapInfo.IsPlayable) /* [510,17] */ {
+				PlayableMaps.add(MapInfo); /* [512,21] */
+			}
+		}
+		HasParentEntry = G_MapListTask.Path != ""; /* [515,13] */
+		TotalCount = VisibleFolders.count + PlayableMaps.count; /* [516,13] */
+		if (HasParentEntry) /* [517,13] */ {
+			TotalCount += 1; /* [519,17] */
+		}
+	}
+	if (TotalCount > 13) /* [523,9] */ {
+		QuadScroller.Show(); /* [525,13] */
+		QuadScroller.Size.Y = 13. / TotalCount * 130; /* [526,13] */
+	}
+	else {
+		QuadScroller.Hide(); /* [530,13] */
+	}
+	FrameMapListScrollable.ScrollMax.Y = MathLib::Max(0, TotalCount - 13) * 10.; /* [533,9] */
+	declare Integer ScrollOffset = MathLib::NearestInteger(FrameMapListScrollable.ScrollOffset.Y / 10); /* [534,9] */
+	if (FrameMapListScrollable.ScrollMax.Y != 0) /* [536,9] */ {
+		QuadScroller.RelativePosition_V3.Y = -FrameMapListScrollable.ScrollOffset.Y / FrameMapListScrollable.ScrollMax.Y * (130 - QuadScroller.Size.Y); /* [538,13] */
+	}
+	declare Integer I = 0; /* [541,9] */
+	foreach (Control in FrameMapList.Controls) /* [542,9] */ {
+		if (!(Control is CMlFrame)) /* [544,13] */ {
+			continue; /* [546,17] */
+		}
+		declare Frame = (Control as CMlFrame);
+		if (G_MapListTask == Null) /* [549,13] */ {
+			Frame.Visible = False; /* [551,17] */
+			continue; /* [552,17] */
+		}
+		declare CMlLabel LabelMapName = (Frame.GetFirstChild("LabelMapName") as CMlLabel)/* Null is not expected */; /* [555,13] */
+		declare CMlQuad QuadIcon = (Frame.GetFirstChild("QuadIcon") as CMlQuad)/* Null is not expected */; /* [556,13] */
+		declare CMlQuad QuadEnv = (Frame.GetFirstChild("QuadEnvironment") as CMlQuad)/* Null is not expected */; /* [557,13] */
+		declare CMlQuad QuadItem = (Frame.GetFirstChild("QuadItem") as CMlQuad)/* Null is not expected */; /* [558,13] */
+		declare Integer AdjustedIndex; /* [560,13] */
+		if (HasParentEntry) /* [561,13] */ {
+			AdjustedIndex = I - 1 + ScrollOffset; /* [563,17] */
+		}
+		else {
+			AdjustedIndex = I + ScrollOffset; /* [567,17] */
+		}
+		if (HasParentEntry && I + ScrollOffset == 0) /* [570,13] */ {
+			LabelMapName.Value = ".."; /* [572,17] */
+			QuadIcon.Style = "UIConstruction_Buttons"; /* [573,17] */
+			QuadIcon.Substyle = "Directory"; /* [574,17] */
+			QuadIcon.ChangeImageUrl(""); /* [575,17] */
+			QuadEnv.ChangeImageUrl(""); /* [576,17] */
+			if (G_MapListTask.ParentPath == "") /* [577,17] */ {
+				QuadItem.DataAttributeSet("folder", "/"); /* [579,21] */
+			}
+			else {
+				QuadItem.DataAttributeSet("folder", G_MapListTask.ParentPath); /* [583,21] */
+			}
+			QuadItem.DataAttributeSet("file", ""); /* [585,17] */
+			QuadItem.StyleSelected = G_SelectedFolderPath != "" && G_SelectedFolderPath == G_MapListTask.ParentPath; /* [586,17] */
+			Frame.Visible = True; /* [587,17] */
+			I += 1; /* [588,17] */
+			continue; /* [589,17] */
+		}
+		if (AdjustedIndex < VisibleFolders.count) /* [592,13] */ {
+			declare Text SubFolder = VisibleFolders[AdjustedIndex]; /* [594,17] */
+			declare Text FolderName = ""; /* [596,17] */
+			foreach (FolderPath in TextLib::Split("\\", SubFolder)) /* [597,17] */ {
+				FolderName = FolderPath; /* [599,21] */
+			}
+			LabelMapName.Value = FolderName; /* [602,17] */
+			QuadIcon.Style = "UIConstruction_Buttons"; /* [603,17] */
+			QuadIcon.Substyle = "Directory"; /* [604,17] */
+			QuadIcon.ChangeImageUrl(""); /* [605,17] */
+			QuadEnv.ChangeImageUrl(""); /* [606,17] */
+			QuadItem.DataAttributeSet("folder", SubFolder); /* [607,17] */
+			QuadItem.DataAttributeSet("file", ""); /* [608,17] */
+			QuadItem.StyleSelected = G_SelectedFolderPath == SubFolder; /* [609,17] */
+			Frame.Visible = True; /* [611,17] */
+		}
+		else if (AdjustedIndex - VisibleFolders.count < PlayableMaps.count) /* [613,18] */ {
+			declare Integer ItemIndex = AdjustedIndex - VisibleFolders.count; /* [615,17] */
+			declare Text MapName = PlayableMaps[ItemIndex].Name; /* [616,17] */
+			declare Text MapUid = PlayableMaps[ItemIndex].MapUid; /* [617,17] */
+			declare Text Environment = PlayableMaps[ItemIndex].CollectionName; /* [618,17] */
+			declare Text FilePath = PlayableMaps[ItemIndex].FileName; /* [619,17] */
+			LabelMapName.Value = MapName; /* [621,17] */
+			QuadIcon.Style = ""; /* [622,17] */
+			QuadIcon.Substyle = ""; /* [623,17] */
+			QuadIcon.ChangeImageUrl("file://Thumbnails/MapUid/" ^ MapUid); /* [624,17] */
+			QuadEnv.ChangeImageUrl("file://Media/Images/Environments/" ^ Environment ^ G_EnvironmentImageVariant ^ ".png"); /* [625,17] */
+			QuadItem.DataAttributeSet("folder", ""); /* [626,17] */
+			QuadItem.DataAttributeSet("file", FilePath); /* [627,17] */
+			QuadItem.StyleSelected = G_SelectedFilePath == FilePath; /* [628,17] */
+			Frame.Visible = True; /* [630,17] */
+		}
+		else {
+			Frame.Visible = False; /* [634,17] */
+		}
+		I += 1; /* [637,13] */
+	}
+}
+
+Text Private_TimeToTextWithMilli(Integer _Time) {
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [643,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [644,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [645,13] */
+	return Formatted; /* [646,9] */
+}
+
+Text Private_GetDefaultCar(CMapInfo _MapInfo) {
+	declare Text[Text] MapDefaultCars for LocalUser; /* [651,9] */
+	if (MapDefaultCars.existskey(_MapInfo.MapUid)) /* [652,9] */ {
+		return MapDefaultCars[_MapInfo.MapUid]; /* [654,13] */
+	}
+	return _MapInfo.CollectionName ^ "Car"; /* [658,9] */
+}
+
+Boolean Private_IsDefaultCar(CMapInfo _MapInfo, Text _Car) {
+	return _Car == Private_GetDefaultCar(_MapInfo); /* [663,9] */
+}
+
+Text Private_GetScoreContext(CMapInfo _MapInfo, Text _Car) {
+	return G_ScoreContextPrefix ^ _Car ^ G_ScoreContextSuffix; /* [669,9] */
+}
+
+Void Private_SetTimeLabel(CMlLabel _Label, Text _Car, CMapInfo _MapInfo) {
+	declare Text ScoreContext = Private_GetScoreContext(_MapInfo, _Car); /* [674,9] */
+	declare Integer Time = ScoreMgr.Map_GetRecord(NullId, _MapInfo.MapUid, ScoreContext); /* [676,9] */
+	if (Time < 0) /* [678,9] */ {
+		_Label.Value = "-:--.---"; /* [680,13] */
+	}
+	else {
+		_Label.Value = Private_TimeToTextWithMilli(Time); /* [684,13] */
+	}
+}
+
+Void Private_UpdateMapPanel() {
+	if (G_SelectedFilePath == "") /* [690,9] */ {
+		FramePanelMap.Hide(); /* [692,13] */
+		QuadPanelMapThumbnail.Hide(); /* [693,13] */
+		QuadPlayMapBase.Colorize = <0.1, 0.1, 0.1>; /* [694,13] */
+		QuadPlayMap.Hide(); /* [695,13] */
+	}
+	else {
+		foreach (MapInfo in G_MapListTask.MapInfos) /* [699,13] */ {
+			if (MapInfo.FileName == G_SelectedFilePath) /* [701,17] */ {
+				QuadPanelMapThumbnail.ChangeImageUrl("file://Thumbnails/MapUid/" ^ MapInfo.MapUid); /* [703,21] */
+				QuadPanelMapThumbnail.Show(); /* [704,21] */
+				QuadPanelMapEnvironment.ChangeImageUrl("file://Media/Images/Environments/" ^ MapInfo.CollectionName ^ G_EnvironmentImageVariant ^ ".png"); /* [705,21] */
+				LabelPanelMapName.Value = MapInfo.Name; /* [706,21] */
+				LabelPanelAuthor.Value = MapInfo.AuthorNickName; /* [707,21] */
+				LabelPanelCost.Value = MapInfo.CopperPrice ^ "cc"; /* [708,21] */
+				Private_SetTimeLabel(LabelCanyonCarTime, "CanyonCar", MapInfo); /* [709,21] */
+				Private_SetTimeLabel(LabelStadiumCarTime, "StadiumCar", MapInfo); /* [710,21] */
+				Private_SetTimeLabel(LabelValleyCarTime, "ValleyCar", MapInfo); /* [711,21] */
+				Private_SetTimeLabel(LabelLagoonCarTime, "LagoonCar", MapInfo); /* [712,21] */
+				Private_SetTimeLabel(LabelTrafficCarTime, "TrafficCar", MapInfo); /* [713,21] */
+				Private_SetTimeLabel(LabelDesertCarTime, "DesertCar", MapInfo); /* [714,21] */
+				Private_SetTimeLabel(LabelSnowCarTime, "SnowCar", MapInfo); /* [715,21] */
+				Private_SetTimeLabel(LabelRallyCarTime, "RallyCar", MapInfo); /* [716,21] */
+				Private_SetTimeLabel(LabelIslandCarTime, "IslandCar", MapInfo); /* [717,21] */
+				Private_SetTimeLabel(LabelBayCarTime, "BayCar", MapInfo); /* [718,21] */
+				Private_SetTimeLabel(LabelCoastCarTime, "CoastCar", MapInfo); /* [719,21] */
+				QuadPlayMapBase.Colorize = <0., 1., 0.>; /* [720,21] */
+				QuadPlayMap.Show(); /* [721,21] */
+				FramePanelMap.Show(); /* [722,21] */
+				return; /* [723,21] */
+			}
+		}
+	}
+}
+
+Void Private_Show() {
+	AnimMgr.Add(FrameLocalPlayMenu, "<frame pos=\"0 0\"/>", 600, CAnimManager::EAnimManagerEasing::QuadOut); /* [731,9] */
+}
+
+Void Private_Hide() {
+	AnimMgr.Add(FrameLocalPlayMenu, "<frame pos=\"180 0\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [736,9] */
+}
+
+main() {
+	G_ScoreContextPrefix = "";
+	G_ScoreContextSuffix = "2";
+	G_EnvironmentImageVariant = "";
+	G_SelectedLanServerLogin = "";
+
+	FrameLocalPlayMenu = (Page.GetFirstChild("FrameLocalPlayMenu") as CMlFrame);
+	FrameMapPage = (Page.GetFirstChild("FrameMapPage") as CMlFrame);
+	FrameLanPage = (Page.GetFirstChild("FrameLanPage") as CMlFrame);
+	FrameMapList = (Page.GetFirstChild("FrameMapList") as CMlFrame);
+	FrameMapListScrollable = (Page.GetFirstChild("FrameMapListScrollable") as CMlFrame);
+	QuadPanelMapThumbnail = (Page.GetFirstChild("QuadPanelMapThumbnail") as CMlQuad);
+	QuadPanelMapEnvironment = (Page.GetFirstChild("QuadPanelMapEnvironment") as CMlQuad);
+	LabelPanelMapName = (Page.GetFirstChild("LabelPanelMapName") as CMlLabel);
+	LabelPanelAuthor = (Page.GetFirstChild("LabelPanelAuthor") as CMlLabel);
+	QuadPlayMap = (Page.GetFirstChild("QuadPlayMap") as CMlQuad);
+	QuadPlayMapBase = (Page.GetFirstChild("QuadPlayMapBase") as CMlQuad);
+	QuadLegacyMenu = (Page.GetFirstChild("QuadLegacyMenu") as CMlQuad);
+	FramePanelMap = (Page.GetFirstChild("FramePanelMap") as CMlFrame);
+	LabelPanelCost = (Page.GetFirstChild("LabelPanelCost") as CMlLabel);
+	LabelCanyonCarTime = (Page.GetFirstChild("LabelCanyonCarTime") as CMlLabel);
+	LabelStadiumCarTime = (Page.GetFirstChild("LabelStadiumCarTime") as CMlLabel);
+	LabelValleyCarTime = (Page.GetFirstChild("LabelValleyCarTime") as CMlLabel);
+	LabelLagoonCarTime = (Page.GetFirstChild("LabelLagoonCarTime") as CMlLabel);
+	LabelTrafficCarTime = (Page.GetFirstChild("LabelTrafficCarTime") as CMlLabel);
+	LabelDesertCarTime = (Page.GetFirstChild("LabelDesertCarTime") as CMlLabel);
+	LabelSnowCarTime = (Page.GetFirstChild("LabelSnowCarTime") as CMlLabel);
+	LabelRallyCarTime = (Page.GetFirstChild("LabelRallyCarTime") as CMlLabel);
+	LabelIslandCarTime = (Page.GetFirstChild("LabelIslandCarTime") as CMlLabel);
+	LabelBayCarTime = (Page.GetFirstChild("LabelBayCarTime") as CMlLabel);
+	LabelCoastCarTime = (Page.GetFirstChild("LabelCoastCarTime") as CMlLabel);
+	QuadRefresh = (Page.GetFirstChild("QuadRefresh") as CMlQuad);
+	QuadScroller = (Page.GetFirstChild("QuadScroller") as CMlQuad);
+	QuadLocalMaps = (Page.GetFirstChild("QuadLocalMaps") as CMlQuad);
+	QuadLocalNetwork = (Page.GetFirstChild("QuadLocalNetwork") as CMlQuad);
+	FrameLanServerList = (Page.GetFirstChild("FrameLanServerList") as CMlFrame);
+	FrameLanServerListScrollable = (Page.GetFirstChild("FrameLanServerListScrollable") as CMlFrame);
+	FrameLanServerPanel = (Page.GetFirstChild("FrameLanServerPanel") as CMlFrame);
+	LabelLanStatus = (Page.GetFirstChild("LabelLanStatus") as CMlLabel);
+	LabelLanPanelName = (Page.GetFirstChild("LabelLanPanelName") as CMlLabel);
+	LabelLanPanelLogin = (Page.GetFirstChild("LabelLanPanelLogin") as CMlLabel);
+	LabelLanPanelPlayers = (Page.GetFirstChild("LabelLanPanelPlayers") as CMlLabel);
+	LabelLanPanelSpectators = (Page.GetFirstChild("LabelLanPanelSpectators") as CMlLabel);
+	LabelLanPanelZone = (Page.GetFirstChild("LabelLanPanelZone") as CMlLabel);
+	LabelLanPanelMode = (Page.GetFirstChild("LabelLanPanelMode") as CMlLabel);
+	LabelLanPanelLadder = (Page.GetFirstChild("LabelLanPanelLadder") as CMlLabel);
+	LabelLanPanelDescription = (Page.GetFirstChild("LabelLanPanelDescription") as CMlLabel);
+	QuadJoinLanServer = (Page.GetFirstChild("QuadJoinLanServer") as CMlQuad);
+	QuadJoinLanServerBase = (Page.GetFirstChild("QuadJoinLanServerBase") as CMlQuad);
+	QuadLanScroller = (Page.GetFirstChild("QuadLanScroller") as CMlQuad);
+
+	FrameLocalPlayMenu.RelativePosition_V3.X = 180.0; /* [262,9] */
+	G_AudioClick = Audio.CreateSound("file://Media/Sounds/Click.wav"); /* [264,9] */
+	Private_LoadMapList(""); /* [266,9] */
+	Private_ShowLocalMaps(); /* [268,9] */
+	Private_UpdateMapList(); /* [269,9] */
+	Private_UpdateMapPanel(); /* [270,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::PluginCustomEvent: {
+					// Start of anonymous function
+					declare Type = Event.CustomEventType;
+					declare Text[] Data;
+					foreach (Element in Event.CustomEventData) {
+						Data.add(Element);
+					}
+					switch (Type) {
+						case "AnimateOpen": {
+							Private_Show(); /* [86,21] */
+						}
+						case "AnimateClose": {
+							Private_Hide(); /* [89,21] */
+						}
+					}
+					// End of anonymous function
+				}
+				case CMlScriptEvent::Type::MouseOver: {
+					switch (Event.Control) {
+						case QuadPlayMap: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [96,13] */
+							// End of anonymous function
+						}
+						case QuadLegacyMenu: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [115,13] */
+							// End of anonymous function
+						}
+						case QuadLanScroller: {
+							// Start of anonymous function
+							AnimMgr.Add(QuadLanScroller, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [159,13] */
+							// End of anonymous function
+						}
+						case QuadScroller: {
+							// Start of anonymous function
+							AnimMgr.Add(QuadScroller, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [178,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadPlayMap: {
+							// Start of anonymous function
+							Private_AudioPlayClick(); /* [101,13] */
+							if (G_SelectedFilePath != "") /* [102,13] */ {
+								SendCustomEvent("PlayLocalMap", [G_SelectedFilePath]); /* [104,17] */
+							}
+							// End of anonymous function
+						}
+						case QuadLegacyMenu: {
+							// Start of anonymous function
+							SendCustomEvent("MenuLocalLegacy", [""]); /* [110,13] */
+							// End of anonymous function
+						}
+						case QuadRefresh: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [120,13] */
+							if (G_LocalNetworkMode) /* [121,13] */ {
+								Private_DiscoverLocalServers(); /* [123,17] */
+							}
+							else {
+								declare Text FolderPath = G_MapListTask.Path; /* [127,17] */
+								DataFileMgr.Map_RefreshFromDisk(); /* [128,17] */
+								DataFileMgr.TaskResult_Release(G_MapListTask.Id); /* [129,17] */
+								Private_LoadMapList(FolderPath); /* [130,17] */
+							}
+							// End of anonymous function
+						}
+						case QuadLocalMaps: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [136,13] */
+							Private_ShowLocalMaps(); /* [137,13] */
+							// End of anonymous function
+						}
+						case QuadLocalNetwork: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [142,13] */
+							Private_ShowLocalNetwork(); /* [143,13] */
+							// End of anonymous function
+						}
+						case QuadJoinLanServer: {
+							// Start of anonymous function
+							Private_JoinSelectedLanServer(); /* [148,13] */
+							// End of anonymous function
+						}
+						case QuadLanScroller: {
+							// Start of anonymous function
+							G_HoldLanScrollbar = True; /* [153,13] */
+							G_HoldLanScrollbarPos = MouseY - QuadLanScroller.RelativePosition_V3.Y; /* [154,13] */
+							// End of anonymous function
+						}
+						case QuadScroller: {
+							// Start of anonymous function
+							G_HoldScrollbar = True; /* [172,13] */
+							G_HoldScrollbarPos = MouseY - QuadScroller.RelativePosition_V3.Y; /* [173,13] */
+							// End of anonymous function
+						}
+					}
+					// Start of anonymous function
+					declare Control = Event.Control;
+					declare ControlId = Event.ControlId;
+					if (ControlId == "QuadItem") /* [195,13] */ {
+						declare CMlQuad Quad = (Control as CMlQuad)/* Null is not expected */; /* [197,17] */
+						declare Text Folder = Quad.DataAttributeGet("folder"); /* [199,17] */
+						declare Text File = Quad.DataAttributeGet("file"); /* [200,17] */
+						if (File != "") /* [202,17] */ {
+							if (G_SelectedFilePath == File) /* [204,21] */ {
+								SendCustomEvent("PlayLocalMap", [G_SelectedFilePath]); /* [206,25] */
+							}
+							else {
+								G_SelectedFilePath = File; /* [210,25] */
+							}
+							G_SelectedFolderPath = ""; /* [213,21] */
+						}
+						else {
+							if (G_SelectedFolderPath == Folder) /* [217,21] */ {
+								DataFileMgr.TaskResult_Release(G_MapListTask.Id); /* [219,25] */
+								Private_LoadMapList(G_SelectedFolderPath); /* [220,25] */
+								G_SelectedFolderPath = ""; /* [221,25] */
+							}
+							else {
+								G_SelectedFolderPath = Folder; /* [225,25] */
+							}
+							G_SelectedFilePath = ""; /* [228,21] */
+						}
+						Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [231,17] */
+						Private_UpdateMapList(); /* [233,17] */
+						Private_UpdateMapPanel(); /* [234,17] */
+					}
+					else if (ControlId == "QuadLanServer") /* [236,18] */ {
+						declare Text ServerLogin = Control.DataAttributeGet("login"); /* [238,17] */
+						if (ServerLogin == "") /* [239,17] */ 						return; /* [240,21] */
+						if (G_SelectedLanServerLogin == ServerLogin) /* [242,17] */ 						Private_JoinSelectedLanServer(); /* [243,21] */
+						else 						G_SelectedLanServerLogin = ServerLogin; /* [245,21] */
+						Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [247,17] */
+						Private_UpdateLanServerList(); /* [248,17] */
+						Private_UpdateLanServerPanel(); /* [249,17] */
+					}
+					// End of anonymous function
+				}
+				case CMlScriptEvent::Type::MouseOut: {
+					switch (Event.Control) {
+						case QuadLanScroller: {
+							// Start of anonymous function
+							if (G_HoldLanScrollbar) /* [164,13] */ 							G_LanScrollbarMouseOut = True; /* [165,17] */
+							else 							AnimMgr.Add(QuadLanScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [167,17] */
+							// End of anonymous function
+						}
+						case QuadScroller: {
+							// Start of anonymous function
+							if (G_HoldScrollbar) /* [183,13] */ {
+								G_ScrollbarMouseOut = True; /* [185,17] */
+							}
+							else {
+								AnimMgr.Add(QuadScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [189,17] */
+							}
+							// End of anonymous function
+						}
+					}
+				}
+			}
+		}
+		if (G_LocalNetworkMode) /* [277,9] */ {
+			Private_UpdateLanScrolling(); /* [279,13] */
+			Private_UpdateLanServerList(); /* [280,13] */
+			Private_UpdateLanServerPanel(); /* [281,13] */
+			if (TitleControl.LocalServers_CurrentTitle.count == 0 && Now - G_LocalServerDiscoveryStartedAt >= 1000) /* [283,13] */ 			LabelLanStatus.SetText("No local servers found"); /* [284,17] */
+			else 			LabelLanStatus.SetText(""); /* [286,17] */
+			continue; /* [288,13] */
+		}
+		if (!G_MapListLoaded && !(G_MapListTask == Null) && G_MapListTask.HasSucceeded) /* [291,9] */ {
+			Private_UpdateMapList(); /* [293,13] */
+			G_MapListLoaded = True; /* [294,13] */
+		}
+		if (G_HoldScrollbar && MouseLeftButton) /* [297,9] */ {
+			declare Real NewY = MathLib::Clamp(MouseY - G_HoldScrollbarPos, QuadScroller.Size.Y - 130, 0.0); /* [299,13] */
+			declare Real TargetScrollOffset = NewY / (QuadScroller.Size.Y - 130) * FrameMapListScrollable.ScrollMax.Y; /* [301,13] */
+			declare Integer StepIndex = MathLib::NearestInteger(TargetScrollOffset / 10.); /* [302,13] */
+			declare Real SteppedScrollOffset = StepIndex * 10.; /* [303,13] */
+			SteppedScrollOffset = MathLib::Clamp(SteppedScrollOffset, 0., FrameMapListScrollable.ScrollMax.Y); /* [305,13] */
+			if (FrameMapListScrollable.ScrollMax.Y > 0) /* [307,13] */ {
+				QuadScroller.RelativePosition_V3.Y = -(SteppedScrollOffset / FrameMapListScrollable.ScrollMax.Y) * (130 - QuadScroller.Size.Y); /* [309,17] */
+			}
+			FrameMapListScrollable.ScrollOffset.Y = SteppedScrollOffset; /* [312,13] */
+		}
+		else if (G_HoldScrollbar) /* [314,14] */ {
+			if (G_ScrollbarMouseOut) /* [316,13] */ {
+				AnimMgr.Add(QuadScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [318,17] */
+				G_ScrollbarMouseOut = False; /* [319,17] */
+			}
+			G_HoldScrollbar = False; /* [321,13] */
+		}
+		if (FrameMapListScrollable.ScrollOffset.Y != G_PrevScrollY) /* [324,9] */ {
+			G_PrevScrollY = FrameMapListScrollable.ScrollOffset.Y; /* [326,13] */
+			FrameMapList.RelativePosition_V3.Y = -G_PrevScrollY; /* [327,13] */
+			Private_UpdateMapList(); /* [328,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

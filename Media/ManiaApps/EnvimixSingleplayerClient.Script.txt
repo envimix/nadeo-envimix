@@ -1,0 +1,207 @@
+#RequireContext CManiaAppPlayground
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare CAudioSourceMusic G_Music;
+declare Text[] G_Songs;
+declare CUILayer G_Layer321Go;
+declare CUILayer G_LayerDashboard;
+declare CUILayer G_LayerMap;
+declare CUILayer G_LayerScore;
+declare CUILayer G_LayerMenu;
+declare CUILayer G_LayerMenuFake;
+declare CUILayer G_LayerOutro;
+declare CUILayer G_LayerRating;
+declare CUILayer G_LayerMultilap;
+declare CUILayer G_LayerTargets;
+declare CUILayer G_LayerRecords;
+declare Integer G_PrevFinishedAt;
+declare Boolean G_PrevOutro;
+
+Boolean Private_IsMenuAsNormalLayer() {
+	declare netread Boolean Net_MenuAsNormalLayer for Playground.Teams[0]; /* [181,9] */
+	return Net_MenuAsNormalLayer; /* [182,9] */
+}
+
+Void Private_PlayRandomSong() {
+	G_Songs = ["In The Past", "Grown", "These Times", "The Only Thing I Miss (Is You)", "Warning", "Passion", "Final Thing To See"]; /* [187,9] */
+	declare Text RandomSongPick = G_Songs[MathLib::Rand(0, G_Songs.count - 1)]; /* [189,9] */
+}
+
+Text ReadFile(Text _FileName) {
+	declare CHttpRequest Request = Http.CreateGet("file://Media/" ^ _FileName); /* [241,9] */
+	wait(Request.IsCompleted); /* [242,9] */
+	declare Text Result = Request.Result; /* [244,9] */
+	if (Result == "") /* [245,9] */ {
+		log("Warning: File located in file://Media/" ^ _FileName ^ " does not exist or is empty."); /* [247,13] */
+	}
+	Http.Destroy(Request); /* [250,9] */
+	return Result; /* [251,9] */
+}
+
+CUILayer CreateLayer(CUILayer::EUILayerType _LayerType, Text _ManialinkXml, Text _ToReplace, Text _ReplaceWith) {
+	declare CUILayer Layer = UILayerCreate(); /* [256,9] */
+	Layer.Type = _LayerType; /* [257,9] */
+	Layer.ManialinkPage = TextLib::Replace(_ManialinkXml, _ToReplace, _ReplaceWith); /* [258,9] */
+	return Layer; /* [259,9] */
+}
+
+CUILayer CreateLayer(CUILayer::EUILayerType _LayerType, Text _ManialinkXml) {
+	return CreateLayer(_LayerType, _ManialinkXml, "", ""); /* [264,9] */
+}
+
+CUILayer CreateLayer(Text _LayerName, CUILayer::EUILayerType _LayerType) {
+	log("Creating layer " ^ _LayerName ^ "..."); /* [269,9] */
+	return CreateLayer(_LayerType, ReadFile("Manialinks/Universe2/" ^ _LayerName ^ ".xml")); /* [270,9] */
+}
+
+CUILayer CreateLayer(Text _LayerName, CUILayer::EUILayerType _LayerType, Text _ToReplace, Text _ReplaceWith) {
+	log("Creating layer " ^ _LayerName ^ "..."); /* [275,9] */
+	return CreateLayer(_LayerType, ReadFile("Manialinks/Universe2/" ^ _LayerName ^ ".xml"), _ToReplace, _ReplaceWith); /* [276,9] */
+}
+
+main() {
+	G_PrevFinishedAt = -1;
+	G_PrevOutro = False;
+
+	ClientUI.OverlayHide321Go = True; /* [105,9] */
+	log("Creating manialinks..."); /* [107,9] */
+	G_Layer321Go = CreateLayer("321Go", CUILayer::EUILayerType::Normal); /* [109,9] */
+	G_LayerDashboard = CreateLayer("Dashboard2", CUILayer::EUILayerType::Normal); /* [110,9] */
+	G_LayerMap = CreateLayer("Map", CUILayer::EUILayerType::Normal); /* [111,9] */
+	CreateLayer("Checkpoint3", CUILayer::EUILayerType::Normal); /* [112,9] */
+	G_LayerTargets = CreateLayer("Targets", CUILayer::EUILayerType::Normal); /* [113,9] */
+	G_LayerRecords = CreateLayer("Records", CUILayer::EUILayerType::Normal); /* [114,9] */
+	CreateLayer("Notice", CUILayer::EUILayerType::Normal); /* [115,9] */
+	CreateLayer("Stunt", CUILayer::EUILayerType::Normal); /* [116,9] */
+	G_LayerScore = CreateLayer("Score", CUILayer::EUILayerType::Normal); /* [117,9] */
+	CreateLayer("Endscreen", CUILayer::EUILayerType::Normal); /* [118,9] */
+	CreateLayer("MusicPlayer", CUILayer::EUILayerType::Normal); /* [119,9] */
+	G_LayerRating = CreateLayer("Rating", CUILayer::EUILayerType::Normal); /* [120,9] */
+	CreateLayer("RatingSolo", CUILayer::EUILayerType::Normal); /* [121,9] */
+	G_LayerMultilap = CreateLayer("Multilap", CUILayer::EUILayerType::Normal); /* [122,9] */
+	G_LayerOutro = CreateLayer("Outro", CUILayer::EUILayerType::Normal); /* [123,9] */
+	G_LayerOutro.IsVisible = False; /* [124,9] */
+	declare netread Text[] Net_DisplayedCars for Playground.Teams[0]; /* [126,9] */
+	declare Text VehicleManialink = "<quad z-index=\"-1\" pos=\"0 " ^ -Net_DisplayedCars.count * 20 / 2 ^ "\" size=\"320 " ^ Net_DisplayedCars.count * 20 + 160 ^ "\" halign=\"center\" valign=\"center\" style=\"Bgs1InRace\" substyle=\"BgEmpty\" scriptevents=\"1\"/>"; /* [128,9] */
+	VehicleManialink = VehicleManialink ^ "<frame id=\"FrameInnerVehicles\">"; /* [129,9] */
+	for (I, 0, Net_DisplayedCars.count - 1) /* [131,9] */ {
+		declare Text Vehicle = Net_DisplayedCars[I]; /* [133,13] */
+		VehicleManialink = VehicleManialink ^ "    <frame pos=\"0 " ^ -I * 20 ^ "\" data-id=\"" ^ I ^ "\" data-car=\"" ^ Vehicle ^ "\">"; /* [134,13] */
+		VehicleManialink = VehicleManialink ^ "        <frame z-index=\"0\" id=\"FrameBackground\">"; /* [135,13] */
+		VehicleManialink = VehicleManialink ^ "            <quad z-index=\"0\" size=\"80 19\" valign=\"center\" halign=\"center\" style=\"Bgs1\" substyle=\"BgCardList\" opacity=\"1\"/>"; /* [136,13] */
+		VehicleManialink = VehicleManialink ^ "        </frame>"; /* [137,13] */
+		VehicleManialink = VehicleManialink ^ "        <quad z-index=\"1\" size=\"80 19\" id=\"QuadVehicle\" valign=\"center\" halign=\"center\" style=\"Bgs1\" substyle=\"BgCardInventoryItem\" scriptevents=\"1\" modulatecolor=\"036\" opacity=\".5\"/>"; /* [138,13] */
+		VehicleManialink = VehicleManialink ^ "        <quad pos=\"-34.5 5\" z-index=\"2\" id=\"QuadVehicleIcon\" size=\"7.5 7.5\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/Cars/" ^ Vehicle ^ ".png\"/>"; /* [139,13] */
+		VehicleManialink = VehicleManialink ^ "        <label pos=\"0 -0.5\" z-index=\"2\" size=\"70 10\" text=\"" ^ Vehicle ^ "\" halign=\"center\" valign=\"center2\" textsize=\"6\" textfont=\"RajdhaniMono\" id=\"LabelVehicle\"/>"; /* [140,13] */
+		VehicleManialink = VehicleManialink ^ "        <label pos=\"37.5 -8\" z-index=\"2\" size=\"75 5\" text=\"Default\" textprefix=\"$t\" halign=\"right\" valign=\"bottom\" textfont=\"Oswald\" textsize=\"2\" textcolor=\"FF0\" id=\"LabelDefault\" hidden=\"1\"/>"; /* [141,13] */
+		VehicleManialink = VehicleManialink ^ "        <quad pos=\"35 5\" z-index=\"3\" size=\"7.5 7.5\" halign=\"center\" valign=\"center\" style=\"BgRaceScore2\" substyle=\"Fame\" id=\"QuadStar\" hidden=\"1\"/>"; /* [142,13] */
+		VehicleManialink = VehicleManialink ^ "        <gauge id=\"GaugeDifficulty\" pos=\"-40 -5\" z-index=\"3\" size=\"11 6.5\" drawbg=\"0\" valign=\"center\" ratio=\"0\"/>"; /* [143,13] */
+		VehicleManialink = VehicleManialink ^ "        <gauge id=\"GaugeQuality\" pos=\"-40 -7\" z-index=\"3\" size=\"11 6.5\" drawbg=\"0\" valign=\"center\" ratio=\"0\"/>"; /* [144,13] */
+		VehicleManialink = VehicleManialink ^ "        <quad id=\"QuadFlash\" z-index=\"4\" size=\"80 19\" valign=\"center\" halign=\"center\" style=\"Bgs1\" substyle=\"BgWindow4\" opacity=\"0\"/>"; /* [145,13] */
+		VehicleManialink = VehicleManialink ^ "        <label id=\"LabelSkillpoints\" textcolor=\"0F0\" textfont=\"RajdhaniMono\" pos=\"-29 6.5\" z-index=\"3\" size=\"15 5\" text=\"0\" valign=\"center\" halign=\"left\" textsize=\"1\" scale=\"0.75\" textemboss=\"1\" hidden=\"1\"/>"; /* [146,13] */
+		VehicleManialink = VehicleManialink ^ "        <label id=\"LabelActivityPoints\" textcolor=\"0FF\" textfont=\"RajdhaniMono\" pos=\"-29 4\" z-index=\"3\" size=\"15 5\" text=\"0\" valign=\"center\" halign=\"left\" textsize=\"1\" scale=\"0.75\" textemboss=\"1\" hidden=\"1\"/>"; /* [147,13] */
+		VehicleManialink = VehicleManialink ^ "        <label id=\"LabelTotalTime\" size=\"32 5\" text=\"0s\" valign=\"center2\" z-index=\"3\" textfont=\"RajdhaniMono\" pos=\"-29 -7\" textsize=\"0.6\" textcolor=\"AAAA\" hidden=\"1\"/>"; /* [148,13] */
+		VehicleManialink = VehicleManialink ^ "     </frame>"; /* [150,13] */
+	}
+	VehicleManialink = VehicleManialink ^ "</frame>"; /* [153,9] */
+	if (Private_IsMenuAsNormalLayer()) /* [155,9] */ {
+		log("Menu layer type: Normal"); /* [157,13] */
+		G_LayerMenu = CreateLayer("Menu", CUILayer::EUILayerType::Normal, "<frame id=\"FrameInnerVehicles\" />", VehicleManialink); /* [158,13] */
+	}
+	else {
+		log("Menu layer type: InGameMenu"); /* [162,13] */
+		G_LayerMenu = CreateLayer("Menu", CUILayer::EUILayerType::InGameMenu, "<frame id=\"FrameInnerVehicles\" />", VehicleManialink); /* [163,13] */
+	}
+	log("All manialinks successfully created!"); /* [166,9] */
+	if (LoadedTitle.TitleId == "Envimix_Turbo@bigbang1112") /* [168,9] */ {
+		if (MathLib::Rand(0, 3) == 0) /* [170,13] */ {
+			Audio.PlaySoundEvent("file://Media/Sounds/Voices/voice-welcome.wav", 1.0); /* [172,17] */
+		}
+		Private_PlayRandomSong(); /* [175,13] */
+	}
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			// Start of anonymous function
+			declare E <=> Event;
+			switch (E.Type) {
+				case CManiaAppPlaygroundEvent::EType::LayerCustomEvent: {
+					declare Text[] Data = []; /* [29,21] */
+					foreach (D in E.CustomEventData) /* [31,21] */ {
+						Data.add(D); /* [33,25] */
+					}
+					SendCustomEvent(E.CustomEventType, Data); /* [36,21] */
+					if (E.CustomEventLayer == G_Layer321Go) /* [38,21] */ {
+						if (E.CustomEventType == "Countdown" && E.CustomEventData.count == 1) /* [40,25] */ {
+							if (E.CustomEventData[0] == "Start") /* [42,29] */ {
+								Audio.PlaySoundEvent(CAudioManager::ELibSound::Countdown, 0, 1.0); /* [44,33] */
+								if (!(G_Music == Null)) /* [46,33] */ {
+									G_Music.LPF_CutoffRatio = 1.0; /* [48,37] */
+									G_Music.VolumedB = 1.0; /* [49,37] */
+								}
+							}
+							else {
+								Audio.PlaySoundEvent(CAudioManager::ELibSound::Countdown, 1, 1.0); /* [54,33] */
+							}
+						}
+					}
+					if (E.CustomEventType == "MenuOpen" && E.CustomEventData.count == 1) /* [65,21] */ {
+						declare Boolean MenuOpen = E.CustomEventData[0] == "True"; /* [67,25] */
+						if (Private_IsMenuAsNormalLayer()) /* [69,25] */ {
+							declare  LayersToToggle = [G_LayerDashboard, G_LayerMap, G_LayerScore, G_LayerRating, G_LayerMultilap, G_LayerTargets, G_LayerRecords]; /* [71,29] */
+							foreach (Layer in LayersToToggle) /* [72,29] */ {
+								LayerCustomEvent(Layer, "MenuOpen", [E.CustomEventData[0]]); /* [74,33] */
+							}
+							G_LayerMenu.IsVisible = MenuOpen; /* [76,29] */
+						}
+						if (!(G_Music == Null)) /* [79,25] */ {
+							if (MenuOpen) /* [81,29] */ {
+								G_Music.LPF_CutoffRatio = 0.3; /* [83,33] */
+							}
+							else {
+								G_Music.LPF_CutoffRatio = 1.0; /* [87,33] */
+							}
+						}
+					}
+					if (!(G_Music == Null) && E.CustomEventType == "MusicSwitch") /* [92,21] */ {
+						Private_PlayRandomSong(); /* [94,25] */
+						G_Music.NextVariant(); /* [95,25] */
+					}
+				}
+			}
+			// End of anonymous function
+		}
+		declare netread Integer Net_FinishedAt for Playground.Teams[0]; /* [210,9] */
+		if (Net_FinishedAt != G_PrevFinishedAt) /* [211,9] */ {
+			G_PrevFinishedAt = Net_FinishedAt; /* [213,13] */
+			declare Boolean IsEndscreen = Net_FinishedAt != -1; /* [214,13] */
+			if (IsEndscreen) /* [216,13] */ {
+				G_LayerMenuFake = CreateLayer("MenuFake", CUILayer::EUILayerType::InGameMenu); /* [218,17] */
+				G_LayerMenu.Type = CUILayer::EUILayerType::Normal; /* [219,17] */
+				G_LayerMenu.IsVisible = False; /* [220,17] */
+			}
+			else {
+				UILayerDestroy(G_LayerMenuFake); /* [224,17] */
+				G_LayerMenu.Type = CUILayer::EUILayerType::InGameMenu; /* [225,17] */
+				G_LayerMenu.IsVisible = True; /* [226,17] */
+			}
+		}
+		declare netread Boolean Net_Outro for Playground.Teams[0]; /* [230,9] */
+		if (Net_Outro != G_PrevOutro) /* [231,9] */ {
+			G_PrevOutro = Net_Outro; /* [233,13] */
+			G_LayerOutro.IsVisible = Net_Outro; /* [234,13] */
+			SendCustomEvent("OutroVisible", [Net_Outro ^ ""]); /* [235,13] */
+		}
+	}
+}

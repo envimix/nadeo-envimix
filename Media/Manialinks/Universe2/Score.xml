@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Score">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame pos="158 -51" id="FrameScore" scale="0.85">
+        <frame pos="-21.25 0">
+            <quad z-index="0" size="42.5 22" valign="center" halign="center" style="Bgs1" substyle="BgCardList" pos="0 -4.5" />
+            <frame z-index="3" clip="1" clipsizen="40 18" clipposn="0 -5" id="FrameInnerScore">
+                <label size="20 5" text="Best Time" valign="center2" textfont="RajdhaniMono" pos="-18.5 2" textsize="1.2" />
+                <label size="16 5" text="-:--.---" halign="right" valign="center2" textfont="RajdhaniMono" pos="18.5 2" textsize="2.25" id="LabelBestTime" />
+                <label size="20 5" text="Last Time" valign="center2" textfont="RajdhaniMono" pos="-18.5 -2.5" textsize="1.2" />
+                <label size="16 5" text="-:--.---" halign="right" valign="center2" textfont="RajdhaniMono" pos="18.5 -2.5" textsize="2.25" id="LabelLastTime" />
+                <label size="20 5" text="Session Time" valign="center2" textfont="RajdhaniMono" pos="-18.5 -7.5" textsize="1" textcolor="AAA" />
+                <label size="16 5" text="0s" halign="right" valign="center2" textfont="RajdhaniMono" pos="18.5 -7.5" textsize="1.5" id="LabelSessionTime" textcolor="AAA" />
+                <label size="20 5" text="Total Time" valign="center2" textfont="RajdhaniMono" pos="-18.5 -11.5" textsize="1" textcolor="AAA" />
+                <label size="16 5" text="0s" halign="right" valign="center2" textfont="RajdhaniMono" pos="18.5 -11.5" textsize="1.5" id="LabelTotalTime" textcolor="AAA" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Boolean G_PreviousIsVisible;
+declare Integer G_VisibleTime;
+declare Text G_SessionStartedAt;
+declare Integer G_PrevGameTime;
+declare Text G_PrevCar;
+declare Integer G_TotalTimeAtStart;
+declare Boolean G_TimerPaused;
+declare Integer G_SessionTimeAtPause;
+declare Integer G_LastInputActiveAt;
+declare Boolean G_EnqueueAttempt;
+declare Boolean G_MenuOpen;
+
+declare CMlFrame FrameScore; // Bound to "FrameScore"
+declare CMlFrame FrameInnerScore; // Bound to "FrameInnerScore"
+declare CMlLabel LabelBestTime; // Bound to "LabelBestTime"
+declare CMlLabel LabelLastTime; // Bound to "LabelLastTime"
+declare CMlLabel LabelSessionTime; // Bound to "LabelSessionTime"
+declare CMlLabel LabelTotalTime; // Bound to "LabelTotalTime"
+
+Integer GetFinishedAt() {
+	declare netread Integer Net_FinishedAt for Teams[0];
+	return Net_FinishedAt;
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [58,9] */ {
+		return GUIPlayer; /* [60,13] */
+	}
+	return InputPlayer; /* [63,9] */
+}
+
+Boolean Private_IsExplore() {
+	return CurrentServerModeName == ""; /* [70,9] */
+}
+
+Boolean Private_IsVisible() {
+	if (Private_IsExplore()) /* [75,9] */ {
+		return !G_MenuOpen; /* [77,13] */
+	}
+	return !IsInGameMenuDisplayed && GetFinishedAt() == -1 && !(GUIPlayer == Null); /* [80,9] */
+}
+
+Text Private_TimeToTextWithMilli(Integer _Time) {
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [85,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [86,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [87,13] */
+	return Formatted; /* [88,9] */
+}
+
+Integer[Text] Private_GetLegacyFinishes() {
+	declare persistent Integer[Text][Text] Persistent_EnvimixFinishes for LocalUser; /* [93,9] */
+	if (Persistent_EnvimixFinishes.existskey(Map.MapInfo.MapUid)) /* [94,9] */ {
+		return Persistent_EnvimixFinishes[Map.MapInfo.MapUid]; /* [96,13] */
+	}
+	return []; /* [99,9] */
+}
+
+Integer[Text] Private_GetLegacyAttempts() {
+	declare persistent Integer[Text][Text] Persistent_EnvimixAttempts for LocalUser; /* [104,9] */
+	if (Persistent_EnvimixAttempts.existskey(Map.MapInfo.MapUid)) /* [105,9] */ {
+		return Persistent_EnvimixAttempts[Map.MapInfo.MapUid]; /* [107,13] */
+	}
+	return []; /* [110,9] */
+}
+
+Void Private_ResetLegacyFinishes() {
+	declare persistent Integer[Text][Text] Persistent_EnvimixFinishes for LocalUser; /* [115,9] */
+	if (Persistent_EnvimixFinishes.existskey(Map.MapInfo.MapUid)) /* [116,9] */ {
+		Persistent_EnvimixFinishes.removekey(Map.MapInfo.MapUid); /* [118,13] */
+	}
+}
+
+Void Private_ResetLegacyAttempts() {
+	declare persistent Integer[Text][Text] Persistent_EnvimixAttempts for LocalUser; /* [124,9] */
+	if (Persistent_EnvimixAttempts.existskey(Map.MapInfo.MapUid)) /* [125,9] */ {
+		Persistent_EnvimixAttempts.removekey(Map.MapInfo.MapUid); /* [127,13] */
+	}
+}
+
+Integer[Text] Private_GetLegacyTotalTime() {
+	declare persistent Integer[Text][Text] Persistent_EnvimixTotalTime for LocalUser; /* [133,9] */
+	if (Persistent_EnvimixTotalTime.existskey(Map.MapInfo.MapUid)) /* [134,9] */ {
+		return Persistent_EnvimixTotalTime[Map.MapInfo.MapUid]; /* [136,13] */
+	}
+	return []; /* [139,9] */
+}
+
+Text[Text] Private_GetLegacyTotalTimeTrackingAt() {
+	declare persistent Text[Text][Text] Persistent_EnvimixTotalTimeTrackingAt for LocalUser; /* [144,9] */
+	if (Persistent_EnvimixTotalTimeTrackingAt.existskey(Map.MapInfo.MapUid)) /* [145,9] */ {
+		return Persistent_EnvimixTotalTimeTrackingAt[Map.MapInfo.MapUid]; /* [147,13] */
+	}
+	return []; /* [150,9] */
+}
+
+Void Private_ResetLegacyTotalTime() {
+	declare persistent Integer[Text][Text] Persistent_EnvimixTotalTime for LocalUser; /* [155,9] */
+	if (Persistent_EnvimixTotalTime.existskey(Map.MapInfo.MapUid)) /* [156,9] */ {
+		Persistent_EnvimixTotalTime.removekey(Map.MapInfo.MapUid); /* [158,13] */
+	}
+}
+
+Void Private_ResetLegacyTotalTimeTrackingAt() {
+	declare persistent Text[Text][Text] Persistent_EnvimixTotalTimeTrackingAt for LocalUser; /* [164,9] */
+	if (Persistent_EnvimixTotalTimeTrackingAt.existskey(Map.MapInfo.MapUid)) /* [165,9] */ {
+		Persistent_EnvimixTotalTimeTrackingAt.removekey(Map.MapInfo.MapUid); /* [167,13] */
+	}
+}
+
+Void Private_MigratePersistentValues() {
+	declare persistent Integer[Text] Persistent_EnvimixFinishes for Map; /* [173,9] */
+	if (Persistent_EnvimixFinishes.count == 0) /* [174,9] */ {
+		Persistent_EnvimixFinishes = Private_GetLegacyFinishes(); /* [176,13] */
+		Private_ResetLegacyFinishes(); /* [177,13] */
+	}
+	declare persistent Integer[Text] Persistent_EnvimixAttempts for Map; /* [180,9] */
+	if (Persistent_EnvimixAttempts.count == 0) /* [181,9] */ {
+		Persistent_EnvimixAttempts = Private_GetLegacyAttempts(); /* [183,13] */
+		Private_ResetLegacyAttempts(); /* [184,13] */
+	}
+	declare persistent Integer[Text] Persistent_EnvimixTotalTime for Map; /* [187,9] */
+	if (Persistent_EnvimixTotalTime.count == 0) /* [188,9] */ {
+		Persistent_EnvimixTotalTime = Private_GetLegacyTotalTime(); /* [190,13] */
+		Private_ResetLegacyTotalTime(); /* [191,13] */
+	}
+	declare persistent Text[Text] Persistent_EnvimixTotalTimeTrackingAt for Map; /* [194,9] */
+	if (Persistent_EnvimixTotalTimeTrackingAt.count == 0) /* [195,9] */ {
+		Persistent_EnvimixTotalTimeTrackingAt = Private_GetLegacyTotalTimeTrackingAt(); /* [197,13] */
+		Private_ResetLegacyTotalTimeTrackingAt(); /* [198,13] */
+	}
+}
+
+Void Private_IncrementFinish() {
+	if (InputPlayer == Null) /* [204,9] */ {
+		return; /* [206,13] */
+	}
+	declare netread Text Net_Car for InputPlayer; /* [209,9] */
+	declare persistent Integer[Text] Persistent_EnvimixFinishes for Map; /* [210,9] */
+	if (!Persistent_EnvimixFinishes.existskey(Net_Car)) /* [211,9] */ {
+		Persistent_EnvimixFinishes[Net_Car] = 0; /* [213,13] */
+	}
+	Persistent_EnvimixFinishes[Net_Car] = Persistent_EnvimixFinishes[Net_Car] + 1; /* [215,9] */
+}
+
+Void Private_IncrementAttempt() {
+	if (InputPlayer == Null) /* [220,9] */ {
+		return; /* [222,13] */
+	}
+	declare netread Text Net_Car for InputPlayer; /* [225,9] */
+	declare persistent Integer[Text] Persistent_EnvimixAttempts for Map; /* [226,9] */
+	if (!Persistent_EnvimixAttempts.existskey(Net_Car)) /* [227,9] */ {
+		Persistent_EnvimixAttempts[Net_Car] = 0; /* [229,13] */
+	}
+	Persistent_EnvimixAttempts[Net_Car] = Persistent_EnvimixAttempts[Net_Car] + 1; /* [231,9] */
+}
+
+Void Private_PauseTimer() {
+	if (G_TimerPaused) /* [236,9] */ {
+		return; /* [238,13] */
+	}
+	if (G_SessionStartedAt != "") /* [241,9] */ {
+		declare Integer Delta = TimeLib::GetDelta((GameTime / 1000) ^ "", G_SessionStartedAt); /* [243,13] */
+		G_SessionTimeAtPause += Delta; /* [245,13] */
+		G_TotalTimeAtStart += Delta; /* [246,13] */
+		G_SessionStartedAt = ""; /* [247,13] */
+		declare netread Text Net_Car for Private_GetPlayer(); /* [249,13] */
+		declare persistent Integer[Text] Persistent_EnvimixTotalTime for Map; /* [250,13] */
+		Persistent_EnvimixTotalTime[Net_Car] = G_TotalTimeAtStart; /* [251,13] */
+	}
+	G_TimerPaused = True; /* [254,9] */
+}
+
+Void Private_UnpauseTimer() {
+	G_TimerPaused = False; /* [259,9] */
+}
+
+Void Private_FormatDelta(CMlLabel _Label, Integer _Delta) {
+	_Label.Value = TimeLib::FormatDelta("0", _Delta ^ "", TimeLib::EDurationFormats::Abbreviated); /* [446,9] */
+	if (_Label.Value == "") /* [448,9] */ {
+		_Label.Value = "0s"; /* [450,13] */
+	}
+}
+
+main() {
+	G_VisibleTime = -1;
+	G_SessionStartedAt = "";
+	G_LastInputActiveAt = -1;
+
+	FrameScore = (Page.GetFirstChild("FrameScore") as CMlFrame);
+	FrameInnerScore = (Page.GetFirstChild("FrameInnerScore") as CMlFrame);
+	LabelBestTime = (Page.GetFirstChild("LabelBestTime") as CMlLabel);
+	LabelLastTime = (Page.GetFirstChild("LabelLastTime") as CMlLabel);
+	LabelSessionTime = (Page.GetFirstChild("LabelSessionTime") as CMlLabel);
+	LabelTotalTime = (Page.GetFirstChild("LabelTotalTime") as CMlLabel);
+
+	FrameScore.Visible = Private_IsVisible(); /* [264,9] */
+	G_PreviousIsVisible = Private_IsVisible(); /* [265,9] */
+	G_VisibleTime = -1; /* [267,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [269,9] */
+	Private_MigratePersistentValues(); /* [270,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::PluginCustomEvent: {
+					// Start of anonymous function
+					declare EventName = Event.CustomEventType;
+					declare Text[] EventParams;
+					foreach (Element in Event.CustomEventData) {
+						EventParams.add(Element);
+					}
+					switch (EventName) {
+						case "MenuOpen": {
+							G_MenuOpen = EventParams.count > 0 && EventParams[0] == "True"; /* [33,21] */
+						}
+					}
+					// End of anonymous function
+				}
+			}
+		}
+		foreach (Event in RaceEvents) {
+			// Start of anonymous function
+			declare E <=> Event;
+			if (E.Type == CTmRaceClientEvent::EType::WayPoint && E.IsEndRace) /* [40,13] */ {
+				Private_IncrementFinish(); /* [45,17] */
+			}
+			if (E.Type == CTmRaceClientEvent::EType::Respawn) /* [48,13] */ {
+				Private_UnpauseTimer(); /* [50,17] */
+				G_EnqueueAttempt = True; /* [51,17] */
+			}
+			// End of anonymous function
+		}
+		declare netread Text Net_Car for Private_GetPlayer(); /* [275,9] */
+		if (Net_Car != G_PrevCar) /* [276,9] */ {
+			declare persistent Integer[Text] Persistent_EnvimixTotalTime for Map; /* [278,13] */
+			if (Persistent_EnvimixTotalTime.existskey(Net_Car)) /* [279,13] */ {
+				G_TotalTimeAtStart = Persistent_EnvimixTotalTime[Net_Car]; /* [281,17] */
+			}
+			else {
+				G_TotalTimeAtStart = 0; /* [285,17] */
+			}
+			SendCustomEvent("SessionTime", ["0"]); /* [287,13] */
+			SendCustomEvent("TotalTime", [G_TotalTimeAtStart ^ ""]); /* [288,13] */
+			G_SessionStartedAt = ""; /* [290,13] */
+			G_SessionTimeAtPause = 0; /* [291,13] */
+			if (!(InputPlayer == Null)) /* [293,13] */ {
+				declare persistent Text[Text] Persistent_EnvimixTotalTimeTrackingAt for Map; /* [295,17] */
+				if (!Persistent_EnvimixTotalTimeTrackingAt.existskey(Net_Car)) /* [296,17] */ {
+					Persistent_EnvimixTotalTimeTrackingAt[Net_Car] = TimeLib::GetCurrent(); /* [298,21] */
+				}
+			}
+			G_PrevCar = Net_Car; /* [302,13] */
+		}
+		if (Private_IsVisible() != G_PreviousIsVisible) /* [305,9] */ {
+			if (Private_IsVisible()) /* [307,13] */ {
+				declare CMlFrame Frame = (FrameScore.Controls[0] as CMlFrame)/* Null is not expected */; /* [309,17] */
+				Frame.Controls[0].Size.X = 0.0; /* [310,17] */
+				Frame.Controls[1].Size.X = 0.0; /* [311,17] */
+				AnimMgr.Add(Frame.Controls[0], "<quad size=\"0 22\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [313,17] */
+				AnimMgr.Add(Frame.Controls[1], "<quad size=\"0 22\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [314,17] */
+				AnimMgr.AddChain(Frame.Controls[0], "<quad size=\"42.5 22\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [315,17] */
+				AnimMgr.AddChain(Frame.Controls[1], "<quad size=\"42.5 22\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [316,17] */
+				G_VisibleTime = Now; /* [318,17] */
+			}
+			G_PreviousIsVisible = Private_IsVisible(); /* [321,13] */
+		}
+		if (G_VisibleTime == -1) /* [324,9] */ {
+			FrameInnerScore.ClipWindowSize.X = 40.0; /* [326,13] */
+		}
+		else {
+			FrameInnerScore.ClipWindowSize.X = AnimLib::EaseOutQuad(Now - G_VisibleTime - 200, 0.0, 40.0, 300); /* [330,13] */
+		}
+		if (Private_GetPlayer().Score == Null || Private_GetPlayer().Score.BestRace == Null) /* [333,9] */ {
+			LabelBestTime.Value = "-:--.---"; /* [335,13] */
+			LabelLastTime.Value = "-:--.---"; /* [336,13] */
+		}
+		else {
+			if (Private_GetPlayer().Score.BestRace.Time < 0) /* [340,13] */ {
+				LabelBestTime.Value = "-:--.---"; /* [342,17] */
+			}
+			else {
+				LabelBestTime.Value = Private_TimeToTextWithMilli(Private_GetPlayer().Score.BestRace.Time); /* [346,17] */
+			}
+			if (Private_GetPlayer().Score.PrevRace.Time < 0) /* [349,13] */ {
+				LabelLastTime.Value = "-:--.---"; /* [351,17] */
+			}
+			else {
+				LabelLastTime.Value = Private_TimeToTextWithMilli(Private_GetPlayer().Score.PrevRace.Time); /* [355,17] */
+			}
+		}
+		FrameScore.Visible = Private_IsVisible(); /* [359,9] */
+		if (InputPlayer != GUIPlayer) /* [361,9] */ {
+			if ((GameTime / 500) != (G_PrevGameTime / 500)) /* [364,13] */ {
+				declare netread Integer Net_SessionTime for Private_GetPlayer(); /* [366,17] */
+				declare netread Integer Net_TotalTime for Private_GetPlayer(); /* [367,17] */
+				Private_FormatDelta(LabelSessionTime, Net_SessionTime); /* [369,17] */
+				Private_FormatDelta(LabelTotalTime, Net_TotalTime); /* [370,17] */
+			}
+		}
+		else if (!(InputPlayer == Null)) /* [373,14] */ {
+			if (InputPlayer.InputGasPedal != 0 || InputPlayer.InputSteer != 0) /* [376,13] */ {
+				G_LastInputActiveAt = GameTime; /* [378,17] */
+			}
+			if (!G_TimerPaused && G_LastInputActiveAt != -1 && GameTime - G_LastInputActiveAt >= 5000) /* [382,13] */ {
+				Private_PauseTimer(); /* [384,17] */
+			}
+			if (G_TimerPaused && InputPlayer.RaceStartTime < GameTime && (InputPlayer.InputGasPedal != 0 || InputPlayer.InputSteer != 0)) /* [388,13] */ {
+				Private_UnpauseTimer(); /* [390,17] */
+			}
+			if (G_EnqueueAttempt && InputPlayer.RaceStartTime != 0 && InputPlayer.RaceStartTime < GameTime) /* [394,13] */ {
+				Private_IncrementAttempt(); /* [396,17] */
+				G_EnqueueAttempt = False; /* [397,17] */
+			}
+			if (!G_TimerPaused && G_SessionStartedAt == "" && InputPlayer.RaceStartTime < GameTime && InputPlayer.InputGasPedal != 0) /* [401,13] */ {
+				G_SessionStartedAt = (GameTime / 1000) ^ ""; /* [403,17] */
+			}
+			if ((GameTime / 100) != (G_PrevGameTime / 100)) /* [407,13] */ {
+				if (G_SessionStartedAt == "") /* [409,17] */ {
+					Private_FormatDelta(LabelSessionTime, G_SessionTimeAtPause); /* [411,21] */
+					Private_FormatDelta(LabelTotalTime, G_TotalTimeAtStart); /* [412,21] */
+				}
+				else {
+					declare Integer Delta = TimeLib::GetDelta((GameTime / 1000) ^ "", G_SessionStartedAt); /* [416,21] */
+					declare Integer SessionTime = G_SessionTimeAtPause + Delta; /* [418,21] */
+					Private_FormatDelta(LabelSessionTime, SessionTime); /* [419,21] */
+					declare Integer TotalTime = G_TotalTimeAtStart + Delta; /* [421,21] */
+					Private_FormatDelta(LabelTotalTime, TotalTime); /* [422,21] */
+					if ((GameTime / 1000) != (G_PrevGameTime / 1000)) /* [425,21] */ {
+						declare persistent Integer[Text] Persistent_EnvimixTotalTime for Map; /* [427,25] */
+						Persistent_EnvimixTotalTime[Net_Car] = TotalTime; /* [428,25] */
+					}
+					if ((GameTime / 500) != (G_PrevGameTime / 500)) /* [432,21] */ {
+						SendCustomEvent("SessionTime", [SessionTime ^ ""]); /* [434,25] */
+						SendCustomEvent("TotalTime", [TotalTime ^ ""]); /* [435,25] */
+					}
+				}
+				G_PrevGameTime = GameTime; /* [439,17] */
+			}
+		}
+	}
+}
+]]></script>
+</manialink>

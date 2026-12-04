@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Explore">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame id="FrameExplore">
+        <frame pos="-130 60">
+            <quad z-index="-2" size="20 15" halign="center" valign="center" style="Bgs1" substyle="BgCardList" />
+            <quad id="QuadStart" z-index="-1" size="20 15" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" colorize="258" />
+            <quad id="QuadStartIcon" z-index="0" size="12 12" halign="center" valign="center" />
+            <label id="LabelStart" z-index="0" pos="0 0.3" size="20 5" text="Start" halign="center" valign="center" textfont="RajdhaniMono" />
+        </frame>
+        <frame pos="-130 39">
+            <quad z-index="-2" size="20 15" halign="center" valign="center" style="Bgs1" substyle="BgCardList" />
+            <quad z-index="-1" size="12 15" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" colorize="258" />
+            <quad z-index="-1" size="4 15" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" colorize="258" pos="-8 0" />
+            <label z-index="0" size="5 5" text="⏴" halign="center" valign="center2" pos="-7.5 0" />
+            <quad z-index="-1" size="4 15" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" colorize="258" pos="8 0" />
+            <label z-index="0" size="5 5" text="⏵" halign="center" valign="center2" pos="7.75 0" />
+            <quad id="QuadCpIcon" z-index="0" size="11 11" halign="center" valign="center" />
+            <label id="LabelCp" z-index="1" pos="0 0.3" size="20 5" text="CP" halign="center" valign="center" textfont="RajdhaniMono" textsize="4" />
+        </frame>
+        <frame pos="-130 18">
+            <quad z-index="-2" size="20 15" halign="center" valign="center" style="Bgs1" substyle="BgCardList" />
+            <quad z-index="-1" size="12 15" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" colorize="258" />
+            <quad z-index="-1" size="4 15" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" colorize="258" pos="-8 0" />
+            <label z-index="0" size="5 5" text="⏴" halign="center" valign="center2" pos="-7.5 0" />
+            <quad z-index="-1" size="4 15" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" colorize="258" pos="8 0" />
+            <label z-index="0" size="5 5" text="⏵" halign="center" valign="center2" pos="7.75 0" />
+            <quad id="QuadFinishIcon" z-index="0" size="11 11" halign="center" valign="center" />
+            <label id="LabelFinish" z-index="1" pos="0 0.3" size="20 5" text="Finish" halign="center" valign="center" textfont="RajdhaniMono" textsize="2" />
+        </frame>
+        <frame pos="-130 -60">
+            <quad z-index="-1" size="20 15" halign="center" valign="center" style="Bgs1" substyle="BgCardList" />
+            <quad id="QuadTest" z-index="0" size="15 15" halign="center" valign="center" style="UIConstruction_Buttons" substyle="Drive" scriptevents="1" />
+        </frame>
+    </frame>
+    <frame pos="115 0">
+        <quad z-index="-2" size="60 10" halign="center" valign="center" style="Bgs1" substyle="BgCardList" />
+        <quad id="QuadSwitchEditor" z-index="-1" size="60 10" halign="center" valign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" colorize="258" />
+        <label id="LabelSwitchEditor" pos="0 -0.3" z-index="0" size="60 10" text="Switch to normal editor" halign="center" valign="center2" textfont="RajdhaniMono" />
+    </frame>
+    <label pos="145 -55" z-index="0" size="150 5" text="To move around, hold the left mouse button." halign="right" textemboss="1" textfont="BiryaniDemiBold" />
+    <label pos="145 -60" z-index="0" size="150 5" text="To orbit around a point, hold the right mouse button." halign="right" textemboss="1" textfont="BiryaniDemiBold" />
+    <label pos="145 -65" z-index="0" size="150 5" text="To move up and down, hold both the left and right mouse button." halign="right" textemboss="1" textfont="BiryaniDemiBold" />
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Boolean G_Testing;
+declare Boolean G_NormalEditor;
+
+declare CMlQuad QuadTest; // Bound to "QuadTest"
+declare CMlQuad QuadStart; // Bound to "QuadStart"
+declare CMlQuad QuadStartIcon; // Bound to "QuadStartIcon"
+declare CMlLabel LabelStart; // Bound to "LabelStart"
+declare CMlQuad QuadSwitchEditor; // Bound to "QuadSwitchEditor"
+declare CMlLabel LabelSwitchEditor; // Bound to "LabelSwitchEditor"
+declare CMlFrame FrameExplore; // Bound to "FrameExplore"
+declare CMlLabel LabelCp; // Bound to "LabelCp"
+declare CMlQuad QuadCpIcon; // Bound to "QuadCpIcon"
+declare CMlLabel LabelFinish; // Bound to "LabelFinish"
+declare CMlQuad QuadFinishIcon; // Bound to "QuadFinishIcon"
+
+Void Private_SetTesting(Boolean _Testing) {
+	G_Testing = _Testing; /* [71,9] */
+	QuadTest.StyleSelected = _Testing; /* [72,9] */
+}
+
+Void Private_MoveToStart() {
+	declare Vec3 StartPos; /* [77,9] */
+	foreach (Block in Editor.Blocks) /* [79,9] */ {
+		if (Block.BlockModel.WaypointType == CBlockModel::EWayPointType::Start) /* [81,13] */ {
+			StartPos = Editor.GetVec3FromCoord(Block.Coord); /* [83,17] */
+			break; /* [84,17] */
+		}
+	}
+	foreach (Anchor in Editor.AnchorData) /* [88,9] */ {
+		if (Anchor.WaypointType == CAnchorData::EWaypointType::Start) /* [90,13] */ {
+			StartPos = Anchor.Position; /* [92,17] */
+			break; /* [93,17] */
+		}
+	}
+	Editor.CameraTargetPosition = StartPos; /* [97,9] */
+	Editor.Camera.Zoom(CMapEditorCamera::EZoomLevel::Close, True); /* [98,9] */
+}
+
+Void Private_SetupWaypoints() {
+	declare Text Start = ""; /* [126,9] */
+	declare CBlock[] Cps = []; /* [127,9] */
+	declare CBlock[] Finishes = []; /* [128,9] */
+	foreach (Block in Editor.Blocks) /* [130,9] */ {
+		if (Block.BlockModel.WaypointType == CBlockModel::EWayPointType::Start && Start == "") /* [132,13] */ {
+			QuadStartIcon.Show(); /* [134,17] */
+			QuadStartIcon.Image = Block.BlockModel.Icon; /* [135,17] */
+			LabelStart.Hide(); /* [136,17] */
+			Start = Block.BlockModel.Name; /* [137,17] */
+		}
+		else if (Block.BlockModel.WaypointType == CBlockModel::EWayPointType::Checkpoint) /* [139,18] */ {
+			if (Cps.count == 0) /* [141,17] */ {
+				QuadCpIcon.Show(); /* [143,21] */
+				QuadCpIcon.Image = Block.BlockModel.Icon; /* [144,21] */
+				LabelCp.Hide(); /* [145,21] */
+			}
+			Cps.add(Block); /* [148,17] */
+		}
+		else if (Block.BlockModel.WaypointType == CBlockModel::EWayPointType::Finish) /* [150,18] */ {
+			if (Finishes.count == 0) /* [152,17] */ {
+				QuadFinishIcon.Show(); /* [154,21] */
+				QuadFinishIcon.Image = Block.BlockModel.Icon; /* [155,21] */
+				LabelFinish.Hide(); /* [156,21] */
+			}
+			Finishes.add(Block); /* [159,17] */
+		}
+	}
+}
+
+main() {
+
+	QuadTest = (Page.GetFirstChild("QuadTest") as CMlQuad);
+	QuadStart = (Page.GetFirstChild("QuadStart") as CMlQuad);
+	QuadStartIcon = (Page.GetFirstChild("QuadStartIcon") as CMlQuad);
+	LabelStart = (Page.GetFirstChild("LabelStart") as CMlLabel);
+	QuadSwitchEditor = (Page.GetFirstChild("QuadSwitchEditor") as CMlQuad);
+	LabelSwitchEditor = (Page.GetFirstChild("LabelSwitchEditor") as CMlLabel);
+	FrameExplore = (Page.GetFirstChild("FrameExplore") as CMlFrame);
+	LabelCp = (Page.GetFirstChild("LabelCp") as CMlLabel);
+	QuadCpIcon = (Page.GetFirstChild("QuadCpIcon") as CMlQuad);
+	LabelFinish = (Page.GetFirstChild("LabelFinish") as CMlLabel);
+	QuadFinishIcon = (Page.GetFirstChild("QuadFinishIcon") as CMlQuad);
+
+	Private_SetupWaypoints(); /* [66,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadTest: {
+							// Start of anonymous function
+							Private_SetTesting(!G_Testing); /* [26,13] */
+							// End of anonymous function
+						}
+						case QuadSwitchEditor: {
+							// Start of anonymous function
+							G_NormalEditor = !G_NormalEditor; /* [31,13] */
+							QuadSwitchEditor.StyleSelected = G_NormalEditor; /* [32,13] */
+							Editor.HideEditorInterface = !G_NormalEditor; /* [33,13] */
+							if (G_NormalEditor) /* [35,13] */ {
+								LabelSwitchEditor.SetText("Switch to Explore mode"); /* [37,17] */
+								Private_SetTesting(False); /* [38,17] */
+							}
+							else {
+								LabelSwitchEditor.SetText("Switch to normal editor"); /* [42,17] */
+							}
+							FrameExplore.Visible = !G_NormalEditor; /* [45,13] */
+							// End of anonymous function
+						}
+						case QuadStart: {
+							// Start of anonymous function
+							Private_MoveToStart(); /* [50,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::PluginCustomEvent: {
+					// Start of anonymous function
+					declare EventName = Event.CustomEventType;
+					declare Text[] EventParams;
+					foreach (Element in Event.CustomEventData) {
+						EventParams.add(Element);
+					}
+					switch (EventName) {
+						case "StartTest": {
+						}
+					}
+					// End of anonymous function
+				}
+			}
+		}
+		QuadStartIcon.Hide(); /* [103,9] */
+		LabelStart.Show(); /* [104,9] */
+		if (Input.IsKeyPressed(36)) /* [107,9] */ {
+			Private_SetTesting(False); /* [109,13] */
+		}
+		if (G_Testing) /* [112,9] */ {
+			Editor.PlaceMode = CMapEditorPlugin::PlaceMode::Test; /* [114,13] */
+			Editor.EditMode = CMapEditorPlugin::EditMode::Place; /* [115,13] */
+		}
+		else if (!G_NormalEditor) /* [117,14] */ {
+			Editor.PlaceMode = CMapEditorPlugin::PlaceMode::Block; /* [119,13] */
+			Editor.EditMode = CMapEditorPlugin::EditMode::FreeLook; /* [120,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

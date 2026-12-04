@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/BigBang1112/manialink-xsd/main/manialink_v3_ns.xsd" name="PrePostLoading">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame z-index="1000">
+        <frame id="FrameTop" pos="0 0">
+            <quad z-index="0" size="320 12.5" halign="center" valign="bottom" pos="0 -10" style="Bgs1InRace" substyle="BgGradTop" id="QuadTopShadow" hidden="1" />
+            <frame clip="1" clipsizen="320 90" clipposn="0 45">
+                <quad z-index="1" size="320 180" bgcolor="000" halign="center" valign="bottom" image="file://Media/Images/EnvimixTurbo.jpg" pos="0 -90" />
+            </frame>
+            <quad z-index="1" size="320 90" bgcolor="000C" halign="center" valign="bottom" />
+            <frame z-index="2" clip="1" clipsizen="320 90" clipposn="0 45">
+                <quad pos="0 -0.5" size="180 26" halign="center" valign="center" image="file://Media/Images/Envimix.png" />
+            </frame>
+        </frame>
+        <frame id="FrameBottom" pos="0 0">
+            <quad z-index="0" size="320 12.5" halign="center" valign="top" pos="0 10" style="Bgs1InRace" substyle="BgGradBottom" id="QuadBottomShadow" hidden="1" />
+            <frame clip="1" clipsizen="320 90" clipposn="0 -45">
+                <quad z-index="1" size="320 180" bgcolor="000" halign="center" valign="bottom" image="file://Media/Images/EnvimixTurbo.jpg" pos="0 -90" />
+            </frame>
+            <quad z-index="1" size="320 90" bgcolor="000C" halign="center" valign="top" />
+            <frame z-index="2" clip="1" clipsizen="320 90" clipposn="0 -45">
+                <quad pos="0 -0.5" size="180 26" halign="center" valign="center" image="file://Media/Images/Envimix.png" />
+            </frame>
+            <label z-index="2" size="160 8" text="CRAFTED BY $o$i$nBIGBANG1112" halign="center" pos="0 -74" valign="center2" textfont="RajdhaniMono" textsize="4" />
+            <label z-index="2" size="160 8" text="inspired by Poutrel's and MrLag's Nadeo Envimix challenge" textprefix="$t" halign="center" pos="0 -80" valign="center2" textfont="RajdhaniMono" textsize="1.5" />
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Integer G_PrevPrepareLoading;
+declare Integer G_CloseAnimation;
+declare Integer G_OpenAnimation;
+
+declare CMlFrame FrameTop; // Bound to "FrameTop"
+declare CMlFrame FrameBottom; // Bound to "FrameBottom"
+declare CMlQuad QuadTopShadow; // Bound to "QuadTopShadow"
+declare CMlQuad QuadBottomShadow; // Bound to "QuadBottomShadow"
+
+Integer GetPrepareLoading() {
+	declare netread Integer Net_PrepareLoading for UI;
+	return Net_PrepareLoading;
+}
+
+Boolean Private_IsSolo() {
+	return CurrentServerLogin == ""; /* [18,9] */
+}
+
+Integer Private_GetGameTime() {
+	if (Private_IsSolo()) /* [23,9] */ {
+		return Now; /* [25,13] */
+	}
+	return GameTime; /* [28,9] */
+}
+
+main() {
+	G_CloseAnimation = -1;
+
+	FrameTop = (Page.GetFirstChild("FrameTop") as CMlFrame);
+	FrameBottom = (Page.GetFirstChild("FrameBottom") as CMlFrame);
+	QuadTopShadow = (Page.GetFirstChild("QuadTopShadow") as CMlQuad);
+	QuadBottomShadow = (Page.GetFirstChild("QuadBottomShadow") as CMlQuad);
+
+	G_PrevPrepareLoading = GetPrepareLoading(); /* [33,9] */
+	G_OpenAnimation = Private_GetGameTime(); /* [34,9] */
+	while (True) {
+		yield;
+		if (GetPrepareLoading() != G_PrevPrepareLoading) /* [39,9] */ {
+			if (GetPrepareLoading() == -1) /* [41,13] */ {
+				G_CloseAnimation = -1; /* [43,17] */
+				G_OpenAnimation = Private_GetGameTime(); /* [44,17] */
+			}
+			else {
+				G_CloseAnimation = Private_GetGameTime(); /* [48,17] */
+				G_OpenAnimation = -1; /* [49,17] */
+			}
+			G_PrevPrepareLoading = GetPrepareLoading(); /* [52,13] */
+		}
+		if (FrameTop.RelativePosition_V3.Y == 0 && FrameBottom.RelativePosition_V3.Y == 0) /* [63,9] */ {
+			QuadTopShadow.Hide(); /* [65,13] */
+			QuadBottomShadow.Hide(); /* [66,13] */
+		}
+		else {
+			QuadTopShadow.Show(); /* [70,13] */
+			QuadBottomShadow.Show(); /* [71,13] */
+		}
+		if (G_CloseAnimation == -1) /* [74,9] */ {
+			if (G_OpenAnimation != -1 && Private_GetGameTime() - G_OpenAnimation > 2000) /* [76,13] */ {
+				FrameTop.RelativePosition_V3.Y = 100.0; /* [78,17] */
+				FrameBottom.RelativePosition_V3.Y = -100.0; /* [79,17] */
+			}
+			else if (G_OpenAnimation != -1) /* [81,18] */ {
+				FrameTop.RelativePosition_V3.Y = AnimLib::EaseInQuad(Private_GetGameTime() - G_OpenAnimation - 1000, 0.0, 100.0, 1000); /* [83,17] */
+				FrameBottom.RelativePosition_V3.Y = AnimLib::EaseInQuad(Private_GetGameTime() - G_OpenAnimation - 1000, 0.0, -100.0, 1000); /* [84,17] */
+			}
+		}
+		else {
+			FrameTop.RelativePosition_V3.Y = AnimLib::EaseInQuad(Private_GetGameTime() - G_CloseAnimation, 100.0, -100.0, 1000); /* [89,13] */
+			FrameBottom.RelativePosition_V3.Y = AnimLib::EaseInQuad(Private_GetGameTime() - G_CloseAnimation, -100.0, 100.0, 1000); /* [90,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

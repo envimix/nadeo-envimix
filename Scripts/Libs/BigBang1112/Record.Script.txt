@@ -1,0 +1,106 @@
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SCheckpoint {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+}
+
+#Struct SRecord {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+	SCheckpoint[] Checkpoints;
+}
+
+// No consts
+
+// No settings
+
+Boolean IsValid(SRecord _Record) {
+	return _Record.Time > 0; /* [28,9] */
+}
+
+Void ToResult(CTmResult _Result, SRecord _Record) {
+	_Result.Time = _Record.Time; /* [33,9] */
+	_Result.Score = _Record.Score; /* [34,9] */
+	_Result.NbRespawns = _Record.NbRespawns; /* [35,9] */
+	_Result.Checkpoints.clear(); /* [37,9] */
+	foreach (Checkpoint in _Record.Checkpoints) /* [39,9] */ {
+		_Result.Checkpoints.add(Checkpoint.Time); /* [41,13] */
+	}
+}
+
+SRecord ToRecord(CTmResult _Result, Real _Distance, CTmPlayer _Player) {
+	declare SRecord Record;
+	Record.Time = _Result.Time;
+	Record.Score = _Result.Score;
+	Record.NbRespawns = _Result.NbRespawns;
+	Record.Distance = _Distance; /* [47,9] */
+	foreach (Checkpoint in _Result.Checkpoints) /* [55,9] */ {
+		declare SCheckpoint C;
+		C.Time = Checkpoint; /* [57,13] */
+		Record.Checkpoints.add(C); /* [62,13] */
+	}
+	return Record; /* [65,9] */
+}
+
+Void ResetTempResult(CTmModeEvent _E) {
+	declare netwrite SRecord Net_TempRace for _E.Player.Score; /* [70,9] */
+	declare SRecord T = Net_TempRace; /* [71,9] */
+	T.Time = -1; /* [72,9] */
+	T.Score = -1; /* [73,9] */
+	T.NbRespawns = -1; /* [74,9] */
+	T.Distance = -1.0; /* [75,9] */
+	T.Speed = -1.0; /* [76,9] */
+	T.Checkpoints.clear(); /* [77,9] */
+	Net_TempRace = T; /* [78,9] */
+	_E.Player.CurRace.Score = 0; /* [80,9] */
+	_E.Distance = 0.0; /* [81,9] */
+}
+
+Void CheckpointTempResult(CTmModeEvent _E, Boolean _IndependentLaps) {
+	declare netwrite SRecord Net_TempRace for _E.Player.Score; /* [86,9] */
+	declare SRecord T = Net_TempRace; /* [87,9] */
+	declare SCheckpoint Checkpoint;
+	Checkpoint.Score = _E.StuntsScore;
+	Checkpoint.NbRespawns = _E.NbRespawns;
+	Checkpoint.Distance = _E.Distance;
+	Checkpoint.Speed = _E.Speed; /* [89,9] */
+	if (_IndependentLaps) /* [97,9] */ {
+		Checkpoint.Time = _E.LapTime; /* [99,13] */
+	}
+	else {
+		Checkpoint.Time = _E.RaceTime; /* [103,13] */
+	}
+	T.Checkpoints.add(Checkpoint); /* [106,9] */
+	Net_TempRace = T; /* [107,9] */
+}
+
+Void FinishTempResult(CTmModeEvent _E, Boolean _IndependentLaps) {
+	declare netwrite SRecord Net_TempRace for _E.Player.Score; /* [112,9] */
+	declare SRecord T = Net_TempRace; /* [113,9] */
+	if (_IndependentLaps) /* [115,9] */ {
+		T.Time = _E.LapTime; /* [117,13] */
+	}
+	else {
+		T.Time = _E.RaceTime; /* [121,13] */
+	}
+	T.Score = _E.StuntsScore; /* [124,9] */
+	T.NbRespawns = _E.NbRespawns; /* [125,9] */
+	T.Distance = _E.Distance; /* [126,9] */
+	T.Speed = _E.Speed; /* [127,9] */
+	Net_TempRace = T; /* [128,9] */
+	CheckpointTempResult(_E, _IndependentLaps); /* [130,9] */
+}
+

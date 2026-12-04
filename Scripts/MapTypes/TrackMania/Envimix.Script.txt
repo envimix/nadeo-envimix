@@ -1,51 +1,17 @@
 #RequireContext CTmMapType
 
-ValidationStatus = CMapType::ValidationStatus::NotValidable;
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
 
-declare Player <=> Mode.AllPlayers[0];
-declare UI <=> Mode.UIManager.GetUI(Player);
 
+// No consts
 
+// No settings
 
-while(True) {
-		foreach(Event in PendingEvents) {
-			switch(Event.Type) {
-				case CMapEditorPluginEvent::Type::MapModified: {
-					
-				} 
-				case CMapEditorPluginEvent::Type::StartValidation: {
-					
-				} 
-				case CMapEditorPluginEvent::Type::StartTest: {			
-					log("hello?");		
-					RequestEnterPlayground();
-					Player.RaceStartTime = -1;
-					Player.IsSpawned = True;
-					Player.Score.Clear();
-					Mode.UIManager.UIAll.UISequence = CUIConfig::EUISequence::Intro;
-					wait(Mode.UIManager.UIAll.UISequenceIsCompleted);
-					Mode.CutOffTimeLimit = -1;
-					Mode.UIManager.UIAll.UISequence = CUIConfig::EUISequence::Playing;
-					
-					declare LayerMenu = Mode.UIManager.UILayerCreate();
-LayerMenu.ManialinkPage = "file://Media/Manialinks/GameMenu.xml";
-					
-					while(True) {
-						if(ValidationEndRequested) RequestLeavePlayground();
-						
-						foreach(PlayerWaiting,Mode.PlayersWaiting) {
-							Mode.SpawnPlayer(PlayerWaiting, 0, Mode.Now+2500);
-						}
-						
-						yield;
-					}
-				}
-				case CMapEditorPluginEvent::Type::EditObjectives: {
-					
-				}
-			}
-		}
-		yield;
-	}
-	
-	
+while (True) {
+	yield;
+}

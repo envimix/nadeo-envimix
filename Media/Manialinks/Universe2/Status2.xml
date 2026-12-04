@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Status2">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame pos="0 88" z-index="20" id="FrameStatus" scale="0.85">
+        <frame pos="0 -3.5" id="FrameTeam">
+            <quad z-index="-1" size="40 7" valign="center" halign="center" style="Bgs1InRace" substyle="BgWindow4" colorize="000" opacity=".5" />
+            <quad z-index="0" size="40 7" valign="center" halign="center" style="Bgs1InRace" substyle="BgWindow4" colorize="B00" opacity=".6" id="QuadTeam" />
+            <frame z-index="1" id="FrameTeamLabel" clip="1" clipsizen="40 9">
+                <label id="LabelTeam" textprefix="$t" size="32.5 5" text="Red" halign="center" valign="center2" textfont="RajdhaniMono" pos="0 -.35" textsize="2" />
+            </frame>
+        </frame>
+        <frame pos="0 -12.5" id="FramePointStatus">
+            <frame z-index="2">
+                <quad z-index="-1" size="30.15 10" pos="-30 0" valign="center" style="Bgs1InRace" substyle="BgWindow4" colorize="000" opacity=".5" />
+                <quad id="QuadRedPoints" z-index="0" size="30.1 10" pos="-30 0" valign="center" style="Bgs1InRace" substyle="BgWindow4" colorize="B00" opacity=".6" />
+                <quad id="QuadJoinRed" z-index="1" size="30.1 10" pos="-30 0" style="Bgs1InRace" substyle="BgCardInventoryItem" scriptevents="1" modulatecolor="F00" halign="left" valign="center" />
+                <label id="LabelRedPoints" pos="-15 -0.25" z-index="2" size="17 8" text="Join" halign="center" valign="center2" textfont="RajdhaniMono" />
+                <label id="LabelRedPlayerCount" pos="-36.5 -0.5" z-index="2" size="17 8" textemboss="1" textsize="4" text="0" halign="center" valign="center2" textfont="RajdhaniMono" />
+                <quad z-index="-1" size="30.15 10" pos="30 0" halign="right" valign="center" style="Bgs1InRace" substyle="BgWindow4" colorize="000" opacity=".5" />
+                <quad id="QuadBluePoints" z-index="0" size="30.1 10" pos="30 0" valign="center" style="Bgs1InRace" substyle="BgWindow4" colorize="00B" opacity=".6" halign="right" />
+                <quad id="QuadJoinBlue" z-index="1" size="30.1 10" pos="30 0" style="Bgs1InRace" substyle="BgCardInventoryItem" scriptevents="1" modulatecolor="00F" halign="right" valign="center" />
+                <label id="LabelBluePoints" pos="15 -0.25" z-index="2" size="30 8" text="Join" halign="center" valign="center2" textfont="RajdhaniMono" />
+                <label id="LabelBluePlayerCount" pos="36.5 -0.5" z-index="2" size="17 8" textemboss="1" textsize="4" text="0" halign="center" valign="center2" textfont="RajdhaniMono" />
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Integer G_Start;
+declare Boolean G_PrevVisible;
+declare Boolean G_PrevIsInMenu;
+declare Boolean G_PrevTeamSelectionMode;
+declare Integer[] G_PrevClanScores;
+declare Integer[] G_PrevClanScoresForAnim;
+declare Integer[] G_PrevClanScoresTime;
+
+declare CMlFrame FrameStatus; // Bound to "FrameStatus"
+declare CMlQuad QuadRedPoints; // Bound to "QuadRedPoints"
+declare CMlQuad QuadBluePoints; // Bound to "QuadBluePoints"
+declare CMlQuad QuadJoinRed; // Bound to "QuadJoinRed"
+declare CMlQuad QuadJoinBlue; // Bound to "QuadJoinBlue"
+declare CMlLabel LabelRedPoints; // Bound to "LabelRedPoints"
+declare CMlLabel LabelBluePoints; // Bound to "LabelBluePoints"
+declare CMlQuad QuadTeam; // Bound to "QuadTeam"
+declare CMlLabel LabelTeam; // Bound to "LabelTeam"
+declare CMlLabel LabelRedPlayerCount; // Bound to "LabelRedPlayerCount"
+declare CMlLabel LabelBluePlayerCount; // Bound to "LabelBluePlayerCount"
+
+Boolean GetTeamSelectionMode() {
+	declare netread Boolean Net_TeamSelectionMode for Teams[0];
+	return Net_TeamSelectionMode;
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [64,9] */ {
+		return GUIPlayer; /* [66,13] */
+	}
+	return InputPlayer; /* [69,9] */
+}
+
+Boolean Private_IsVisible() {
+	return UseClans; /* [74,9] */
+}
+
+Text Private_ToNicerNumber(Integer _Num) {
+	declare Text NumText = _Num ^ ""; /* [79,9] */
+	declare Text NewText = ""; /* [80,9] */
+	declare Integer NumTextLength = TextLib::Length(NumText); /* [82,9] */
+	declare Real NumLengthReal = NumTextLength / 3.; /* [83,9] */
+	declare Integer NumLength = MathLib::FloorInteger(NumLengthReal); /* [84,9] */
+	if (NumLengthReal <= 1) /* [86,9] */ {
+		return NumText; /* [88,13] */
+	}
+	for (I, 0, NumLength + 1 - 1) /* [91,9] */ {
+		declare Integer Length = MathLib::Min(3, NumTextLength - I * 3); /* [93,13] */
+		declare Text NumPart = TextLib::SubText(NumText, NumTextLength - 3 - I * 3, Length); /* [95,13] */
+		if (I == 0) /* [97,13] */ {
+			NewText = NumPart; /* [99,17] */
+			continue; /* [100,17] */
+		}
+		NewText = NumPart ^ " " ^ NewText; /* [103,13] */
+	}
+	return NewText; /* [106,9] */
+}
+
+Void Private_ChangeStatusPosition() {
+	if (IsInGameMenuDisplayed) /* [301,9] */ {
+		AnimMgr.Add(FrameStatus, "<frame pos=\"0 80\" scale=\"1.25\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [303,13] */
+	}
+	else {
+		AnimMgr.Add(FrameStatus, "<frame pos=\"0 88\" scale=\"0.85\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [307,13] */
+	}
+}
+
+main() {
+
+	FrameStatus = (Page.GetFirstChild("FrameStatus") as CMlFrame);
+	QuadRedPoints = (Page.GetFirstChild("QuadRedPoints") as CMlQuad);
+	QuadBluePoints = (Page.GetFirstChild("QuadBluePoints") as CMlQuad);
+	QuadJoinRed = (Page.GetFirstChild("QuadJoinRed") as CMlQuad);
+	QuadJoinBlue = (Page.GetFirstChild("QuadJoinBlue") as CMlQuad);
+	LabelRedPoints = (Page.GetFirstChild("LabelRedPoints") as CMlLabel);
+	LabelBluePoints = (Page.GetFirstChild("LabelBluePoints") as CMlLabel);
+	QuadTeam = (Page.GetFirstChild("QuadTeam") as CMlQuad);
+	LabelTeam = (Page.GetFirstChild("LabelTeam") as CMlLabel);
+	LabelRedPlayerCount = (Page.GetFirstChild("LabelRedPlayerCount") as CMlLabel);
+	LabelBluePlayerCount = (Page.GetFirstChild("LabelBluePlayerCount") as CMlLabel);
+
+	G_Start = Now; /* [111,9] */
+	G_PrevVisible = Private_IsVisible(); /* [112,9] */
+	G_PrevIsInMenu = IsInGameMenuDisplayed; /* [113,9] */
+	G_PrevClanScores = [ClanScores[0], ClanScores[1], ClanScores[2]]; /* [114,9] */
+	G_PrevClanScoresForAnim = [ClanScores[0], ClanScores[1], ClanScores[2]]; /* [115,9] */
+	G_PrevClanScoresTime = [0, 0, 0]; /* [116,9] */
+	G_PrevTeamSelectionMode = !GetTeamSelectionMode(); /* [117,9] */
+	Private_ChangeStatusPosition(); /* [119,9] */
+	QuadRedPoints.ModulateColor = Teams[0].ColorPrimary; /* [121,9] */
+	QuadBluePoints.ModulateColor = Teams[1].ColorPrimary; /* [122,9] */
+	QuadJoinRed.ModulateColor = Teams[0].ColorPrimary; /* [123,9] */
+	QuadJoinBlue.ModulateColor = Teams[1].ColorPrimary; /* [124,9] */
+	FrameStatus.Visible = Private_IsVisible(); /* [126,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [128,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadJoinRed: {
+							// Start of anonymous function
+							if (GetTeamSelectionMode()) /* [31,13] */ {
+								log("Joining Team Red..."); /* [33,17] */
+								SendCustomEvent("JoinTeam", ["1"]); /* [34,17] */
+								LabelRedPoints.RelativeScale = 1.2; /* [35,17] */
+								AnimMgr.Add(LabelRedPoints, "<label scale=\"1\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [36,17] */
+								Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [37,17] */
+							}
+							// End of anonymous function
+						}
+						case QuadJoinBlue: {
+							// Start of anonymous function
+							if (GetTeamSelectionMode()) /* [47,13] */ {
+								log("Joining Team Blue..."); /* [49,17] */
+								SendCustomEvent("JoinTeam", ["2"]); /* [50,17] */
+								LabelBluePoints.RelativeScale = 1.2; /* [51,17] */
+								AnimMgr.Add(LabelBluePoints, "<label scale=\"1\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [52,17] */
+								Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [53,17] */
+							}
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::MouseOver: {
+					switch (Event.Control) {
+						case QuadJoinRed: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [42,13] */
+							// End of anonymous function
+						}
+						case QuadJoinBlue: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [58,13] */
+							// End of anonymous function
+						}
+					}
+				}
+			}
+		}
+		if (IsInGameMenuDisplayed != G_PrevIsInMenu) /* [133,9] */ {
+			Private_ChangeStatusPosition(); /* [135,13] */
+			G_PrevIsInMenu = IsInGameMenuDisplayed; /* [137,13] */
+		}
+		if (GetTeamSelectionMode()) /* [140,9] */ {
+			if (IsSpectatorClient) /* [142,13] */ {
+				LabelRedPoints.SetText(Private_ToNicerNumber(ClanScores[0])); /* [144,17] */
+				LabelBluePoints.SetText(Private_ToNicerNumber(ClanScores[1])); /* [145,17] */
+				QuadJoinRed.Visible = False; /* [146,17] */
+				QuadJoinBlue.Visible = False; /* [147,17] */
+			}
+			else {
+				declare Integer[Integer] TeamPlayerCounts = [1 => 0, 2 => 0]; /* [151,17] */
+				foreach (Score in Scores) /* [157,17] */ {
+					if (TeamPlayerCounts.existskey(Score.TeamNum)) /* [159,21] */ {
+						TeamPlayerCounts[Score.TeamNum] += 1; /* [161,25] */
+					}
+				}
+				foreach (T1 => Count1 in TeamPlayerCounts) /* [165,17] */ {
+					foreach (T2 => Count2 in TeamPlayerCounts) /* [167,21] */ {
+						if (T1 == T2) /* [169,25] */ {
+							continue; /* [171,29] */
+						}
+						if (Count1 < Count2) /* [174,25] */ {
+							if (T1 == 1) /* [176,29] */ {
+								LabelRedPoints.SetText("Join"); /* [178,33] */
+								LabelBluePoints.SetText("🔒"); /* [179,33] */
+								QuadJoinRed.Visible = True; /* [180,33] */
+								QuadJoinBlue.Visible = False; /* [181,33] */
+							}
+							else if (T1 == 2) /* [183,34] */ {
+								LabelRedPoints.SetText("🔒"); /* [185,33] */
+								LabelBluePoints.SetText("Join"); /* [186,33] */
+								QuadJoinRed.Visible = False; /* [187,33] */
+								QuadJoinBlue.Visible = True; /* [188,33] */
+							}
+						}
+						else if (Count1 == Count2) /* [191,30] */ {
+							LabelRedPoints.SetText("🔒"); /* [193,29] */
+							LabelBluePoints.SetText("🔒"); /* [194,29] */
+							QuadJoinRed.Visible = False; /* [195,29] */
+							QuadJoinBlue.Visible = False; /* [196,29] */
+						}
+					}
+				}
+				LabelRedPlayerCount.SetText(TeamPlayerCounts[1] ^ ""); /* [201,17] */
+				LabelBluePlayerCount.SetText(TeamPlayerCounts[2] ^ ""); /* [202,17] */
+			}
+		}
+		if (GetTeamSelectionMode() != G_PrevTeamSelectionMode) /* [206,9] */ {
+			QuadJoinRed.Visible = GetTeamSelectionMode(); /* [208,13] */
+			QuadJoinBlue.Visible = GetTeamSelectionMode(); /* [209,13] */
+			LabelRedPlayerCount.Visible = GetTeamSelectionMode(); /* [210,13] */
+			LabelBluePlayerCount.Visible = GetTeamSelectionMode(); /* [211,13] */
+			if (GetTeamSelectionMode()) /* [213,13] */ {
+			}
+			else {
+				LabelRedPoints.SetText(Private_ToNicerNumber(ClanScores[0])); /* [219,17] */
+				LabelBluePoints.SetText(Private_ToNicerNumber(ClanScores[1])); /* [220,17] */
+			}
+			G_PrevTeamSelectionMode = GetTeamSelectionMode(); /* [223,13] */
+		}
+		if (Private_GetPlayer().Score == Null) /* [226,9] */ {
+			QuadTeam.Colorize = <0.2, 0.2, 0.2>; /* [228,13] */
+		}
+		else {
+			QuadTeam.Colorize = Teams[Private_GetPlayer().Score.TeamNum - 1].ColorPrimary; /* [232,13] */
+			LabelTeam.SetText(Teams[Private_GetPlayer().Score.TeamNum - 1].Name); /* [233,13] */
+		}
+		for (I, 0, ClanScores.count - 1) /* [236,9] */ {
+			if (ClanScores[I] != G_PrevClanScores[I]) /* [238,13] */ {
+				G_PrevClanScoresTime[I] = Now; /* [240,17] */
+				G_PrevClanScoresForAnim[I] = G_PrevClanScores[I]; /* [241,17] */
+				G_PrevClanScores[I] = ClanScores[I]; /* [242,17] */
+			}
+		}
+		declare Real AnimatedScore1 = MathLib::ToReal(ClanScores[1]); /* [246,9] */
+		declare Real AnimatedScore2 = MathLib::ToReal(ClanScores[2]); /* [247,9] */
+		for (I, 0, G_PrevClanScoresTime.count - 1) /* [249,9] */ {
+			declare Integer Time = G_PrevClanScoresTime[I]; /* [251,13] */
+			if (Now - Time < 1200) /* [253,13] */ {
+				declare Integer Score = ClanScores[I]; /* [255,17] */
+				declare Integer PrevScore = G_PrevClanScoresForAnim[I]; /* [256,17] */
+				declare Integer TimeElapsed = MathLib::Min(Now - Time, 1000); /* [258,17] */
+				declare Real AnimatedScore = AnimLib::EaseOutQuad(TimeElapsed, PrevScore * 1., (Score - PrevScore) * 1., 1000); /* [259,17] */
+				if (I == 1) /* [261,17] */ {
+					AnimatedScore1 = AnimatedScore; /* [263,21] */
+					LabelRedPoints.SetText(Private_ToNicerNumber(MathLib::NearestInteger(AnimatedScore))); /* [264,21] */
+				}
+				else if (I == 2) /* [266,22] */ {
+					AnimatedScore2 = AnimatedScore; /* [268,21] */
+					LabelBluePoints.SetText(Private_ToNicerNumber(MathLib::NearestInteger(AnimatedScore))); /* [269,21] */
+				}
+			}
+		}
+		declare Real RedRatio = 0.5; /* [274,9] */
+		declare Real BlueRatio = 0.5; /* [275,9] */
+		if (AnimatedScore1 + AnimatedScore2 > 0) /* [277,9] */ {
+			RedRatio = AnimatedScore1 / (AnimatedScore1 + AnimatedScore2); /* [279,13] */
+			BlueRatio = AnimatedScore2 / (AnimatedScore1 + AnimatedScore2); /* [280,13] */
+		}
+		RedRatio = MathLib::Clamp(RedRatio, 0.2, 0.8); /* [283,9] */
+		BlueRatio = MathLib::Clamp(BlueRatio, 0.2, 0.8); /* [284,9] */
+		QuadRedPoints.Size.X = 47. * RedRatio - (QuadRedPoints.RelativePosition_V3.X + 23.4); /* [286,9] */
+		QuadBluePoints.Size.X = 47. * BlueRatio - (-QuadBluePoints.RelativePosition_V3.X + 23.4); /* [287,9] */
+		LabelRedPoints.RelativePosition_V3.X = QuadRedPoints.RelativePosition_V3.X + QuadRedPoints.Size.X / 2; /* [288,9] */
+		LabelBluePoints.RelativePosition_V3.X = QuadBluePoints.RelativePosition_V3.X - QuadBluePoints.Size.X / 2; /* [289,9] */
+		if (Private_IsVisible() != G_PrevVisible) /* [291,9] */ {
+			FrameStatus.Visible = Private_IsVisible(); /* [293,13] */
+			G_PrevVisible = Private_IsVisible(); /* [295,13] */
+		}
+	}
+}
+]]></script>
+</manialink>

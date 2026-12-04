@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Checkpoint2">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <framemodel id="FramemodelDifference">
+        <frame id="FrameRecordRank" pos="-25 0" clip="1" clipsizen="15 6" hidden="1">
+            <frame id="FrameBackground" z-index="-1">
+                <quad z-index="0" size="8 6" valign="center" halign="right" style="Bgs1" substyle="BgCardList" />
+            </frame>
+            <label pos="-4 -0.2" z-index="0" size="25 6" text="01" valign="center2" textsize="1" textfont="RajdhaniMono" halign="center" />
+        </frame>
+        <frame id="FrameRecordType" pos="5 0" clip="1" clipsizen="60 6">
+            <frame id="FrameBackground" z-index="-1">
+                <quad z-index="0" size="30 6" valign="center" halign="right" style="Bgs1" substyle="BgCardList" />
+            </frame>
+            <label pos="-15 -0.2" z-index="0" size="25 6" textprefix="$t" text="Personal Record" valign="center2" textsize="1" textfont="RajdhaniMono" halign="center" />
+        </frame>
+        <frame id="FrameTime" pos="5 0" clip="1" clipsizen="40 6">
+            <frame id="FrameBackground" z-index="-1">
+                <quad z-index="0" size="20 6" valign="center" halign="left" style="Bgs1" substyle="BgCardList" />
+                <quad id="QuadColor" z-index="2" size="20 6" valign="center" halign="left" style="Bgs1" substyle="BgWindow4" modulatecolor="03F" opacity=".5" />
+            </frame>
+            <label id="LabelTime" pos="10 -0.2" z-index="0" size="20 6" text="-0:00.000" valign="center2" textsize="1.3" textfont="RajdhaniMono" halign="center" />
+        </frame>
+    </framemodel>
+    <frame id="FrameCheckpoint" scale="0.85">
+        <frame id="FrameLap" pos="0 58" clip="1" clipsizen="40 7">
+            <frame id="FrameBackground" z-index="-1">
+                <quad z-index="0" size="20 6" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+                <quad id="QuadColor" z-index="2" size="20 6" valign="center" halign="center" style="Bgs1" substyle="BgWindow4" modulatecolor="DA0" opacity=".5" />
+            </frame>
+            <label id="LabelLapTime" pos="0 -0.2" z-index="0" size="20 6" text="0:00.000" valign="center2" textsize="1.3" textfont="RajdhaniMono" halign="center" />
+        </frame>
+        <frame id="FrameCheckpointRank" pos="-20 49" hidden="1">
+            <frame id="FrameBackground" z-index="-1">
+                <quad z-index="0" size="12 7" valign="center" halign="right" style="Bgs1" substyle="BgCardList" />
+            </frame>
+            <label pos="-6 -0.2" z-index="0" size="10 6" text="01" valign="center2" textsize="1.75" textfont="RajdhaniMono" halign="center" />
+        </frame>
+        <frame id="FrameCheckpointTime" pos="0 50">
+            <frame id="FrameBackground" z-index="-1">
+                <quad z-index="0" size="40 9" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+            </frame>
+            <frame id="FrameInnerCheckpointTime" clip="1" clipsizen="40 6">
+                <label id="LabelCheckpointTime" pos="0 -0.4" z-index="0" size="35 6" text="0:00.000" valign="center2" textsize="4" textfont="RajdhaniMono" halign="center" />
+            </frame>
+        </frame>
+        <frame id="FrameCheckpointTotal" pos="20 49" hidden="1">
+            <frame id="FrameBackground" z-index="-1">
+                <quad z-index="0" size="12 7" valign="center" halign="left" style="Bgs1" substyle="BgCardList" />
+            </frame>
+            <label pos="6 -0.2" z-index="0" size="10 6" textprefix="/ " text="01" valign="center2" textsize="1.75" textfont="RajdhaniMono" halign="center" />
+        </frame>
+        <frame id="FrameDifferences" pos="0 42">
+            <frameinstance modelid="FramemodelDifference" />
+            <frameinstance pos="0 -6" modelid="FramemodelDifference" />
+            <frameinstance pos="0 -12" modelid="FramemodelDifference" />
+            <frameinstance pos="0 -18" modelid="FramemodelDifference" />
+            <frameinstance pos="0 -24" modelid="FramemodelDifference" />
+            <frameinstance pos="0 -30" modelid="FramemodelDifference" />
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SCheckpoint {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+}
+
+#Struct SRecord {
+	Integer Time;
+	Integer Score;
+	Integer NbRespawns;
+	Real Distance;
+	Real Speed;
+	SCheckpoint[] Checkpoints;
+}
+
+#Struct SUniverseWaypoint {
+	Text Login;
+	Boolean IsEndLap;
+	Integer LapTime;
+	Integer RaceTime;
+	Integer CheckpointInLap;
+	Integer CheckpointInRace;
+}
+
+// No consts
+
+// No settings
+
+declare Integer G_CheckpointShowTime;
+declare Integer G_PrevCheckpointTime;
+
+declare CMlLabel LabelCheckpointTime; // Bound to "LabelCheckpointTime"
+declare CMlFrame FrameCheckpoint; // Bound to "FrameCheckpoint"
+declare CMlFrame FrameCheckpointTime; // Bound to "FrameCheckpointTime"
+declare CMlFrame FrameInnerCheckpointTime; // Bound to "FrameInnerCheckpointTime"
+declare CMlFrame FrameLap; // Bound to "FrameLap"
+declare CMlLabel LabelLapTime; // Bound to "LabelLapTime"
+declare CMlFrame FrameDifferences; // Bound to "FrameDifferences"
+
+Boolean GetScoreTableIsVisible() {
+	declare netwrite Boolean Net_ScoreTableIsVisible for UI;
+	return Net_ScoreTableIsVisible;
+}
+
+Void SetScoreTableIsVisible(Boolean _Value) {
+	declare netwrite Boolean Net_ScoreTableIsVisible for UI;
+	Net_ScoreTableIsVisible = _Value;
+}
+
+Boolean Private_IsExplore() {
+	return CurrentServerModeName == ""; /* [66,9] */
+}
+
+Text Private_TimeToTextWithMilli(Integer _Time) {
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [71,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [72,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [73,13] */
+	return Formatted; /* [74,9] */
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [79,9] */ {
+		return GUIPlayer; /* [81,13] */
+	}
+	return InputPlayer; /* [84,9] */
+}
+
+Text Private_ConstructFilterKey(CPlayer _Player) {
+	declare netread Text Net_Car for _Player; /* [89,9] */
+	declare netread Integer Net_Gravity for _Player; /* [90,9] */
+	return Net_Car ^ "_" ^ Net_Gravity ^ "_Time"; /* [92,9] */
+}
+
+Void Private_Waypoint(SUniverseWaypoint _Waypoint) {
+	if (_Waypoint.Login != Private_GetPlayer().User.Login) /* [220,9] */ {
+		return; /* [222,13] */
+	}
+	FrameInnerCheckpointTime.ClipWindowSize.X = 0.0; /* [225,9] */
+	foreach (Control in (FrameCheckpointTime.GetFirstChild("FrameBackground") as CMlFrame)/* Null is not expected */.Controls) /* [227,9] */ {
+		Control.Size.X = 0.0; /* [229,13] */
+		AnimMgr.Add(Control, "<quad size=\"40 9\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [230,13] */
+	}
+	FrameCheckpoint.Show(); /* [233,9] */
+	G_CheckpointShowTime = Now; /* [234,9] */
+	if (_Waypoint.IsEndLap) /* [236,9] */ {
+		Audio.PlaySoundEvent(CAudioManager::ELibSound::Checkpoint, 1, 1.0); /* [238,13] */
+	}
+	else {
+		Audio.PlaySoundEvent(CAudioManager::ELibSound::Checkpoint, 0, 1.0); /* [242,13] */
+	}
+	if (IndependantLaps) /* [245,9] */ {
+		LabelCheckpointTime.SetText(Private_TimeToTextWithMilli(_Waypoint.LapTime)); /* [247,13] */
+	}
+	else {
+		LabelCheckpointTime.SetText(Private_TimeToTextWithMilli(_Waypoint.RaceTime)); /* [251,13] */
+	}
+	if (_Waypoint.RaceTime != _Waypoint.LapTime && !IndependantLaps) /* [254,9] */ {
+		LabelLapTime.SetText(Private_TimeToTextWithMilli(_Waypoint.LapTime)); /* [256,13] */
+		FrameLap.Show(); /* [257,13] */
+	}
+	else {
+		FrameLap.Hide(); /* [261,13] */
+	}
+	declare Text Key = Private_ConstructFilterKey(Private_GetPlayer()); /* [264,9] */
+	if (Private_GetPlayer().Score == Null) /* [266,9] */ {
+		FrameDifferences.Hide(); /* [268,13] */
+		return; /* [269,13] */
+	}
+	declare netread SRecord[Text] Net_EnvimixBestRace for Private_GetPlayer().Score; /* [272,9] */
+	declare CMlFrame FramePb = (FrameDifferences.Controls[0] as CMlFrame)/* Null is not expected */; /* [274,9] */
+	if (Net_EnvimixBestRace.existskey(Key) && Net_EnvimixBestRace[Key].Time != -1) /* [276,9] */ {
+		FramePb.Show(); /* [278,13] */
+		declare SRecord Pb = Net_EnvimixBestRace[Key]; /* [280,13] */
+		declare CMlFrame FrameTime = (FramePb.GetFirstChild("FrameTime") as CMlFrame)/* Null is not expected */; /* [282,13] */
+		declare CMlLabel LabelTime = (FrameTime.GetFirstChild("LabelTime") as CMlLabel)/* Null is not expected */; /* [283,13] */
+		declare CMlQuad QuadColor = ((FrameTime.GetFirstChild("FrameBackground") as CMlFrame)/* Null is not expected */.GetFirstChild("QuadColor") as CMlQuad)/* Null is not expected */; /* [284,13] */
+		declare Integer Difference; /* [286,13] */
+		if (IndependantLaps) /* [287,13] */ {
+			Difference = _Waypoint.LapTime - Pb.Checkpoints[_Waypoint.CheckpointInLap].Time; /* [289,17] */
+		}
+		else {
+			Difference = _Waypoint.RaceTime - Pb.Checkpoints[_Waypoint.CheckpointInRace].Time; /* [293,17] */
+		}
+		if (Difference > 0) /* [296,13] */ {
+			LabelTime.SetText("+" ^ Private_TimeToTextWithMilli(Difference)); /* [298,17] */
+			QuadColor.ModulateColor = <1., 0.1, 0.>; /* [299,17] */
+		}
+		else if (Difference == 0) /* [301,18] */ {
+			LabelTime.SetText(Private_TimeToTextWithMilli(Difference)); /* [303,17] */
+			QuadColor.ModulateColor = <1., 0., 1.>; /* [304,17] */
+		}
+		else {
+			LabelTime.SetText(Private_TimeToTextWithMilli(Difference)); /* [308,17] */
+			QuadColor.ModulateColor = <0., 0.1, 1.>; /* [309,17] */
+		}
+	}
+	else {
+		FramePb.Hide(); /* [314,13] */
+	}
+}
+
+Void Private_RaceEventWaypoint(CTmRaceClientEvent _E) {
+	declare SUniverseWaypoint Waypoint;
+	Waypoint.Login = _E.Player.User.Login;
+	Waypoint.IsEndLap = _E.IsEndLap;
+	Waypoint.LapTime = _E.LapTime;
+	Waypoint.RaceTime = _E.RaceTime;
+	Waypoint.CheckpointInLap = _E.CheckpointInLap;
+	Waypoint.CheckpointInRace = _E.CheckpointInRace; /* [320,9] */
+	Private_Waypoint(Waypoint); /* [330,9] */
+}
+
+main() {
+	G_CheckpointShowTime = -1;
+	G_PrevCheckpointTime = -1;
+
+	LabelCheckpointTime = (Page.GetFirstChild("LabelCheckpointTime") as CMlLabel);
+	FrameCheckpoint = (Page.GetFirstChild("FrameCheckpoint") as CMlFrame);
+	FrameCheckpointTime = (Page.GetFirstChild("FrameCheckpointTime") as CMlFrame);
+	FrameInnerCheckpointTime = (Page.GetFirstChild("FrameInnerCheckpointTime") as CMlFrame);
+	FrameLap = (Page.GetFirstChild("FrameLap") as CMlFrame);
+	LabelLapTime = (Page.GetFirstChild("LabelLapTime") as CMlLabel);
+	FrameDifferences = (Page.GetFirstChild("FrameDifferences") as CMlFrame);
+
+	FrameCheckpoint.Hide(); /* [97,9] */
+	foreach (Control in FrameDifferences.Controls) /* [99,9] */ {
+		Control.Hide(); /* [101,13] */
+	}
+	wait(!(Private_GetPlayer() == Null)); /* [104,9] */
+	while (True) {
+		yield;
+		foreach (Event in RaceEvents) {
+			// Start of anonymous function
+			declare E <=> Event;
+			switch (E.Type) {
+				case CTmRaceClientEvent::EType::WayPoint: {
+					if (!E.IsEndRace || Private_IsExplore()) /* [55,21] */ {
+						Private_RaceEventWaypoint(E); /* [57,25] */
+					}
+				}
+			}
+			// End of anonymous function
+		}
+		declare netread SUniverseWaypoint Net_Checkpoint for Private_GetPlayer(); /* [111,9] */
+		if (Net_Checkpoint.RaceTime != G_PrevCheckpointTime && Net_Checkpoint.RaceTime != 0) /* [112,9] */ {
+			Private_Waypoint(Net_Checkpoint); /* [114,13] */
+			G_PrevCheckpointTime = Net_Checkpoint.RaceTime; /* [115,13] */
+		}
+		if (G_CheckpointShowTime != -1) /* [118,9] */ {
+			FrameCheckpoint.Visible = !GetScoreTableIsVisible(); /* [120,13] */
+			declare Integer Time = Now - G_CheckpointShowTime; /* [122,13] */
+			if (Time > 3600) /* [124,13] */ {
+				FrameCheckpoint.Hide(); /* [126,17] */
+				G_CheckpointShowTime = -1; /* [127,17] */
+			}
+			else if (Time > 2700) /* [129,18] */ {
+				FrameInnerCheckpointTime.ClipWindowSize.X = AnimLib::EaseOutQuad(Time - 2700, 40.0, -40.0, 300); /* [131,17] */
+				foreach (Control in (FrameCheckpointTime.GetFirstChild("FrameBackground") as CMlFrame)/* Null is not expected */.Controls) /* [133,17] */ {
+					Control.Size.X = AnimLib::EaseOutQuad(Time - 2700, 40.0, -40.0, 300); /* [135,21] */
+				}
+				if (FrameLap.Visible) /* [138,17] */ {
+					foreach (Control in (FrameLap.GetFirstChild("FrameBackground") as CMlFrame)/* Null is not expected */.Controls) /* [140,21] */ {
+						Control.Size.X = AnimLib::EaseOutQuad(Time - 2800, 20.0, -20.0, 300); /* [142,25] */
+					}
+					FrameLap.ClipWindowSize.X = AnimLib::EaseOutQuad(Time - 2800, 20.0, -20.0, 300); /* [145,21] */
+				}
+				for (I, 0, FrameDifferences.Controls.count - 1) /* [148,17] */ {
+					declare CMlFrame Frame = (FrameDifferences.Controls[I] as CMlFrame)/* Null is not expected */; /* [150,21] */
+					if (!Frame.Visible) /* [152,21] */ {
+						continue; /* [154,25] */
+					}
+					declare CMlFrame FrameRecordType = (Frame.GetFirstChild("FrameRecordType") as CMlFrame)/* Null is not expected */; /* [157,21] */
+					foreach (Control in (FrameRecordType.GetFirstChild("FrameBackground") as CMlFrame)/* Null is not expected */.Controls) /* [159,21] */ {
+						Control.Size.X = AnimLib::EaseOutQuad(Time - 2800 - I * 100, 30.0, -30.0, 300); /* [161,25] */
+					}
+					FrameRecordType.ClipWindowSize.X = AnimLib::EaseOutQuad(Time - 2800 - I * 100, 60.0, -60.0, 300); /* [164,21] */
+					declare CMlFrame FrameTime = (Frame.GetFirstChild("FrameTime") as CMlFrame)/* Null is not expected */; /* [166,21] */
+					foreach (Control in (FrameTime.GetFirstChild("FrameBackground") as CMlFrame)/* Null is not expected */.Controls) /* [168,21] */ {
+						Control.Size.X = AnimLib::EaseOutQuad(Time - 2800 - I * 100, 20.0, -20.0, 300); /* [170,25] */
+					}
+					FrameTime.ClipWindowSize.X = AnimLib::EaseOutQuad(Time - 2800 - I * 100, 40.0, -40.0, 300); /* [173,21] */
+				}
+			}
+			else {
+				FrameInnerCheckpointTime.ClipWindowSize.X = AnimLib::EaseOutQuad(Time, 0.0, 40.0, 300); /* [178,17] */
+				foreach (Control in (FrameLap.GetFirstChild("FrameBackground") as CMlFrame)/* Null is not expected */.Controls) /* [180,17] */ {
+					Control.Size.X = AnimLib::EaseOutQuad(Time - 100, 0.0, 20.0, 300); /* [182,21] */
+				}
+				FrameLap.ClipWindowSize.X = AnimLib::EaseOutQuad(Time - 100, 0.0, 20.0, 300); /* [185,17] */
+				for (I, 0, FrameDifferences.Controls.count - 1) /* [187,17] */ {
+					declare CMlFrame Frame = (FrameDifferences.Controls[I] as CMlFrame)/* Null is not expected */; /* [189,21] */
+					if (!Frame.Visible) /* [191,21] */ {
+						continue; /* [193,25] */
+					}
+					declare CMlFrame FrameRecordType = (Frame.GetFirstChild("FrameRecordType") as CMlFrame)/* Null is not expected */; /* [196,21] */
+					foreach (Control in (FrameRecordType.GetFirstChild("FrameBackground") as CMlFrame)/* Null is not expected */.Controls) /* [198,21] */ {
+						Control.Size.X = AnimLib::EaseOutQuad(Time - 100 - I * 100, 0.0, 30.0, 300); /* [200,25] */
+					}
+					FrameRecordType.ClipWindowSize.X = AnimLib::EaseOutQuad(Time - 100 - I * 100, 0.0, 60.0, 300); /* [203,21] */
+					declare CMlFrame FrameTime = (Frame.GetFirstChild("FrameTime") as CMlFrame)/* Null is not expected */; /* [205,21] */
+					foreach (Control in (FrameTime.GetFirstChild("FrameBackground") as CMlFrame)/* Null is not expected */.Controls) /* [207,21] */ {
+						Control.Size.X = AnimLib::EaseOutQuad(Time - 100 - I * 100, 0.0, 20.0, 300); /* [209,25] */
+					}
+					FrameTime.ClipWindowSize.X = AnimLib::EaseOutQuad(Time - 100 - I * 100, 0.0, 40.0, 300); /* [212,21] */
+				}
+			}
+		}
+	}
+}
+]]></script>
+</manialink>

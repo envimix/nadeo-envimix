@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="MainMenu">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame z-index="1">
+        <label pos="-158 -89" size="160 5" text="" textsize="2" valign="bottom" textcolor="F00" textfont="Oswald" id="LabelBanReason" />
+        <frame pos="90 75" scale="1.2" id="FrameMainMenu">
+            <quad z-index="0" size="70 120" style="Bgs1" substyle="BgCardList" halign="center" />
+            <quad z-index="0" size="70 120" style="Bgs1" substyle="BgCardList" halign="center" />
+            <frame z-index="1">
+                <quad pos="0 -15" z-index="0" size="60 25" halign="center" valign="center" style="TitleLogos" substyle="Title" scale="0.9" />
+                <label pos="30.5 -3" z-index="0" size="30 5" text="" textsize="1" textfont="OswaldMono" valign="center2" url="https://envimix.gbx.tools" style="TextCardMedium" />
+                <frame pos="0 -25">
+                    <quad size="65 15" style="Bgs1" substyle="BgTitle" halign="center" opacity=".5" modulatecolor="0F0" />
+                    <quad size="65 14.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" id="QuadSolo" />
+                    <label pos="0 -7.75" z-index="1" size="55 10" text="Play Solo" valign="center2" textfont="RajdhaniMono" halign="center" textsize="5" textprefix="$t" />
+                </frame>
+                <frame pos="0 -41">
+                    <quad size="65 8" halign="center" style="Bgs1InRace" substyle="BgCard" modulatecolor="036" opacity=".9" />
+                    <quad id="QuadLeaderboards" size="65 7.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" colorize="258" />
+                    <label pos="0 -4.25" z-index="1" size="55 8" text="Leaderboards" valign="center2" textfont="RajdhaniMono" halign="center" textsize="2" textprefix="$t" />
+                </frame>
+                <frame pos="0 -52">
+                    <quad size="65 25" style="Bgs1" substyle="BgCardList" halign="center" modulatecolor="258" opacity="0.9" />
+                    <quad pos="0 -12.5" size="15 15" halign="center" valign="center" style="BgRaceScore2" substyle="SandTimer" class="LOADING" id="QuadTotdLoading" z-index="1" />
+                    <label id="LabelTotdNotAvailable" pos="0 -12.5" z-index="1" size="55 5" text="in offline mode" halign="center" valign="center2" textfont="RajdhaniMono" autonewline="1" textprefix="Track of the Day not available " hidden="1" />
+                    <frame z-index="1" hidden="1" id="FrameTotd">
+                        <quad id="QuadTotd" size="65 24.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" colorize="258" />
+                        <quad id="QuadTotdThumbnail" pos="-30 -12.25" z-index="1" size="20 20" valign="center" />
+                        <label id="LabelTotdName" pos="-7.2 -2.5" z-index="1" size="37 6" text="005" textfont="OswaldMono" textsize="5" />
+                        <label id="LabelTotdEnv" pos="-7 -9.5" z-index="1" size="20 4" text="Canyon" textfont="RajdhaniMono" textsize="2" />
+                        <label id="LabelTotdNextAt" pos="-7 -14.75" z-index="1" size="37 3" text="" textfont="RajdhaniMono" textsize="0.5" />
+                        <label pos="-7 -20.5" z-index="1" size="37 10" text="Track of the Day" valign="center2" textfont="RajdhaniMono" textsize="2" textprefix="$t" />
+                    </frame>
+                </frame>
+                <frame pos="0 -80">
+                    <quad size="65 8" style="Bgs1" substyle="BgCardList" halign="center" modulatecolor="258" opacity=".9" />
+                    <quad size="65 7.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" colorize="258" id="QuadLocal" />
+                    <label pos="0 -4.25" z-index="1" size="55 8" text="Local Play" valign="center2" textfont="RajdhaniMono" halign="center" textsize="2" textprefix="$t" />
+                </frame>
+                <frame pos="0 -89">
+                    <quad size="65 8" style="Bgs1" substyle="BgCardList" halign="center" modulatecolor="258" opacity=".9" />
+                    <quad size="65 7.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" colorize="258" id="QuadInternet" />
+                    <label pos="0 -4.25" z-index="1" size="55 8" text="Online Play" valign="center2" textfont="RajdhaniMono" halign="center" textsize="2" textprefix="$t" />
+                </frame>
+                <frame pos="0 -98">
+                    <quad size="65 8" style="Bgs1" substyle="BgCardList" halign="center" modulatecolor="258" opacity=".9" />
+                    <quad size="65 7.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" colorize="258" id="QuadEditor" />
+                    <label pos="0 -4.25" z-index="1" size="55 8" text="Editors" valign="center2" textfont="RajdhaniMono" halign="center" textsize="2" textprefix="$t" />
+                </frame>
+                <frame pos="0 -110">
+                    <quad size="65 8" style="Bgs1" substyle="BgTitle" halign="center" opacity="0.7" colorize="F00" z-index="1" />
+                    <quad size="65 7.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" colorize="F00" id="QuadQuit" />
+                    <label pos="0 -4.25" z-index="2" size="35 8" text="Quit to ManiaPlanet" valign="center2" textfont="RajdhaniMono" halign="center" textsize="2" textprefix="$t" />
+                </frame>
+            </frame>
+            <frame pos="0 -120.5">
+                <quad z-index="0" size="70 6" style="Bgs1" substyle="BgCardList" halign="center" />
+                <quad z-index="0" size="70 6" style="Bgs1" substyle="BgCardList" halign="center" />
+                <quad pos="35 -2.5" z-index="1" size="28 8" style="TitleLogos" substyle="Author" valign="center" halign="right" />
+                <label id="LabelBuild" pos="-32 -2.75" z-index="1" size="20 5" text="unknown build" valign="center" textsize="1" textfont="Oswald" />
+            </frame>
+            <label pos="33 2.5" z-index="0" size="50 5" text="Support me on Ko-fi" style="TextButtonBig" scriptevents="1" valign="center2" textcolor="F42" textemboss="1" url="https://ko-fi.com/bigbang1112" textsize="0.5" halign="right" />
+            <label id="LabelRestoreRecords" pos="40 -13" z-index="-1" size="20 5" text="Restore records" halign="center" style="CardButtonSmall" scriptevents="1" rot="90" scale="0.7" />
+            <label id="LabelSubmitTitle" pos="40 -39" z-index="-1" size="20 5" text="Submit title pack" halign="center" style="CardButtonSmall" scriptevents="1" rot="90" scale="0.7" />
+            <label id="LabelSubmitCampaignMaps" pos="40 -65" z-index="-1" size="20 5" text="Submit campaign maps" halign="center" style="CardButtonSmall" scriptevents="1" rot="90" scale="0.7" />
+        </frame>
+    </frame>
+    <!-- Takes the back half of the depth range so the main menu stays in front of the solo menu layer -->
+    <frame z-index="0" />
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+#Struct SMapInfo {
+	Text Name;
+	Text Uid;
+	Text Collection;
+	Integer Order;
+}
+
+#Struct STotdInfo {
+	SMapInfo Map;
+	Text NextAt;
+}
+
+// No consts
+
+// No settings
+
+declare STotdInfo G_TotdInfo;
+declare CAudioSource G_AudioClick;
+declare CMlQuad G_FocusedQuad;
+
+declare CMlQuad QuadSolo; // Bound to "QuadSolo"
+declare CMlQuad QuadLocal; // Bound to "QuadLocal"
+declare CMlQuad QuadInternet; // Bound to "QuadInternet"
+declare CMlQuad QuadEditor; // Bound to "QuadEditor"
+declare CMlQuad QuadQuit; // Bound to "QuadQuit"
+declare CMlFrame FrameMainMenu; // Bound to "FrameMainMenu"
+declare CMlLabel LabelBuild; // Bound to "LabelBuild"
+declare CMlLabel LabelSubmitCampaignMaps; // Bound to "LabelSubmitCampaignMaps"
+declare CMlLabel LabelSubmitTitle; // Bound to "LabelSubmitTitle"
+declare CMlQuad QuadTotdThumbnail; // Bound to "QuadTotdThumbnail"
+declare CMlLabel LabelTotdName; // Bound to "LabelTotdName"
+declare CMlLabel LabelTotdEnv; // Bound to "LabelTotdEnv"
+declare CMlLabel LabelTotdNextAt; // Bound to "LabelTotdNextAt"
+declare CMlLabel LabelTotdNotAvailable; // Bound to "LabelTotdNotAvailable"
+declare CMlQuad QuadTotdLoading; // Bound to "QuadTotdLoading"
+declare CMlFrame FrameTotd; // Bound to "FrameTotd"
+declare CMlQuad QuadTotd; // Bound to "QuadTotd"
+declare CMlLabel LabelRestoreRecords; // Bound to "LabelRestoreRecords"
+declare CMlQuad QuadLeaderboards; // Bound to "QuadLeaderboards"
+declare CMlLabel LabelBanReason; // Bound to "LabelBanReason"
+
+Text GetEnvimixOpenMapUid() {
+	declare Text EnvimixOpenMapUid for LocalUser;
+	return EnvimixOpenMapUid;
+}
+
+Void SetEnvimixOpenMapUid(Text _Value) {
+	declare Text EnvimixOpenMapUid for LocalUser;
+	EnvimixOpenMapUid = _Value;
+}
+
+Void Private_SetNextAt() {
+	if (G_TotdInfo.NextAt == "") /* [360,9] */ {
+		LabelTotdNextAt.Value = ""; /* [362,13] */
+	}
+	else {
+		LabelTotdNextAt.Value = "$AAAends in " ^ TimeLib::FormatDelta(TimeLib::GetCurrent(), G_TotdInfo.NextAt, TimeLib::EDurationFormats::Full); /* [366,13] */
+	}
+}
+
+Void Private_SetPlayMenuSelection(Text _Menu) {
+	QuadLocal.StyleSelected = False; /* [372,9] */
+	QuadInternet.StyleSelected = False; /* [373,9] */
+	QuadEditor.StyleSelected = False; /* [374,9] */
+	if (_Menu == "Local") /* [376,9] */ 	QuadLocal.StyleSelected = True; /* [377,13] */
+	else if (_Menu == "Online") /* [378,14] */ 	QuadInternet.StyleSelected = True; /* [379,13] */
+	else if (_Menu == "Editors") /* [380,14] */ 	QuadEditor.StyleSelected = True; /* [381,13] */
+}
+
+Void Private_SetTotd(Text _Json) {
+	G_TotdInfo.fromjson(_Json); /* [386,9] */
+	QuadTotdThumbnail.ChangeImageUrl("file://Thumbnails/MapUid/" ^ G_TotdInfo.Map.Uid); /* [388,9] */
+	LabelTotdName.SetText(G_TotdInfo.Map.Name); /* [389,9] */
+	declare Text Environment = G_TotdInfo.Map.Collection; /* [391,9] */
+	LabelTotdEnv.SetText(Environment); /* [417,9] */
+	Private_SetNextAt(); /* [419,9] */
+	LabelTotdNotAvailable.Hide(); /* [421,9] */
+	QuadTotdLoading.Hide(); /* [422,9] */
+	FrameTotd.Show(); /* [423,9] */
+}
+
+Void Private_ShowMenuFrame() {
+	AnimMgr.Add(FrameMainMenu, "<frame pos=\"90 75\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [428,9] */
+}
+
+Void Private_HideMenuFrame() {
+	AnimMgr.Add(FrameMainMenu, "<frame pos=\"210 75\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [433,9] */
+}
+
+main() {
+
+	QuadSolo = (Page.GetFirstChild("QuadSolo") as CMlQuad);
+	QuadLocal = (Page.GetFirstChild("QuadLocal") as CMlQuad);
+	QuadInternet = (Page.GetFirstChild("QuadInternet") as CMlQuad);
+	QuadEditor = (Page.GetFirstChild("QuadEditor") as CMlQuad);
+	QuadQuit = (Page.GetFirstChild("QuadQuit") as CMlQuad);
+	FrameMainMenu = (Page.GetFirstChild("FrameMainMenu") as CMlFrame);
+	LabelBuild = (Page.GetFirstChild("LabelBuild") as CMlLabel);
+	LabelSubmitCampaignMaps = (Page.GetFirstChild("LabelSubmitCampaignMaps") as CMlLabel);
+	LabelSubmitTitle = (Page.GetFirstChild("LabelSubmitTitle") as CMlLabel);
+	QuadTotdThumbnail = (Page.GetFirstChild("QuadTotdThumbnail") as CMlQuad);
+	LabelTotdName = (Page.GetFirstChild("LabelTotdName") as CMlLabel);
+	LabelTotdEnv = (Page.GetFirstChild("LabelTotdEnv") as CMlLabel);
+	LabelTotdNextAt = (Page.GetFirstChild("LabelTotdNextAt") as CMlLabel);
+	LabelTotdNotAvailable = (Page.GetFirstChild("LabelTotdNotAvailable") as CMlLabel);
+	QuadTotdLoading = (Page.GetFirstChild("QuadTotdLoading") as CMlQuad);
+	FrameTotd = (Page.GetFirstChild("FrameTotd") as CMlFrame);
+	QuadTotd = (Page.GetFirstChild("QuadTotd") as CMlQuad);
+	LabelRestoreRecords = (Page.GetFirstChild("LabelRestoreRecords") as CMlLabel);
+	QuadLeaderboards = (Page.GetFirstChild("QuadLeaderboards") as CMlQuad);
+	LabelBanReason = (Page.GetFirstChild("LabelBanReason") as CMlLabel);
+
+	LabelSubmitCampaignMaps.Hide(); /* [302,9] */
+	LabelSubmitTitle.Hide(); /* [303,9] */
+	LabelRestoreRecords.Hide(); /* [304,9] */
+	EnableMenuNavigationInputs = True; /* [306,9] */
+	FrameMainMenu.RelativePosition_V3.X = 210.0; /* [308,9] */
+	Private_ShowMenuFrame(); /* [309,9] */
+	LabelBuild.SetText(TextLib::Split(" ", LoadedTitle.TitleVersion)[0]); /* [311,9] */
+	Page.GetClassChildren("LOADING", Page.MainFrame, True); /* [313,9] */
+	G_AudioClick = Audio.CreateSound("file://Media/Sounds/Click.wav"); /* [315,9] */
+	while (True) {
+		yield;
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::MouseClick: {
+					switch (Event.Control) {
+						case QuadSolo: {
+							// Start of anonymous function
+							SendCustomEvent("MenuSolo", [""]); /* [52,13] */
+							G_AudioClick.Play(); /* [53,13] */
+							// End of anonymous function
+						}
+						case QuadLocal: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [63,13] */
+							SendCustomEvent("MenuLocal", [""]); /* [64,13] */
+							// End of anonymous function
+						}
+						case QuadInternet: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [74,13] */
+							SendCustomEvent("MenuInternet", [""]); /* [75,13] */
+							// End of anonymous function
+						}
+						case QuadEditor: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [85,13] */
+							SendCustomEvent("MenuEditor", [""]); /* [86,13] */
+							// End of anonymous function
+						}
+						case QuadQuit: {
+							// Start of anonymous function
+							G_AudioClick.Play(); /* [96,13] */
+							ParentApp.Menu_Quit(); /* [97,13] */
+							// End of anonymous function
+						}
+						case QuadLeaderboards: {
+							// Start of anonymous function
+							SendCustomEvent("Leaderboards", [""]); /* [107,13] */
+							G_AudioClick.Play(); /* [108,13] */
+							// End of anonymous function
+						}
+						case LabelSubmitCampaignMaps: {
+							// Start of anonymous function
+							SendCustomEvent("SubmitCampaignMaps", [""]); /* [118,13] */
+							// End of anonymous function
+						}
+						case LabelSubmitTitle: {
+							// Start of anonymous function
+							SendCustomEvent("SubmitTitle", [""]); /* [123,13] */
+							// End of anonymous function
+						}
+						case LabelRestoreRecords: {
+							// Start of anonymous function
+							SendCustomEvent("RestoreRecords", [""]); /* [128,13] */
+							// End of anonymous function
+						}
+						case QuadTotd: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [133,13] */
+							if (G_TotdInfo.Map.Uid != "") /* [134,13] */ {
+								SetEnvimixOpenMapUid(G_TotdInfo.Map.Uid); /* [136,17] */
+							}
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::MouseOver: {
+					switch (Event.Control) {
+						case QuadSolo: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [58,13] */
+							// End of anonymous function
+						}
+						case QuadLocal: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [69,13] */
+							// End of anonymous function
+						}
+						case QuadInternet: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [80,13] */
+							// End of anonymous function
+						}
+						case QuadEditor: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [91,13] */
+							// End of anonymous function
+						}
+						case QuadQuit: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [102,13] */
+							// End of anonymous function
+						}
+						case QuadLeaderboards: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [113,13] */
+							// End of anonymous function
+						}
+						case QuadTotd: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [142,13] */
+							// End of anonymous function
+						}
+					}
+				}
+				case CMlScriptEvent::Type::PluginCustomEvent: {
+					// Start of anonymous function
+					declare Type = Event.CustomEventType;
+					declare Text[] Data;
+					foreach (Element in Event.CustomEventData) {
+						Data.add(Element);
+					}
+					switch (Type) {
+						case "AnimateOpen": {
+							EnableMenuNavigationInputs = True; /* [150,21] */
+							Private_ShowMenuFrame(); /* [151,21] */
+						}
+						case "AnimateClose": {
+							EnableMenuNavigationInputs = False; /* [154,21] */
+							Private_HideMenuFrame(); /* [155,21] */
+						}
+						case "PlayMenuChanged": {
+							if (Data.count < 1) /* [158,21] */ 							break; /* [159,25] */
+							Private_SetPlayMenuSelection(Data[0]); /* [160,21] */
+						}
+						case "Totd": {
+							if (Data.count < 1) /* [163,21] */ 							break; /* [164,25] */
+							Private_SetTotd(Data[0]); /* [165,21] */
+						}
+						case "TotdError": {
+							QuadTotdLoading.Hide(); /* [168,21] */
+							FrameTotd.Hide(); /* [169,21] */
+							if (Data.count < 1) /* [170,21] */ 							break; /* [171,25] */
+							LabelTotdNotAvailable.SetText(Data[0]); /* [172,21] */
+							LabelTotdNotAvailable.Show(); /* [173,21] */
+						}
+					}
+					// End of anonymous function
+				}
+				case CMlScriptEvent::Type::MenuNavigation: {
+					// Start of anonymous function
+					declare Action = Event.MenuNavAction;
+					switch (Action) {
+						case CMlScriptEvent::EMenuNavAction::Down: {
+							if (!(G_FocusedQuad == Null)) /* [183,21] */ {
+								G_FocusedQuad.StyleSelected = False; /* [185,25] */
+							}
+							if (G_FocusedQuad == QuadSolo) /* [187,21] */ {
+								G_FocusedQuad = QuadLeaderboards; /* [189,25] */
+							}
+							else if (G_FocusedQuad == QuadLeaderboards) /* [191,26] */ {
+								G_FocusedQuad = QuadTotd; /* [193,25] */
+							}
+							else if (G_FocusedQuad == QuadTotd) /* [195,26] */ {
+								G_FocusedQuad = QuadLocal; /* [197,25] */
+							}
+							else if (G_FocusedQuad == QuadLocal) /* [199,26] */ {
+								G_FocusedQuad = QuadInternet; /* [201,25] */
+							}
+							else if (G_FocusedQuad == QuadInternet) /* [203,26] */ {
+								G_FocusedQuad = QuadEditor; /* [205,25] */
+							}
+							else if (G_FocusedQuad == QuadEditor) /* [207,26] */ {
+								G_FocusedQuad = QuadQuit; /* [209,25] */
+							}
+							else if (G_FocusedQuad == QuadQuit) /* [211,26] */ {
+								G_FocusedQuad = QuadSolo; /* [213,25] */
+							}
+							else {
+								G_FocusedQuad = QuadSolo; /* [217,25] */
+							}
+							G_FocusedQuad.StyleSelected = True; /* [219,21] */
+						}
+						case CMlScriptEvent::EMenuNavAction::Up: {
+							if (!(G_FocusedQuad == Null)) /* [222,21] */ {
+								G_FocusedQuad.StyleSelected = False; /* [224,25] */
+							}
+							if (G_FocusedQuad == QuadSolo) /* [226,21] */ {
+								G_FocusedQuad = QuadQuit; /* [228,25] */
+							}
+							else if (G_FocusedQuad == QuadQuit) /* [230,26] */ {
+								G_FocusedQuad = QuadEditor; /* [232,25] */
+							}
+							else if (G_FocusedQuad == QuadEditor) /* [234,26] */ {
+								G_FocusedQuad = QuadInternet; /* [236,25] */
+							}
+							else if (G_FocusedQuad == QuadInternet) /* [238,26] */ {
+								G_FocusedQuad = QuadLocal; /* [240,25] */
+							}
+							else if (G_FocusedQuad == QuadLocal) /* [242,26] */ {
+								G_FocusedQuad = QuadTotd; /* [244,25] */
+							}
+							else if (G_FocusedQuad == QuadTotd) /* [246,26] */ {
+								G_FocusedQuad = QuadLeaderboards; /* [248,25] */
+							}
+							else if (G_FocusedQuad == QuadLeaderboards) /* [250,26] */ {
+								G_FocusedQuad = QuadSolo; /* [252,25] */
+							}
+							else {
+								G_FocusedQuad = QuadSolo; /* [256,25] */
+							}
+							G_FocusedQuad.StyleSelected = True; /* [258,21] */
+						}
+						case CMlScriptEvent::EMenuNavAction::Select: {
+							if (G_FocusedQuad == QuadSolo) /* [261,21] */ {
+								SendCustomEvent("MenuSolo", [""]); /* [263,25] */
+							}
+							else if (G_FocusedQuad == QuadLocal) /* [265,26] */ {
+								SendCustomEvent("MenuLocal", [""]); /* [267,25] */
+							}
+							else if (G_FocusedQuad == QuadInternet) /* [269,26] */ {
+								SendCustomEvent("MenuInternet", [""]); /* [271,25] */
+							}
+							else if (G_FocusedQuad == QuadEditor) /* [273,26] */ {
+								SendCustomEvent("MenuEditor", [""]); /* [275,25] */
+							}
+							else if (G_FocusedQuad == QuadQuit) /* [277,26] */ {
+								ParentApp.Menu_Quit(); /* [279,25] */
+							}
+							else if (G_FocusedQuad == QuadLeaderboards) /* [281,26] */ {
+								SendCustomEvent("Leaderboards", [""]); /* [283,25] */
+							}
+							else if (G_FocusedQuad == QuadTotd) /* [285,26] */ {
+								if (G_TotdInfo.Map.Uid != "") /* [287,25] */ {
+									SetEnvimixOpenMapUid(G_TotdInfo.Map.Uid); /* [289,29] */
+								}
+							}
+						}
+						case CMlScriptEvent::EMenuNavAction::Cancel: {
+							SendCustomEvent("Quit", [""]); /* [294,21] */
+						}
+					}
+					// End of anonymous function
+				}
+			}
+		}
+		declare Boolean EnvimixTurboUserIsAdmin for LocalUser; /* [320,9] */
+		if (EnvimixTurboUserIsAdmin && EnableMenuNavigationInputs) /* [322,9] */ {
+			LabelSubmitCampaignMaps.Visible = True; /* [324,13] */
+			LabelSubmitTitle.Visible = True; /* [325,13] */
+			LabelRestoreRecords.Visible = True; /* [326,13] */
+		}
+		else {
+			LabelSubmitCampaignMaps.Visible = False; /* [330,13] */
+			LabelSubmitTitle.Visible = False; /* [331,13] */
+			LabelRestoreRecords.Visible = False; /* [332,13] */
+		}
+		foreach (Control in Page.GetClassChildren_Result) /* [335,9] */ {
+			if (Control.Visible) /* [337,13] */ {
+				Control.RelativeRotation += Period * 0.2; /* [339,17] */
+			}
+		}
+		Private_SetNextAt(); /* [343,9] */
+		if (G_TotdInfo.NextAt != "" && TimeLib::Compare(G_TotdInfo.NextAt, TimeLib::GetCurrent()) <= 0) /* [345,9] */ {
+			G_TotdInfo.NextAt = ""; /* [347,13] */
+			QuadTotdLoading.Show(); /* [349,13] */
+			FrameTotd.Hide(); /* [350,13] */
+			SendCustomEvent("Totd", [""]); /* [351,13] */
+		}
+		declare Text EnvimixTurboUserBanReason for LocalUser; /* [354,9] */
+		LabelBanReason.Value = EnvimixTurboUserBanReason; /* [355,9] */
+	}
+}
+]]></script>
+</manialink>

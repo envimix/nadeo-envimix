@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manialink version="3" xmlns="manialink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="manialink https://raw.githubusercontent.com/reaby/manialink-xsd/main/manialink_v3_ns.xsd" name="Dashboard2">
+    <!--This manialink was generated with ManiaScriptSharp by BigBang1112-->
+    <frame id="FrameDashboard" pos="0 -88" scale="0.85" z-index="2">
+        <frame pos="0 7.5" clip="1" clipsizen="60 15.5" clipposn="0 0.5">
+            <frame id="FrameTime">
+                <quad z-index="0" size="60 15" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+                <label id="LabelTimeRed" pos="0 -0.5" z-index="2" size="55 10" text="0:00.000" halign="center" valign="center2" textfont="RajdhaniMono" textsize="8" textcolor="F00" scale="1.05" hidden="1" />
+                <label id="LabelTimeBlue" pos="0 -0.5" z-index="2" size="55 10" text="0:00.000" halign="center" valign="center2" textfont="RajdhaniMono" textsize="8" textcolor="00F" scale="1.05" hidden="1" />
+                <label id="LabelTime" pos="0 -0.5" z-index="3" size="55 10" text="0:00.000" halign="center" valign="center2" textfont="RajdhaniMono" textsize="8" />
+                <quad id="QuadSteerLeft" pos="0 7.25" z-index="0" size="30 0.75" halign="right" valign="bottom" style="Bgs1" substyle="BgWindow4" />
+                <quad id="QuadSteerRight" pos="0 7.25" z-index="0" size="30 0.75" halign="left" valign="bottom" style="Bgs1" substyle="BgWindow4" />
+                <quad id="QuadBrake" pos="0 -7.5" z-index="1" size="59.5 1" halign="center" valign="bottom" opacity="0" style="Bgs1" substyle="BgMetalBar" colorize="F00" />
+                <quad id="QuadUnderwater" z-index="2" size="59 14" valign="center" halign="center" style="Bgs1" substyle="BgWindow4" colorize="08F" opacity="0" />
+                <label id="LabelUnderwaterTime" pos="28.5 -5" z-index="3" size="55 10" text="0:00.000" valign="center2" textfont="OswaldMono" textsize="0.8" hidden="1" halign="right" />
+            </frame>
+        </frame>
+        <frame pos="-45 5" clip="1" clipsizen="30.5 10">
+            <frame id="FrameCheckpoint">
+                <quad z-index="0" size="30 10" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+                <label id="LabelCP" pos="0 -0.4" z-index="3" size="22 5" text="-:--.---" halign="center" valign="center2" textfont="RajdhaniMono" textsize="3" opacity=".9" />
+                <quad id="QuadCP" z-index="2" size="29 9" valign="center" halign="center" style="Bgs1InRace" substyle="BgWindow4" colorize="03F" opacity="0.5" />
+            </frame>
+        </frame>
+        <frame pos="-45 12" clip="1" clipsizen="25.5 3.7">
+            <frame id="FrameCheckpointCounter">
+                <quad z-index="0" size="25 4" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+                <label id="LabelCheckpointCounter" pos="0 -0.15" z-index="3" size="20 5" textprefix="$t" text="Checkpoint $o?/?" halign="center" valign="center2" textfont="Oswald" textsize="0.3" />
+            </frame>
+        </frame>
+        <frame pos="45 5" clip="1" clipsizen="30.5 10">
+            <frame id="FrameSpeed">
+                <quad z-index="0" size="30 10" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+                <quad id="QuadSpeedFreewheeling" z-index="5" size="29.25 9.5" valign="center" halign="center" style="Bgs1" substyle="BgWindow4" colorize="F00" opacity="0" />
+                <label id="LabelSpeed" pos="0 0.5" z-index="4" size="25 5" text="0" halign="center" valign="center2" textfont="RajdhaniMono" textsize="3" />
+                <gauge id="GaugeRPM" pos="0 -3" z-index="3" size="28 6.5" style="EnergyBar" halign="center" drawbg="0" valign="center" centered="1" />
+            </frame>
+        </frame>
+        <frame pos="45 12" clip="1" clipsizen="25.5 3.7">
+            <frame id="FrameDistance">
+                <quad z-index="0" size="25 4" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+                <label id="LabelDistance" pos="0 -0.15" z-index="3" size="20 5" textprefix="$t" text="Distance: $o?" halign="center" valign="center2" textfont="OswaldMono" textsize="0.3" />
+            </frame>
+        </frame>
+        <frame pos="66 4" clip="1" clipsizen="12 8" clipposn="-0.45 0">
+            <frame id="FrameGear">
+                <quad z-index="0" size="12 8" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+                <label id="LabelGear" pos="0 -.3" z-index="3" size="12 8" text="1" halign="center" valign="center2" textfont="RajdhaniMono" textsize="2" />
+            </frame>
+        </frame>
+        <frame pos="-66 4" clip="1" clipsizen="12 8" clipposn="0.45 0">
+            <frame id="FrameInfo">
+                <quad z-index="0" size="12 8" valign="center" halign="center" style="Bgs1" substyle="BgCardList" />
+                <quad z-index="2" size="12 8" valign="center" halign="center" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" colorize="036" opacity=".75" hidden="1" />
+                <frame z-index="1" clip="1" clipsizen="5 4" id="FrameSteepness">
+                    <frame pos="-2.5 -1.5" z-index="0" rot="-10" id="FrameSteepnessZeroMinusOne">
+                        <quad size="20 5" bgcolor="FFFD" halign="center" />
+                        <label pos="2.75 0" z-index="0" size="8 3" text="?°" valign="bottom" halign="center" textsize="0.2" textfont="Oswald" opacity=".75" id="LabelSteepnessZeroMinusOne" />
+                    </frame>
+                    <frame pos="2.5 -1.5" z-index="0" rot="10" id="FrameSteepnessZeroOne" hidden="1">
+                        <quad size="20 5" bgcolor="FFFD" halign="center" />
+                        <label pos="-2.25 0" z-index="0" size="8 3" text="?°" valign="bottom" halign="center" textsize="0.2" textfont="Oswald" opacity=".75" id="LabelSteepnessZeroOne" />
+                    </frame>
+                </frame>
+            </frame>
+        </frame>
+    </frame>
+    <script><![CDATA[
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+// No settings
+
+declare Boolean G_MenuOpen;
+declare Boolean G_PrevIsVisible;
+declare Integer G_StartTime;
+declare Integer G_PrevGear;
+declare Boolean G_PrevInputIsBraking;
+declare Integer G_RaceTime;
+declare Integer G_RaceTimeSnapshot;
+declare Integer G_RespawnAt;
+declare Integer G_PrevBestTime;
+declare Boolean G_IsFirstFinish;
+
+declare CMlFrame FrameDashboard; // Bound to "FrameDashboard"
+declare CMlFrame FrameTime; // Bound to "FrameTime"
+declare CMlFrame FrameCheckpoint; // Bound to "FrameCheckpoint"
+declare CMlFrame FrameCheckpointCounter; // Bound to "FrameCheckpointCounter"
+declare CMlFrame FrameDistance; // Bound to "FrameDistance"
+declare CMlFrame FrameSpeed; // Bound to "FrameSpeed"
+declare CMlFrame FrameGear; // Bound to "FrameGear"
+declare CMlFrame FrameInfo; // Bound to "FrameInfo"
+declare CMlFrame FrameSteepness; // Bound to "FrameSteepness"
+declare CMlLabel LabelGear; // Bound to "LabelGear"
+declare CMlLabel LabelTime; // Bound to "LabelTime"
+declare CMlQuad QuadBrake; // Bound to "QuadBrake"
+declare CMlLabel LabelCP; // Bound to "LabelCP"
+declare CMlQuad QuadCP; // Bound to "QuadCP"
+declare CMlLabel LabelSpeed; // Bound to "LabelSpeed"
+declare CMlLabel LabelDistance; // Bound to "LabelDistance"
+declare CMlLabel LabelCheckpointCounter; // Bound to "LabelCheckpointCounter"
+declare CMlGauge GaugeRPM; // Bound to "GaugeRPM"
+declare CMlQuad QuadSteerLeft; // Bound to "QuadSteerLeft"
+declare CMlQuad QuadSteerRight; // Bound to "QuadSteerRight"
+declare CMlQuad QuadSpeedFreewheeling; // Bound to "QuadSpeedFreewheeling"
+declare CMlFrame FrameSteepnessZeroMinusOne; // Bound to "FrameSteepnessZeroMinusOne"
+declare CMlLabel LabelSteepnessZeroMinusOne; // Bound to "LabelSteepnessZeroMinusOne"
+declare CMlFrame FrameSteepnessZeroOne; // Bound to "FrameSteepnessZeroOne"
+declare CMlLabel LabelSteepnessZeroOne; // Bound to "LabelSteepnessZeroOne"
+declare CMlQuad QuadUnderwater; // Bound to "QuadUnderwater"
+declare CMlLabel LabelUnderwaterTime; // Bound to "LabelUnderwaterTime"
+
+Integer GetFinishedAt() {
+	declare netread Integer Net_FinishedAt for Teams[0];
+	return Net_FinishedAt;
+}
+
+Boolean GetOutro() {
+	declare netread Boolean Net_Outro for Teams[0];
+	return Net_Outro;
+}
+
+Text Private_TimeToTextWithMilli(Integer _Time) {
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [51,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [52,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [53,13] */
+	return Formatted; /* [54,9] */
+}
+
+Boolean Private_IsExplore() {
+	return CurrentServerModeName == ""; /* [100,9] */
+}
+
+Boolean Private_IsVisible() {
+	if (Private_IsExplore()) /* [105,9] */ {
+		return !G_MenuOpen; /* [107,13] */
+	}
+	return !IsInGameMenuDisplayed && GetFinishedAt() == -1 && !GetOutro() && !(GUIPlayer == Null); /* [110,9] */
+}
+
+CTmMlPlayer Private_GetPlayer() {
+	if (!(GUIPlayer == Null)) /* [115,9] */ {
+		return GUIPlayer; /* [117,13] */
+	}
+	return InputPlayer; /* [120,9] */
+}
+
+Void Private_UpdateBrake() {
+	if (Private_GetPlayer().InputIsBraking == G_PrevInputIsBraking) /* [246,9] */ {
+		return; /* [248,13] */
+	}
+	if (Private_GetPlayer().InputIsBraking) /* [251,9] */ {
+		AnimMgr.Add(QuadBrake, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [253,13] */
+	}
+	else {
+		AnimMgr.Add(QuadBrake, "<quad opacity=\"0\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [257,13] */
+	}
+	G_PrevInputIsBraking = Private_GetPlayer().InputIsBraking; /* [260,9] */
+}
+
+Void Private_UpdateDistance() {
+	if (IsSpectator) /* [265,9] */ {
+		LabelDistance.Value = "Distance: $o?"; /* [267,13] */
+	}
+	else if (Private_GetPlayer().Distance >= 1000) /* [269,14] */ {
+		LabelDistance.Value = "Distance: $o" ^ TextLib::FormatReal(Private_GetPlayer().Distance / 1000., 2, False, False) ^ "$tkm"; /* [271,13] */
+	}
+	else {
+		LabelDistance.Value = "Distance: $o" ^ TextLib::FormatReal(Private_GetPlayer().Distance, 2, False, False) ^ "$tm"; /* [275,13] */
+	}
+}
+
+Void Private_UpdateGear() {
+	if (IsSpectator) /* [281,9] */ {
+		LabelGear.SetText("?"); /* [283,13] */
+		return; /* [284,13] */
+	}
+	if (Private_GetPlayer().EngineCurGear == G_PrevGear) /* [287,9] */ {
+		return; /* [289,13] */
+	}
+	LabelGear.Opacity = 0.0; /* [292,9] */
+	AnimMgr.Add(LabelGear, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [293,9] */
+	if (Private_GetPlayer().EngineCurGear > 0) /* [295,9] */ {
+		LabelGear.SetText(Private_GetPlayer().EngineCurGear ^ ""); /* [297,13] */
+	}
+	else {
+		LabelGear.SetText("R"); /* [301,13] */
+	}
+	G_PrevGear = Private_GetPlayer().EngineCurGear; /* [304,9] */
+}
+
+Void Private_UpdateSteer() {
+	QuadSteerLeft.Size.X = MathLib::Clamp(-Private_GetPlayer().InputSteer, 0.0, 1.0) * 30; /* [309,9] */
+	QuadSteerRight.Size.X = MathLib::Clamp(Private_GetPlayer().InputSteer, 0.0, 1.0) * 30; /* [310,9] */
+}
+
+Void Private_UpdateFreewheel() {
+	if (Private_GetPlayer().FreeWheelingDuration > 0) /* [315,9] */ {
+		QuadSpeedFreewheeling.Opacity = (MathLib::Sin(Private_GetPlayer().FreeWheelingDuration / 100. + 180) + 1) / 2 * 0.25; /* [317,13] */
+	}
+	else {
+		QuadSpeedFreewheeling.Opacity = 0.0; /* [321,13] */
+	}
+}
+
+Void Private_UpdateUnderwater() {
+	if (Private_GetPlayer().InWaterDuration > 0) /* [327,9] */ {
+		QuadUnderwater.Opacity = (MathLib::Sin(Private_GetPlayer().InWaterDuration / 100. + 180) + 1) / 2 * 0.2 + 0.1; /* [329,13] */
+		LabelUnderwaterTime.Value = Private_TimeToTextWithMilli(Private_GetPlayer().InWaterDuration); /* [330,13] */
+		LabelUnderwaterTime.Visible = True; /* [331,13] */
+	}
+	else {
+		QuadUnderwater.Opacity = 0.0; /* [335,13] */
+		LabelUnderwaterTime.Visible = False; /* [336,13] */
+	}
+}
+
+Void Private_UpdateCheckpointCounter() {
+	declare Integer MapCheckpointCount; /* [342,9] */
+	if (IndependantLaps) /* [343,9] */ {
+		MapCheckpointCount = MapCheckpointPos.count; /* [345,13] */
+	}
+	else {
+		MapCheckpointCount = MapCheckpointPos.count * NbLaps + NbLaps - 1; /* [349,13] */
+	}
+	declare Integer PlayerCheckpointCount = Private_GetPlayer().CurRace.Checkpoints.count; /* [352,9] */
+	if (IndependantLaps) /* [354,9] */ {
+		PlayerCheckpointCount %= MapCheckpointCount + 1; /* [356,13] */
+	}
+	PlayerCheckpointCount = MathLib::Min(PlayerCheckpointCount, MapCheckpointCount); /* [359,9] */
+	if (MapCheckpointCount == 0) /* [361,9] */ {
+		LabelCheckpointCounter.Value = "No checkpoints"; /* [363,13] */
+	}
+	else {
+		LabelCheckpointCounter.Value = "Checkpoint $o" ^ PlayerCheckpointCount ^ "/" ^ MapCheckpointCount; /* [367,13] */
+	}
+	if (MapCheckpointCount > 0 && PlayerCheckpointCount >= MapCheckpointCount) /* [370,9] */ {
+		LabelCheckpointCounter.TextColor = <1., 1., 0.>; /* [372,13] */
+	}
+	else {
+		LabelCheckpointCounter.TextColor = <1., 1., 1.>; /* [376,13] */
+	}
+}
+
+Void Private_UpdateSteepness() {
+	declare Real AimPitch = MathLib::Clamp(Private_GetPlayer().AimPitch, -1.0, 1.0); /* [382,9] */
+	if (AimPitch >= 0) /* [384,9] */ {
+		FrameSteepnessZeroOne.RelativeRotation = AimPitch * 90; /* [386,13] */
+		LabelSteepnessZeroOne.Value = MathLib::NearestInteger(-AimPitch * 90) ^ "°"; /* [387,13] */
+		FrameSteepnessZeroOne.Visible = True; /* [389,13] */
+		FrameSteepnessZeroMinusOne.Visible = False; /* [390,13] */
+	}
+	else {
+		FrameSteepnessZeroMinusOne.RelativeRotation = AimPitch * 90; /* [394,13] */
+		LabelSteepnessZeroMinusOne.Value = MathLib::NearestInteger(-AimPitch * 90) ^ "°"; /* [395,13] */
+		FrameSteepnessZeroMinusOne.Visible = True; /* [397,13] */
+		FrameSteepnessZeroOne.Visible = False; /* [398,13] */
+	}
+}
+
+Void Private_UpdateCheckpoint() {
+	declare Integer CurrentCount; /* [404,9] */
+	if (IndependantLaps) /* [405,9] */ {
+		CurrentCount = Private_GetPlayer().CurLap.Checkpoints.count; /* [407,13] */
+	}
+	else {
+		CurrentCount = Private_GetPlayer().CurRace.Checkpoints.count; /* [411,13] */
+	}
+	if (CurrentCount == 0) /* [414,9] */ {
+		LabelCP.Value = "-:--.---"; /* [416,13] */
+		QuadCP.Visible = False; /* [417,13] */
+		return; /* [418,13] */
+	}
+	declare Integer LastIndex = CurrentCount - 1; /* [421,9] */
+	declare Integer LatestCheckpoint = Private_GetPlayer().CurRace.Checkpoints[LastIndex]; /* [423,9] */
+	if (IndependantLaps) /* [424,9] */ {
+		LatestCheckpoint = Private_GetPlayer().CurLap.Checkpoints[LastIndex]; /* [426,13] */
+	}
+	if (G_IsFirstFinish || Private_GetPlayer().Score == Null || Private_GetPlayer().Score.BestRace == Null || Private_GetPlayer().Score.BestRace.Checkpoints.count <= LastIndex) /* [429,9] */ {
+		LabelCP.Value = Private_TimeToTextWithMilli(LatestCheckpoint); /* [431,13] */
+		QuadCP.Visible = False; /* [432,13] */
+		return; /* [433,13] */
+	}
+	declare Integer BestCheckpoint = Private_GetPlayer().Score.BestRace.Checkpoints[LastIndex]; /* [436,9] */
+	declare Integer Difference = LatestCheckpoint - BestCheckpoint; /* [437,9] */
+	if (Difference > 0) /* [439,9] */ {
+		LabelCP.SetText("+" ^ Private_TimeToTextWithMilli(Difference)); /* [441,13] */
+		QuadCP.Colorize = <1., 0.1, 0.>; /* [442,13] */
+	}
+	else if (Difference < 0) /* [444,14] */ {
+		LabelCP.SetText(Private_TimeToTextWithMilli(Difference)); /* [446,13] */
+		QuadCP.Colorize = <0., 0.1, 1.>; /* [447,13] */
+	}
+	else {
+		LabelCP.SetText(Private_TimeToTextWithMilli(Difference)); /* [451,13] */
+		QuadCP.Colorize = <1., 0., 1.>; /* [452,13] */
+	}
+	QuadCP.Visible = True; /* [455,9] */
+}
+
+main() {
+	G_PrevBestTime = -1;
+
+	FrameDashboard = (Page.GetFirstChild("FrameDashboard") as CMlFrame);
+	FrameTime = (Page.GetFirstChild("FrameTime") as CMlFrame);
+	FrameCheckpoint = (Page.GetFirstChild("FrameCheckpoint") as CMlFrame);
+	FrameCheckpointCounter = (Page.GetFirstChild("FrameCheckpointCounter") as CMlFrame);
+	FrameDistance = (Page.GetFirstChild("FrameDistance") as CMlFrame);
+	FrameSpeed = (Page.GetFirstChild("FrameSpeed") as CMlFrame);
+	FrameGear = (Page.GetFirstChild("FrameGear") as CMlFrame);
+	FrameInfo = (Page.GetFirstChild("FrameInfo") as CMlFrame);
+	FrameSteepness = (Page.GetFirstChild("FrameSteepness") as CMlFrame);
+	LabelGear = (Page.GetFirstChild("LabelGear") as CMlLabel);
+	LabelTime = (Page.GetFirstChild("LabelTime") as CMlLabel);
+	QuadBrake = (Page.GetFirstChild("QuadBrake") as CMlQuad);
+	LabelCP = (Page.GetFirstChild("LabelCP") as CMlLabel);
+	QuadCP = (Page.GetFirstChild("QuadCP") as CMlQuad);
+	LabelSpeed = (Page.GetFirstChild("LabelSpeed") as CMlLabel);
+	LabelDistance = (Page.GetFirstChild("LabelDistance") as CMlLabel);
+	LabelCheckpointCounter = (Page.GetFirstChild("LabelCheckpointCounter") as CMlLabel);
+	GaugeRPM = (Page.GetFirstChild("GaugeRPM") as CMlGauge);
+	QuadSteerLeft = (Page.GetFirstChild("QuadSteerLeft") as CMlQuad);
+	QuadSteerRight = (Page.GetFirstChild("QuadSteerRight") as CMlQuad);
+	QuadSpeedFreewheeling = (Page.GetFirstChild("QuadSpeedFreewheeling") as CMlQuad);
+	FrameSteepnessZeroMinusOne = (Page.GetFirstChild("FrameSteepnessZeroMinusOne") as CMlFrame);
+	LabelSteepnessZeroMinusOne = (Page.GetFirstChild("LabelSteepnessZeroMinusOne") as CMlLabel);
+	FrameSteepnessZeroOne = (Page.GetFirstChild("FrameSteepnessZeroOne") as CMlFrame);
+	LabelSteepnessZeroOne = (Page.GetFirstChild("LabelSteepnessZeroOne") as CMlLabel);
+	QuadUnderwater = (Page.GetFirstChild("QuadUnderwater") as CMlQuad);
+	LabelUnderwaterTime = (Page.GetFirstChild("LabelUnderwaterTime") as CMlLabel);
+
+	FrameDashboard.Visible = False; /* [125,9] */
+	G_PrevIsVisible = Private_IsVisible(); /* [126,9] */
+	wait(!(Private_GetPlayer() == Null) && !(Private_GetPlayer().Score == Null)); /* [128,9] */
+	while (True) {
+		yield;
+		foreach (Event in RaceEvents) {
+			// Start of anonymous function
+			declare E <=> Event;
+			switch (E.Type) {
+				case CTmRaceClientEvent::EType::WayPoint: {
+					if (E.Player == Private_GetPlayer()) /* [64,21] */ {
+						LabelCP.Opacity = 0.0; /* [66,25] */
+						AnimMgr.Add(LabelCP, "<label opacity=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [67,25] */
+					}
+				}
+				case CTmRaceClientEvent::EType::Respawn: {
+					if (E.Player == Private_GetPlayer() && G_RaceTime > 0 && E.Player.CurRace.Time == -1) /* [71,21] */ {
+						for (I, 0, 6 - 1) /* [73,25] */ {
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 0, 0.5, I * 80); /* [75,29] */
+						}
+						G_RaceTimeSnapshot = G_RaceTime; /* [78,25] */
+						G_RaceTime = 0; /* [79,25] */
+						G_RespawnAt = GameTime; /* [80,25] */
+					}
+					G_IsFirstFinish = False; /* [82,21] */
+				}
+			}
+			// End of anonymous function
+		}
+		foreach (Event in PendingEvents) {
+			switch (Event.Type) {
+				case CMlScriptEvent::Type::PluginCustomEvent: {
+					// Start of anonymous function
+					declare EventName = Event.CustomEventType;
+					declare Text[] EventParams;
+					foreach (Element in Event.CustomEventData) {
+						EventParams.add(Element);
+					}
+					switch (EventName) {
+						case "MenuOpen": {
+							G_MenuOpen = EventParams.count > 0 && EventParams[0] == "True"; /* [92,21] */
+						}
+					}
+					// End of anonymous function
+				}
+			}
+		}
+		declare Boolean IsVisible = Private_IsVisible(); /* [133,9] */
+		if (IsVisible != G_PrevIsVisible) /* [135,9] */ {
+			G_StartTime = Now; /* [137,13] */
+			FrameDashboard.Visible = IsVisible; /* [138,13] */
+			G_PrevIsVisible = IsVisible; /* [139,13] */
+		}
+		if (!IsVisible) /* [142,9] */ {
+			continue; /* [144,13] */
+		}
+		FrameTime.RelativePosition_V3.Y = AnimLib::EaseOutQuad(Now - G_StartTime, -15.0, 15.0, 500); /* [147,9] */
+		FrameCheckpoint.RelativePosition_V3.X = AnimLib::EaseOutQuad(Now - G_StartTime - 100, 40.0, -40.0, 500); /* [148,9] */
+		FrameSpeed.RelativePosition_V3.X = AnimLib::EaseOutQuad(Now - G_StartTime - 100, -40.0, 40.0, 500); /* [149,9] */
+		FrameGear.RelativePosition_V3.X = AnimLib::EaseOutQuad(Now - G_StartTime - 150, -30.0, 30.0, 1000); /* [150,9] */
+		FrameInfo.RelativePosition_V3.X = AnimLib::EaseOutQuad(Now - G_StartTime - 150, 30.0, -30.0, 1000); /* [151,9] */
+		FrameCheckpointCounter.RelativePosition_V3.Y = AnimLib::EaseOutQuad(Now - G_StartTime - 400, -6.0, 6.0, 500); /* [152,9] */
+		FrameDistance.RelativePosition_V3.Y = AnimLib::EaseOutQuad(Now - G_StartTime - 400, -6.0, 6.0, 500); /* [153,9] */
+		foreach (Control in FrameSteepness.Controls) /* [155,9] */ {
+			if (!(Control is CMlFrame)) /* [157,13] */ {
+				continue; /* [159,17] */
+			}
+			declare Frame = (Control as CMlFrame);
+			foreach (Control2 in Frame.Controls) /* [162,13] */ {
+				if (Control2 is CMlQuad) /* [164,17] */ {
+					declare Quad = (Control2 as CMlQuad);
+					Quad.Opacity = AnimLib::EaseOutQuad(Now - G_StartTime - 800, 0.0, 1.0, 200); /* [166,21] */
+				}
+				else if (Control2 is CMlLabel) /* [168,22] */ {
+					declare Label = (Control2 as CMlLabel);
+					Label.Opacity = AnimLib::EaseOutQuad(Now - G_StartTime - 800, 0.0, 1.0, 200); /* [170,21] */
+				}
+			}
+		}
+		declare Integer RaceStartTime; /* [175,9] */
+		if (IndependantLaps) /* [176,9] */ {
+			RaceStartTime = Private_GetPlayer().LapStartTime; /* [178,13] */
+		}
+		else {
+			RaceStartTime = Private_GetPlayer().RaceStartTime; /* [182,13] */
+		}
+		if (RaceStartTime <= 0) /* [185,9] */ {
+			LabelTime.SetText("0:00.000"); /* [187,13] */
+		}
+		else {
+			if (Private_GetPlayer().RaceState == CTmMlPlayer::ERaceState::Finished) /* [191,13] */ {
+				G_RaceTime = Private_GetPlayer().CurRace.Time; /* [193,17] */
+				LabelTime.SetText(Private_TimeToTextWithMilli(G_RaceTime)); /* [194,17] */
+			}
+			else if (GameTime - RaceStartTime >= 0) /* [196,18] */ {
+				G_RaceTime = MathLib::Max(0, GameTime - RaceStartTime); /* [198,17] */
+				LabelTime.SetText(Private_TimeToTextWithMilli(G_RaceTime)); /* [199,17] */
+			}
+			else {
+				declare Integer VisualRaceTime = MathLib::NearestInteger(AnimLib::EaseOutQuad(GameTime - G_RespawnAt, G_RaceTimeSnapshot * 1., -G_RaceTimeSnapshot * 1., 500)); /* [203,17] */
+				LabelTime.SetText(Private_TimeToTextWithMilli(VisualRaceTime)); /* [204,17] */
+			}
+		}
+		if (GameTime - RaceStartTime < 0) /* [208,9] */ {
+			LabelTime.RelativeScale = 1.0; /* [210,13] */
+		}
+		else {
+			LabelTime.RelativeScale = AnimLib::EaseOutQuad(MathLib::Max(0, GameTime - RaceStartTime), 1.2, -0.2, 200); /* [214,13] */
+		}
+		LabelSpeed.SetText(Private_GetPlayer().DisplaySpeed ^ ""); /* [217,9] */
+		declare Real RpmRatio = MathLib::Clamp((Private_GetPlayer().EngineRpm - 1000) / 9000, 0.0, 1.0); /* [219,9] */
+		LabelSpeed.RelativeScale = RpmRatio * 0.2 + 0.9; /* [220,9] */
+		GaugeRPM.Ratio = RpmRatio; /* [221,9] */
+		GaugeRPM.RelativeScale = Private_GetPlayer().EngineTurboRatio * 0.15 + 1; /* [222,9] */
+		if (!(Private_GetPlayer().Score == Null) && !(Private_GetPlayer().Score.BestRace == Null) && Private_GetPlayer().Score.BestRace.Time != G_PrevBestTime) /* [224,9] */ {
+			if (G_PrevBestTime == -1) /* [226,13] */ {
+				G_IsFirstFinish = !IndependantLaps; /* [228,17] */
+			}
+			G_PrevBestTime = Private_GetPlayer().Score.BestRace.Time; /* [230,13] */
+		}
+		Private_UpdateDistance(); /* [233,9] */
+		Private_UpdateGear(); /* [234,9] */
+		Private_UpdateSteer(); /* [235,9] */
+		Private_UpdateBrake(); /* [236,9] */
+		Private_UpdateFreewheel(); /* [237,9] */
+		Private_UpdateUnderwater(); /* [238,9] */
+		Private_UpdateCheckpointCounter(); /* [239,9] */
+		Private_UpdateCheckpoint(); /* [240,9] */
+		Private_UpdateSteepness(); /* [241,9] */
+	}
+}
+]]></script>
+</manialink>

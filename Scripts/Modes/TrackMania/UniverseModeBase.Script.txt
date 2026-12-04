@@ -1,0 +1,537 @@
+#RequireContext CTmMode
+
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
+#Include "MathLib" as MathLib
+#Include "TextLib" as TextLib
+#Include "TimeLib" as TimeLib
+
+
+// No consts
+
+#Setting S_WarmUpNb 0 as _("Number of warm-ups")
+#Setting S_WarmUpDuration 0 as _("Warm-up duration")
+#Setting S_ForceLapsNb 0 as _("Force number of laps")
+#Setting S_ChatTime 20 as _("Chat time")
+#Setting S_EnableMapIntro False as _("Enable map intro")
+#Setting S_IsChannelServer False as "<hidden>"
+#Setting S_UseScriptCallbacks False as "<hidden>"
+
+declare Boolean G_Reload;
+declare Boolean G_Terminate;
+declare Integer[] G_MapQueue;
+declare Integer G_WarmUpStartTime;
+declare Boolean G_IsWarmUp;
+declare Integer G_MatchCount;
+declare Integer G_MapCount;
+declare Integer G_PlayLoopCount;
+declare CUILayer[Text] G_Layers;
+
+Integer GetPodiumStartTime() {
+	declare netwrite Integer Net_PodiumStartTime for Teams[0];
+	return Net_PodiumStartTime;
+}
+
+Void SetPodiumStartTime(Integer _Value) {
+	declare netwrite Integer Net_PodiumStartTime for Teams[0];
+	Net_PodiumStartTime = _Value;
+}
+
+Integer GetCutOffTimeLimit() {
+	declare netwrite Integer Net_CutOffTimeLimit for Teams[0];
+	Net_CutOffTimeLimit = CutOffTimeLimit;
+	return Net_CutOffTimeLimit;
+}
+
+Void SetCutOffTimeLimit(Integer _Value) {
+	declare netwrite Integer Net_CutOffTimeLimit for Teams[0];
+	CutOffTimeLimit = _Value;
+	Net_CutOffTimeLimit = _Value;
+}
+
+Text GetMapPlayerModelName() {
+	declare netwrite Text Net_MapPlayerModelName for Teams[0];
+	Net_MapPlayerModelName = MapPlayerModelName;
+	return Net_MapPlayerModelName;
+}
+
+Void SetMapPlayerModelName(Text _Value) {
+	declare netwrite Text Net_MapPlayerModelName for Teams[0];
+	Net_MapPlayerModelName = _Value;
+}
+
+Integer GetCurrentWarmUpNb() {
+	declare netwrite Integer Net_CurrentWarmUpNb for Teams[0];
+	return Net_CurrentWarmUpNb;
+}
+
+Void SetCurrentWarmUpNb(Integer _Value) {
+	declare netwrite Integer Net_CurrentWarmUpNb for Teams[0];
+	Net_CurrentWarmUpNb = _Value;
+}
+
+***OnServerInit***
+***
+Log("UniverseModeBase", "Initializing server..."); /* [51,9] */
+***
+
+***BeforeMapInit***
+***
+G_WarmUpStartTime = -1; /* [59,9] */
+G_IsWarmUp = GetCurrentWarmUpNb() > 0; /* [60,9] */
+SetPodiumStartTime(-1); /* [61,9] */
+MatchEndRequested = False; /* [63,9] */
+UIManager.UIAll.UISequence = CUIConfig::EUISequence::None; /* [65,9] */
+***
+
+***OnMapLoad***
+***
+SetMapPlayerModelName(MapPlayerModelName); /* [74,9] */
+***
+
+***OnMapIntroStart***
+***
+UIManager.UIAll.UISequence = CUIConfig::EUISequence::Intro; /* [81,9] */
+***
+
+***OnMapIntroEnd***
+***
+UIManager.UIAll.UISequence = CUIConfig::EUISequence::Playing; /* [88,9] */
+***
+
+***BeforeMapStart***
+***
+declare Integer Barrier = Synchro_AddBarrier(); /* [93,9] */
+while (!Synchro_BarrierReached(Barrier) && !ServerShutdownRequested) /* [95,9] */ {
+	+++WhileSynchro+++ /* [97,13] */
+	yield; /* [98,13] */
+}
+***
+
+***BeforeEvent***
+***
+G_IsWarmUp = GetCurrentWarmUpNb() > 0; /* [110,9] */
+***
+
+***OnEvent***
+***
+switch (_E.Type) {
+	case CTmModeEvent::EType::StartLine: {
+		+++OnPlayerStart+++ /* [118,17] */
+	}
+	case CTmModeEvent::EType::WayPoint: {
+		if (_E.IsEndRace || (_E.IsEndLap && IndependantLaps)) /* [122,17] */ {
+			+++OnPlayerFinish+++ /* [124,21] */
+		}
+		else if (_E.IsEndLap) /* [126,22] */ {
+			+++OnPlayerLap+++ /* [128,21] */
+		}
+		else {
+			+++OnPlayerCheckpoint+++ /* [132,21] */
+		}
+	}
+	case CTmModeEvent::EType::GiveUp: {
+		+++OnPlayerGiveUp+++ /* [137,17] */
+	}
+	case CTmModeEvent::EType::OnPlayerAdded: {
+		+++OnPlayerAdded+++ /* [140,17] */
+	}
+	case CTmModeEvent::EType::OnPlayerRemoved: {
+		+++OnPlayerRemoved+++ /* [143,17] */
+	}
+	case CTmModeEvent::EType::Stunt: {
+		+++OnStunt+++ /* [146,17] */
+	}
+}
+***
+
+***OnPlayerStart***
+***
+Record::ResetTempResult(_E); /* [153,9] */
+***
+
+***OnPlayerFinish***
+***
+Record::FinishTempResult(_E, IndependantLaps); /* [158,9] */
+***
+
+***OnPlayerCheckpoint***
+***
+Record::CheckpointTempResult(_E, IndependantLaps); /* [163,9] */
+***
+
+***OnPlayerLap***
+***
+Record::CheckpointTempResult(_E, IndependantLaps); /* [168,9] */
+***
+
+***OnLoop***
+***
+UpdateSpectatorLists(); /* [182,9] */
+***
+
+Boolean IsSolo() {
+	return !(ScoreMgr == Null); /* [204,9] */
+}
+
+Void OpenNewLadder() {
+	Ladder_CancelMatchRequest(); /* [209,9] */
+	wait(!Ladder_RequestInProgress); /* [210,9] */
+	Ladder_OpenMatch_Request(); /* [211,9] */
+	foreach (Score in Scores) /* [213,9] */ {
+		Ladder_AddPlayer(Score); /* [215,13] */
+	}
+	wait(!Ladder_RequestInProgress); /* [218,9] */
+}
+
+Void CloseLadder() {
+	Ladder_CloseMatchRequest(); /* [223,9] */
+	wait(!Ladder_RequestInProgress); /* [224,9] */
+}
+
+Void CancelLadder() {
+	Ladder_CancelMatchRequest(); /* [229,9] */
+	wait(!Ladder_RequestInProgress); /* [230,9] */
+}
+
+Integer GetMapCountByEnvironment(Text _Environment) {
+	// Start of LINQ
+	declare Integer Count = 0;
+	foreach (Map in MapList) {
+		if (Map.CollectionName == _Environment) {
+			Count += 1;
+		}
+	}
+	// End of LINQ
+	return Count; /* [235,9] */
+}
+
+Void SpawnAllWaitingPlayers(Integer _Team, Boolean _Frozen) {
+	foreach (Player in PlayersWaiting) /* [240,9] */ {
+		SpawnPlayer(Player, _Team, -1); /* [242,13] */
+		if (_Frozen) /* [244,13] */ {
+			Player.RaceStartTime = -1; /* [246,17] */
+		}
+	}
+}
+
+Void SpawnAllWaitingPlayers(Integer _Team, Integer _RaceStartTime) {
+	foreach (Player in PlayersWaiting) /* [253,9] */ {
+		SpawnPlayer(Player, _Team, _RaceStartTime); /* [255,13] */
+	}
+}
+
+Void SpawnAllWaitingPlayers(Integer _Team) {
+	SpawnAllWaitingPlayers(_Team, False); /* [261,9] */
+}
+
+Void SpawnAllWaitingPlayers() {
+	SpawnAllWaitingPlayers(0, False); /* [266,9] */
+}
+
+Void UnspawnAllPlayers() {
+	foreach (Player in Players) /* [271,9] */ {
+		UnspawnPlayer(Player); /* [273,13] */
+	}
+}
+
+Void Log(Text _ScriptName, Text _Text) {
+	log("[" ^ _ScriptName ^ "] " ^ _Text); /* [279,9] */
+}
+
+Text ReadFile(Text _FileName) {
+	declare CHttpRequest Request = Http.CreateGet("file://Media/" ^ _FileName); /* [284,9] */
+	wait(Request.IsCompleted); /* [285,9] */
+	declare Text Result = Request.Result; /* [287,9] */
+	if (Result == "") /* [288,9] */ {
+		Log("UniverseModeBase", "Warning: File located in file://Media/" ^ _FileName ^ " does not exist or is empty."); /* [290,13] */
+	}
+	Http.Destroy(Request); /* [293,9] */
+	return Result; /* [294,9] */
+}
+
+Void DestroyLayer(Text _LayerName) {
+	UIManager.UILayerDestroy(G_Layers[_LayerName]); /* [299,9] */
+}
+
+Void CreateLayer(Text _LayerName, CUILayer::EUILayerType _LayerType, Text _ManialinkXml, Text _ToReplace, Text _ReplaceWith) {
+	if (G_Layers.existskey(_LayerName)) /* [304,9] */ {
+		DestroyLayer(_LayerName); /* [306,13] */
+	}
+	declare CUILayer Layer = UIManager.UILayerCreate(); /* [309,9] */
+	Layer.Type = _LayerType; /* [310,9] */
+	Layer.ManialinkPage = TextLib::Replace(_ManialinkXml, _ToReplace, _ReplaceWith); /* [311,9] */
+	G_Layers[_LayerName] = Layer; /* [312,9] */
+	UIManager.UIAll.UILayers.add(Layer); /* [313,9] */
+}
+
+Void CreateLayer(Text _LayerName, CUILayer::EUILayerType _LayerType, Text _ManialinkXml) {
+	CreateLayer(_LayerName, _LayerType, _ManialinkXml, "", ""); /* [318,9] */
+}
+
+Boolean Terminated() {
+	return G_Reload || G_Terminate || ServerShutdownRequested; /* [323,9] */
+}
+
+Boolean TerminatedMatch() {
+	return G_Reload || G_Terminate || ServerShutdownRequested || MatchEndRequested; /* [328,9] */
+}
+
+Void SetLaps() {
+	IndependantLaps = S_ForceLapsNb == 0 && MapIsLapRace; /* [333,9] */
+	if (S_ForceLapsNb > 0) /* [335,9] */ {
+		NbLaps = S_ForceLapsNb; /* [337,13] */
+	}
+	else {
+		NbLaps = -1; /* [341,13] */
+	}
+}
+
+Integer GetLaps() {
+	if (!MapIsLapRace) /* [347,9] */ {
+		return 1; /* [349,13] */
+	}
+	if (IndependantLaps) /* [352,9] */ {
+		return 0; /* [354,13] */
+	}
+	if (NbLaps == -1) /* [357,9] */ {
+		return Map.TMObjective_NbLaps; /* [359,13] */
+	}
+	return NbLaps; /* [362,9] */
+}
+
+Text TimeToTextWithMilli(Integer _Time) {
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [367,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [368,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [369,13] */
+	return Formatted; /* [370,9] */
+}
+
+Text Private_GetSpectatorTargetFromLogin(Text _Login) {
+	declare netread Text Net_SpectatorTarget for UIManager.GetUI(GetPlayer(_Login)); /* [375,9] */
+	return Net_SpectatorTarget; /* [376,9] */
+}
+
+Void UpdateSpectatorLists() {
+	declare netwrite Text[Text][Text] Net_SpectatorLists for Teams[0]; /* [381,9] */
+	declare netwrite Boolean[Text] Net_Spectators for Teams[0]; /* [382,9] */
+	foreach (SpectatorTarget => Unused in Net_SpectatorLists) /* [384,9] */ {
+		if (GetPlayer(SpectatorTarget) == Null) /* [386,13] */ {
+			Net_SpectatorLists.removekey(SpectatorTarget); /* [388,17] */
+		}
+	}
+	foreach (Player in AllPlayers) /* [392,9] */ {
+		if (UIManager.GetUI(Player) == Null) /* [394,13] */ {
+			continue; /* [396,17] */
+		}
+		declare netread Text Net_SpectatorTarget for UIManager.GetUI(Player); /* [399,13] */
+		foreach (Spectator => Unused in Net_SpectatorLists) /* [402,13] */ {
+			if (Spectator == Player.User.Login) /* [404,17] */ {
+				continue; /* [406,21] */
+			}
+			if (Net_SpectatorLists[Spectator].existskey(Player.User.Login)) /* [409,17] */ {
+				Net_SpectatorLists[Spectator].removekey(Player.User.Login); /* [411,21] */
+			}
+			if (Net_SpectatorLists[Spectator].count == 0) /* [414,17] */ {
+				Net_SpectatorLists.removekey(Spectator); /* [416,21] */
+			}
+		}
+		if (Net_SpectatorTarget != "" && Player.User.Login != Net_SpectatorTarget) /* [421,13] */ {
+			if (!Net_SpectatorLists.existskey(Net_SpectatorTarget)) /* [423,17] */ {
+				Net_SpectatorLists[Net_SpectatorTarget] = []; /* [425,21] */
+			}
+			Net_SpectatorLists[Net_SpectatorTarget][Player.User.Login] = Player.User.Name; /* [428,17] */
+		}
+		Net_Spectators[Player.User.Login] = False; /* [431,13] */
+	}
+	foreach (Spectator in Spectators) /* [434,9] */ {
+		Net_Spectators[Spectator.User.Login] = True; /* [436,13] */
+	}
+}
+
+Void SendXmlRpcCallback(Text _CallbackName, Text _Payload) {
+	if (S_UseScriptCallbacks) /* [442,9] */ {
+		XmlRpc.SendCallback(_CallbackName, _Payload); /* [444,13] */
+	}
+}
+
+Void SendXmlRpcCallbackArray(Text _CallbackName, Text[] _Data) {
+	if (S_UseScriptCallbacks) /* [450,9] */ {
+		XmlRpc.SendCallbackArray(_CallbackName, _Data); /* [452,13] */
+	}
+}
+
+Text Private_GetXmlRpcTimePayload() {
+	return "{\"time\":" ^ Now ^ "}"; /* [458,9] */
+}
+
+Text Private_GetXmlRpcCountPayload(Integer _Count) {
+	return "{\"count\":" ^ _Count ^ ",\"time\":" ^ Now ^ "}"; /* [463,9] */
+}
+
+Text Private_GetXmlRpcMapPayload(Boolean _IncludeCount, Boolean _IncludeRestarted) {
+	declare Text Payload = "{"; /* [468,9] */
+	if (_IncludeCount) /* [470,9] */ {
+		Payload = Payload ^ "\"count\":" ^ G_MapCount ^ ","; /* [472,13] */
+	}
+	if (_IncludeRestarted) /* [475,9] */ {
+		Payload = Payload ^ "\"restarted\":false,"; /* [477,13] */
+	}
+	declare Text IsLapRace; /* [480,9] */
+	if (Map.MapInfo.TMObjective_IsLapRace) /* [481,9] */ {
+		IsLapRace = "true"; /* [483,13] */
+	}
+	else {
+		IsLapRace = "false"; /* [487,13] */
+	}
+	Payload = Payload ^ "\"time\":" ^ Now ^ ",\"map\":{\"uid\":\"" ^ Map.MapInfo.MapUid ^ "\",\"name\":\"" ^ Map.MapInfo.Name ^ "\",\"filename\":\"" ^ Map.MapInfo.FileName ^ "\",\"author\":\"" ^ Map.MapInfo.AuthorLogin ^ "\",\"environment\":\"" ^ Map.MapInfo.CollectionName ^ "\",\"mood\":\"" ^ Map.DecorationName ^ "\",\"bronzetime\":" ^ Map.MapInfo.TMObjective_BronzeTime ^ ",\"silvertime\":" ^ Map.MapInfo.TMObjective_SilverTime ^ ",\"goldtime\":" ^ Map.MapInfo.TMObjective_GoldTime ^ ",\"authortime\":" ^ Map.MapInfo.TMObjective_AuthorTime ^ ",\"copperprice\":" ^ Map.MapInfo.CopperPrice ^ ",\"laprace\":" ^ IsLapRace ^ ",\"nblaps\":" ^ Map.TMObjective_NbLaps ^ ",\"maptype\":\"" ^ Map.MapInfo.MapType ^ "\",\"mapstyle\":\"" ^ Map.MapInfo.MapStyle ^ "\"}}"; /* [490,9] */
+	return Payload; /* [491,9] */
+}
+
+Void Private_SendXmlRpcEventCallbacks(CTmModeEvent _E) {
+	switch (_E.Type) {
+		case CTmModeEvent::EType::StartLine: {
+			SendXmlRpcCallbackArray("LibXmlRpc_OnStartLine", [_E.Player.User.Login]); /* [499,17] */
+		}
+		case CTmModeEvent::EType::WayPoint: {
+			SendXmlRpcCallbackArray("LibXmlRpc_OnWayPoint", [_E.Player.User.Login, _E.BlockId ^ "", _E.RaceTime ^ "", _E.CheckpointInRace ^ "", _E.IsEndRace ^ "", _E.LapTime ^ "", _E.CheckpointInLap ^ "", _E.IsEndLap ^ ""]); /* [502,17] */
+			if (_E.IsEndRace || (_E.IsEndLap && IndependantLaps)) /* [514,17] */ {
+				declare Integer FinishTime = _E.RaceTime; /* [516,21] */
+				if (IndependantLaps) /* [517,21] */ {
+					FinishTime = _E.LapTime; /* [519,25] */
+				}
+				SendXmlRpcCallbackArray("LibXmlRpc_OnPlayerFinish", [_E.Player.User.Login, _E.BlockId ^ "", FinishTime ^ ""]); /* [522,21] */
+			}
+		}
+		case CTmModeEvent::EType::GiveUp: {
+			SendXmlRpcCallbackArray("LibXmlRpc_OnGiveUp", [_E.Player.User.Login]); /* [532,17] */
+		}
+		case CTmModeEvent::EType::Respawn: {
+			SendXmlRpcCallbackArray("LibXmlRpc_OnRespawn", [_E.Player.User.Login, _E.BlockId ^ "", _E.CheckpointInRace ^ "", _E.CheckpointInLap ^ "", _E.NbRespawns ^ ""]); /* [535,17] */
+		}
+		case CTmModeEvent::EType::Stunt: {
+			SendXmlRpcCallbackArray("LibXmlRpc_OnStunt", [_E.Player.User.Login, _E.Points ^ "", _E.Combo ^ "", _E.StuntsScore ^ "", _E.Factor ^ "", _E.StuntFigure ^ "", _E.Angle ^ "", _E.IsStraight ^ "", _E.IsReverse ^ "", _E.IsMasterJump ^ ""]); /* [545,17] */
+		}
+	}
+}
+
+main() {
+	G_Reload = True;
+	G_Terminate = False;
+	G_WarmUpStartTime = -1;
+	G_IsWarmUp = False;
+
+	while (True) {
+		yield;
+		G_Reload = False; /* [569,9] */
+		SendXmlRpcCallback("Maniaplanet.StartServer_Start", "{\"restarted\":false,\"mode\":{\"updated\":false,\"name\":\"" ^ "UniverseModeBase" ^ "\"},\"time\":" ^ Now ^ "}"); /* [571,9] */
+		+++BeforeServerInit+++ /* [572,9] */
+		+++Settings+++ /* [573,9] */
+		+++OnServerInit+++ /* [574,9] */
+		+++BeforeServerStart+++ /* [576,9] */
+		+++OnServerStart+++ /* [577,9] */
+		SendXmlRpcCallback("Maniaplanet.StartServer_End", "{\"restarted\":false,\"mode\":{\"updated\":false,\"name\":\"" ^ "UniverseModeBase" ^ "\"},\"time\":" ^ Now ^ "}"); /* [578,9] */
+		while (!Terminated()) /* [580,9] */ {
+			G_MatchCount += 1; /* [582,13] */
+			SendXmlRpcCallback("Maniaplanet.StartMatch_Start", Private_GetXmlRpcCountPayload(G_MatchCount)); /* [583,13] */
+			G_MapCount += 1; /* [584,13] */
+			+++BeforeMapInit+++ /* [585,13] */
+			+++OnMapInit+++ /* [586,13] */
+			+++BeforeMapLoad+++ /* [588,13] */
+			SendXmlRpcCallback("Maniaplanet.LoadingMap_Start", "{\"restarted\":false,\"time\":" ^ Now ^ "}"); /* [589,13] */
+			RequestLoadMap(); /* [590,13] */
+			while (!MapLoaded) /* [592,13] */ {
+				+++WhileMapLoad+++ /* [594,17] */
+				yield; /* [595,17] */
+			}
+			+++OnMapLoad+++ /* [598,13] */
+			SendXmlRpcCallback("Maniaplanet.LoadingMap_End", Private_GetXmlRpcMapPayload(False, True)); /* [599,13] */
+			SendXmlRpcCallback("Maniaplanet.StartMap_Start", Private_GetXmlRpcMapPayload(True, True)); /* [600,13] */
+			if (S_EnableMapIntro) /* [602,13] */ {
+				+++BeforeMapIntroStart+++ /* [604,17] */
+				+++OnMapIntroStart+++ /* [605,17] */
+				while (!UIManager.UIAll.UISequenceIsCompleted && !Terminated()) /* [607,17] */ {
+					+++WhileMapIntro+++ /* [609,21] */
+					yield; /* [610,21] */
+				}
+				+++OnMapIntroEnd+++ /* [613,17] */
+			}
+			+++BeforeMapStart+++ /* [616,13] */
+			+++OnMapStart+++ /* [617,13] */
+			SendXmlRpcCallback("Maniaplanet.StartMap_End", Private_GetXmlRpcMapPayload(True, True)); /* [618,13] */
+			G_PlayLoopCount += 1; /* [619,13] */
+			SendXmlRpcCallback("Maniaplanet.StartPlayLoop", Private_GetXmlRpcCountPayload(G_PlayLoopCount)); /* [620,13] */
+			if (S_WarmUpNb > 0) /* [623,13] */ {
+				G_WarmUpStartTime = Now; /* [625,17] */
+				SetCutOffTimeLimit(G_WarmUpStartTime + S_WarmUpDuration * 1000 + 3000); /* [626,17] */
+				+++OnWarmUpStart+++ /* [627,17] */
+			}
+			else {
+				+++OnGameStart+++ /* [631,17] */
+			}
+			while (!TerminatedMatch()) /* [634,13] */ {
+				+++BeforeEvent+++ /* [636,17] */
+				foreach (_E in PendingEvents) /* [638,17] */ {
+					Private_SendXmlRpcEventCallbacks(_E); /* [640,21] */
+					+++OnEvent+++ /* [641,21] */
+				}
+				foreach (_E in UIManager.PendingEvents) /* [643,17] */ 				+++OnUIEvent+++ /* [643,61] */
+				foreach (_E in XmlRpc.PendingEvents) /* [644,17] */ 				+++OnXmlRpcEvent+++ /* [644,58] */
+				foreach (_E in Http.PendingEvents) /* [645,17] */ 				+++OnHttpEvent+++ /* [645,56] */
+				+++OnLoop+++ /* [647,17] */
+				if (S_WarmUpNb > 0 && GetCurrentWarmUpNb() > 0) /* [649,17] */ {
+					+++OnWarmUpLoop+++ /* [651,21] */
+					if (Now >= GetCutOffTimeLimit()) /* [653,21] */ {
+						UnspawnAllPlayers(); /* [655,25] */
+						sleep(2000); /* [657,25] */
+						declare Integer Barrier = Synchro_AddBarrier(); /* [659,25] */
+						wait(Synchro_BarrierReached(Barrier) || ServerShutdownRequested); /* [660,25] */
+						SetCurrentWarmUpNb(1); /* [662,25] */
+						if (GetCurrentWarmUpNb() == 0) /* [665,25] */ {
+							+++OnWarmUpEnd+++ /* [667,29] */
+							+++OnGameStart+++ /* [668,29] */
+						}
+						else {
+							G_WarmUpStartTime = Now; /* [672,29] */
+							SetCutOffTimeLimit(G_WarmUpStartTime + S_WarmUpDuration * 1000 + 3000); /* [673,29] */
+							+++OnWarmUpNext+++ /* [674,29] */
+						}
+					}
+				}
+				else {
+					+++OnGameLoop+++ /* [680,21] */
+				}
+				+++UpdateSettings+++ /* [683,17] */
+				yield; /* [685,17] */
+			}
+			SendXmlRpcCallback("Maniaplanet.EndPlayLoop", Private_GetXmlRpcCountPayload(G_PlayLoopCount)); /* [688,13] */
+			+++OnGameEnd+++ /* [689,13] */
+			SendXmlRpcCallback("Maniaplanet.EndMatch_Start", Private_GetXmlRpcCountPayload(G_MatchCount)); /* [690,13] */
+			if (!Terminated()) /* [692,13] */ {
+				SetPodiumStartTime(Now); /* [694,17] */
+				SetCutOffTimeLimit(GetPodiumStartTime() + S_ChatTime * 1000); /* [695,17] */
+				UnspawnAllPlayers(); /* [697,17] */
+				UIManager.UIAll.UISequence = CUIConfig::EUISequence::Podium; /* [698,17] */
+				+++OnPodiumStart+++ /* [700,17] */
+				SendXmlRpcCallback("Maniaplanet.Podium_Start", Private_GetXmlRpcTimePayload()); /* [701,17] */
+				while (!Terminated() && Now - GetPodiumStartTime() < S_ChatTime * 1000) /* [703,17] */ {
+					+++OnPodiumLoop+++ /* [705,21] */
+					yield; /* [706,21] */
+				}
+				+++OnPodiumEnd+++ /* [709,17] */
+				SendXmlRpcCallback("Maniaplanet.Podium_End", Private_GetXmlRpcTimePayload()); /* [710,17] */
+			}
+			SendXmlRpcCallback("Maniaplanet.EndMap_Start", Private_GetXmlRpcMapPayload(True, False)); /* [713,13] */
+			+++BeforeMapEnd+++ /* [714,13] */
+			+++OnMapEnd+++ /* [715,13] */
+			SendXmlRpcCallback("Maniaplanet.EndMap_End", Private_GetXmlRpcMapPayload(True, False)); /* [716,13] */
+			SendXmlRpcCallback("Maniaplanet.UnloadingMap_Start", Private_GetXmlRpcMapPayload(False, False)); /* [718,13] */
+			RequestUnloadMap(); /* [719,13] */
+			wait(!MapLoaded); /* [720,13] */
+			SendXmlRpcCallback("Maniaplanet.UnloadingMap_End", Private_GetXmlRpcTimePayload()); /* [721,13] */
+			SendXmlRpcCallback("Maniaplanet.EndMatch_End", Private_GetXmlRpcCountPayload(G_MatchCount)); /* [722,13] */
+		}
+		SendXmlRpcCallback("Maniaplanet.EndServer_Start", Private_GetXmlRpcTimePayload()); /* [725,9] */
+		SendXmlRpcCallback("Maniaplanet.EndServer_End", Private_GetXmlRpcTimePayload()); /* [726,9] */
+	}
+}

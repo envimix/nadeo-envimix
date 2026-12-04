@@ -1,548 +1,521 @@
-// Time Attack mode for Envimix
-//
-// Scripted by BigBang1112
+#Extends "Modes/TrackMania/Envimix.Script.txt"
 
-#RequireContext CTmMode
-
+#Include "AnimLib" as AnimLib
+#Include "ColorLib" as ColorLib
+#Include "MapUnits" as MapUnits
 #Include "MathLib" as MathLib
 #Include "TextLib" as TextLib
 #Include "TimeLib" as TimeLib
 
-#Include "Libs/Nadeo/Layers2.Script.txt" as Layers2
-#Include "Libs/Nadeo/TrackMania/TM.Script.txt" as TM
-#Include "Libs/Nadeo/TrackMania/TM2.Script.txt" as TM2
-#Include "Libs/Nadeo/Message.Script.txt" as Message
 
-#Include "Libs/BigBang1112/Map.Script.txt" as Map
+#Const ScriptName "EnvimixTimeAttack.Script.txt"
+#Const Version "2026-09-09"
 
-#Setting S_TimeLimit 6000
-#Setting S_IndependentLaps True
-#Setting S_EnableOriginalCar False
+#Setting S_TimeLimit 900 as _("Time limit")
+#Setting S_CarSelectTime 5 as _("Car select time")
+#Setting S_CustomCountdown -1 as _("Custom countdown")
+#Setting S_AutoRespawnTime 6 as _("Auto-respawn time")
+#Setting S_ExtendTime 5 as _("Extend time (minutes)")
+#Setting S_ShowIndividualLadderPointsDiff True as _("Show individual ladder points difference")
+#Setting S_ClearScoresOnMapEnd False as "<hidden>"
 
-Void Unprepare() {
-	foreach (Player in AllPlayers) {
-		declare Boolean Prepared for Player;
-		Prepared = False;
+declare Integer[Text] G_AutoRespawn;
+declare Boolean[Text] G_ExtendVotes;
+declare Text[] G_ExtendVotePlayers;
+declare Integer G_ExtendVoteStartedAt;
+
+Text GetModeHelp() {
+	declare netwrite Text Net_ModeHelp for Teams[0];
+	return Net_ModeHelp;
+}
+
+Void SetModeHelp(Text _Value) {
+	declare netwrite Text Net_ModeHelp for Teams[0];
+	Net_ModeHelp = _Value;
+}
+
+Boolean GetShowIndividualLadderPointsDiffEnabled() {
+	declare netwrite Boolean Net_ShowIndividualLadderPointsDiffEnabled for Teams[0];
+	return Net_ShowIndividualLadderPointsDiffEnabled;
+}
+
+Void SetShowIndividualLadderPointsDiffEnabled(Boolean _Value) {
+	declare netwrite Boolean Net_ShowIndividualLadderPointsDiffEnabled for Teams[0];
+	Net_ShowIndividualLadderPointsDiffEnabled = _Value;
+}
+
+Text GetVoteType() {
+	declare netwrite Text Net_VoteType for Teams[0];
+	return Net_VoteType;
+}
+
+Void SetVoteType(Text _Value) {
+	declare netwrite Text Net_VoteType for Teams[0];
+	Net_VoteType = _Value;
+}
+
+Integer GetVoteYes() {
+	declare netwrite Integer Net_VoteYes for Teams[0];
+	return Net_VoteYes;
+}
+
+Void SetVoteYes(Integer _Value) {
+	declare netwrite Integer Net_VoteYes for Teams[0];
+	Net_VoteYes = _Value;
+}
+
+Integer GetVoteNo() {
+	declare netwrite Integer Net_VoteNo for Teams[0];
+	return Net_VoteNo;
+}
+
+Void SetVoteNo(Integer _Value) {
+	declare netwrite Integer Net_VoteNo for Teams[0];
+	Net_VoteNo = _Value;
+}
+
+***OnServerInit***
+***
+CreateServersideLayers(); /* [49,9] */
+CreateLayer("ScoreboardTimeAttack", CUILayer::EUILayerType::ScoresTable); /* [50,9] */
+SetShowIndividualLadderPointsDiffEnabled(S_ShowIndividualLadderPointsDiff); /* [51,9] */
+IndependantLaps = True; /* [52,9] */
+SetModeHelp("OBJECTIVE: Finish the track as fast as possible with different cars under a time limit. Pick any car at any time."); /* [53,9] */
+ModeStatusMessage = GetModeHelp(); /* [54,9] */
+if (S_AllowRespawn) /* [56,9] */ {
+	RespawnBehaviour = CTmMode::ETMRespawnBehaviour::GiveUpBeforeFirstCheckPoint; /* [58,13] */
+}
+else {
+	RespawnBehaviour = CTmMode::ETMRespawnBehaviour::AlwaysGiveUp; /* [62,13] */
+}
+***
+
+***OnUIEvent***
+***
+switch (_E.Type) {
+	case CUIConfigEvent::EType::OnLayerCustomEvent: {
+		ProcessGeneralEnvimixEvents(_E); /* [71,17] */
+		Private_ProcessExtendVoteUiEvent(_E); /* [72,17] */
+		ProcessUpdateSkinEvent(_E); /* [73,17] */
+		Private_ProcessUpdateCarEvent(_E, False); /* [74,17] */
+	}
+}
+***
+
+***OnMapInit***
+***
+if (!S_ClearScoresOnMapEnd) /* [83,9] */ {
+	ClearScores(); /* [85,13] */
+}
+***
+
+***OnMapStart***
+***
+if (!(S_EnvimixWebAPI == "")) /* [92,9] */ {
+	RequestUnauthorizedMapInfo(); /* [94,13] */
+}
+***
+
+***OnMapLoad***
+***
+SetLaps(); /* [100,9] */
+PrespawnEnvimixPlayers(); /* [102,9] */
+***
+
+***OnMapIntroStart***
+***
+foreach (Player in Players) /* [107,9] */ {
+	NoticeMessage(UIManager.GetUI(Player), "You will be able to switch the car after the intro ends for everyone."); /* [109,13] */
+}
+***
+
+***OnMapIntroEnd***
+***
+foreach (Player in Players) /* [116,9] */ {
+	NoticeMessage(UIManager.GetUI(Player), ""); /* [118,13] */
+}
+***
+
+***WhileMapIntro***
+***
+foreach (E in UIManager.PendingEvents) /* [124,9] */ {
+	ProcessGeneralEnvimixEvents(E); /* [126,13] */
+}
+***
+
+***OnGameStart***
+***
+Private_ResetExtendVote(); /* [132,9] */
+SetCarSelectionMode(True); /* [135,9] */
+foreach (Player in Players) /* [137,9] */ {
+	NoticeMessage(UIManager.GetUI(Player), "$ff0Select your starting car!$g\nYou will be able to change it anytime later."); /* [139,13] */
+}
+SetCutOffTimeLimit(Now + S_CarSelectTime * 1000); /* [143,9] */
+OpenNewLadder(); /* [146,9] */
+while (GetCutOffTimeLimit() - Now > 0 && !TerminatedMatch()) /* [149,9] */ {
+	foreach (E in UIManager.PendingEvents) /* [151,13] */ {
+		switch (E.Type) {
+			case CUIConfigEvent::EType::OnLayerCustomEvent: {
+				ProcessGeneralEnvimixEvents(E); /* [156,25] */
+				ProcessUpdateSkinEvent(E); /* [157,25] */
+				Private_ProcessUpdateCarEvent(E, True); /* [158,25] */
+			}
+		}
+	}
+	foreach (E in PendingEvents) /* [164,13] */ {
+		switch (E.Type) {
+			case CTmModeEvent::EType::OnPlayerAdded: {
+				PrespawnPlayer(E.Player); /* [169,25] */
+			}
+		}
+	}
+	foreach (Player in PlayersWaiting) /* [174,13] */ {
+		PrespawnPlayer(Player); /* [176,17] */
+	}
+	CheckEnvimaniaSession(); /* [179,13] */
+	CheckMapInfoUnauthorized(); /* [180,13] */
+	CheckRatings(); /* [181,13] */
+	CheckUserInfoRequests(); /* [182,13] */
+	UpdateSpectatorLists(); /* [183,13] */
+	yield; /* [185,13] */
+}
+SetCarSelectionMode(False); /* [188,9] */
+SetTeamSelectionMode(False); /* [189,9] */
+foreach (Player in Players) /* [191,9] */ {
+	NoticeMessage(UIManager.GetUI(Player), ""); /* [193,13] */
+}
+if (S_TimeLimit < 0) /* [196,9] */ {
+	SetCutOffTimeLimit(-1); /* [198,13] */
+}
+else {
+	SetCutOffTimeLimit(Now + MathLib::Min(S_TimeLimit * 1000 + 3000, 60 * 60 * 1000)); /* [202,13] */
+}
+foreach (Player in Players) /* [205,9] */ {
+	NoticeMessage(UIManager.GetUI(Player), ""); /* [208,13] */
+	Private_TrySpawnEnvimixTimeAttackPlayer(Player, False); /* [210,13] */
+}
+SendXmlRpcCallbackArray("Envimix.TimeAttack.GameStart", [S_TimeLimit ^ "", GetCutOffTimeLimit() ^ "", Players.count ^ ""]); /* [213,9] */
+***
+
+Boolean Private_TrySpawnEnvimixTimeAttackPlayer(CTmPlayer _Player, Boolean _Frozen) {
+	if (_Frozen) /* [223,9] */ {
+		return TrySpawnEnvimixPlayer(_Player, _Frozen); /* [225,13] */
+	}
+	if (GetCutOffTimeLimit() - Now >= S_TimeLimit * 1000 && GetCutOffTimeLimit() - Now <= S_TimeLimit * 1000 + 3000) /* [228,9] */ {
+		return TrySpawnEnvimixPlayer(_Player, GetCutOffTimeLimit() - S_TimeLimit * 1000); /* [231,13] */
+	}
+	if (S_CustomCountdown < 0) /* [234,9] */ {
+		return TrySpawnEnvimixPlayer(_Player, -1); /* [236,13] */
+	}
+	return TrySpawnEnvimixPlayer(_Player, Now + S_CustomCountdown); /* [239,9] */
+}
+
+Boolean SpawnEnvimixTimeAttackPlayer(CTmPlayer _Player, Text _Car, Boolean _Frozen) {
+	declare Boolean Spawned; /* [244,9] */
+	if (_Frozen) /* [246,9] */ {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, _Frozen); /* [248,13] */
+	}
+	else if (GetCutOffTimeLimit() - Now >= S_TimeLimit * 1000 && GetCutOffTimeLimit() - Now <= S_TimeLimit * 1000 + 3000) /* [250,14] */ {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, GetCutOffTimeLimit() - S_TimeLimit * 1000); /* [253,13] */
+	}
+	else if (S_CustomCountdown < 0) /* [255,14] */ {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, -1); /* [257,13] */
+	}
+	else {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, Now + S_CustomCountdown); /* [261,13] */
+	}
+	UpdateDisabledCarNotice(_Player, "Default car is currently disabled."); /* [264,9] */
+	return Spawned; /* [266,9] */
+}
+
+Void RespawnAllWaiting() {
+	foreach (Player in PlayersWaiting) /* [271,9] */ {
+		if (IsWaitingDueToDisabledDefaultCar(Player)) /* [273,13] */ {
+			continue; /* [275,17] */
+		}
+		Private_TrySpawnEnvimixTimeAttackPlayer(Player, False); /* [279,13] */
 	}
 }
 
-Void CreateTestificates() {
-	Users_DestroyAllFakes();
-	Users_CreateFake("wat",0);
-}
-
-main() {
-	log("[Server] GAMEMODE START");
-
-	declare PreviousTimeLimit = S_TimeLimit;
-	
-	ItemList_Begin();
-	declare CanyonCar = ItemList_Add("CanyonCar");
-	declare StadiumCar = ItemList_Add("StadiumCar");
-	declare ValleyCar = ItemList_Add("ValleyCar");
-	declare LagoonCar = ItemList_Add("LagoonCar");
-
-	declare CanyonCarOnStadium = ItemList_Add("CanyonVehicle.Item.Gbx");
-	declare StadiumCarOnStadium = ItemList_Add("StadiumVehicle.Item.Gbx");
-	declare ValleyCarOnStadium = ItemList_Add("ValleyVehicle.Item.Gbx");
-	declare LagoonCarOnStadium = ItemList_Add("LagoonVehicle.Item.Gbx");
-	ItemList_End();
-	
-	log("[Server] CAR MODELS LOADED");
-	
-	ActionList_Begin();
-	ActionList_End();
-	
-	EnableScaleCar = True;
-	EnableBonusEvents = True;
-	
-	ModeStatusMessage = "wat";
-	
-	UiDisplayStuntsNames = True;
-	IndependantLaps = True;
-	
-	UIManager.UIAll.OverlayHideMultilapInfos = True;
-	UIManager.UIAll.OverlayHideCheckPointList = True;
-	UIManager.UIAll.OverlayHideCheckPointTime = True;
-	UIManager.UIAll.OverlayHidePosition = True;
-	UIManager.UIAll.ScoreTableOnlyManialink = True;
-	UIManager.UIAll.OverlayHideEndMapLadderRecap = True;
-	
-	Scores_Sort(CTmMode::ETmScoreSortOrder::TotalPoints);
-	
-	//CreateTestificates();
-	
-	Layers2::Create("GameMenu","file://Media/Manialinks/GameMenuMultiplayer.xml");
-	Layers2::SetType("GameMenu", CUILayer::EUILayerType::InGameMenu);
-	Layers2::SetAnimationTypeIn("GameMenu",CUILayer::EUILayerAnimation::ScaleSlow);
-	
-	Layers2::Create("ScoreTable","file://Media/Manialinks/ScoreboardTimeAttack.xml");
-	Layers2::SetType("ScoreTable", CUILayer::EUILayerType::ScoresTable);
-	Layers2::Attach("ScoreTable");
-	
-	Layers2::Create("Ingame","file://Media/Manialinks/IngameMultiplayer.xml");
-	
-	log("[Server] LAYERS CREATED");
-	
-	Unprepare();
-	
-		while(!ServerShutdownRequested) {
-			UIManager.UIAll.UISequence = CUIConfig::EUISequence::None;
-			RequestLoadMap();
-			log("[Server] MAP REQUEST");
-			wait(MapLoaded);
-			log("[Server] MAP LOADED");
-			
-			if(Map::IsNadeoMap(Map.MapInfo))
-				Map.MapName = Map.MapInfo.CollectionName^TextLib::StripFormatting(Map.MapInfo.Name);
-			
-			MatchEndRequested = False;
-			if(MapList.count > 1) {
-				if(NextMapIndex == MapList.count - 1)
-					NextMapIndex = 0;
-				else
-					NextMapIndex += 1;
-			}
-			
-			log("[Server] INITIALIZING LEADERBOARD");
-			declare UltraLeaderboard = ["CanyonCar" => Text[Text][], "StadiumCar" => Text[Text][], "ValleyCar" => Text[Text][], "LagoonCar" => Text[Text][]];
-			foreach(Player,AllPlayers) {
-				declare netwrite Text[Text][][Text] Net_NEM_UltraLeaderboard for UIManager.GetUI(Player);
-				Net_NEM_UltraLeaderboard = UltraLeaderboard; // Sends the leaderboard info to the player UI
-			}
-			
-			declare Ident[Text] CarList;
-			if(Map.MapInfo.CollectionName == "Stadium") { // It its a Stadium map
-				// It will use special cars which can be placed on Stadium
-				CarList["CanyonCar"] = CanyonCarOnStadium;
-				CarList["StadiumCar"] = StadiumCarOnStadium;
-				CarList["ValleyCar"] = ValleyCarOnStadium;
-				CarList["LagoonCar"] = LagoonCarOnStadium;
-				
-				log("[Server] STADIUM MAP: Using special car models");
-			}
-			else {
-				// Otherwise use the classic ones which have a skin
-				CarList["CanyonCar"] = CanyonCar;
-				CarList["StadiumCar"] = StadiumCar;
-				CarList["ValleyCar"] = ValleyCar;
-				CarList["LagoonCar"] = LagoonCar;
-				
-				log("[Server] NON-STADIUM MAP: Using original car models");
-			}
-	
-			CutOffTimeLimit = Now + S_TimeLimit * 1000; // Sets time limit which is in milliseconds
-			log("[Server] TIME LIMIT: "^S_TimeLimit^"s");
-			
-			UIManager.UIAll.OverlayHideSpectatorControllers = False;
-			UIManager.UIAll.OverlayHideSpectatorInfos = False;
-			UIManager.UIAll.UISequence = CUIConfig::EUISequence::None;
-			
-			log("[Server] INITIALIZING RECORD SYSTEM");
-			declare Integer[Text][Text] Records = ["CanyonCar" => Integer[Text], "StadiumCar" => Integer[Text], "ValleyCar" => Integer[Text], "LagoonCar" => Integer[Text]];
-			declare Integer[Text][Text] PrevRecords = ["CanyonCar" => Integer[Text], "StadiumCar" => Integer[Text], "ValleyCar" => Integer[Text], "LagoonCar" => Integer[Text]];
-			declare Integer[][Text][Text] Checkpoints = ["CanyonCar" => Integer[][Text], "StadiumCar" => Integer[][Text], "ValleyCar" => Integer[][Text], "LagoonCar" => Integer[][Text]];
-			declare Integer[][Text][Text] PrevCheckpoints = ["CanyonCar" => Integer[][Text], "StadiumCar" => Integer[][Text], "ValleyCar" => Integer[][Text], "LagoonCar" => Integer[][Text]];
-			
-			log("[Server] STARTING GAME LOOP");
-			declare GameLoop = True;
-			while(GameLoop) { // Game loop running around 20 times per second
-				foreach(Event, PendingEvents) { // Checks global events around the mode
-					if(Event.Type == CTmModeEvent::EType::WayPoint) {
-						if(Event.IsEndRace || Event.IsEndLap) {
-							declare Text[] ResumeInfo for Event.Player;
-							
-							declare RaceTime = Event.LapTime;
-							declare Car = ResumeInfo[0];
-							
-							PrevRecords[Car][Event.Player.User.Login] = RaceTime;
-							Event.Player.Score.PrevRace.Time = RaceTime;
-							
-							// Here is the record comparison which informs the 4 states below
-							
-							if(Records[Car][Event.Player.User.Login] == -1 || RaceTime < Records[Car][Event.Player.User.Login]) {
-								log("[Server] FINISH: First finish/improvement ("^Event.Player.User.Login^", "^RaceTime^")");
-
-								declare BestTime = -2;
-								foreach(Login=>Rec,Records[Car]) {
-									if(Rec != -1 && BestTime == -2)
-										BestTime = Rec;
-									else if(Rec < BestTime && Rec > -1)
-										BestTime = Rec;
-								}
-
-								if(RaceTime < BestTime || BestTime == -2)
-								if(Records[Car][Event.Player.User.Login] != BestTime || BestTime == -2) { // If driven time is better than the old best time and the player isn't already first
-									Message::SendStatusMessage(Event.Player.User.Name ^ "$z $sleads "^Car^" with "^TextLib::TimeToText(RaceTime,True)^TextLib::SubText(""^RaceTime,TextLib::Length(""^RaceTime)-1,1)^"!", 2500, 0);
-								}
-
-								Records[Car][Event.Player.User.Login] = RaceTime;
-								Event.Player.Score.BestRace.Time = RaceTime;
-								
-								Event.Player.Score.BestRace.Checkpoints.clear();
-								Checkpoints[Car][Event.Player.User.Login].clear();
-								if(PrevCheckpoints[Car].count > 0)
-								foreach(Checkpoint,PrevCheckpoints[Car][Event.Player.User.Login]) {
-									Event.Player.Score.BestRace.Checkpoints.add(Checkpoint);
-									Checkpoints[Car][Event.Player.User.Login].add(Checkpoint);
-								}
-								Event.Player.Score.BestRace.Checkpoints.add(RaceTime);
-								Checkpoints[Car][Event.Player.User.Login].add(RaceTime);
-								
-								if (PrevCheckpoints[Car].existskey(Event.Player.User.Login)) {
-									PrevCheckpoints[Car][Event.Player.User.Login].clear();
-								}
-									
-								declare Text Rank;
-								if(Event.Player.User.LadderRank == -1) Rank = "Unranked";
-								else Rank = "Rank "^Event.Player.User.LadderRank; // wtf jsem kripl
-								
-								// Confirms the race end which adds outro and leaderboard showcase
-								if(Event.IsEndRace) TM2::EndRace(Event.Player,True);
-								
-								// Here begins the record saving process
-								
-								// -1 means no record
-								declare RecordLine = -1;
-								for(i,0,UltraLeaderboard[Car].count - 1) {
-									// If ultra leaderboard contains the user already
-									if(UltraLeaderboard[Car][i]["Login"] == Event.Player.User.Login) {
-										RecordLine = i; // Stores the line
-										break;
-									}
-								}
-								
-								if(RecordLine != -1) { // If the user is already in the leaderboard, update its record
-									UltraLeaderboard[Car][RecordLine] = ["Login" => Event.Player.User.Login,"Time" => ""^Records[Car][Event.Player.User.Login], "Name" => Event.Player.User.Name, "AvatarUrl" => Event.Player.User.AvatarUrl, "CountryFlagUrl" => Event.Player.User.CountryFlagUrl, "Rank" => Rank, "Fame" => ""^Event.Player.User.FameStars, "Connected"=>"True"];
-								}
-								else { // Otherwise add him there
-									UltraLeaderboard[Car].add(["Login" => Event.Player.User.Login,"Time" => ""^Records[Car][Event.Player.User.Login], "Name" => Event.Player.User.Name, "AvatarUrl" => Event.Player.User.AvatarUrl, "CountryFlagUrl" => Event.Player.User.CountryFlagUrl, "Rank" => Rank, "Fame" => ""^Event.Player.User.FameStars, "Connected"=>"True"]);
-								}
-								
-								// Thats it on the server side. It might be weird because it doesn't sort, but that is actually done on the client side to save performance.
-							}
-							else if(RaceTime == Records[Car][Event.Player.User.Login]) {
-								log("[Server] FINISH: Equal ("^Event.Player.User.Login^", "^RaceTime^")");
-							}
-							else {
-								log("[Server] FINISH: Worse ("^Event.Player.User.Login^", "^RaceTime^")");
-							}
-							
-							
-						}
-						else {
-							declare RaceTime = Event.LapTime;
-							
-							log("[Server] CHECKPOINT ("^Event.Player.User.Login^", "^RaceTime^")");
-							declare Text[] ResumeInfo for Event.Player;
-							
-							if(!PrevCheckpoints[ResumeInfo[0]].existskey(Event.Player.User.Login))
-								PrevCheckpoints[ResumeInfo[0]][Event.Player.User.Login] = Integer[];
-							
-							PrevCheckpoints[ResumeInfo[0]][Event.Player.User.Login].add(RaceTime);
-						}
-					}
-					
-					if(Event.Type == CTmModeEvent::EType::OnPlayerAdded) {
-						log("[Server] NEW PLAYER ("^Event.Player.User.Login^")");
-						declare Boolean Prepared for Event.Player;
-						Prepared = False;
-					}
-					
-					if(Event.Type == CTmModeEvent::EType::OnPlayerRemoved) {
-						log("[Server] PLAYER LEFT ("^Event.User.Login^")");
-						
-						foreach(Car=>LB,UltraLeaderboard) {
-							for(i,0,LB.count-1) {
-								if(UltraLeaderboard[Car][i]["Login"] == Event.User.Login)
-									UltraLeaderboard[Car][i]["Connected"] = "False";
-							}
-						}
-					}
-				}
-				
-				TM2::Loop();
-				Message::Loop();
-				
-				// This section goes through all players which are not prepared with the mode and assigns them certain information
-				foreach (Player in AllPlayers) {
-					declare Boolean Prepared for Player;
-					declare Text[] ResumeInfo for Player;
-					
-					declare UI <=> UIManager.GetUI(Player);
-					declare netwrite Text Net_MapCar for UI;
-					if(S_EnableOriginalCar) Net_MapCar = "";
-					else Net_MapCar = MapPlayerModelName;
-					
-					if(!Prepared) {
-						// Variables stored on a server FOR a player
-						declare Text[] ResumeInfo for Player;
-						ResumeInfo = [""];
-						
-						foreach(Car=>LB,UltraLeaderboard) {
-							declare RecordLine = -1;
-							for(i,0,UltraLeaderboard[Car].count - 1) {
-								// If ultra leaderboard contains the user already
-								if(UltraLeaderboard[Car][i]["Login"] == Player.User.Login) {
-									RecordLine = i; // Stores the line
-									break;
-								}
-							}
-						
-							if(RecordLine != -1) {
-								if(Records[Car].existskey(Player.User.Login))
-									UltraLeaderboard[Car][RecordLine] = ["Login" => Player.User.Login,"Time" => ""^Records[Car][Player.User.Login], "Name" => Player.User.Name, "AvatarUrl" => Player.User.AvatarUrl, "CountryFlagUrl" => Player.User.CountryFlagUrl, "Rank" => "", "Fame" => ""^Player.User.FameStars, "Connected"=>"True"];
-								else
-									UltraLeaderboard[Car][RecordLine] = ["Login" => Player.User.Login,"Time" => ""^-1, "Name" => Player.User.Name, "AvatarUrl" => Player.User.AvatarUrl, "CountryFlagUrl" => Player.User.CountryFlagUrl, "Rank" => "", "Fame" => ""^Player.User.FameStars, "Connected"=>"True"];
-							}
-							else
-								UltraLeaderboard[Car].add(["Login" => Player.User.Login,"Time" => ""^-1, "Name" => Player.User.Name, "AvatarUrl" => Player.User.AvatarUrl, "CountryFlagUrl" => Player.User.CountryFlagUrl, "Rank" => "", "Fame" => ""^Player.User.FameStars, "Connected"=>"True"]);
-						}
-						
-						Layers2::Attach("GameMenu",Player);
-						Layers2::Attach("Ingame",Player);
-						
-						Prepared = True;
-						log("[Server] PLAYER PREPARED ("^Player.User.Login^")");
-					}
-					else {
-						declare netwrite Text[Text][][Text] Net_NEM_UltraLeaderboard for UIManager.GetUI(Player);
-						Net_NEM_UltraLeaderboard = UltraLeaderboard; // Sends the leaderboard info to the player UI
-					}
-				}
-				
-				// This goes through all players that are prepared and ready to go time attack (whenever respawn or new map)
-				foreach (Player in PlayersWaiting) {
-					declare Boolean Prepared for Player;
-					declare Text[] ResumeInfo for Player;
-					
-					declare UI <=> UIManager.GetUI(Player);
-					
-					// If they are prepared and have a legal car selected, count comparision is there to avoid random gamemode crashes xd
-					if(Prepared && ResumeInfo.count > 0 && ResumeInfo[0] != "" && (ResumeInfo[0] != MapPlayerModelName || S_EnableOriginalCar)) {
-						Player.ForceModelId = CarList[ResumeInfo[0]];
-						TM2::StartRace(Player);
-						declare netwrite Integer Net_NEM_Start for UI;
-						Net_NEM_Start = Player.RaceStartTime;
-						
-						if(Player.Score != Null) Ladder_AddPlayer(Player.Score);
-						
-						PrevCheckpoints[ResumeInfo[0]][Player.User.Login] = Integer[];
-					}
-				}
-				
-				// Here it goes through all the players currently enjoying their envimix time
-				foreach (Player in Players) {
-					declare Boolean Prepared for Player;
-					
-					if(Prepared) {
-						declare UI <=> UIManager.GetUI(Player);
-						
-						declare Text[] ResumeInfo for Player;
-						declare netread Text[] Net_NEM_ResumeInfo for UI;
-
-						declare netwrite Integer[] Net_Records for UI;
-						Net_Records = [-1,-1,-1,-1];
-						
-						declare Counter = 0;
-						foreach(Env => Recs,Records) {
-							if(Recs.existskey(Player.User.Login)) {
-								Net_Records[Counter] = Recs[Player.User.Login];
-							}
-							Counter+=1;
-						}
-						
-						// This is a special algorithm which detects if player changed the car
-						if(Net_NEM_ResumeInfo.count >= 1)
-						if(ResumeInfo[0] != Net_NEM_ResumeInfo[0]) {
-							ResumeInfo = Net_NEM_ResumeInfo;
-							
-							log("[Server] CAR CHANGE ("^Player.User.Login^", "^ResumeInfo[0]^")");
-							
-							Player.Score.Clear();
-							
-							if(ResumeInfo[0] == "") {
-								TM2::WaitRace(Player);
-							}
-							else if(ResumeInfo[0] == MapPlayerModelName && !S_EnableOriginalCar) { // If player somehow manages to select original car
-								// Nothing means invalid action and as well nothing will happen
-							}
-							else { // If there's a legal car selected
-								Player.ForceModelId = CarList[ResumeInfo[0]];
-								// This function somehow creates a nice transition between the cars, sad I can't implement that into solo due to ghosts
-								TM2::StartRace(Player);
-								declare netwrite Integer Net_NEM_Start for UI;
-								Net_NEM_Start = Player.RaceStartTime;
-								
-								if(!Records[ResumeInfo[0]].existskey(Player.User.Login))
-									Records[ResumeInfo[0]][Player.User.Login] = -1;
-								if(!PrevRecords[ResumeInfo[0]].existskey(Player.User.Login))
-									PrevRecords[ResumeInfo[0]][Player.User.Login] = -1;
-								if(!Checkpoints[ResumeInfo[0]].existskey(Player.User.Login))
-									Checkpoints[ResumeInfo[0]][Player.User.Login] = Integer[];
-								
-								Player.Score.BestRace.Time = Records[ResumeInfo[0]][Player.User.Login];
-								Player.Score.PrevRace.Time = PrevRecords[ResumeInfo[0]][Player.User.Login];
-							
-								Player.Score.BestRace.Checkpoints.clear();
-								foreach(Checkpoint,Checkpoints[ResumeInfo[0]][Player.User.Login]) Player.Score.BestRace.Checkpoints.add(Checkpoint);
-							}
-						}
-					}
-				}
-				
-				// If the time limit is over.
-				if(CutOffTimeLimit < Now) MatchEndRequested = True;
-				
-				if(S_TimeLimit != PreviousTimeLimit) {
-					CutOffTimeLimit = Now + S_TimeLimit * 1000; // Sets time limit which is in milliseconds
-					log("[Server] TIME LIMIT: "^S_TimeLimit^"s");
-					PreviousTimeLimit = S_TimeLimit;
-				}
-				
-				// If the round has ended. This section runs through the whole podium time
-				if(MatchEndRequested) {
-					log("[Server] MAP END");
-					
-					Unprepare();
-					
-					foreach(Player,AllPlayers) {
-						Layers2::Detach("GameMenu",Player);
-						Layers2::Detach("Ingame");
-					}
-					
-					UIManager.UIAll.UISequence = CUIConfig::EUISequence::Podium;
-					log("[Server] PODIUM SEQUENCE");
-					TM2::EndRaceAll();
-					log("[Server] ALL PLAYERS DESPAWN");
-					CutOffTimeLimit = -1; // Removes the time limit from the UI
-					UIManager.UIAll.OverlayHideSpectatorControllers = True;
-					UIManager.UIAll.OverlayHideSpectatorInfos = True;
-					UIManager.UIAll.ScoreTableVisibility = CUIConfig::EVisibility::ForcedVisible;
-					log("[Server] SCOREBOARD SHOWN");
-					
-					/*sleep(8000);
-					
-					// Score calc
-					
-					declare Integer[Text] BestTimes = ["CanyonCar"=>-1,"StadiumCar"=>-1,"ValleyCar"=>-1,"LagoonCar"=>-1];
-					declare Integer[Text] WorstTimes = ["CanyonCar"=>-1,"StadiumCar"=>-1,"ValleyCar"=>-1,"LagoonCar"=>-1];
-					foreach(Env=>Recs,Records) {
-						foreach(Login=>Rec,Recs) {
-							if(BestTimes[Env] > Rec || BestTimes[Env] == -1)
-								BestTimes[Env] = Rec;
-							if(WorstTimes[Env] < Rec || WorstTimes[Env] == -1)
-								WorstTimes[Env] = Rec;
-						}
-					}
-
-					declare LadderPoints = ["CanyonCar"=>Text[Text],"StadiumCar"=>Text[Text],"ValleyCar"=>Text[Text],"LagoonCar"=>Text[Text]];
-					
-					foreach(Player,AllPlayers) {
-						declare TotalScore = 0;
-						foreach(Car,["CanyonCar","StadiumCar","ValleyCar","LagoonCar"]) {
-							if(Records[Car].existskey(Player.User.Login)) {
-								if(Records[Car][Player.User.Login] == -1) {
-									LadderPoints[Car][Player.User.Login] = 0^"";
-								}
-								else if(WorstTimes[Car] == BestTimes[Car] && Records[Car][Player.User.Login] == BestTimes[Car]) {
-									LadderPoints[Car][Player.User.Login] = 100^"";
-								}
-								else {
-									LadderPoints[Car][Player.User.Login] = MathLib::NearestInteger(100 - MathLib::ToReal(Records[Car][Player.User.Login] - BestTimes[Car]) / MathLib::ToReal(WorstTimes[Car] - BestTimes[Car]) * 100)^"";
-								}
-							}
-							else {
-								LadderPoints[Car][Player.User.Login] = 0^"";
-							}
-							TotalScore += TextLib::ToInteger(LadderPoints[Car][Player.User.Login]);
-						}
-						Player.Score.Points = TotalScore;
-					}
-
-					foreach(Player,AllPlayers) {
-						declare netwrite Text[Text][Text] Net_NEM_LadderPoints for UIManager.GetUI(Player);
-						Net_NEM_LadderPoints = LadderPoints;
-					}
-					
-					Ladder_ComputeRank(CTmMode::ETmScoreSortOrder::TotalPoints);
-					log("[Server] CLOSING LADDER MATCH");
-					Ladder_CloseMatchRequest();
-					wait(!Ladder_RequestInProgress);
-					
-					// End score calc
-					
-					foreach (Player in AllPlayers) {
-						declare netwrite Boolean Net_NEM_Ladder for UIManager.GetUI(Player);
-						Net_NEM_Ladder = True;
-					}
-					
-					sleep(2000);
-					
-					foreach(Player,AllPlayers) {
-						declare TotalScore = 0;
-						foreach(Car,["CanyonCar","StadiumCar","ValleyCar","LagoonCar"]) {
-							if(Records[Car].existskey(Player.User.Login)) {
-								if(Records[Car][Player.User.Login] != -1) {
-									LadderPoints[Car][Player.User.Login] = MathLib::NearestInteger(100.0-(BestTimes[Car]/Records[Car][Player.User.Login]*.5+.5)*100.0)^"";
-								}
-								else {
-									LadderPoints[Car][Player.User.Login] = 0^"";
-								}
-								TotalScore += TextLib::ToInteger(LadderPoints[Car][Player.User.Login]);
-							}
-						}
-						Player.Score.Points = TotalScore;
-					}
-
-					foreach(Player,AllPlayers) {
-						declare netwrite Text[Text][Text] Net_NEM_LadderPoints for UIManager.GetUI(Player);
-						Net_NEM_LadderPoints = LadderPoints;
-					}
-					
-					sleep(2000);
-					
-					foreach(Player,AllPlayers) {
-						declare netwrite Text[Text][Text] Net_NEM_LadderPoints for UIManager.GetUI(Player);
-						
-						declare Points = Player.Score.LadderScore;
-						
-						foreach(Car,["CanyonCar","StadiumCar","ValleyCar","LagoonCar"]) {
-							if(Points == -1)
-								Net_NEM_LadderPoints[Car][Player.User.Login] = "$880-";
-							else
-								Net_NEM_LadderPoints[Car][Player.User.Login] = "$880"^Points^"LP";
-						}
-						
-					}*/
-					
-					wait(UIManager.UIAll.UISequenceIsCompleted); 
-					UIManager.UIAll.UISequence = CUIConfig::EUISequence::None;
-					UIManager.UIAll.ScoreTableVisibility = CUIConfig::EVisibility::Normal;
-					GameLoop = False; // Closes the game loop to reach the RequestUnloadMap() below
-					log("[Server] GAME LOOP END");
-					
-					Scores_Clear();
-
-					foreach (Player in AllPlayers) {
-						declare netwrite Text[Text][][Text] Net_NEM_UltraLeaderboard for UIManager.GetUI(Player);
-						Net_NEM_UltraLeaderboard = ["CanyonCar" => Text[Text][], "StadiumCar" => Text[Text][], "ValleyCar" => Text[Text][], "LagoonCar" => Text[Text][]];
-						declare netwrite Boolean Net_NEM_Ladder for UIManager.GetUI(Player);
-						Net_NEM_Ladder = False;
-					}
-				}
-		
-				yield;
-			}
-			
-			log("[Server] MAP SWITCH");
-			RequestUnloadMap();
-			wait(!MapLoaded);
-			
-			yield;
+Void CheckForAutoRespawn() {
+	declare Text[] AutoRespawnToClean = []; /* [285,9] */
+	foreach (PlayerToAutoRespawn => WhenFinished in G_AutoRespawn) /* [287,9] */ {
+		if (S_AutoRespawnTime < 0) /* [289,13] */ {
+			AutoRespawnToClean.add(PlayerToAutoRespawn); /* [291,17] */
+			continue; /* [292,17] */
 		}
-	
-	Layers2::Clean(True);
-	
-	RequestUnloadMap();
+		if (Now > WhenFinished + S_AutoRespawnTime * 1000) /* [295,13] */ {
+			Private_TrySpawnEnvimixTimeAttackPlayer(GetPlayer(PlayerToAutoRespawn), False); /* [297,17] */
+			SendXmlRpcCallbackArray("Envimix.TimeAttack.AutoRespawn", [PlayerToAutoRespawn, WhenFinished ^ ""]); /* [298,17] */
+			AutoRespawnToClean.add(PlayerToAutoRespawn); /* [304,17] */
+		}
+	}
+	foreach (PlayerToAutoRespawn in AutoRespawnToClean) /* [308,9] */ {
+		G_AutoRespawn.removekey(PlayerToAutoRespawn); /* [310,13] */
+		UIManager.GetUI(GetPlayer(PlayerToAutoRespawn)).ScoreTableVisibility = CUIConfig::EVisibility::None; /* [311,13] */
+	}
 }
+
+Void ResetAutoRespawn() {
+	foreach (Login => WhenFinished in G_AutoRespawn) /* [317,9] */ {
+		declare CTmPlayer Player = GetPlayer(Login); /* [319,13] */
+		if (!(Player == Null)) /* [320,13] */ {
+			UIManager.GetUI(Player).ScoreTableVisibility = CUIConfig::EVisibility::None; /* [322,17] */
+		}
+	}
+	G_AutoRespawn.clear(); /* [326,9] */
+}
+
+***OnEvent***
+***
+if (S_ExtendTime > 0) /* [331,9] */ {
+	ProcessExtendCommand(_E, 60 * 60 * 1000); /* [333,13] */
+}
+switch (_E.Type) {
+	case CTmModeEvent::EType::OnPlayerAdded: {
+		PrespawnPlayer(_E.Player); /* [339,17] */
+	}
+	case CTmModeEvent::EType::WayPoint: {
+		if (_E.IsEndRace && S_AutoRespawnTime > -1) /* [342,17] */ {
+			G_AutoRespawn[_E.Player.User.Login] = Now; /* [344,21] */
+			UIManager.GetUI(_E.Player).ScoreTableVisibility = CUIConfig::EVisibility::ForcedVisible; /* [345,21] */
+		}
+	}
+	case CTmModeEvent::EType::GiveUp: {
+		if (G_AutoRespawn.existskey(_E.Player.User.Login)) /* [349,17] */ {
+			G_AutoRespawn.removekey(_E.Player.User.Login); /* [351,21] */
+			UIManager.GetUI(_E.Player).ScoreTableVisibility = CUIConfig::EVisibility::None; /* [352,21] */
+		}
+	}
+}
+***
+
+***OnWarmUpLoop***
+***
+RespawnAllWaiting(); /* [360,9] */
+***
+
+***OnGameLoop***
+***
+Private_ResolveExtendVote(); /* [365,9] */
+SetCanExtend(!G_IsWarmUp && !GetCarSelectionMode() && GetCutOffTimeLimit() >= 0 && S_ExtendTime > 0 && GetCutOffTimeLimit() - Now < 60 * 60 * 1000 && GetVoteType() == ""); /* [366,9] */
+foreach (Spectator in Spectators) /* [374,9] */ {
+	NoticeMessage(UIManager.GetUI(Spectator), ""); /* [376,13] */
+	if (G_AutoRespawn.existskey(Spectator.User.Login)) /* [378,13] */ {
+		G_AutoRespawn.removekey(Spectator.User.Login); /* [380,17] */
+		UIManager.GetUI(Spectator).ScoreTableVisibility = CUIConfig::EVisibility::None; /* [381,17] */
+	}
+}
+RespawnAllWaiting(); /* [385,9] */
+if (!G_IsWarmUp && GetCutOffTimeLimit() != -1 && GetCutOffTimeLimit() < Now) /* [387,9] */ {
+	MatchEndRequested = True; /* [389,13] */
+}
+CheckForAutoRespawn(); /* [392,9] */
+***
+
+***OnGameEnd***
+***
+Private_ResetExtendVote(); /* [397,9] */
+ResetAutoRespawn(); /* [398,9] */
+Ladder_ComputeRank(CTmMode::ETmScoreSortOrder::TotalPoints); /* [400,9] */
+foreach (Score in Scores) /* [402,9] */ {
+	Score.LadderRankSortValue = -1 - Score.Points; /* [404,13] */
+	Score.LadderMatchScoreValue = Score.Points * 1.; /* [405,13] */
+}
+CloseLadder(); /* [408,9] */
+***
+
+***OnPodiumStart***
+***
+Private_ResetExtendVote(); /* [413,9] */
+SetCanExtend(False); /* [414,9] */
+UIManager.UIAll.UISequence = CUIConfig::EUISequence::None; /* [415,9] */
+UIManager.UIAll.ScoreTableVisibility = CUIConfig::EVisibility::ForcedVisible; /* [416,9] */
+***
+
+***OnPodiumLoop***
+***
+foreach (E in UIManager.PendingEvents) /* [421,9] */ {
+}
+***
+
+***OnMapEnd***
+***
+Private_ResetExtendVote(); /* [429,9] */
+SetCanExtend(False); /* [430,9] */
+UIManager.UIAll.ScoreTableVisibility = CUIConfig::EVisibility::Normal; /* [431,9] */
+SetCutOffTimeLimit(-1); /* [432,9] */
+if (S_ClearScoresOnMapEnd) /* [434,9] */ {
+	ClearScores(); /* [436,13] */
+}
+***
+
+Void Private_ResetExtendVote() {
+	G_ExtendVotes.clear(); /* [442,9] */
+	G_ExtendVotePlayers.clear(); /* [443,9] */
+	G_ExtendVoteStartedAt = -1; /* [444,9] */
+	SetVoteType(""); /* [445,9] */
+	SetVoteYes(0); /* [446,9] */
+	SetVoteNo(0); /* [447,9] */
+}
+
+Integer Private_GetExtendDuration() {
+	return MathLib::Min(S_ExtendTime * 60 * 1000, 60 * 60 * 1000 - (GetCutOffTimeLimit() - Now)); /* [452,9] */
+}
+
+Void Private_PassExtendVote() {
+	declare Integer ExtendDuration = Private_GetExtendDuration(); /* [457,9] */
+	Log("EnvimixTimeAttack", "Extension vote passed. Extending by " ^ ExtendDuration ^ " ms from cutoff " ^ GetCutOffTimeLimit() ^ "."); /* [458,9] */
+	SetCutOffTimeLimit(GetCutOffTimeLimit() + ExtendDuration); /* [459,9] */
+	UpdateDisabledDefaultCarRaceStartTimes(); /* [460,9] */
+	SendXmlRpcCallbackArray("Envimix.TimeAttack.ExtendVotePassed", [ExtendDuration ^ "", GetCutOffTimeLimit() ^ ""]); /* [461,9] */
+	UIManager.UIAll.SendChat("$<$ff8Map time extended by " ^ TextLib::TimeToText(ExtendDuration) ^ ".$>"); /* [466,9] */
+	Private_ResetExtendVote(); /* [467,9] */
+}
+
+Void Private_UpdateExtendVoteCounts() {
+	declare Integer VoteYes = 0; /* [472,9] */
+	declare Integer VoteNo = 0; /* [473,9] */
+	foreach (PlayerLogin => Vote in G_ExtendVotes) /* [475,9] */ {
+		if (Vote) /* [477,13] */ {
+			VoteYes += 1; /* [479,17] */
+		}
+		else {
+			VoteNo += 1; /* [483,17] */
+		}
+	}
+	SetVoteYes(VoteYes); /* [487,9] */
+	SetVoteNo(VoteNo); /* [488,9] */
+}
+
+Void Private_ResolveExtendVote() {
+	if (GetVoteType() != "Extend") /* [493,9] */ {
+		return; /* [495,13] */
+	}
+	if (S_ExtendTime <= 0 || Private_GetExtendDuration() <= 0) /* [498,9] */ {
+		Log("EnvimixTimeAttack", "Resetting active extension vote because extension is unavailable. ExtendTime=" ^ S_ExtendTime ^ ", duration=" ^ Private_GetExtendDuration() ^ "."); /* [500,13] */
+		Private_ResetExtendVote(); /* [501,13] */
+		return; /* [502,13] */
+	}
+	declare Integer RequiredVotes = G_ExtendVotePlayers.count / 2 + 1; /* [505,9] */
+	declare Integer RemainingVotes = G_ExtendVotePlayers.count - GetVoteYes() - GetVoteNo(); /* [506,9] */
+	if (GetVoteYes() >= RequiredVotes) /* [508,9] */ {
+		Log("EnvimixTimeAttack", "Resolving extension vote as passed. Yes=" ^ GetVoteYes() ^ ", No=" ^ GetVoteNo() ^ ", required=" ^ RequiredVotes ^ "."); /* [510,13] */
+		Private_PassExtendVote(); /* [511,13] */
+	}
+	else if (GetVoteYes() + RemainingVotes < RequiredVotes) /* [513,14] */ {
+		Log("EnvimixTimeAttack", "Resolving extension vote as failed. Yes=" ^ GetVoteYes() ^ ", No=" ^ GetVoteNo() ^ ", remaining=" ^ RemainingVotes ^ ", required=" ^ RequiredVotes ^ "."); /* [515,13] */
+		UIManager.UIAll.SendChat("$<$f88Map extension vote failed.$>"); /* [516,13] */
+		Private_ResetExtendVote(); /* [517,13] */
+	}
+	else if (Now - G_ExtendVoteStartedAt >= 30000) /* [519,14] */ {
+		Log("EnvimixTimeAttack", "Resolving extension vote as timed out. Yes=" ^ GetVoteYes() ^ ", No=" ^ GetVoteNo() ^ ", remaining=" ^ RemainingVotes ^ ", required=" ^ RequiredVotes ^ "."); /* [521,13] */
+		UIManager.UIAll.SendChat("$<$f88Map extension vote timed out.$>"); /* [522,13] */
+		Private_ResetExtendVote(); /* [523,13] */
+	}
+}
+
+Boolean Private_IsEligibleForExtendVote(CTmPlayer _Player) {
+	foreach (Spectator in Spectators) /* [529,9] */ {
+		if (Spectator.User.Login == _Player.User.Login) /* [531,13] */ {
+			return False; /* [533,17] */
+		}
+	}
+	return True; /* [537,9] */
+}
+
+Void Private_ProcessExtendVoteUiEvent(CUIConfigEvent _E) {
+	if (_E.CustomEventType != "Extend") /* [542,9] */ {
+		return; /* [544,13] */
+	}
+	Log("EnvimixTimeAttack", "Received extension UI event with " ^ _E.CustomEventData.count ^ " data item(s). VoteType='" ^ GetVoteType() ^ "'."); /* [547,9] */
+	if (_E.CustomEventData.count != 1) /* [549,9] */ {
+		Log("EnvimixTimeAttack", "Ignored extension UI event: expected exactly one data item."); /* [551,13] */
+		return; /* [552,13] */
+	}
+	declare CTmPlayer Player = GetPlayer(_E.UI); /* [555,9] */
+	declare Text Vote = _E.CustomEventData[0]; /* [556,9] */
+	Log("EnvimixTimeAttack", "Extension UI event from '" ^ Player.User.Login ^ "' with vote '" ^ Vote ^ "'."); /* [557,9] */
+	if (!Private_IsEligibleForExtendVote(Player)) /* [559,9] */ {
+		Log("EnvimixTimeAttack", "Ignored extension UI event from spectator '" ^ Player.User.Login ^ "'."); /* [561,13] */
+		return; /* [562,13] */
+	}
+	if (G_IsWarmUp) /* [565,9] */ {
+		Log("EnvimixTimeAttack", "Ignored extension UI event: warm-up is active."); /* [567,13] */
+		return; /* [568,13] */
+	}
+	if (GetCarSelectionMode()) /* [571,9] */ {
+		Log("EnvimixTimeAttack", "Ignored extension UI event: car selection is active."); /* [573,13] */
+		return; /* [574,13] */
+	}
+	if (GetCutOffTimeLimit() < 0) /* [577,9] */ {
+		Log("EnvimixTimeAttack", "Ignored extension UI event: cutoff is disabled (" ^ GetCutOffTimeLimit() ^ ")."); /* [579,13] */
+		return; /* [580,13] */
+	}
+	if (Private_GetExtendDuration() <= 0) /* [583,9] */ {
+		Log("EnvimixTimeAttack", "Ignored extension UI event: extension duration is " ^ Private_GetExtendDuration() ^ " ms."); /* [585,13] */
+		return; /* [586,13] */
+	}
+	if (GetVoteType() == "") /* [589,9] */ {
+		if (Vote != "") /* [591,13] */ {
+			Log("EnvimixTimeAttack", "Ignored extension vote '" ^ Vote ^ "' from '" ^ Player.User.Login ^ "': no vote is active."); /* [593,17] */
+			return; /* [594,17] */
+		}
+		if (Players.count == 1) /* [597,13] */ {
+			Log("EnvimixTimeAttack", "Passing extension immediately for sole player '" ^ Player.User.Login ^ "'."); /* [599,17] */
+			Private_PassExtendVote(); /* [600,17] */
+			return; /* [601,17] */
+		}
+		G_ExtendVotes.clear(); /* [604,13] */
+		G_ExtendVotePlayers.clear(); /* [605,13] */
+		foreach (EligiblePlayer in Players) /* [606,13] */ {
+			if (Private_IsEligibleForExtendVote(EligiblePlayer)) /* [608,17] */ {
+				G_ExtendVotePlayers.add(EligiblePlayer.User.Login); /* [610,21] */
+			}
+		}
+		G_ExtendVotes[Player.User.Login] = True; /* [614,13] */
+		G_ExtendVoteStartedAt = Now; /* [615,13] */
+		SetVoteType("Extend"); /* [616,13] */
+		Private_UpdateExtendVoteCounts(); /* [617,13] */
+		Log("EnvimixTimeAttack", "Extension vote started by '" ^ Player.User.Login ^ "'. Eligible=" ^ G_ExtendVotePlayers.count ^ ", Yes=" ^ GetVoteYes() ^ ", No=" ^ GetVoteNo() ^ "."); /* [618,13] */
+		SendXmlRpcCallbackArray("Envimix.TimeAttack.ExtendVoteStarted", [Player.User.Login, Private_GetExtendDuration() ^ "", G_ExtendVotePlayers.count ^ "", (G_ExtendVotePlayers.count / 2 + 1) ^ ""]); /* [619,13] */
+		UIManager.UIAll.SendChat("$<" ^ Player.User.Name ^ "$> started a vote to extend the map by $<$ff8" ^ TextLib::TimeToText(Private_GetExtendDuration()) ^ "$>."); /* [626,13] */
+		Private_ResolveExtendVote(); /* [627,13] */
+		return; /* [628,13] */
+	}
+	if (!G_ExtendVotePlayers.exists(Player.User.Login) || G_ExtendVotes.existskey(Player.User.Login) || Vote != "Yes" && Vote != "No") /* [631,9] */ {
+		Log("EnvimixTimeAttack", "Ignored extension vote '" ^ Vote ^ "' from '" ^ Player.User.Login ^ "'. Eligible=" ^ G_ExtendVotePlayers.exists(Player.User.Login) ^ ", alreadyVoted=" ^ G_ExtendVotes.existskey(Player.User.Login) ^ "."); /* [635,13] */
+		return; /* [636,13] */
+	}
+	if (Now - G_ExtendVoteStartedAt >= 30000) /* [639,9] */ {
+		Log("EnvimixTimeAttack", "Extension vote '" ^ Vote ^ "' from '" ^ Player.User.Login ^ "' arrived after the voting window."); /* [641,13] */
+		Private_ResolveExtendVote(); /* [642,13] */
+		return; /* [643,13] */
+	}
+	G_ExtendVotes[Player.User.Login] = Vote == "Yes"; /* [646,9] */
+	Private_UpdateExtendVoteCounts(); /* [647,9] */
+	Log("EnvimixTimeAttack", "Recorded extension vote '" ^ Vote ^ "' from '" ^ Player.User.Login ^ "'. Yes=" ^ GetVoteYes() ^ ", No=" ^ GetVoteNo() ^ ", eligible=" ^ G_ExtendVotePlayers.count ^ "."); /* [648,9] */
+	Private_ResolveExtendVote(); /* [649,9] */
+}
+
+Void Private_ProcessUpdateCarEvent(CUIConfigEvent _E, Boolean _ForceFreeze) {
+	switch (_E.CustomEventType) {
+		case "Car": {
+			if (_E.CustomEventData.count > 0) /* [657,17] */ {
+				declare Text CarName = _E.CustomEventData[0]; /* [659,21] */
+				declare CTmPlayer Player = GetPlayer(_E.UI); /* [660,21] */
+				SetValidClientCar(Player, CarName); /* [661,21] */
+				declare netwrite Text Net_Car for Player; /* [663,21] */
+				G_AutoRespawn.removekey(Player.User.Login); /* [665,21] */
+				_E.UI.ScoreTableVisibility = CUIConfig::EVisibility::None; /* [666,21] */
+				declare Boolean Frozen = _ForceFreeze || _E.CustomEventData.count > 2 && _E.CustomEventData[2] == "True"; /* [668,21] */
+				declare Boolean Spawned = SpawnEnvimixTimeAttackPlayer(Player, Net_Car, Frozen); /* [669,21] */
+				declare Boolean IsMenuEscape = _E.CustomEventData.count > 3 && _E.CustomEventData[3] == "True"; /* [671,21] */
+				if (Spawned || IsMenuEscape) /* [673,21] */ {
+					RequestEnvimaniaRecords(CarName, MathLib::NearestInteger(Player.GravityCoef * 10) - 10, GetLaps()); /* [675,25] */
+				}
+			}
+		}
+	}
+}
+
