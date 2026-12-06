@@ -518,6 +518,94 @@
 			<disable_unlock_system>true</disable_unlock_system>
 			<maps folder="Maps\Campaigns\Lagoon\"/>
 		</campaign>
+		<campaign num="44">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>CanyonCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="45">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>StadiumCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="46">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>ValleyCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="47">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>LagoonCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="48">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>TrafficCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="49">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>DesertCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="50">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>RallyCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="51">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>SnowCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="52">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>IslandCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="53">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>BayCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
+		<campaign num="54">
+			<playlist name=""/>
+			<mode name=""/>
+			<score_context>CoastCar2</score_context>
+			<official_record_enabled>true</official_record_enabled>
+			<disable_unlock_system>true</disable_unlock_system>
+			<maps folder="Maps\Campaigns\Platform\"/>
+		</campaign>
 	</solo>
 	<network>
 		<mode name="Modes\TrackMania\EnvimixTimeAttack.Script.txt"/>
@@ -539,6 +627,7 @@
 		<folder name="Maps/Campaigns/Stadium/" public="false" internal="false"/>
 		<folder name="Maps/Campaigns/Valley/" public="false" internal="false"/>
 		<folder name="Maps/Campaigns/Lagoon/" public="false" internal="false"/>
+		<folder name="Maps/Campaigns/Platform/" public="false" internal="false"/>
 	</folders>
 	<allowed_client_title_version></allowed_client_title_version>
 	<maker></maker>

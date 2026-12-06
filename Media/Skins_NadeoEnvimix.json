@@ -1,0 +1,474 @@
+{
+	"CanyonCar": {
+		"Ace": {
+			"File": "CanyonCar/Ace.zip",
+			"Icon": "Images/Skins/CanyonCar/Ace.dds"
+		},
+		"Defrag": {
+			"File": "CanyonCar/Defrag.zip",
+			"Icon": "Images/Skins/CanyonCar/Defrag.dds"
+		},
+		"Duke": {
+			"File": "CanyonCar/Duke.zip",
+			"Icon": "Images/Skins/CanyonCar/Duke.dds"
+		},
+		"EXD": {
+			"File": "CanyonCar/EXD.zip",
+			"Icon": "Images/Skins/CanyonCar/EXD.dds"
+		},
+		"ForTOne": {
+			"File": "CanyonCar/ForTOne.zip",
+			"Icon": "Images/Skins/CanyonCar/ForTOne.dds"
+		},
+		"Fusi5n": {
+			"File": "CanyonCar/Fusi5n.zip",
+			"Icon": "Images/Skins/CanyonCar/Fusi5n.dds"
+		},
+		"Gramberg": {
+			"File": "CanyonCar/Gramberg.zip",
+			"Icon": "Images/Skins/CanyonCar/Gramberg.dds"
+		},
+		"GT500": {
+			"File": "CanyonCar/GT500.zip",
+			"Icon": "Images/Skins/CanyonCar/GT500.dds"
+		},
+		"JustForward": {
+			"File": "CanyonCar/JustForward.zip",
+			"Icon": "Images/Skins/CanyonCar/JustForward.dds"
+		},
+		"Liberty": {
+			"File": "CanyonCar/Liberty.zip",
+			"Icon": "Images/Skins/CanyonCar/Liberty.dds"
+		},
+		"Magma": {
+			"File": "CanyonCar/Magma.zip",
+			"Icon": "Images/Skins/CanyonCar/Magma.dds"
+		},
+		"MP": {
+			"File": "CanyonCar/MP.zip",
+			"Icon": "Images/Skins/CanyonCar/MP.dds"
+		},
+		"NTeam": {
+			"File": "CanyonCar/NTeam.zip",
+			"Icon": "Images/Skins/CanyonCar/NTeam.dds"
+		},
+		"SafetyCar": {
+			"File": "CanyonCar/SafetyCar.zip",
+			"Icon": "Images/Skins/CanyonCar/SafetyCar.dds"
+		},
+		"Tecnivals": {
+			"File": "CanyonCar/Tecnivals.zip",
+			"Icon": "Images/Skins/CanyonCar/Tecnivals.dds"
+		}
+	},
+	"ValleyCar": {
+		"AzurSwift": {
+			"File": "ValleyCar/AzurSwift.zip",
+			"Icon": "Images/Skins/ValleyCar/AzurSwift.dds"
+		},
+		"Grass99TM": {
+			"File": "ValleyCar/Grass99TM.zip",
+			"Icon": "Images/Skins/ValleyCar/Grass99TM.dds"
+		},
+		"KingMustard": {
+			"File": "ValleyCar/KingMustard.zip",
+			"Icon": "Images/Skins/ValleyCar/KingMustard.dds"
+		},
+		"RedTurn": {
+			"File": "ValleyCar/RedTurn.zip",
+			"Icon": "Images/Skins/ValleyCar/RedTurn.dds"
+		},
+		"ShadowMantis": {
+			"File": "ValleyCar/ShadowMantis.zip",
+			"Icon": "Images/Skins/ValleyCar/ShadowMantis.dds"
+		},
+		"StraightBlue": {
+			"File": "ValleyCar/StraightBlue.zip",
+			"Icon": "Images/Skins/ValleyCar/StraightBlue.dds"
+		},
+		"TheWasp": {
+			"File": "ValleyCar/TheWasp.zip",
+			"Icon": "Images/Skins/ValleyCar/TheWasp.dds"
+		},
+		"TriGen": {
+			"File": "ValleyCar/TriGen.zip",
+			"Icon": "Images/Skins/ValleyCar/TriGen.dds"
+		},
+		"WhiteLegend": {
+			"File": "ValleyCar/WhiteLegend.zip",
+			"Icon": "Images/Skins/ValleyCar/WhiteLegend.dds"
+		},
+		"Windleaf": {
+			"File": "ValleyCar/Windleaf.zip",
+			"Icon": "Images/Skins/ValleyCar/Windleaf.dds"
+		}
+	},
+	"LagoonCar": {
+		"Aloha": {
+			"File": "LagoonCar/Aloha.zip",
+			"Icon": "Images/Skins/LagoonCar/Aloha.dds"
+		},
+		"Coral": {
+			"File": "LagoonCar/Coral.zip",
+			"Icon": "Images/Skins/LagoonCar/Coral.dds"
+		},
+		"Farewell": {
+			"File": "LagoonCar/Farewell.zip",
+			"Icon": "Images/Skins/LagoonCar/Farewell.dds"
+		},
+		"jellyfish": {
+			"File": "LagoonCar/jellyfish.zip",
+			"Icon": "Images/Skins/LagoonCar/jellyfish.dds"
+		},
+		"Ocean": {
+			"File": "LagoonCar/Ocean.zip",
+			"Icon": "Images/Skins/LagoonCar/Ocean.dds"
+		},
+		"Orchid": {
+			"File": "LagoonCar/Orchid.zip",
+			"Icon": "Images/Skins/LagoonCar/Orchid.dds"
+		},
+		"R3D": {
+			"File": "LagoonCar/R3D.zip",
+			"Icon": "Images/Skins/LagoonCar/R3D.dds"
+		},
+		"Ray": {
+			"File": "LagoonCar/Ray.zip",
+			"Icon": "Images/Skins/LagoonCar/Ray.dds"
+		},
+		"Samurai": {
+			"File": "LagoonCar/Samurai.zip",
+			"Icon": "Images/Skins/LagoonCar/Samurai.dds"
+		},
+		"Shark": {
+			"File": "LagoonCar/Shark.zip",
+			"Icon": "Images/Skins/LagoonCar/Shark.dds"
+		},
+		"Thunder": {
+			"File": "LagoonCar/Thunder.zip",
+			"Icon": "Images/Skins/LagoonCar/Thunder.dds"
+		},
+		"Wave": {
+			"File": "LagoonCar/Wave.zip",
+			"Icon": "Images/Skins/LagoonCar/Wave.dds"
+		}
+	},
+	"TrafficCar": {
+		"9thArrow": {
+			"File": "TrafficCar/9thArrow.zip",
+			"Icon": "Images/Skins/TrafficCar/9thArrow.dds"
+		},
+		"Topaz": {
+			"File": "TrafficCar/Topaz.zip",
+			"Icon": "Images/Skins/TrafficCar/Topaz.dds"
+		},
+		"Silver": {
+			"File": "TrafficCar/Silver.zip",
+			"Icon": "Images/Skins/TrafficCar/Silver.dds"
+		},
+		"Ruby": {
+			"File": "TrafficCar/Ruby.zip",
+			"Icon": "Images/Skins/TrafficCar/Ruby.dds"
+		},
+		"Purpurite": {
+			"File": "TrafficCar/Purpurite.zip",
+			"Icon": "Images/Skins/TrafficCar/Purpurite.dds"
+		},
+		"Peridot": {
+			"File": "TrafficCar/Peridot.zip",
+			"Icon": "Images/Skins/TrafficCar/Peridot.dds"
+		},
+		"Lapis": {
+			"File": "TrafficCar/Lapis.zip",
+			"Icon": "Images/Skins/TrafficCar/Lapis.dds"
+		},
+		"Charcoal": {
+			"File": "TrafficCar/Charcoal.zip",
+			"Icon": "Images/Skins/TrafficCar/Charcoal.dds"
+		},
+		"Amber": {
+			"File": "TrafficCar/Amber.zip",
+			"Icon": "Images/Skins/TrafficCar/Amber.dds"
+		}
+	},
+	"DesertCar": {
+		"Blackdevil": {
+			"File": "AmericanCar/Blackdevil.zip",
+			"Icon": "Images/Skins/AmericanCar/Blackdevil.dds"
+		},
+		"Default": {
+			"File": "AmericanCar/Default.zip",
+			"Icon": "Images/Skins/AmericanCar/Default.dds"
+		},
+		"Funkyrace": {
+			"File": "AmericanCar/Funkyrace.zip",
+			"Icon": "Images/Skins/AmericanCar/Funkyrace.dds"
+		},
+		"Lagoonracer": {
+			"File": "AmericanCar/Lagoonracer.zip",
+			"Icon": "Images/Skins/AmericanCar/Lagoonracer.dds"
+		},
+		"Silvermania": {
+			"File": "AmericanCar/Silvermania.zip",
+			"Icon": "Images/Skins/AmericanCar/Silvermania.dds"
+		},
+		"Toggleindustry": {
+			"File": "AmericanCar/Toggleindustry.zip",
+			"Icon": "Images/Skins/AmericanCar/Toggleindustry.dds"
+		},
+		"Bluetanker": {
+			"File": "AmericanCar/Bluetanker.zip",
+			"Icon": "Images/Skins/AmericanCar/Bluetanker.dds"
+		},
+		"Masterfire": {
+			"File": "AmericanCar/Masterfire.zip",
+			"Icon": "Images/Skins/AmericanCar/Masterfire.dds"
+		},
+		"Pinkroadster": {
+			"File": "AmericanCar/Pinkroadster.zip",
+			"Icon": "Images/Skins/AmericanCar/Pinkroadster.dds"
+		},
+		"Reddevil": {
+			"File": "AmericanCar/Reddevil.zip",
+			"Icon": "Images/Skins/AmericanCar/Reddevil.dds"
+		}
+	},
+	"RallyCar": {
+		"DarkVelvet": {
+			"File": "RallyCar/DarkVelvet.zip",
+			"Icon": "Images/Skins/RallyCar/DarkVelvet.dds"
+		},
+		"DeepSeaKing": {
+			"File": "RallyCar/DeepSeaKing.zip",
+			"Icon": "Images/Skins/RallyCar/DeepSeaKing.dds"
+		},
+		"MadCow": {
+			"File": "RallyCar/MadCow.zip",
+			"Icon": "Images/Skins/RallyCar/MadCow.dds"
+		},
+		"PurpleQueen": {
+			"File": "RallyCar/PurpleQueen.zip",
+			"Icon": "Images/Skins/RallyCar/PurpleQueen.dds"
+		},
+		"RoadManns": {
+			"File": "RallyCar/RoadManns.zip",
+			"Icon": "Images/Skins/RallyCar/RoadManns.dds"
+		},
+		"SilverBird": {
+			"File": "RallyCar/SilverBird.zip",
+			"Icon": "Images/Skins/RallyCar/SilverBird.dds"
+		},
+		"Alphast": {
+			"File": "RallyCar/Alphast.zip",
+			"Icon": "Images/Skins/RallyCar/Alphast.dds"
+		},
+		"BlackSun": {
+			"File": "RallyCar/BlackSun.zip",
+			"Icon": "Images/Skins/RallyCar/BlackSun.dds"
+		},
+		"GrewHawk": {
+			"File": "RallyCar/GrewHawk.zip",
+			"Icon": "Images/Skins/RallyCar/GrewHawk.dds"
+		},
+		"RedFaster": {
+			"File": "RallyCar/RedFaster.zip",
+			"Icon": "Images/Skins/RallyCar/RedFaster.dds"
+		},
+		"ToadBox": {
+			"File": "RallyCar/ToadBox.zip",
+			"Icon": "Images/Skins/RallyCar/ToadBox.dds"
+		}
+	},
+	"SnowCar": {
+		"Bubblecat": {
+			"File": "SnowCar/Bubblecat.zip",
+			"Icon": "Images/Skins/SnowCar/Bubblecat.dds"
+		},
+		"Cerisier": {
+			"File": "SnowCar/Cerisier.zip",
+			"Icon": "Images/Skins/SnowCar/Cerisier.dds"
+		},
+		"Dragon": {
+			"File": "SnowCar/Dragon.zip",
+			"Icon": "Images/Skins/SnowCar/Dragon.dds"
+		},
+		"Japon": {
+			"File": "SnowCar/Japon.zip",
+			"Icon": "Images/Skins/SnowCar/Japon.dds"
+		},
+		"Jungle": {
+			"File": "SnowCar/Jungle.zip",
+			"Icon": "Images/Skins/SnowCar/Jungle.dds"
+		},
+		"Panda": {
+			"File": "SnowCar/Panda.zip",
+			"Icon": "Images/Skins/SnowCar/Panda.dds"
+		},
+		"Default": {
+			"File": "SnowCar/Default.zip",
+			"Icon": "Images/Skins/SnowCar/Default.dds"
+		},
+		"Fleche": {
+			"File": "SnowCar/Fleche.zip",
+			"Icon": "Images/Skins/SnowCar/Fleche.dds"
+		},
+		"Prochaine": {
+			"File": "SnowCar/Prochaine.zip",
+			"Icon": "Images/Skins/SnowCar/Prochaine.dds"
+		},
+		"Rally": {
+			"File": "SnowCar/Rally.zip",
+			"Icon": "Images/Skins/SnowCar/Rally.dds"
+		}
+	},
+	"IslandCar": {
+		"Black": {
+			"File": "SportCar/U_Black.zip",
+			"Icon": "Images/Skins/SportCar/U_Black.dds"
+		},
+		"Blue": {
+			"File": "SportCar/U_Blue.zip",
+			"Icon": "Images/Skins/SportCar/U_Blue.dds"
+		},
+		"Green": {
+			"File": "SportCar/U_Green.zip",
+			"Icon": "Images/Skins/SportCar/U_Green.dds"
+		},
+		"Red": {
+			"File": "SportCar/U_Red.zip",
+			"Icon": "Images/Skins/SportCar/U_Red.dds"
+		},
+		"White": {
+			"File": "SportCar/U_White.zip",
+			"Icon": "Images/Skins/SportCar/U_White.dds"
+		},
+		"Yellow": {
+			"File": "SportCar/U_Yellow.zip",
+			"Icon": "Images/Skins/SportCar/U_Yellow.dds"
+		},
+		"Candy": {
+			"File": "SportCar/Candy.zip",
+			"Icon": "Images/Skins/SportCar/Candy.dds"
+		},
+		"Dark Plasma": {
+			"File": "SportCar/Dark Plasma.zip",
+			"Icon": "Images/Skins/SportCar/Dark Plasma.dds"
+		},
+		"DirtyBlue": {
+			"File": "SportCar/DirtyBlue.zip",
+			"Icon": "Images/Skins/SportCar/DirtyBlue.dds"
+		},
+		"GT": {
+			"File": "SportCar/GT.zip",
+			"Icon": "Images/Skins/SportCar/GT.dds"
+		},
+		"Ruby": {
+			"File": "SportCar/Ruby.zip",
+			"Icon": "Images/Skins/SportCar/Ruby.dds"
+		},
+		"Star": {
+			"File": "SportCar/Star.zip",
+			"Icon": "Images/Skins/SportCar/Star.dds"
+		}
+	},
+	"BayCar": {
+		"Black": {
+			"File": "BayCar/U_Black.zip",
+			"Icon": "Images/Skins/BayCar/U_Black.dds"
+		},
+		"Blue": {
+			"File": "BayCar/U_Blue.zip",
+			"Icon": "Images/Skins/BayCar/U_Blue.dds"
+		},
+		"Green": {
+			"File": "BayCar/U_Green.zip",
+			"Icon": "Images/Skins/BayCar/U_Green.dds"
+		},
+		"Red": {
+			"File": "BayCar/U_Red.zip",
+			"Icon": "Images/Skins/BayCar/U_Red.dds"
+		},
+		"White": {
+			"File": "BayCar/U_White.zip",
+			"Icon": "Images/Skins/BayCar/U_White.dds"
+		},
+		"Yellow": {
+			"File": "BayCar/U_Yellow.zip",
+			"Icon": "Images/Skins/BayCar/U_Yellow.dds"
+		},
+		"Black&White": {
+			"File": "BayCar/Black&White.zip",
+			"Icon": "Images/Skins/BayCar/Black&White.dds"
+		},
+		"BlueVelvet": {
+			"File": "BayCar/BlueVelvet.zip",
+			"Icon": "Images/Skins/BayCar/BlueVelvet.dds"
+		},
+		"Dark Plasma": {
+			"File": "BayCar/Dark Plasma.zip",
+			"Icon": "Images/Skins/BayCar/Dark Plasma.dds"
+		},
+		"GT": {
+			"File": "BayCar/GT.zip",
+			"Icon": "Images/Skins/BayCar/GT.dds"
+		},
+		"Ruby": {
+			"File": "BayCar/Ruby.zip",
+			"Icon": "Images/Skins/BayCar/Ruby.dds"
+		},
+		"Saphir": {
+			"File": "BayCar/Saphir.zip",
+			"Icon": "Images/Skins/BayCar/Saphir.dds"
+		}
+	},
+	"CoastCar": {
+		"Black": {
+			"File": "CoastCar/U_Black.zip",
+			"Icon": "Images/Skins/CoastCar/U_Black.dds"
+		},
+		"Blue": {
+			"File": "CoastCar/U_Blue.zip",
+			"Icon": "Images/Skins/CoastCar/U_Blue.dds"
+		},
+		"Green": {
+			"File": "CoastCar/U_Green.zip",
+			"Icon": "Images/Skins/CoastCar/U_Green.dds"
+		},
+		"Red": {
+			"File": "CoastCar/U_Red.zip",
+			"Icon": "Images/Skins/CoastCar/U_Red.dds"
+		},
+		"White": {
+			"File": "CoastCar/U_White.zip",
+			"Icon": "Images/Skins/CoastCar/U_White.dds"
+		},
+		"Yellow": {
+			"File": "CoastCar/U_Yellow.zip",
+			"Icon": "Images/Skins/CoastCar/U_Yellow.dds"
+		},
+		"Dark Plasma": {
+			"File": "CoastCar/Dark Plasma.zip",
+			"Icon": "Images/Skins/CoastCar/Dark Plasma.dds"
+		},
+		"DirtyBlue": {
+			"File": "CoastCar/DirtyBlue.zip",
+			"Icon": "Images/Skins/CoastCar/DirtyBlue.dds"
+		},
+		"GT": {
+			"File": "CoastCar/GT.zip",
+			"Icon": "Images/Skins/CoastCar/GT.dds"
+		},
+		"Matte": {
+			"File": "CoastCar/Matte.zip",
+			"Icon": "Images/Skins/CoastCar/Matte.dds"
+		},
+		"Vegetal": {
+			"File": "CoastCar/Vegetal.zip",
+			"Icon": "Images/Skins/CoastCar/Vegetal.dds"
+		},
+		"Wings Of Fire": {
+			"File": "CoastCar/Wings Of Fire.zip",
+			"Icon": "Images/Skins/CoastCar/Wings Of Fire.dds"
+		}
+	}
+}
