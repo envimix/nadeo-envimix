@@ -572,530 +572,537 @@ Text Private_GetFullZone(Text[] _Zones, Integer _Index) {
 	return Zone; /* [762,9] */
 }
 
+Text Private_GetActivityPointsReleasedAt(Text _Car, Text _TitlePackReleasedAt) {
+	if (_Car == "TrafficCar") /* [768,9] */ {
+		return "1797008400"; /* [770,13] */
+	}
+	return _TitlePackReleasedAt; /* [772,9] */
+}
+
 Void Private_UpdateLeaderboards(Boolean _UpdateResults) {
-	QuadLoadingLeaderboard.Hide(); /* [767,9] */
-	if (GetEndscreenRecordsResponseErrorCode() != 0) /* [769,9] */ {
-		if (GetEndscreenRecordsResponseErrorCode() == 10006) /* [771,13] */ {
-			LabelLeaderboardError.SetText("offline mode"); /* [773,17] */
+	QuadLoadingLeaderboard.Hide(); /* [777,9] */
+	if (GetEndscreenRecordsResponseErrorCode() != 0) /* [779,9] */ {
+		if (GetEndscreenRecordsResponseErrorCode() == 10006) /* [781,13] */ {
+			LabelLeaderboardError.SetText("offline mode"); /* [783,17] */
 		}
 		else {
-			LabelLeaderboardError.SetText("error " ^ GetEndscreenRecordsResponseErrorCode()); /* [777,17] */
+			LabelLeaderboardError.SetText("error " ^ GetEndscreenRecordsResponseErrorCode()); /* [787,17] */
 		}
-		LabelLeaderboardError.Show(); /* [779,13] */
-		FrameLeaderboard.Hide(); /* [780,13] */
+		LabelLeaderboardError.Show(); /* [789,13] */
+		FrameLeaderboard.Hide(); /* [790,13] */
 	}
-	FrameLeaderboard.Show(); /* [783,9] */
-	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [785,9] */
-	declare Text Zone = "World"; /* [786,9] */
-	if (Zones.count > 0) /* [787,9] */ {
-		Zone = Private_GetFullZone(Zones, G_ZoneIndex); /* [789,13] */
-		QuadZone.Show(); /* [790,13] */
+	FrameLeaderboard.Show(); /* [793,9] */
+	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [795,9] */
+	declare Text Zone = "World"; /* [796,9] */
+	if (Zones.count > 0) /* [797,9] */ {
+		Zone = Private_GetFullZone(Zones, G_ZoneIndex); /* [799,13] */
+		QuadZone.Show(); /* [800,13] */
 	}
 	else {
-		QuadZone.Hide(); /* [794,13] */
+		QuadZone.Hide(); /* [804,13] */
 	}
-	declare Integer Index = 0; /* [797,9] */
-	declare Integer RankIndex = 0; /* [798,9] */
-	declare Integer PrevTime = -1; /* [799,9] */
-	declare Integer RankOffset = 0; /* [800,9] */
-	declare Boolean PbIsWorldRecord = False; /* [802,9] */
-	declare Integer PbRankFromVisibleLb = 0; /* [803,9] */
-	declare SEnvimaniaRecord[] Records = GetEndscreenRecordsResponse().Records; /* [805,9] */
-	foreach (Control in FrameLeaderboardContents.Controls) /* [807,9] */ {
-		if (!(Control is CMlFrame)) /* [809,13] */ {
-			continue; /* [811,17] */
+	declare Integer Index = 0; /* [807,9] */
+	declare Integer RankIndex = 0; /* [808,9] */
+	declare Integer PrevTime = -1; /* [809,9] */
+	declare Integer RankOffset = 0; /* [810,9] */
+	declare Boolean PbIsWorldRecord = False; /* [812,9] */
+	declare Integer PbRankFromVisibleLb = 0; /* [813,9] */
+	declare SEnvimaniaRecord[] Records = GetEndscreenRecordsResponse().Records; /* [815,9] */
+	foreach (Control in FrameLeaderboardContents.Controls) /* [817,9] */ {
+		if (!(Control is CMlFrame)) /* [819,13] */ {
+			continue; /* [821,17] */
 		}
 		declare Frame = (Control as CMlFrame);
-		if (Records.count <= Index) /* [814,13] */ {
-			Frame.Hide(); /* [816,17] */
-			continue; /* [817,17] */
+		if (Records.count <= Index) /* [824,13] */ {
+			Frame.Hide(); /* [826,17] */
+			continue; /* [827,17] */
 		}
-		declare SEnvimaniaRecord Record = Records[Index]; /* [820,13] */
-		if (Zone != "World") /* [822,13] */ {
-			while (!TextLib::StartsWith(Zone, Record.User.Zone)) /* [824,17] */ {
-				Index += 1; /* [826,21] */
-				if (Index >= Records.count) /* [827,21] */ {
-					Frame.Hide(); /* [829,25] */
-					break; /* [830,25] */
+		declare SEnvimaniaRecord Record = Records[Index]; /* [830,13] */
+		if (Zone != "World") /* [832,13] */ {
+			while (!TextLib::StartsWith(Zone, Record.User.Zone)) /* [834,17] */ {
+				Index += 1; /* [836,21] */
+				if (Index >= Records.count) /* [837,21] */ {
+					Frame.Hide(); /* [839,25] */
+					break; /* [840,25] */
 				}
-				Record = Records[Index]; /* [832,21] */
+				Record = Records[Index]; /* [842,21] */
 			}
-			if (Index >= Records.count) /* [835,17] */ {
-				continue; /* [837,21] */
+			if (Index >= Records.count) /* [845,17] */ {
+				continue; /* [847,21] */
 			}
 		}
-		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [841,13] */
-		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [842,13] */
-		declare CMlQuad QuadHighlight = (Frame.GetFirstChild("QuadHighlight") as CMlQuad)/* Null is not expected */; /* [843,13] */
-		if (PrevTime == Record.Time) /* [845,13] */ {
-			RankOffset += 1; /* [847,17] */
+		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [851,13] */
+		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [852,13] */
+		declare CMlQuad QuadHighlight = (Frame.GetFirstChild("QuadHighlight") as CMlQuad)/* Null is not expected */; /* [853,13] */
+		if (PrevTime == Record.Time) /* [855,13] */ {
+			RankOffset += 1; /* [857,17] */
 		}
 		else {
-			PrevTime = Record.Time; /* [851,17] */
-			RankOffset = 0; /* [852,17] */
+			PrevTime = Record.Time; /* [861,17] */
+			RankOffset = 0; /* [862,17] */
 		}
-		LabelRecord.SetText(TextLib::FormatInteger(RankIndex + 1 - RankOffset, 2) ^ "  " ^ Private_TimeToTextWithMilli(Record.Time)); /* [855,13] */
-		LabelNickname.SetText(Record.User.Nickname); /* [856,13] */
-		LabelNickname.RelativePosition_V3.X = LabelRecord.ComputeWidth(LabelRecord.Value) - 3.; /* [857,13] */
-		Frame.Show(); /* [859,13] */
-		if (Record.User.Login == Private_GetPlayer().User.Login) /* [861,13] */ {
-			if (RankIndex == 0) /* [863,17] */ {
-				PbIsWorldRecord = True; /* [865,21] */
+		LabelRecord.SetText(TextLib::FormatInteger(RankIndex + 1 - RankOffset, 2) ^ "  " ^ Private_TimeToTextWithMilli(Record.Time)); /* [865,13] */
+		LabelNickname.SetText(Record.User.Nickname); /* [866,13] */
+		LabelNickname.RelativePosition_V3.X = LabelRecord.ComputeWidth(LabelRecord.Value) - 3.; /* [867,13] */
+		Frame.Show(); /* [869,13] */
+		if (Record.User.Login == Private_GetPlayer().User.Login) /* [871,13] */ {
+			if (RankIndex == 0) /* [873,17] */ {
+				PbIsWorldRecord = True; /* [875,21] */
 			}
-			QuadHighlight.Show(); /* [868,17] */
-			if (G_IsPb) /* [869,17] */ {
-				QuadHighlight.Opacity = 0.6; /* [871,21] */
-				AnimMgr.Add(QuadHighlight, "<quad opacity=\"0.2\" />", 200, CAnimManager::EAnimManagerEasing::QuadInOut); /* [872,21] */
+			QuadHighlight.Show(); /* [878,17] */
+			if (G_IsPb) /* [879,17] */ {
+				QuadHighlight.Opacity = 0.6; /* [881,21] */
+				AnimMgr.Add(QuadHighlight, "<quad opacity=\"0.2\" />", 200, CAnimManager::EAnimManagerEasing::QuadInOut); /* [882,21] */
 			}
-			PbRankFromVisibleLb = RankIndex + 1 - RankOffset; /* [874,17] */
+			PbRankFromVisibleLb = RankIndex + 1 - RankOffset; /* [884,17] */
 		}
 		else {
-			QuadHighlight.Hide(); /* [878,17] */
+			QuadHighlight.Hide(); /* [888,17] */
 		}
-		Index += 1; /* [881,13] */
-		RankIndex += 1; /* [882,13] */
+		Index += 1; /* [891,13] */
+		RankIndex += 1; /* [892,13] */
 	}
-	declare Integer PbTime = -1; /* [885,9] */
-	if (!(Private_GetPlayer().Score == Null) && !(Private_GetPlayer().Score.BestRace == Null)) /* [887,9] */ {
-		PbTime = Private_GetPlayer().Score.BestRace.Time; /* [889,13] */
+	declare Integer PbTime = -1; /* [895,9] */
+	if (!(Private_GetPlayer().Score == Null) && !(Private_GetPlayer().Score.BestRace == Null)) /* [897,9] */ {
+		PbTime = Private_GetPlayer().Score.BestRace.Time; /* [899,13] */
 	}
-	if (PbTime <= 0 && GetEndscreenRecordsResponseErrorCode() == 0) /* [892,9] */ {
-		foreach (Record in Records) /* [894,13] */ {
-			if (Record.Time > 0 && Record.User.Login == Private_GetPlayer().User.Login) /* [896,17] */ {
-				PbTime = Record.Time; /* [898,21] */
-				break; /* [899,21] */
+	if (PbTime <= 0 && GetEndscreenRecordsResponseErrorCode() == 0) /* [902,9] */ {
+		foreach (Record in Records) /* [904,13] */ {
+			if (Record.Time > 0 && Record.User.Login == Private_GetPlayer().User.Login) /* [906,17] */ {
+				PbTime = Record.Time; /* [908,21] */
+				break; /* [909,21] */
 			}
 		}
 	}
-	declare Boolean PbCounting = True; /* [904,9] */
-	declare Integer PbRankCounter = 0; /* [905,9] */
-	declare Integer PbSkillpointRankCounter = 0; /* [906,9] */
-	declare Integer TotalRecCount = 0; /* [907,9] */
-	declare Integer[] Skillpoints = GetEndscreenRecordsResponse().Skillpoints; /* [909,9] */
-	for (I, 0, Skillpoints.count / 2 - 1) /* [911,9] */ {
-		declare Integer Time = Skillpoints[I * 2]; /* [913,13] */
-		declare Integer Count = Skillpoints[I * 2 + 1]; /* [914,13] */
-		TotalRecCount += Count; /* [916,13] */
-		if (PbCounting) /* [918,13] */ {
-			PbSkillpointRankCounter += Count; /* [920,17] */
+	declare Boolean PbCounting = True; /* [914,9] */
+	declare Integer PbRankCounter = 0; /* [915,9] */
+	declare Integer PbSkillpointRankCounter = 0; /* [916,9] */
+	declare Integer TotalRecCount = 0; /* [917,9] */
+	declare Integer[] Skillpoints = GetEndscreenRecordsResponse().Skillpoints; /* [919,9] */
+	for (I, 0, Skillpoints.count / 2 - 1) /* [921,9] */ {
+		declare Integer Time = Skillpoints[I * 2]; /* [923,13] */
+		declare Integer Count = Skillpoints[I * 2 + 1]; /* [924,13] */
+		TotalRecCount += Count; /* [926,13] */
+		if (PbCounting) /* [928,13] */ {
+			PbSkillpointRankCounter += Count; /* [930,17] */
 		}
-		if (Time >= PbTime) /* [924,13] */ {
-			PbCounting = False; /* [926,17] */
-			continue; /* [927,17] */
+		if (Time >= PbTime) /* [934,13] */ {
+			PbCounting = False; /* [936,17] */
+			continue; /* [937,17] */
 		}
-		if (PbCounting) /* [930,13] */ {
-			PbRankCounter += Count; /* [932,17] */
+		if (PbCounting) /* [940,13] */ {
+			PbRankCounter += Count; /* [942,17] */
 		}
 	}
-	declare CMlLabel LabelPbRecord = (FramePersonalRecord.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [936,9] */
-	declare CMlLabel LabelPbNickname = (FramePersonalRecord.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [937,9] */
-	declare CMlQuad QuadPbHighlight = (FramePersonalRecord.GetFirstChild("QuadHighlight") as CMlQuad)/* Null is not expected */; /* [938,9] */
-	QuadPbHighlight.Opacity = 0.2; /* [939,9] */
-	if (PbTime <= 0) /* [941,9] */ {
-		LabelPbRecord.SetText("??  -:--.---"); /* [943,13] */
+	declare CMlLabel LabelPbRecord = (FramePersonalRecord.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [946,9] */
+	declare CMlLabel LabelPbNickname = (FramePersonalRecord.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [947,9] */
+	declare CMlQuad QuadPbHighlight = (FramePersonalRecord.GetFirstChild("QuadHighlight") as CMlQuad)/* Null is not expected */; /* [948,9] */
+	QuadPbHighlight.Opacity = 0.2; /* [949,9] */
+	if (PbTime <= 0) /* [951,9] */ {
+		LabelPbRecord.SetText("??  -:--.---"); /* [953,13] */
 	}
-	else if (GetEndscreenRecordsResponseErrorCode() != 0) /* [945,14] */ {
-		LabelPbRecord.SetText("??  " ^ Private_TimeToTextWithMilli(PbTime)); /* [947,13] */
+	else if (GetEndscreenRecordsResponseErrorCode() != 0) /* [955,14] */ {
+		LabelPbRecord.SetText("??  " ^ Private_TimeToTextWithMilli(PbTime)); /* [957,13] */
 	}
-	else if (Zone == "World") /* [949,14] */ {
-		LabelPbRecord.SetText(TextLib::FormatInteger(PbRankCounter + 1, 2) ^ "  " ^ Private_TimeToTextWithMilli(PbTime)); /* [951,13] */
+	else if (Zone == "World") /* [959,14] */ {
+		LabelPbRecord.SetText(TextLib::FormatInteger(PbRankCounter + 1, 2) ^ "  " ^ Private_TimeToTextWithMilli(PbTime)); /* [961,13] */
 	}
-	else if (PbRankFromVisibleLb == 0) /* [953,14] */ {
-		LabelPbRecord.SetText("??  " ^ Private_TimeToTextWithMilli(PbTime)); /* [955,13] */
+	else if (PbRankFromVisibleLb == 0) /* [963,14] */ {
+		LabelPbRecord.SetText("??  " ^ Private_TimeToTextWithMilli(PbTime)); /* [965,13] */
 	}
 	else {
-		LabelPbRecord.SetText(TextLib::FormatInteger(PbRankFromVisibleLb, 2) ^ "  " ^ Private_TimeToTextWithMilli(PbTime)); /* [959,13] */
+		LabelPbRecord.SetText(TextLib::FormatInteger(PbRankFromVisibleLb, 2) ^ "  " ^ Private_TimeToTextWithMilli(PbTime)); /* [969,13] */
 	}
-	LabelPbNickname.SetText(Private_GetPlayer().User.Name); /* [961,9] */
-	LabelPbNickname.RelativePosition_V3.X = LabelPbRecord.ComputeWidth(LabelPbRecord.Value) - 3.; /* [962,9] */
-	if (!_UpdateResults) /* [964,9] */ {
-		return; /* [966,13] */
+	LabelPbNickname.SetText(Private_GetPlayer().User.Name); /* [971,9] */
+	LabelPbNickname.RelativePosition_V3.X = LabelPbRecord.ComputeWidth(LabelPbRecord.Value) - 3.; /* [972,9] */
+	if (!_UpdateResults) /* [974,9] */ {
+		return; /* [976,13] */
 	}
-	declare netread Text Net_Car for Private_GetPlayer(); /* [969,9] */
-	declare Boolean IsDefaultCar = GetMapPlayerModelName() == Net_Car; /* [970,9] */
-	if (GetEndscreenRecordsResponseErrorCode() == 0 && PbTime > 0) /* [972,9] */ {
-		if (PbSkillpointRankCounter == 0) /* [974,13] */ {
-			PbSkillpointRankCounter = 1; /* [976,17] */
+	declare netread Text Net_Car for Private_GetPlayer(); /* [979,9] */
+	declare Boolean IsDefaultCar = GetMapPlayerModelName() == Net_Car; /* [980,9] */
+	if (GetEndscreenRecordsResponseErrorCode() == 0 && PbTime > 0) /* [982,9] */ {
+		if (PbSkillpointRankCounter == 0) /* [984,13] */ {
+			PbSkillpointRankCounter = 1; /* [986,17] */
 		}
-		declare Real SkillpointsReal = (TotalRecCount - PbSkillpointRankCounter) * 100. / PbSkillpointRankCounter; /* [978,13] */
-		declare Integer CeilingSkillpoints; /* [979,13] */
-		if (SkillpointsReal == MathLib::TruncInteger(SkillpointsReal)) /* [980,13] */ {
-			CeilingSkillpoints = MathLib::TruncInteger(SkillpointsReal); /* [982,17] */
+		declare Real SkillpointsReal = (TotalRecCount - PbSkillpointRankCounter) * 100. / PbSkillpointRankCounter; /* [988,13] */
+		declare Integer CeilingSkillpoints; /* [989,13] */
+		if (SkillpointsReal == MathLib::TruncInteger(SkillpointsReal)) /* [990,13] */ {
+			CeilingSkillpoints = MathLib::TruncInteger(SkillpointsReal); /* [992,17] */
 		}
 		else {
-			CeilingSkillpoints = MathLib::CeilingInteger(SkillpointsReal); /* [986,17] */
+			CeilingSkillpoints = MathLib::CeilingInteger(SkillpointsReal); /* [996,17] */
 		}
-		log("Skillpoints calculation: (" ^ TotalRecCount ^ " - " ^ PbSkillpointRankCounter ^ ") * 100 / " ^ PbSkillpointRankCounter ^ " = " ^ SkillpointsReal ^ " (ceiling: " ^ CeilingSkillpoints ^ ")"); /* [988,13] */
-		declare Integer Wr = PbTime; /* [990,13] */
-		if (Records.count > 0 && Records[0].Time > 0) /* [991,13] */ {
-			Wr = MathLib::Min(PbTime, Records[0].Time); /* [994,17] */
+		log("Skillpoints calculation: (" ^ TotalRecCount ^ " - " ^ PbSkillpointRankCounter ^ ") * 100 / " ^ PbSkillpointRankCounter ^ " = " ^ SkillpointsReal ^ " (ceiling: " ^ CeilingSkillpoints ^ ")"); /* [998,13] */
+		declare Integer Wr = PbTime; /* [1000,13] */
+		if (Records.count > 0 && Records[0].Time > 0) /* [1001,13] */ {
+			Wr = MathLib::Min(PbTime, Records[0].Time); /* [1004,17] */
 		}
-		declare Real WrPb = Wr * 1. / PbTime; /* [996,13] */
-		declare Real Exponent = MathLib::Max(0, TotalRecCount) * (WrPb - 1.); /* [997,13] */
-		declare Real ActivityPointsReal = 0.; /* [998,13] */
-		if (Exponent >= -8.) /* [999,13] */ {
-			ActivityPointsReal = 1000 * MathLib::Exp(Exponent); /* [1002,17] */
+		declare Real WrPb = Wr * 1. / PbTime; /* [1006,13] */
+		declare Real Exponent = MathLib::Max(0, TotalRecCount) * (WrPb - 1.); /* [1007,13] */
+		declare Real ActivityPointsReal = 0.; /* [1008,13] */
+		if (Exponent >= -8.) /* [1009,13] */ {
+			ActivityPointsReal = 1000 * MathLib::Exp(Exponent); /* [1012,17] */
 		}
-		declare Integer ActivityPoints = MathLib::NearestInteger(ActivityPointsReal); /* [1004,13] */
-		log("Activity points calculation: 1000 * exp(" ^ TotalRecCount ^ " * (" ^ Wr ^ " / " ^ PbTime ^ " - 1)) = " ^ ActivityPointsReal ^ " (nearest: " ^ ActivityPoints ^ ")"); /* [1006,13] */
-		if (!IsDefaultCar && GetEndscreenRecordsResponse().Validation.count > 0) /* [1008,13] */ {
-			declare SEnvimaniaRecord Validation = GetEndscreenRecordsResponse().Validation[0]; /* [1010,17] */
-			if (Validation.User.Login == Private_GetPlayer().User.Login && Validation.DrivenAt != "" && GetEndscreenRecordsResponse().TitlePackReleaseTimestamp != "") /* [1011,17] */ {
-				declare Text ValidationTimestampInSeconds = Validation.DrivenAt; /* [1013,21] */
-				declare Text TitlePackReleaseTimestampInSeconds = GetEndscreenRecordsResponse().TitlePackReleaseTimestamp; /* [1014,21] */
-				declare Integer ValidationAge = TimeLib::GetDelta(ValidationTimestampInSeconds, TitlePackReleaseTimestampInSeconds); /* [1015,21] */
-				declare Real ExtraActivityPointsReal = 100 + ValidationAge / 86400. * 10; /* [1016,21] */
-				declare Integer ExtraActivityPointsInt = MathLib::NearestInteger(ExtraActivityPointsReal); /* [1017,21] */
-				log("Extra activity points calculation: 100 + truncate((" ^ ValidationTimestampInSeconds ^ " - " ^ TitlePackReleaseTimestampInSeconds ^ ") / 86400) * 10 = " ^ ExtraActivityPointsReal ^ " (nearest: " ^ ExtraActivityPointsInt ^ ")"); /* [1018,21] */
-				ActivityPoints += ExtraActivityPointsInt; /* [1019,21] */
+		declare Integer ActivityPoints = MathLib::NearestInteger(ActivityPointsReal); /* [1014,13] */
+		log("Activity points calculation: 1000 * exp(" ^ TotalRecCount ^ " * (" ^ Wr ^ " / " ^ PbTime ^ " - 1)) = " ^ ActivityPointsReal ^ " (nearest: " ^ ActivityPoints ^ ")"); /* [1016,13] */
+		if (!IsDefaultCar && GetEndscreenRecordsResponse().Validation.count > 0) /* [1018,13] */ {
+			declare SEnvimaniaRecord Validation = GetEndscreenRecordsResponse().Validation[0]; /* [1020,17] */
+			declare Text TitlePackReleaseTimestampInSeconds = Private_GetActivityPointsReleasedAt(Net_Car, GetEndscreenRecordsResponse().TitlePackReleaseTimestamp); /* [1021,17] */
+			if (Validation.User.Login == Private_GetPlayer().User.Login && Validation.DrivenAt != "" && TitlePackReleaseTimestampInSeconds != "") /* [1022,17] */ {
+				declare Text ValidationTimestampInSeconds = Validation.DrivenAt; /* [1024,21] */
+				declare Integer ValidationAge = TimeLib::GetDelta(ValidationTimestampInSeconds, TitlePackReleaseTimestampInSeconds); /* [1025,21] */
+				declare Real ExtraActivityPointsReal = 100 + ValidationAge / 86400. * 10; /* [1026,21] */
+				declare Integer ExtraActivityPointsInt = MathLib::NearestInteger(ExtraActivityPointsReal); /* [1027,21] */
+				log("Extra activity points calculation: 100 + truncate((" ^ ValidationTimestampInSeconds ^ " - " ^ TitlePackReleaseTimestampInSeconds ^ ") / 86400) * 10 = " ^ ExtraActivityPointsReal ^ " (nearest: " ^ ExtraActivityPointsInt ^ ")"); /* [1028,21] */
+				ActivityPoints += ExtraActivityPointsInt; /* [1029,21] */
 			}
 		}
-		G_ExpectedSkillpoints = CeilingSkillpoints; /* [1023,13] */
-		G_ExpectedActivityPoints = ActivityPoints; /* [1024,13] */
-		if (FrameEndscreenInfo.Visible && (MathLib::Abs(G_ExpectedSkillpoints - G_CurrentSkillpoints) > 10 || MathLib::Abs(G_ExpectedActivityPoints - G_CurrentActivityPoints) > 10)) /* [1028,13] */ {
-			for (I, 0, 10 - 1) /* [1030,17] */ {
-				Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 0, 0.8, I * 100); /* [1032,21] */
+		G_ExpectedSkillpoints = CeilingSkillpoints; /* [1033,13] */
+		G_ExpectedActivityPoints = ActivityPoints; /* [1034,13] */
+		if (FrameEndscreenInfo.Visible && (MathLib::Abs(G_ExpectedSkillpoints - G_CurrentSkillpoints) > 10 || MathLib::Abs(G_ExpectedActivityPoints - G_CurrentActivityPoints) > 10)) /* [1038,13] */ {
+			for (I, 0, 10 - 1) /* [1040,17] */ {
+				Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 0, 0.8, I * 100); /* [1042,21] */
 			}
 		}
-		G_StartPointChangeAt = Now; /* [1036,13] */
+		G_StartPointChangeAt = Now; /* [1046,13] */
 	}
-	else if (GetEndscreenRecordsResponseErrorCode() != 0) /* [1038,14] */ {
-		G_ExpectedSkillpoints = -1; /* [1040,13] */
-		G_ExpectedActivityPoints = -1; /* [1041,13] */
-		LabelSkillpoints.SetText("?"); /* [1042,13] */
-		LabelActivityPoints.SetText("?"); /* [1043,13] */
+	else if (GetEndscreenRecordsResponseErrorCode() != 0) /* [1048,14] */ {
+		G_ExpectedSkillpoints = -1; /* [1050,13] */
+		G_ExpectedActivityPoints = -1; /* [1051,13] */
+		LabelSkillpoints.SetText("?"); /* [1052,13] */
+		LabelActivityPoints.SetText("?"); /* [1053,13] */
 	}
-	if (G_IsPb && PbIsWorldRecord) /* [1046,9] */ {
-		G_EventText = "New world record!"; /* [1048,13] */
-		if (GetEndscreenRecordsResponse().Validation.count > 0 && !IsDefaultCar) /* [1050,13] */ {
-			declare SEnvimaniaRecord Validation = GetEndscreenRecordsResponse().Validation[0]; /* [1052,17] */
-			if (Validation.User.Login == Private_GetPlayer().User.Login && Validation.Time == PbTime) /* [1053,17] */ {
-				G_EventText = "New validation!"; /* [1055,21] */
+	if (G_IsPb && PbIsWorldRecord) /* [1056,9] */ {
+		G_EventText = "New world record!"; /* [1058,13] */
+		if (GetEndscreenRecordsResponse().Validation.count > 0 && !IsDefaultCar) /* [1060,13] */ {
+			declare SEnvimaniaRecord Validation = GetEndscreenRecordsResponse().Validation[0]; /* [1062,17] */
+			if (Validation.User.Login == Private_GetPlayer().User.Login && Validation.Time == PbTime) /* [1063,17] */ {
+				G_EventText = "New validation!"; /* [1065,21] */
 			}
 		}
 	}
-	if (G_EventText != "") /* [1060,9] */ {
-		LabelEvent.SetText(G_EventText); /* [1062,13] */
-		AnimMgr.Add(FrameEvent, "<frame pos=\"0 0\" />", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1063,13] */
+	if (G_EventText != "") /* [1070,9] */ {
+		LabelEvent.SetText(G_EventText); /* [1072,13] */
+		AnimMgr.Add(FrameEvent, "<frame pos=\"0 0\" />", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1073,13] */
 	}
 }
 
 Void Private_SetSlidingText(CMlFrame _Frame, Text _Value) {
-	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [1069,9] */
-	L1.Value = _Value; /* [1070,9] */
-	L1.Size.X = L1.ComputeWidth(_Value); /* [1071,9] */
-	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [1073,9] */
-	L2.Value = _Value; /* [1074,9] */
-	L2.Size.X = L2.ComputeWidth(_Value); /* [1075,9] */
+	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [1079,9] */
+	L1.Value = _Value; /* [1080,9] */
+	L1.Size.X = L1.ComputeWidth(_Value); /* [1081,9] */
+	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [1083,9] */
+	L2.Value = _Value; /* [1084,9] */
+	L2.Size.X = L2.ComputeWidth(_Value); /* [1085,9] */
 }
 
 Void Private_MoveSlidingText(CMlFrame _Frame, Integer _Distance, Real _Speed) {
-	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [1080,9] */
-	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [1081,9] */
-	if (_Frame.ClipWindowSize.X >= L1.Size.X) /* [1083,9] */ {
-		L2.Hide(); /* [1085,13] */
-		L1.RelativePosition_V3.X = 0.0; /* [1086,13] */
-		return; /* [1087,13] */
+	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [1090,9] */
+	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [1091,9] */
+	if (_Frame.ClipWindowSize.X >= L1.Size.X) /* [1093,9] */ {
+		L2.Hide(); /* [1095,13] */
+		L1.RelativePosition_V3.X = 0.0; /* [1096,13] */
+		return; /* [1097,13] */
 	}
-	L1.RelativePosition_V3.X -= Period * _Speed; /* [1090,9] */
-	L2.RelativePosition_V3.X -= Period * _Speed; /* [1091,9] */
-	L2.Show(); /* [1092,9] */
-	if (_Speed > 0) /* [1094,9] */ {
-		if (L1.RelativePosition_V3.X + L1.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X > L2.RelativePosition_V3.X) /* [1096,13] */ {
-			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X + L2.Size.X + _Distance; /* [1098,17] */
+	L1.RelativePosition_V3.X -= Period * _Speed; /* [1100,9] */
+	L2.RelativePosition_V3.X -= Period * _Speed; /* [1101,9] */
+	L2.Show(); /* [1102,9] */
+	if (_Speed > 0) /* [1104,9] */ {
+		if (L1.RelativePosition_V3.X + L1.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X > L2.RelativePosition_V3.X) /* [1106,13] */ {
+			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X + L2.Size.X + _Distance; /* [1108,17] */
 		}
-		if (L2.RelativePosition_V3.X + L2.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X < L2.RelativePosition_V3.X) /* [1101,13] */ {
-			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X + L1.Size.X + _Distance; /* [1103,17] */
+		if (L2.RelativePosition_V3.X + L2.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X < L2.RelativePosition_V3.X) /* [1111,13] */ {
+			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X + L1.Size.X + _Distance; /* [1113,17] */
 		}
 	}
-	else if (_Speed < 0) /* [1106,14] */ {
-		if (L1.RelativePosition_V3.X - L1.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X < L2.RelativePosition_V3.X) /* [1108,13] */ {
-			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X - L2.Size.X - _Distance; /* [1110,17] */
+	else if (_Speed < 0) /* [1116,14] */ {
+		if (L1.RelativePosition_V3.X - L1.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X < L2.RelativePosition_V3.X) /* [1118,13] */ {
+			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X - L2.Size.X - _Distance; /* [1120,17] */
 		}
-		if (L2.RelativePosition_V3.X - L2.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X > L2.RelativePosition_V3.X) /* [1113,13] */ {
-			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X - L1.Size.X - _Distance; /* [1115,17] */
+		if (L2.RelativePosition_V3.X - L2.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X > L2.RelativePosition_V3.X) /* [1123,13] */ {
+			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X - L1.Size.X - _Distance; /* [1125,17] */
 		}
 	}
 }
 
 Void Private_AnimateWidget() {
-	if (G_Widget.Code == 50004) /* [1122,9] */ {
-		LabelDiscordName.SetText("$f00WIDGET NOT ENABLED"); /* [1124,13] */
-		return; /* [1125,13] */
+	if (G_Widget.Code == 50004) /* [1132,9] */ {
+		LabelDiscordName.SetText("$f00WIDGET NOT ENABLED"); /* [1134,13] */
+		return; /* [1135,13] */
 	}
-	if (G_Widget.Id == "") /* [1128,9] */ {
-		return; /* [1130,13] */
+	if (G_Widget.Id == "") /* [1138,9] */ {
+		return; /* [1140,13] */
 	}
-	LabelDiscordName.SetText(G_Widget.Name); /* [1133,9] */
-	if (G_WidgetAt == -1) /* [1135,9] */ {
-		return; /* [1137,13] */
+	LabelDiscordName.SetText(G_Widget.Name); /* [1143,9] */
+	if (G_WidgetAt == -1) /* [1145,9] */ {
+		return; /* [1147,13] */
 	}
-	declare Integer Time = Now - G_WidgetAt; /* [1140,9] */
-	if (G_WidgetHover && G_Widget.Members.count != 0) /* [1142,9] */ {
-		LabelDiscordName.Hide(); /* [1144,13] */
-		LabelDiscordMemberCount.Hide(); /* [1145,13] */
-		foreach (Frame in G_FrameDiscordUsers) /* [1147,13] */ {
-			Frame.Show(); /* [1149,17] */
+	declare Integer Time = Now - G_WidgetAt; /* [1150,9] */
+	if (G_WidgetHover && G_Widget.Members.count != 0) /* [1152,9] */ {
+		LabelDiscordName.Hide(); /* [1154,13] */
+		LabelDiscordMemberCount.Hide(); /* [1155,13] */
+		foreach (Frame in G_FrameDiscordUsers) /* [1157,13] */ {
+			Frame.Show(); /* [1159,17] */
 		}
-		if (G_Widget.Members.count > 1) /* [1152,13] */ {
-			declare Integer Offset = 0; /* [1154,17] */
-			if (Time > 3000) /* [1155,17] */ {
-				Offset = 1; /* [1157,21] */
+		if (G_Widget.Members.count > 1) /* [1162,13] */ {
+			declare Integer Offset = 0; /* [1164,17] */
+			if (Time > 3000) /* [1165,17] */ {
+				Offset = 1; /* [1167,21] */
 			}
-			for (I, 0, G_FrameDiscordUsers.count - 1) /* [1160,17] */ {
-				declare CMlFrame Frame = G_FrameDiscordUsers[I]; /* [1162,21] */
-				declare Integer Pos = I; /* [1164,21] */
-				if (Pos == 0) /* [1165,21] */ 				Pos = I + Offset * 2; /* [1165,35] */
-				if (G_WidgetCurrentMember + Pos > G_Widget.Members.count - 1) /* [1166,21] */ 				Pos = -G_WidgetCurrentMember; /* [1166,79] */
-				declare CMlQuad QuadAvatar = (Frame.GetFirstChild("QUAD_AVATAR") as CMlQuad)/* Null is not expected */; /* [1168,21] */
-				declare CMlLabel LabelUsername = (Frame.GetFirstChild("LABEL_USERNAME") as CMlLabel)/* Null is not expected */; /* [1169,21] */
-				declare SMember Member = G_Widget.Members[G_WidgetCurrentMember + Pos]; /* [1171,21] */
-				declare Text Username = Member.Username; /* [1176,21] */
-				if (Username == "") /* [1177,21] */ 				Username = "$BBB[unknown]"; /* [1177,41] */
-				declare Text StatusColor = "$888"; /* [1179,21] */
-				if (Member.Status == "idle") /* [1180,21] */ 				StatusColor = "$ff0"; /* [1180,50] */
-				else if (Member.Status == "online") /* [1181,26] */ 				StatusColor = "$0f0"; /* [1181,57] */
-				else if (Member.Status == "dnd") /* [1182,26] */ 				StatusColor = "$f00"; /* [1182,54] */
-				LabelUsername.SetText(Username ^ " " ^ StatusColor ^ "•"); /* [1184,21] */
+			for (I, 0, G_FrameDiscordUsers.count - 1) /* [1170,17] */ {
+				declare CMlFrame Frame = G_FrameDiscordUsers[I]; /* [1172,21] */
+				declare Integer Pos = I; /* [1174,21] */
+				if (Pos == 0) /* [1175,21] */ 				Pos = I + Offset * 2; /* [1175,35] */
+				if (G_WidgetCurrentMember + Pos > G_Widget.Members.count - 1) /* [1176,21] */ 				Pos = -G_WidgetCurrentMember; /* [1176,79] */
+				declare CMlQuad QuadAvatar = (Frame.GetFirstChild("QUAD_AVATAR") as CMlQuad)/* Null is not expected */; /* [1178,21] */
+				declare CMlLabel LabelUsername = (Frame.GetFirstChild("LABEL_USERNAME") as CMlLabel)/* Null is not expected */; /* [1179,21] */
+				declare SMember Member = G_Widget.Members[G_WidgetCurrentMember + Pos]; /* [1181,21] */
+				declare Text Username = Member.Username; /* [1186,21] */
+				if (Username == "") /* [1187,21] */ 				Username = "$BBB[unknown]"; /* [1187,41] */
+				declare Text StatusColor = "$888"; /* [1189,21] */
+				if (Member.Status == "idle") /* [1190,21] */ 				StatusColor = "$ff0"; /* [1190,50] */
+				else if (Member.Status == "online") /* [1191,26] */ 				StatusColor = "$0f0"; /* [1191,57] */
+				else if (Member.Status == "dnd") /* [1192,26] */ 				StatusColor = "$f00"; /* [1192,54] */
+				LabelUsername.SetText(Username ^ " " ^ StatusColor ^ "•"); /* [1194,21] */
 			}
-			G_FrameDiscordUsers[0].RelativePosition_V3.Y = AnimLib::EaseInOutQuad(Time - 2000, 0.0, 10.0, 1000) + AnimLib::EaseInOutQuad(Time - 2000 - 2000 - 1000, 0.0, 10.0, 1000) + Offset * -20; /* [1187,17] */
-			G_FrameDiscordUsers[1].RelativePosition_V3.Y = AnimLib::EaseInOutQuad(Time - 2000, -10.0, 10.0, 1000) + AnimLib::EaseInOutQuad(Time - 2000 - 2000 - 1000, 0.0, 10.0, 1000); /* [1188,17] */
-			if (Time > 6000) /* [1190,17] */ {
-				G_WidgetAt = Now; /* [1192,21] */
-				G_WidgetCurrentMember += 2; /* [1194,21] */
-				if (G_WidgetCurrentMember >= G_Widget.Members.count) /* [1195,21] */ 				G_WidgetCurrentMember = 0; /* [1195,70] */
+			G_FrameDiscordUsers[0].RelativePosition_V3.Y = AnimLib::EaseInOutQuad(Time - 2000, 0.0, 10.0, 1000) + AnimLib::EaseInOutQuad(Time - 2000 - 2000 - 1000, 0.0, 10.0, 1000) + Offset * -20; /* [1197,17] */
+			G_FrameDiscordUsers[1].RelativePosition_V3.Y = AnimLib::EaseInOutQuad(Time - 2000, -10.0, 10.0, 1000) + AnimLib::EaseInOutQuad(Time - 2000 - 2000 - 1000, 0.0, 10.0, 1000); /* [1198,17] */
+			if (Time > 6000) /* [1200,17] */ {
+				G_WidgetAt = Now; /* [1202,21] */
+				G_WidgetCurrentMember += 2; /* [1204,21] */
+				if (G_WidgetCurrentMember >= G_Widget.Members.count) /* [1205,21] */ 				G_WidgetCurrentMember = 0; /* [1205,70] */
 			}
 		}
 		else {
 		}
 	}
 	else {
-		foreach (Frame in G_FrameDiscordUsers) /* [1205,13] */ 		Frame.Hide(); /* [1205,54] */
-		LabelDiscordName.Show(); /* [1207,13] */
-		LabelDiscordMemberCount.Show(); /* [1208,13] */
-		LabelDiscordName.Opacity = AnimLib::EaseOutQuad(Time, 0.0, 1.0, 300) + AnimLib::EaseOutQuad(Time - 2000, 0.0, -1.0, 300); /* [1210,13] */
-		LabelDiscordMemberCount.Opacity = AnimLib::EaseOutQuad(Time - 2000 - 300, 0.0, 1.0, 300) + AnimLib::EaseOutQuad(Time - 2000 - 2000 - 300, 0.0, -1.0, 300); /* [1211,13] */
-		if (G_Widget.PresenceCount > 1) /* [1213,13] */ 		LabelDiscordMemberCount.SetText("$0f0• $fff" ^ G_Widget.PresenceCount ^ " members online"); /* [1213,43] */
-		else if (G_Widget.PresenceCount == 1) /* [1214,18] */ 		LabelDiscordMemberCount.SetText("$0f0• $fff" ^ G_Widget.PresenceCount ^ " member online"); /* [1214,49] */
-		else 		LabelDiscordMemberCount.SetText("$888• $fff0 members online"); /* [1215,18] */
-		if (Time > 4600) /* [1217,13] */ 		G_WidgetAt = Now; /* [1217,30] */
+		foreach (Frame in G_FrameDiscordUsers) /* [1215,13] */ 		Frame.Hide(); /* [1215,54] */
+		LabelDiscordName.Show(); /* [1217,13] */
+		LabelDiscordMemberCount.Show(); /* [1218,13] */
+		LabelDiscordName.Opacity = AnimLib::EaseOutQuad(Time, 0.0, 1.0, 300) + AnimLib::EaseOutQuad(Time - 2000, 0.0, -1.0, 300); /* [1220,13] */
+		LabelDiscordMemberCount.Opacity = AnimLib::EaseOutQuad(Time - 2000 - 300, 0.0, 1.0, 300) + AnimLib::EaseOutQuad(Time - 2000 - 2000 - 300, 0.0, -1.0, 300); /* [1221,13] */
+		if (G_Widget.PresenceCount > 1) /* [1223,13] */ 		LabelDiscordMemberCount.SetText("$0f0• $fff" ^ G_Widget.PresenceCount ^ " members online"); /* [1223,43] */
+		else if (G_Widget.PresenceCount == 1) /* [1224,18] */ 		LabelDiscordMemberCount.SetText("$0f0• $fff" ^ G_Widget.PresenceCount ^ " member online"); /* [1224,49] */
+		else 		LabelDiscordMemberCount.SetText("$888• $fff0 members online"); /* [1225,18] */
+		if (Time > 4600) /* [1227,13] */ 		G_WidgetAt = Now; /* [1227,30] */
 	}
 }
 
 Text Private_RegexReplace(Text _Pattern, Text _Text, Text _Flags, Text _Replacement) {
-	declare Text Final = _Text; /* [1223,9] */
-	declare Text MatchFlags = TextLib::Replace(_Flags, "g", ""); /* [1225,9] */
-	declare Text[] Finds = TextLib::RegexFind(_Pattern, _Text, _Flags); /* [1227,9] */
-	for (I, 0, Finds.count - 1) /* [1228,9] */ {
-		declare Text[] Matches = TextLib::RegexMatch(_Pattern, Finds[I], MatchFlags); /* [1230,13] */
-		declare Text Replacement = _Replacement; /* [1231,13] */
-		for (J, 0, Matches.count - 1) /* [1232,13] */ 		Replacement = TextLib::Replace(Replacement, "\\" ^ J, Matches[J]); /* [1233,17] */
-		Final = TextLib::Replace(Final, Finds[I], Replacement); /* [1234,13] */
+	declare Text Final = _Text; /* [1233,9] */
+	declare Text MatchFlags = TextLib::Replace(_Flags, "g", ""); /* [1235,9] */
+	declare Text[] Finds = TextLib::RegexFind(_Pattern, _Text, _Flags); /* [1237,9] */
+	for (I, 0, Finds.count - 1) /* [1238,9] */ {
+		declare Text[] Matches = TextLib::RegexMatch(_Pattern, Finds[I], MatchFlags); /* [1240,13] */
+		declare Text Replacement = _Replacement; /* [1241,13] */
+		for (J, 0, Matches.count - 1) /* [1242,13] */ 		Replacement = TextLib::Replace(Replacement, "\\" ^ J, Matches[J]); /* [1243,17] */
+		Final = TextLib::Replace(Final, Finds[I], Replacement); /* [1244,13] */
 	}
-	return Final; /* [1237,9] */
+	return Final; /* [1247,9] */
 }
 
 Text Private_ToCleanerJson(Text _Json) {
-	declare Text Final = _Json; /* [1242,9] */
-	declare  AllKeys = TextLib::RegexFind("\"(.*?)\":(.*?)(,|})", _Json, "g"); /* [1243,9] */
-	foreach (Key in AllKeys) /* [1244,9] */ {
-		declare Text PatternPrecise = "\"([a-z])(.*?)\":(.*?)(,|})"; /* [1246,13] */
-		declare  MatchFirstLetter = TextLib::RegexMatch(PatternPrecise, Key, ""); /* [1248,13] */
-		declare Text FirstLetter = TextLib::ToUpperCase(MatchFirstLetter[1]); /* [1249,13] */
-		declare Text FixedRest = MatchFirstLetter[2]; /* [1251,13] */
-		declare  FindInnerFirstLetters = TextLib::RegexFind("_([a-z])(.*?)", FixedRest, "g"); /* [1252,13] */
-		foreach (InnerFirstLetter in FindInnerFirstLetters) /* [1253,13] */ {
-			declare  MatchInnerFirstLetters = TextLib::RegexMatch("_([a-z])(.*?)", InnerFirstLetter, ""); /* [1255,17] */
-			declare Text FirstInnerLetter = TextLib::ToUpperCase(MatchInnerFirstLetters[1]); /* [1256,17] */
-			FixedRest = TextLib::Replace(FixedRest, InnerFirstLetter, Private_RegexReplace("_([a-z])(.*?)", InnerFirstLetter, "g", FirstInnerLetter ^ "\\2")); /* [1257,17] */
+	declare Text Final = _Json; /* [1252,9] */
+	declare  AllKeys = TextLib::RegexFind("\"(.*?)\":(.*?)(,|})", _Json, "g"); /* [1253,9] */
+	foreach (Key in AllKeys) /* [1254,9] */ {
+		declare Text PatternPrecise = "\"([a-z])(.*?)\":(.*?)(,|})"; /* [1256,13] */
+		declare  MatchFirstLetter = TextLib::RegexMatch(PatternPrecise, Key, ""); /* [1258,13] */
+		declare Text FirstLetter = TextLib::ToUpperCase(MatchFirstLetter[1]); /* [1259,13] */
+		declare Text FixedRest = MatchFirstLetter[2]; /* [1261,13] */
+		declare  FindInnerFirstLetters = TextLib::RegexFind("_([a-z])(.*?)", FixedRest, "g"); /* [1262,13] */
+		foreach (InnerFirstLetter in FindInnerFirstLetters) /* [1263,13] */ {
+			declare  MatchInnerFirstLetters = TextLib::RegexMatch("_([a-z])(.*?)", InnerFirstLetter, ""); /* [1265,17] */
+			declare Text FirstInnerLetter = TextLib::ToUpperCase(MatchInnerFirstLetters[1]); /* [1266,17] */
+			FixedRest = TextLib::Replace(FixedRest, InnerFirstLetter, Private_RegexReplace("_([a-z])(.*?)", InnerFirstLetter, "g", FirstInnerLetter ^ "\\2")); /* [1267,17] */
 		}
-		declare Text Fixed = Private_RegexReplace(PatternPrecise, Key, "g", "\"" ^ FirstLetter ^ FixedRest ^ "\":\\3\\4"); /* [1260,13] */
-		Final = TextLib::Replace(Final, Key, Fixed); /* [1261,13] */
+		declare Text Fixed = Private_RegexReplace(PatternPrecise, Key, "g", "\"" ^ FirstLetter ^ FixedRest ^ "\":\\3\\4"); /* [1270,13] */
+		Final = TextLib::Replace(Final, Key, Fixed); /* [1271,13] */
 	}
-	return Final; /* [1264,9] */
+	return Final; /* [1274,9] */
 }
 
 Void Private_AnimatePoints() {
-	declare Integer Duration = 1000; /* [1272,9] */
-	if (G_StartPointChangeAt == -1) /* [1274,9] */ {
-		return; /* [1276,13] */
+	declare Integer Duration = 1000; /* [1282,9] */
+	if (G_StartPointChangeAt == -1) /* [1284,9] */ {
+		return; /* [1286,13] */
 	}
-	declare Integer Time = Now - G_StartPointChangeAt; /* [1279,9] */
-	declare Integer SkillpointsDiff = G_ExpectedSkillpoints - G_CurrentSkillpoints; /* [1281,9] */
-	declare Integer ActivityPointsDiff = G_ExpectedActivityPoints - G_CurrentActivityPoints; /* [1282,9] */
-	declare Integer Skillpoints = MathLib::FloorInteger(AnimLib::EaseOutQuad(Time, MathLib::ToReal(G_CurrentSkillpoints), MathLib::ToReal(SkillpointsDiff), Duration)); /* [1284,9] */
-	declare Integer ActivityPoints = MathLib::FloorInteger(AnimLib::EaseOutQuad(Time, MathLib::ToReal(G_CurrentActivityPoints), MathLib::ToReal(ActivityPointsDiff), Duration)); /* [1285,9] */
-	LabelSkillpoints.SetText(Private_FormatNumberSpace(Skillpoints)); /* [1287,9] */
-	LabelActivityPoints.SetText(Private_FormatNumberSpace(ActivityPoints)); /* [1288,9] */
-	if (FrameEndscreenInfo.Visible) /* [1290,9] */ {
-		if (MathLib::Abs(G_ExpectedSkillpoints - G_CurrentSkillpoints) > 10 || MathLib::Abs(G_ExpectedActivityPoints - G_CurrentActivityPoints) > 10) /* [1292,13] */ {
-			declare Boolean PlaySound = False; /* [1294,17] */
-			if (Skillpoints != G_PrevSkillpointsInAnim) /* [1295,17] */ {
-				G_PrevSkillpointsInAnim = Skillpoints; /* [1297,21] */
-				PlaySound = True; /* [1298,21] */
+	declare Integer Time = Now - G_StartPointChangeAt; /* [1289,9] */
+	declare Integer SkillpointsDiff = G_ExpectedSkillpoints - G_CurrentSkillpoints; /* [1291,9] */
+	declare Integer ActivityPointsDiff = G_ExpectedActivityPoints - G_CurrentActivityPoints; /* [1292,9] */
+	declare Integer Skillpoints = MathLib::FloorInteger(AnimLib::EaseOutQuad(Time, MathLib::ToReal(G_CurrentSkillpoints), MathLib::ToReal(SkillpointsDiff), Duration)); /* [1294,9] */
+	declare Integer ActivityPoints = MathLib::FloorInteger(AnimLib::EaseOutQuad(Time, MathLib::ToReal(G_CurrentActivityPoints), MathLib::ToReal(ActivityPointsDiff), Duration)); /* [1295,9] */
+	LabelSkillpoints.SetText(Private_FormatNumberSpace(Skillpoints)); /* [1297,9] */
+	LabelActivityPoints.SetText(Private_FormatNumberSpace(ActivityPoints)); /* [1298,9] */
+	if (FrameEndscreenInfo.Visible) /* [1300,9] */ {
+		if (MathLib::Abs(G_ExpectedSkillpoints - G_CurrentSkillpoints) > 10 || MathLib::Abs(G_ExpectedActivityPoints - G_CurrentActivityPoints) > 10) /* [1302,13] */ {
+			declare Boolean PlaySound = False; /* [1304,17] */
+			if (Skillpoints != G_PrevSkillpointsInAnim) /* [1305,17] */ {
+				G_PrevSkillpointsInAnim = Skillpoints; /* [1307,21] */
+				PlaySound = True; /* [1308,21] */
 			}
-			if (ActivityPoints != G_PrevActivityPointsInAnim) /* [1300,17] */ {
-				G_PrevActivityPointsInAnim = ActivityPoints; /* [1302,21] */
-				PlaySound = True; /* [1303,21] */
+			if (ActivityPoints != G_PrevActivityPointsInAnim) /* [1310,17] */ {
+				G_PrevActivityPointsInAnim = ActivityPoints; /* [1312,21] */
+				PlaySound = True; /* [1313,21] */
 			}
-			if (PlaySound) /* [1305,17] */ {
-				Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 0, 0.8); /* [1307,21] */
+			if (PlaySound) /* [1315,17] */ {
+				Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 0, 0.8); /* [1317,21] */
 			}
 		}
 	}
-	declare Boolean NoPointDiff = SkillpointsDiff == 0 && ActivityPointsDiff == 0; /* [1312,9] */
-	if (Time < Duration && !NoPointDiff) /* [1314,9] */ {
-		return; /* [1316,13] */
+	declare Boolean NoPointDiff = SkillpointsDiff == 0 && ActivityPointsDiff == 0; /* [1322,9] */
+	if (Time < Duration && !NoPointDiff) /* [1324,9] */ {
+		return; /* [1326,13] */
 	}
-	G_StartPointChangeAt = -1; /* [1319,9] */
-	Skillpoints = G_ExpectedSkillpoints; /* [1320,9] */
-	ActivityPoints = G_ExpectedActivityPoints; /* [1321,9] */
-	G_CurrentSkillpoints = Skillpoints; /* [1322,9] */
-	G_CurrentActivityPoints = ActivityPoints; /* [1323,9] */
-	if (SkillpointsDiff < 0) /* [1325,9] */ {
-		LabelSkillpointsDelta.SetText(Private_FormatNumberSpace(SkillpointsDiff)); /* [1327,13] */
-	}
-	else {
-		LabelSkillpointsDelta.SetText("+" ^ Private_FormatNumberSpace(SkillpointsDiff)); /* [1331,13] */
-	}
-	if (ActivityPointsDiff < 0) /* [1334,9] */ {
-		LabelActivityPointsDelta.SetText(Private_FormatNumberSpace(ActivityPointsDiff)); /* [1336,13] */
+	G_StartPointChangeAt = -1; /* [1329,9] */
+	Skillpoints = G_ExpectedSkillpoints; /* [1330,9] */
+	ActivityPoints = G_ExpectedActivityPoints; /* [1331,9] */
+	G_CurrentSkillpoints = Skillpoints; /* [1332,9] */
+	G_CurrentActivityPoints = ActivityPoints; /* [1333,9] */
+	if (SkillpointsDiff < 0) /* [1335,9] */ {
+		LabelSkillpointsDelta.SetText(Private_FormatNumberSpace(SkillpointsDiff)); /* [1337,13] */
 	}
 	else {
-		LabelActivityPointsDelta.SetText("+" ^ Private_FormatNumberSpace(ActivityPointsDiff)); /* [1340,13] */
+		LabelSkillpointsDelta.SetText("+" ^ Private_FormatNumberSpace(SkillpointsDiff)); /* [1341,13] */
 	}
-	LabelSkillpointsDelta.RelativePosition_V3.X = -LabelSkillpoints.ComputeWidth(LabelSkillpoints.Value) - 3; /* [1343,9] */
-	LabelActivityPointsDelta.RelativePosition_V3.X = -LabelActivityPoints.ComputeWidth(LabelActivityPoints.Value) - 3; /* [1344,9] */
-	LabelSkillpointsDelta.RelativeScale = 0.7; /* [1346,9] */
-	LabelActivityPointsDelta.RelativeScale = 0.7; /* [1347,9] */
-	AnimMgr.Add(LabelSkillpointsDelta, "<label hidden=\"0\" scale=\"1\" />", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1348,9] */
-	AnimMgr.Add(LabelActivityPointsDelta, "<label hidden=\"0\" scale=\"1\" />", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1349,9] */
-	if (FrameEndscreenInfo.Visible && (SkillpointsDiff > 0 || ActivityPointsDiff > 0)) /* [1351,9] */ {
-		Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 2, 1.); /* [1353,13] */
+	if (ActivityPointsDiff < 0) /* [1344,9] */ {
+		LabelActivityPointsDelta.SetText(Private_FormatNumberSpace(ActivityPointsDiff)); /* [1346,13] */
+	}
+	else {
+		LabelActivityPointsDelta.SetText("+" ^ Private_FormatNumberSpace(ActivityPointsDiff)); /* [1350,13] */
+	}
+	LabelSkillpointsDelta.RelativePosition_V3.X = -LabelSkillpoints.ComputeWidth(LabelSkillpoints.Value) - 3; /* [1353,9] */
+	LabelActivityPointsDelta.RelativePosition_V3.X = -LabelActivityPoints.ComputeWidth(LabelActivityPoints.Value) - 3; /* [1354,9] */
+	LabelSkillpointsDelta.RelativeScale = 0.7; /* [1356,9] */
+	LabelActivityPointsDelta.RelativeScale = 0.7; /* [1357,9] */
+	AnimMgr.Add(LabelSkillpointsDelta, "<label hidden=\"0\" scale=\"1\" />", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1358,9] */
+	AnimMgr.Add(LabelActivityPointsDelta, "<label hidden=\"0\" scale=\"1\" />", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1359,9] */
+	if (FrameEndscreenInfo.Visible && (SkillpointsDiff > 0 || ActivityPointsDiff > 0)) /* [1361,9] */ {
+		Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 2, 1.); /* [1363,13] */
 	}
 }
 
 Void Private_AnimateMedals() {
-	if (!FrameMedals.Visible || G_FinishedAt == -1) /* [1359,9] */ {
-		return; /* [1361,13] */
+	if (!FrameMedals.Visible || G_FinishedAt == -1) /* [1369,9] */ {
+		return; /* [1371,13] */
 	}
-	declare Integer Time = Now - G_FinishedAt - 800; /* [1364,9] */
-	if (G_ReceiveBronze) /* [1365,9] */ {
-		declare Real Ease = AnimLib::EaseInOutQuad(Time, 0.0, 1.0, 200); /* [1367,13] */
-		QuadMedalBronze.Opacity = Ease; /* [1368,13] */
-		QuadMedalBronze.RelativeScale = 2 - Ease; /* [1369,13] */
-		QuadMedalBronze.RelativeRotation = -10 * (1 - Ease); /* [1370,13] */
-		if (!G_ReceivedBronze && Ease >= 0.1) /* [1372,13] */ {
-			G_AudioBronze.Play(); /* [1374,17] */
-			G_ReceivedBronze = True; /* [1375,17] */
+	declare Integer Time = Now - G_FinishedAt - 800; /* [1374,9] */
+	if (G_ReceiveBronze) /* [1375,9] */ {
+		declare Real Ease = AnimLib::EaseInOutQuad(Time, 0.0, 1.0, 200); /* [1377,13] */
+		QuadMedalBronze.Opacity = Ease; /* [1378,13] */
+		QuadMedalBronze.RelativeScale = 2 - Ease; /* [1379,13] */
+		QuadMedalBronze.RelativeRotation = -10 * (1 - Ease); /* [1380,13] */
+		if (!G_ReceivedBronze && Ease >= 0.1) /* [1382,13] */ {
+			G_AudioBronze.Play(); /* [1384,17] */
+			G_ReceivedBronze = True; /* [1385,17] */
 		}
 	}
 	else {
-		Time -= 200; /* [1380,13] */
+		Time -= 200; /* [1390,13] */
 	}
-	if (G_ReceiveSilver) /* [1382,9] */ {
-		declare Real Ease = AnimLib::EaseInOutQuad(Time - 200, 0.0, 1.0, 200); /* [1384,13] */
-		QuadMedalSilver.Opacity = Ease; /* [1385,13] */
-		QuadMedalSilver.RelativeScale = 2 - Ease; /* [1386,13] */
-		QuadMedalSilver.RelativeRotation = -10 * (1 - Ease); /* [1387,13] */
-		if (!G_ReceivedSilver && Ease >= 0.1) /* [1389,13] */ {
-			G_AudioSilver.Play(); /* [1391,17] */
-			G_ReceivedSilver = True; /* [1392,17] */
+	if (G_ReceiveSilver) /* [1392,9] */ {
+		declare Real Ease = AnimLib::EaseInOutQuad(Time - 200, 0.0, 1.0, 200); /* [1394,13] */
+		QuadMedalSilver.Opacity = Ease; /* [1395,13] */
+		QuadMedalSilver.RelativeScale = 2 - Ease; /* [1396,13] */
+		QuadMedalSilver.RelativeRotation = -10 * (1 - Ease); /* [1397,13] */
+		if (!G_ReceivedSilver && Ease >= 0.1) /* [1399,13] */ {
+			G_AudioSilver.Play(); /* [1401,17] */
+			G_ReceivedSilver = True; /* [1402,17] */
 		}
 	}
 	else {
-		Time -= 200; /* [1397,13] */
+		Time -= 200; /* [1407,13] */
 	}
-	if (G_ReceiveGold) /* [1399,9] */ {
-		declare Real Ease = AnimLib::EaseInOutQuad(Time - 400, 0.0, 1.0, 200); /* [1401,13] */
-		QuadMedalGold.Opacity = Ease; /* [1402,13] */
-		QuadMedalGold.RelativeScale = 2 - Ease; /* [1403,13] */
-		QuadMedalGold.RelativeRotation = -10 * (1 - Ease); /* [1404,13] */
-		if (!G_ReceivedGold && Ease >= 0.1) /* [1406,13] */ {
-			G_AudioGold.Play(); /* [1408,17] */
-			G_ReceivedGold = True; /* [1409,17] */
+	if (G_ReceiveGold) /* [1409,9] */ {
+		declare Real Ease = AnimLib::EaseInOutQuad(Time - 400, 0.0, 1.0, 200); /* [1411,13] */
+		QuadMedalGold.Opacity = Ease; /* [1412,13] */
+		QuadMedalGold.RelativeScale = 2 - Ease; /* [1413,13] */
+		QuadMedalGold.RelativeRotation = -10 * (1 - Ease); /* [1414,13] */
+		if (!G_ReceivedGold && Ease >= 0.1) /* [1416,13] */ {
+			G_AudioGold.Play(); /* [1418,17] */
+			G_ReceivedGold = True; /* [1419,17] */
 		}
 	}
 	else {
-		Time -= 200; /* [1414,13] */
+		Time -= 200; /* [1424,13] */
 	}
-	if (G_ReceiveNadeo) /* [1416,9] */ {
-		declare Real Ease = AnimLib::EaseInOutQuad(Time - 600, 0.0, 1.0, 200); /* [1418,13] */
-		QuadMedalNadeo.Opacity = Ease; /* [1419,13] */
-		QuadMedalNadeo.RelativeScale = 2 - Ease; /* [1420,13] */
-		QuadMedalNadeo.RelativeRotation = -10 * (1 - Ease); /* [1421,13] */
-		if (!G_ReceivedNadeo && Ease >= 0.1) /* [1423,13] */ {
-			G_AudioNadeo.Play(); /* [1425,17] */
-			G_ReceivedNadeo = True; /* [1426,17] */
+	if (G_ReceiveNadeo) /* [1426,9] */ {
+		declare Real Ease = AnimLib::EaseInOutQuad(Time - 600, 0.0, 1.0, 200); /* [1428,13] */
+		QuadMedalNadeo.Opacity = Ease; /* [1429,13] */
+		QuadMedalNadeo.RelativeScale = 2 - Ease; /* [1430,13] */
+		QuadMedalNadeo.RelativeRotation = -10 * (1 - Ease); /* [1431,13] */
+		if (!G_ReceivedNadeo && Ease >= 0.1) /* [1433,13] */ {
+			G_AudioNadeo.Play(); /* [1435,17] */
+			G_ReceivedNadeo = True; /* [1436,17] */
 		}
 	}
 	else {
-		Time -= 200; /* [1431,13] */
+		Time -= 200; /* [1441,13] */
 	}
-	if (G_ReceiveSuperBronze) /* [1433,9] */ {
-		declare Real Ease = AnimLib::EaseInOutQuad(Time - 800, 0.0, 1.0, 200); /* [1435,13] */
-		QuadMedalSuperBronze.Opacity = Ease; /* [1436,13] */
-		QuadMedalSuperBronze.RelativeScale = 2 - Ease; /* [1437,13] */
-		QuadMedalSuperBronze.RelativeRotation = -10 * (1 - Ease); /* [1438,13] */
-		if (!G_ReceivedSuperBronze && Ease >= 0.1) /* [1440,13] */ {
-			G_AudioBronze.Stop(); /* [1442,17] */
-			G_AudioBronze.Play(); /* [1443,17] */
-			G_ReceivedSuperBronze = True; /* [1444,17] */
+	if (G_ReceiveSuperBronze) /* [1443,9] */ {
+		declare Real Ease = AnimLib::EaseInOutQuad(Time - 800, 0.0, 1.0, 200); /* [1445,13] */
+		QuadMedalSuperBronze.Opacity = Ease; /* [1446,13] */
+		QuadMedalSuperBronze.RelativeScale = 2 - Ease; /* [1447,13] */
+		QuadMedalSuperBronze.RelativeRotation = -10 * (1 - Ease); /* [1448,13] */
+		if (!G_ReceivedSuperBronze && Ease >= 0.1) /* [1450,13] */ {
+			G_AudioBronze.Stop(); /* [1452,17] */
+			G_AudioBronze.Play(); /* [1453,17] */
+			G_ReceivedSuperBronze = True; /* [1454,17] */
 		}
 	}
 	else {
-		Time -= 200; /* [1449,13] */
+		Time -= 200; /* [1459,13] */
 	}
-	if (G_ReceiveSuperSilver) /* [1451,9] */ {
-		declare Real Ease = AnimLib::EaseInOutQuad(Time - 1000, 0.0, 1.0, 200); /* [1453,13] */
-		QuadMedalSuperSilver.Opacity = Ease; /* [1454,13] */
-		QuadMedalSuperSilver.RelativeScale = 2 - Ease; /* [1455,13] */
-		QuadMedalSuperSilver.RelativeRotation = -10 * (1 - Ease); /* [1456,13] */
-		if (!G_ReceivedSuperSilver && Ease >= 0.1) /* [1458,13] */ {
-			G_AudioSilver.Stop(); /* [1460,17] */
-			G_AudioSilver.Play(); /* [1461,17] */
-			G_ReceivedSuperSilver = True; /* [1462,17] */
+	if (G_ReceiveSuperSilver) /* [1461,9] */ {
+		declare Real Ease = AnimLib::EaseInOutQuad(Time - 1000, 0.0, 1.0, 200); /* [1463,13] */
+		QuadMedalSuperSilver.Opacity = Ease; /* [1464,13] */
+		QuadMedalSuperSilver.RelativeScale = 2 - Ease; /* [1465,13] */
+		QuadMedalSuperSilver.RelativeRotation = -10 * (1 - Ease); /* [1466,13] */
+		if (!G_ReceivedSuperSilver && Ease >= 0.1) /* [1468,13] */ {
+			G_AudioSilver.Stop(); /* [1470,17] */
+			G_AudioSilver.Play(); /* [1471,17] */
+			G_ReceivedSuperSilver = True; /* [1472,17] */
 		}
 	}
 	else {
-		Time -= 200; /* [1467,13] */
+		Time -= 200; /* [1477,13] */
 	}
-	if (G_ReceiveSuperGold) /* [1469,9] */ {
-		declare Real Ease = AnimLib::EaseInOutQuad(Time - 1200, 0.0, 1.0, 200); /* [1471,13] */
-		QuadMedalSuperGold.Opacity = Ease; /* [1472,13] */
-		QuadMedalSuperGold.RelativeScale = 2 - Ease; /* [1473,13] */
-		QuadMedalSuperGold.RelativeRotation = -10 * (1 - Ease); /* [1474,13] */
-		if (!G_ReceivedSuperGold && Ease >= 0.1) /* [1476,13] */ {
-			G_AudioGold.Stop(); /* [1478,17] */
-			G_AudioGold.Play(); /* [1479,17] */
-			G_ReceivedSuperGold = True; /* [1480,17] */
+	if (G_ReceiveSuperGold) /* [1479,9] */ {
+		declare Real Ease = AnimLib::EaseInOutQuad(Time - 1200, 0.0, 1.0, 200); /* [1481,13] */
+		QuadMedalSuperGold.Opacity = Ease; /* [1482,13] */
+		QuadMedalSuperGold.RelativeScale = 2 - Ease; /* [1483,13] */
+		QuadMedalSuperGold.RelativeRotation = -10 * (1 - Ease); /* [1484,13] */
+		if (!G_ReceivedSuperGold && Ease >= 0.1) /* [1486,13] */ {
+			G_AudioGold.Stop(); /* [1488,17] */
+			G_AudioGold.Play(); /* [1489,17] */
+			G_ReceivedSuperGold = True; /* [1490,17] */
 		}
 	}
 	else {
-		Time -= 200; /* [1485,13] */
+		Time -= 200; /* [1495,13] */
 	}
-	if (G_ReceiveSuperNadeo) /* [1487,9] */ {
-		declare Real Ease = AnimLib::EaseInOutQuad(Time - 1400, 0.0, 1.0, 200); /* [1489,13] */
-		QuadMedalSuperNadeo.Opacity = Ease; /* [1490,13] */
-		QuadMedalSuperNadeo.RelativeScale = 2 - Ease; /* [1491,13] */
-		QuadMedalSuperNadeo.RelativeRotation = -10 * (1 - Ease); /* [1492,13] */
-		if (!G_ReceivedSuperNadeo && Ease >= 0.1) /* [1494,13] */ {
-			G_AudioNadeo.Stop(); /* [1496,17] */
-			G_AudioNadeo.Play(); /* [1497,17] */
-			G_ReceivedSuperNadeo = True; /* [1498,17] */
+	if (G_ReceiveSuperNadeo) /* [1497,9] */ {
+		declare Real Ease = AnimLib::EaseInOutQuad(Time - 1400, 0.0, 1.0, 200); /* [1499,13] */
+		QuadMedalSuperNadeo.Opacity = Ease; /* [1500,13] */
+		QuadMedalSuperNadeo.RelativeScale = 2 - Ease; /* [1501,13] */
+		QuadMedalSuperNadeo.RelativeRotation = -10 * (1 - Ease); /* [1502,13] */
+		if (!G_ReceivedSuperNadeo && Ease >= 0.1) /* [1504,13] */ {
+			G_AudioNadeo.Stop(); /* [1506,17] */
+			G_AudioNadeo.Play(); /* [1507,17] */
+			G_ReceivedSuperNadeo = True; /* [1508,17] */
 		}
 	}
 	else {
-		Time -= 200; /* [1503,13] */
+		Time -= 200; /* [1513,13] */
 	}
-	if (G_ReceiveDuck) /* [1505,9] */ {
-		declare Real Ease = AnimLib::EaseInOutQuad(Time - 1600, 0.0, 1.0, 200); /* [1507,13] */
-		QuadMedalDuck.Opacity = Ease; /* [1508,13] */
-		QuadMedalDuck.RelativeScale = 2 - Ease; /* [1509,13] */
-		QuadMedalDuck.RelativeRotation = -10 * (1 - Ease); /* [1510,13] */
-		if (!G_ReceivedDuck && Ease >= 0.1) /* [1512,13] */ {
-			G_AudioDuck.Play(); /* [1514,17] */
-			G_ReceivedDuck = True; /* [1515,17] */
+	if (G_ReceiveDuck) /* [1515,9] */ {
+		declare Real Ease = AnimLib::EaseInOutQuad(Time - 1600, 0.0, 1.0, 200); /* [1517,13] */
+		QuadMedalDuck.Opacity = Ease; /* [1518,13] */
+		QuadMedalDuck.RelativeScale = 2 - Ease; /* [1519,13] */
+		QuadMedalDuck.RelativeRotation = -10 * (1 - Ease); /* [1520,13] */
+		if (!G_ReceivedDuck && Ease >= 0.1) /* [1522,13] */ {
+			G_AudioDuck.Play(); /* [1524,17] */
+			G_ReceivedDuck = True; /* [1525,17] */
 		}
 	}
 }

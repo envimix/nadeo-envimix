@@ -34,7 +34,7 @@
                 </frame>
                 <frame pos="-35 50">
                     <label z-index="0" size="35 6" text="VALIDATED BY:" textsize="0.5" textfont="Oswald" id="LabelValidatorText" valign="top" />
-                    <label z-index="0" size="35 4" text="$aaa[unknown]" textsize="1.5" textfont="Oswald" valign="top" id="LabelValidator" pos="0 -2.5" />
+                    <label z-index="0" size="35 4" text="$aaa[unknown]" textsize="1.5" textfont="Oswald" valign="top" id="LabelValidator" pos="0 -2.5" scriptevents="1" style="TextCardRaceRank" />
                 </frame>
                 <frame pos="0 42" z-index="1">
                     <quad size="79 11" halign="center" z-index="-1" modulatecolor="258" opacity=".5" style="Bgs1" substyle="BgCardList" />
@@ -872,460 +872,480 @@ Void Private_Menu_MouseClick(CMlControl _Control, Text _ControlId) {
 	}
 }
 
-Void Private_UpdateTooltip(Text _Text) {
-	declare CMlLabel LabelText = (FrameTooltip.GetFirstChild("LabelText") as CMlLabel)/* Null is not expected */; /* [841,9] */
+Void Private_PlaceTooltip() {
 	declare CMlQuad QuadTooltip = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [842,9] */
-	LabelText.Size.X = LabelText.ComputeWidth(_Text); /* [844,9] */
-	QuadTooltip.Size.X = LabelText.ComputeWidth(_Text) + 4; /* [845,9] */
-	LabelText.SetText(_Text); /* [846,9] */
-	FrameTooltip.Show(); /* [848,9] */
+	FrameTooltip.RelativePosition_V3 = <MathLib::Min(MouseX, 160. - QuadTooltip.Size.X), MathLib::Max(MouseY, QuadTooltip.Size.Y - 90.)>; /* [843,9] */
+}
+
+Void Private_UpdateTooltip(Text _Text) {
+	declare CMlLabel LabelText = (FrameTooltip.GetFirstChild("LabelText") as CMlLabel)/* Null is not expected */; /* [848,9] */
+	declare CMlQuad QuadTooltip = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [849,9] */
+	LabelText.Size.X = LabelText.ComputeWidth(_Text); /* [851,9] */
+	QuadTooltip.Size.X = LabelText.ComputeWidth(_Text) + 4; /* [852,9] */
+	LabelText.SetText(_Text); /* [853,9] */
+	FrameTooltip.Show(); /* [855,9] */
+	Private_PlaceTooltip(); /* [856,9] */
 }
 
 Void Private_Focus2() {
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [853,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [861,9] */
 }
 
 Void Private_Focus3() {
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 3, 1.0); /* [858,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 3, 1.0); /* [866,9] */
+}
+
+Void Private_SetValidator(Text _Nickname, Text _DrivenAt, Text _Login) {
+	LabelValidator.Value = _Nickname; /* [872,9] */
+	LabelValidator.DataAttributeSet("DrivenAt", _DrivenAt); /* [873,9] */
+	LabelValidator.DataAttributeSet("Login", _Login); /* [874,9] */
+	LabelValidator.Size.X = MathLib::Min(LabelValidator.ComputeWidth(_Nickname), 35.); /* [876,9] */
 }
 
 Void Private_Menu_MouseOver(CMlControl _Control, Text _ControlId) {
-	if (_ControlId == "QuadSkin") /* [863,9] */ {
-		Private_Focus3(); /* [865,13] */
-		return; /* [866,13] */
+	if (_ControlId == "QuadSkin") /* [881,9] */ {
+		Private_Focus3(); /* [883,13] */
+		return; /* [884,13] */
 	}
-	if (_Control.DataAttributeGet("nav") != "True") /* [869,9] */ {
-		return; /* [871,13] */
+	if (_ControlId == "LabelValidator") /* [887,9] */ {
+		declare Text DrivenAt = _Control.DataAttributeGet("DrivenAt"); /* [889,13] */
+		if (DrivenAt != "") /* [890,13] */ {
+			Private_UpdateTooltip("Validated on " ^ TimeLib::FormatDate(DrivenAt, TimeLib::EDateFormats::Full) ^ " (login: " ^ _Control.DataAttributeGet("Login") ^ ")"); /* [892,17] */
+		}
+		return; /* [894,13] */
 	}
-	G_NavFocusedControl.StyleSelected = False; /* [874,9] */
-	if (_Control is CMlQuad) /* [876,9] */ {
+	if (_Control.DataAttributeGet("nav") != "True") /* [897,9] */ {
+		return; /* [899,13] */
+	}
+	G_NavFocusedControl.StyleSelected = False; /* [902,9] */
+	if (_Control is CMlQuad) /* [904,9] */ {
 		declare Quad = (_Control as CMlQuad);
-		G_NavFocusedControl = Quad; /* [878,13] */
+		G_NavFocusedControl = Quad; /* [906,13] */
 	}
 }
 
 Void Private_Menu_MouseOut(CMlControl _Control, Text _ControlId) {
-	FrameTooltip.Hide(); /* [884,9] */
+	FrameTooltip.Hide(); /* [912,9] */
 }
 
 Void Private_SetSlidingText(CMlFrame _Frame, Text _Value) {
-	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [889,3] */
-	L1.Value = _Value; /* [890,3] */
-	L1.Size.X = L1.ComputeWidth(_Value); /* [891,3] */
-	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [893,3] */
-	L2.Value = _Value; /* [894,3] */
-	L2.Size.X = L2.ComputeWidth(_Value); /* [895,3] */
+	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [917,3] */
+	L1.Value = _Value; /* [918,3] */
+	L1.Size.X = L1.ComputeWidth(_Value); /* [919,3] */
+	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [921,3] */
+	L2.Value = _Value; /* [922,3] */
+	L2.Size.X = L2.ComputeWidth(_Value); /* [923,3] */
 }
 
 Void Private_MoveSlidingText(CMlFrame _Frame, Integer _Distance, Real _Speed) {
-	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [899,3] */
-	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [900,3] */
-	if (_Frame.ClipWindowSize.X >= L1.Size.X) /* [902,9] */ {
-		L2.Hide(); /* [904,13] */
-		L1.RelativePosition_V3.X = 0.0; /* [905,13] */
-		return; /* [906,4] */
+	declare CMlLabel L1 = (_Frame.Controls[0] as CMlLabel)/* Null is not expected */; /* [927,3] */
+	declare CMlLabel L2 = (_Frame.Controls[1] as CMlLabel)/* Null is not expected */; /* [928,3] */
+	if (_Frame.ClipWindowSize.X >= L1.Size.X) /* [930,9] */ {
+		L2.Hide(); /* [932,13] */
+		L1.RelativePosition_V3.X = 0.0; /* [933,13] */
+		return; /* [934,4] */
 	}
-	L1.RelativePosition_V3.X -= Period * _Speed; /* [909,9] */
-	L2.RelativePosition_V3.X -= Period * _Speed; /* [910,9] */
-	L2.Show(); /* [911,9] */
-	if (_Speed > 0) /* [913,9] */ {
-		if (L1.RelativePosition_V3.X + L1.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X > L2.RelativePosition_V3.X) /* [915,4] */ {
-			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X + L2.Size.X + _Distance; /* [917,5] */
+	L1.RelativePosition_V3.X -= Period * _Speed; /* [937,9] */
+	L2.RelativePosition_V3.X -= Period * _Speed; /* [938,9] */
+	L2.Show(); /* [939,9] */
+	if (_Speed > 0) /* [941,9] */ {
+		if (L1.RelativePosition_V3.X + L1.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X > L2.RelativePosition_V3.X) /* [943,4] */ {
+			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X + L2.Size.X + _Distance; /* [945,5] */
 		}
-		if (L2.RelativePosition_V3.X + L2.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X < L2.RelativePosition_V3.X) /* [919,4] */ {
-			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X + L1.Size.X + _Distance; /* [921,5] */
+		if (L2.RelativePosition_V3.X + L2.Size.X < 0 || L1.RelativePosition_V3.X + L1.Size.X < L2.RelativePosition_V3.X) /* [947,4] */ {
+			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X + L1.Size.X + _Distance; /* [949,5] */
 		}
 	}
-	else if (_Speed < 0) /* [924,14] */ {
-		if (L1.RelativePosition_V3.X - L1.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X < L2.RelativePosition_V3.X) /* [926,4] */ {
-			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X - L2.Size.X - _Distance; /* [928,5] */
+	else if (_Speed < 0) /* [952,14] */ {
+		if (L1.RelativePosition_V3.X - L1.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X < L2.RelativePosition_V3.X) /* [954,4] */ {
+			L1.RelativePosition_V3.X = L2.RelativePosition_V3.X - L2.Size.X - _Distance; /* [956,5] */
 		}
-		if (L2.RelativePosition_V3.X - L2.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X > L2.RelativePosition_V3.X) /* [930,4] */ {
-			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X - L1.Size.X - _Distance; /* [932,5] */
+		if (L2.RelativePosition_V3.X - L2.Size.X > 0 || L1.RelativePosition_V3.X - L1.Size.X > L2.RelativePosition_V3.X) /* [958,4] */ {
+			L2.RelativePosition_V3.X = L1.RelativePosition_V3.X - L1.Size.X - _Distance; /* [960,5] */
 		}
 	}
 }
 
 Void Private_QUAD_BUTTON_CONTINUE() {
-	Private_ResumeMenu(); /* [939,9] */
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [940,9] */
+	Private_ResumeMenu(); /* [967,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [968,9] */
 }
 
 Void Private_QUAD_BUTTON_SPECTATOR() {
-	declare CMlFrame Parent = QuadButtonSpectator.Parent; /* [945,3] */
-	if (Parent.DataAttributeGet("checked") == "True") /* [947,3] */ {
-		RequestSpectatorClient(False); /* [949,4] */
+	declare CMlFrame Parent = QuadButtonSpectator.Parent; /* [973,3] */
+	if (Parent.DataAttributeGet("checked") == "True") /* [975,3] */ {
+		RequestSpectatorClient(False); /* [977,4] */
 	}
 	else {
-		RequestSpectatorClient(True); /* [953,4] */
+		RequestSpectatorClient(True); /* [981,4] */
 	}
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [956,3] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [984,3] */
 }
 
 Void Private_ShowCloseServerMessageBox() {
-	FrameMessageBoxConfirm.Show(); /* [961,9] */
-	LabelMessageBoxName.Value = "Close server?"; /* [962,9] */
-	LabelMessageBoxDescription.Value = "Are you sure you want to close the server?"; /* [963,9] */
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [964,9] */
-	AnimMgr.Add(FrameMessageBox, "<frame pos=\"0 0\" hidden=\"0\"/>", 800, CAnimManager::EAnimManagerEasing::QuadOut); /* [965,9] */
-	G_IsMessageBoxOpen = True; /* [966,9] */
-	G_MessageBoxReturnControl = QuadButtonExit; /* [967,9] */
-	G_NavFocusedControl.StyleSelected = False; /* [968,9] */
-	G_NavFocusedControl = QuadButtonMessageBoxClose; /* [969,9] */
-	G_NavFocusedControl.StyleSelected = True; /* [970,9] */
+	FrameMessageBoxConfirm.Show(); /* [989,9] */
+	LabelMessageBoxName.Value = "Close server?"; /* [990,9] */
+	LabelMessageBoxDescription.Value = "Are you sure you want to close the server?"; /* [991,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [992,9] */
+	AnimMgr.Add(FrameMessageBox, "<frame pos=\"0 0\" hidden=\"0\"/>", 800, CAnimManager::EAnimManagerEasing::QuadOut); /* [993,9] */
+	G_IsMessageBoxOpen = True; /* [994,9] */
+	G_MessageBoxReturnControl = QuadButtonExit; /* [995,9] */
+	G_NavFocusedControl.StyleSelected = False; /* [996,9] */
+	G_NavFocusedControl = QuadButtonMessageBoxClose; /* [997,9] */
+	G_NavFocusedControl.StyleSelected = True; /* [998,9] */
 }
 
 Void Private_QUAD_BUTTON_EXIT() {
-	if (Private_IsExplore()) /* [975,9] */ {
-		ShowInGameMenu(); /* [977,13] */
+	if (Private_IsExplore()) /* [1003,9] */ {
+		ShowInGameMenu(); /* [1005,13] */
 	}
-	else if (CurrentServerLogin == LocalUser.Login) /* [979,14] */ {
-		Private_ShowCloseServerMessageBox(); /* [981,13] */
+	else if (CurrentServerLogin == LocalUser.Login) /* [1007,14] */ {
+		Private_ShowCloseServerMessageBox(); /* [1009,13] */
 	}
 	else {
-		CloseInGameMenu(CTmMlScriptIngame::EInGameMenuResult::Quit); /* [985,13] */
+		CloseInGameMenu(CTmMlScriptIngame::EInGameMenuResult::Quit); /* [1013,13] */
 	}
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [987,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1015,9] */
 }
 
 Void Private_QUAD_BUTTON_ADVANCED() {
-	AnimMgr.Add(FrameMenu, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [992,9] */
-	AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [993,9] */
-	G_MenuKind = "Settings"; /* [994,9] */
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [995,9] */
+	AnimMgr.Add(FrameMenu, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1020,9] */
+	AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1021,9] */
+	G_MenuKind = "Settings"; /* [1022,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1023,9] */
 }
 
 Void Private_QUAD_BUTTON_ADVANCEDSETTINGS() {
-	CloseInGameMenu(CTmMlScriptIngame::EInGameMenuResult::AdvancedMenu); /* [1000,9] */
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1001,9] */
+	CloseInGameMenu(CTmMlScriptIngame::EInGameMenuResult::AdvancedMenu); /* [1028,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1029,9] */
 }
 
 Void Private_QUAD_BUTTON_SKIN() {
-	Private_UpdateSkins(); /* [1006,3] */
-	AnimMgr.Add(FrameMenu, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1007,9] */
-	AnimMgr.Add(FrameSkins, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1008,9] */
-	G_MenuKind = "Skin"; /* [1009,9] */
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1010,9] */
+	Private_UpdateSkins(); /* [1034,3] */
+	AnimMgr.Add(FrameMenu, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1035,9] */
+	AnimMgr.Add(FrameSkins, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1036,9] */
+	G_MenuKind = "Skin"; /* [1037,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1038,9] */
 }
 
 Void Private_QUAD_BUTTON_SKIN_BACK() {
-	AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1015,9] */
-	AnimMgr.Add(FrameSkins, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1016,9] */
-	G_MenuKind = ""; /* [1017,9] */
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1018,9] */
+	AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1043,9] */
+	AnimMgr.Add(FrameSkins, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1044,9] */
+	G_MenuKind = ""; /* [1045,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1046,9] */
 }
 
 Void Private_QUAD_BUTTON_SETTINGS_BACK() {
-	AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1023,9] */
-	AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1024,9] */
-	G_MenuKind = ""; /* [1025,9] */
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1026,9] */
+	AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1051,9] */
+	AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1052,9] */
+	G_MenuKind = ""; /* [1053,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1054,9] */
 }
 
 Boolean Private_IsCarLocked() {
-	return (Private_GetPlayer().RaceStartTime > 0 && GameTime - Private_GetPlayer().RaceStartTime >= 0) || UI.UISequence == CUIConfig::EUISequence::Intro || IsSpectator; /* [1031,3] */
+	return (Private_GetPlayer().RaceStartTime > 0 && GameTime - Private_GetPlayer().RaceStartTime >= 0) || UI.UISequence == CUIConfig::EUISequence::Intro || IsSpectator; /* [1059,3] */
 }
 
 Void Private_ShowCustomModeHelp() {
-	FrameMessageBoxConfirm.Hide(); /* [1039,9] */
-	LabelMessageBoxName.Value = Playground.ServerInfo.ModeName; /* [1040,9] */
-	LabelMessageBoxDescription.Value = GetModeHelp(); /* [1041,9] */
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1042,9] */
-	AnimMgr.Add(FrameMessageBox, "<frame pos=\"0 0\" hidden=\"0\"/>", 800, CAnimManager::EAnimManagerEasing::QuadOut); /* [1043,9] */
-	G_IsMessageBoxOpen = True; /* [1044,9] */
-	G_MessageBoxReturnControl = QuadButtonModeHelp; /* [1045,9] */
-	G_NavFocusedControl = QuadButtonMessageBoxClose; /* [1046,9] */
+	FrameMessageBoxConfirm.Hide(); /* [1067,9] */
+	LabelMessageBoxName.Value = Playground.ServerInfo.ModeName; /* [1068,9] */
+	LabelMessageBoxDescription.Value = GetModeHelp(); /* [1069,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1070,9] */
+	AnimMgr.Add(FrameMessageBox, "<frame pos=\"0 0\" hidden=\"0\"/>", 800, CAnimManager::EAnimManagerEasing::QuadOut); /* [1071,9] */
+	G_IsMessageBoxOpen = True; /* [1072,9] */
+	G_MessageBoxReturnControl = QuadButtonModeHelp; /* [1073,9] */
+	G_NavFocusedControl = QuadButtonMessageBoxClose; /* [1074,9] */
 }
 
 Boolean Private_HandleMessageBoxNavigation(CMlScriptEvent::EMenuNavAction _Action) {
-	if (!G_IsMessageBoxOpen) /* [1051,9] */ {
-		return False; /* [1053,13] */
+	if (!G_IsMessageBoxOpen) /* [1079,9] */ {
+		return False; /* [1081,13] */
 	}
-	if (_Action == CMlScriptEvent::EMenuNavAction::Select) /* [1056,9] */ {
-		if (G_NavFocusedControl == QuadButtonMessageBoxConfirm) /* [1058,13] */ {
-			CloseInGameMenu(CTmMlScriptIngame::EInGameMenuResult::Quit); /* [1060,17] */
+	if (_Action == CMlScriptEvent::EMenuNavAction::Select) /* [1084,9] */ {
+		if (G_NavFocusedControl == QuadButtonMessageBoxConfirm) /* [1086,13] */ {
+			CloseInGameMenu(CTmMlScriptIngame::EInGameMenuResult::Quit); /* [1088,17] */
 		}
 		else {
-			Private_QuadButtonMessageBoxClose_MouseClick(); /* [1064,17] */
+			Private_QuadButtonMessageBoxClose_MouseClick(); /* [1092,17] */
 		}
-		return True; /* [1067,13] */
+		return True; /* [1095,13] */
 	}
-	if (_Action == CMlScriptEvent::EMenuNavAction::Cancel) /* [1070,9] */ {
-		Private_QuadButtonMessageBoxClose_MouseClick(); /* [1072,13] */
-		return True; /* [1073,13] */
+	if (_Action == CMlScriptEvent::EMenuNavAction::Cancel) /* [1098,9] */ {
+		Private_QuadButtonMessageBoxClose_MouseClick(); /* [1100,13] */
+		return True; /* [1101,13] */
 	}
-	if (FrameMessageBoxConfirm.Visible && (_Action == CMlScriptEvent::EMenuNavAction::Up || _Action == CMlScriptEvent::EMenuNavAction::Down || _Action == CMlScriptEvent::EMenuNavAction::Left || _Action == CMlScriptEvent::EMenuNavAction::Right)) /* [1076,9] */ {
-		G_NavFocusedControl.StyleSelected = False; /* [1078,13] */
-		if (G_NavFocusedControl == QuadButtonMessageBoxClose) /* [1080,13] */ {
-			G_NavFocusedControl = QuadButtonMessageBoxConfirm; /* [1082,17] */
+	if (FrameMessageBoxConfirm.Visible && (_Action == CMlScriptEvent::EMenuNavAction::Up || _Action == CMlScriptEvent::EMenuNavAction::Down || _Action == CMlScriptEvent::EMenuNavAction::Left || _Action == CMlScriptEvent::EMenuNavAction::Right)) /* [1104,9] */ {
+		G_NavFocusedControl.StyleSelected = False; /* [1106,13] */
+		if (G_NavFocusedControl == QuadButtonMessageBoxClose) /* [1108,13] */ {
+			G_NavFocusedControl = QuadButtonMessageBoxConfirm; /* [1110,17] */
 		}
 		else {
-			G_NavFocusedControl = QuadButtonMessageBoxClose; /* [1086,17] */
+			G_NavFocusedControl = QuadButtonMessageBoxClose; /* [1114,17] */
 		}
-		G_NavFocusedControl.StyleSelected = True; /* [1089,13] */
-		Private_Focus2(); /* [1090,13] */
+		G_NavFocusedControl.StyleSelected = True; /* [1117,13] */
+		Private_Focus2(); /* [1118,13] */
 	}
-	return True; /* [1093,9] */
+	return True; /* [1121,9] */
 }
 
 Void Private_Menu_MenuNavigation(CMlScriptEvent::EMenuNavAction _Action) {
-	if (Private_HandleMessageBoxNavigation(_Action)) /* [1098,9] */ {
-		return; /* [1100,13] */
+	if (Private_HandleMessageBoxNavigation(_Action)) /* [1126,9] */ {
+		return; /* [1128,13] */
 	}
 	switch (_Action) {
 		case CMlScriptEvent::EMenuNavAction::Cancel: {
-			if (UI.UISequence == CUIConfig::EUISequence::Intro) /* [1106,17] */ {
-				if (G_ShowMenuLittleLater == -1) /* [1108,21] */ 				Private_ResumeMenu(); /* [1109,25] */
-				G_ShowMenuLittleLater = Now; /* [1110,21] */
+			if (UI.UISequence == CUIConfig::EUISequence::Intro) /* [1134,17] */ {
+				if (G_ShowMenuLittleLater == -1) /* [1136,21] */ 				Private_ResumeMenu(); /* [1137,25] */
+				G_ShowMenuLittleLater = Now; /* [1138,21] */
 			}
-			else if (G_MenuKind == "Skin") /* [1112,22] */ {
-				AnimMgr.Flush(FrameMenu); /* [1114,21] */
-				AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1115,21] */
-				AnimMgr.Add(FrameSkins, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1116,21] */
-				G_MenuKind = ""; /* [1117,21] */
+			else if (G_MenuKind == "Skin") /* [1140,22] */ {
+				AnimMgr.Flush(FrameMenu); /* [1142,21] */
+				AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1143,21] */
+				AnimMgr.Add(FrameSkins, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1144,21] */
+				G_MenuKind = ""; /* [1145,21] */
 			}
-			else if (G_MenuKind == "Settings") /* [1119,22] */ {
-				AnimMgr.Flush(FrameMenu); /* [1121,21] */
-				AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1122,21] */
-				AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1123,21] */
-				G_MenuKind = ""; /* [1124,21] */
+			else if (G_MenuKind == "Settings") /* [1147,22] */ {
+				AnimMgr.Flush(FrameMenu); /* [1149,21] */
+				AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1150,21] */
+				AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1151,21] */
+				G_MenuKind = ""; /* [1152,21] */
 			}
-			else 			Private_ResumeMenu(); /* [1127,21] */
+			else 			Private_ResumeMenu(); /* [1155,21] */
 		}
 		case CMlScriptEvent::EMenuNavAction::Select: {
-			if (G_NavOnVehicle) /* [1130,17] */ {
-				if (Private_HasDisplayedCar()) /* [1132,21] */ {
-					if (IsSpectator) /* [1134,25] */ {
+			if (G_NavOnVehicle) /* [1158,17] */ {
+				if (Private_HasDisplayedCar()) /* [1160,21] */ {
+					if (IsSpectator) /* [1162,25] */ {
 					}
 					else {
-						if (InputPlayer.RaceStartTime - GameTime < 0) /* [1140,29] */ {
-							SendCustomEvent("Car", [GetDisplayedCars()[G_VehicleIndex], "True"]); /* [1142,33] */
+						if (InputPlayer.RaceStartTime - GameTime < 0) /* [1168,29] */ {
+							SendCustomEvent("Car", [GetDisplayedCars()[G_VehicleIndex], "True"]); /* [1170,33] */
 						}
 						else {
-							SendCustomEvent("Car", [GetDisplayedCars()[G_VehicleIndex], "False"]); /* [1146,33] */
+							SendCustomEvent("Car", [GetDisplayedCars()[G_VehicleIndex], "False"]); /* [1174,33] */
 						}
 					}
-					if (G_MenuKind == "Skin") /* [1150,25] */ {
-						AnimMgr.Flush(FrameMenu); /* [1152,29] */
-						AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1153,29] */
-						AnimMgr.Add(FrameSkins, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1154,29] */
-						G_MenuKind = ""; /* [1155,29] */
+					if (G_MenuKind == "Skin") /* [1178,25] */ {
+						AnimMgr.Flush(FrameMenu); /* [1180,29] */
+						AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1181,29] */
+						AnimMgr.Add(FrameSkins, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1182,29] */
+						G_MenuKind = ""; /* [1183,29] */
 					}
-					else if (G_MenuKind == "Settings") /* [1157,30] */ {
-						AnimMgr.Flush(FrameMenu); /* [1159,29] */
-						AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1160,29] */
-						AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1161,29] */
-						G_MenuKind = ""; /* [1162,29] */
+					else if (G_MenuKind == "Settings") /* [1185,30] */ {
+						AnimMgr.Flush(FrameMenu); /* [1187,29] */
+						AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\" hidden=\"0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1188,29] */
+						AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"-110 0\" hidden=\"1\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1189,29] */
+						G_MenuKind = ""; /* [1190,29] */
 					}
-					Private_ResumeMenu(); /* [1165,25] */
+					Private_ResumeMenu(); /* [1193,25] */
 				}
 			}
 			else {
-				if (G_NavFocusedControl == QuadButtonContinue) /* [1170,21] */ {
-					Private_QUAD_BUTTON_CONTINUE(); /* [1172,25] */
+				if (G_NavFocusedControl == QuadButtonContinue) /* [1198,21] */ {
+					Private_QUAD_BUTTON_CONTINUE(); /* [1200,25] */
 				}
-				else if (G_NavFocusedControl == QuadButtonExit) /* [1174,26] */ {
-					Private_QUAD_BUTTON_EXIT(); /* [1176,25] */
+				else if (G_NavFocusedControl == QuadButtonExit) /* [1202,26] */ {
+					Private_QUAD_BUTTON_EXIT(); /* [1204,25] */
 				}
-				else if (G_NavFocusedControl == QuadButtonManageServer) /* [1178,26] */ {
-					Private_QUAD_BUTTON_MANAGESERVER(); /* [1180,25] */
+				else if (G_NavFocusedControl == QuadButtonManageServer) /* [1206,26] */ {
+					Private_QUAD_BUTTON_MANAGESERVER(); /* [1208,25] */
 				}
-				else if (G_NavFocusedControl == QuadButtonModeHelp) /* [1182,26] */ {
-					G_NavFocusedControl.StyleSelected = False; /* [1184,25] */
-					Private_ShowCustomModeHelp(); /* [1185,25] */
-					G_NavFocusedControl.StyleSelected = True; /* [1186,25] */
+				else if (G_NavFocusedControl == QuadButtonModeHelp) /* [1210,26] */ {
+					G_NavFocusedControl.StyleSelected = False; /* [1212,25] */
+					Private_ShowCustomModeHelp(); /* [1213,25] */
+					G_NavFocusedControl.StyleSelected = True; /* [1214,25] */
 				}
-				else if (G_NavFocusedControl == QuadButtonServerDetails) /* [1188,26] */ {
-					Private_QUAD_BUTTON_DISCORD(); /* [1190,25] */
+				else if (G_NavFocusedControl == QuadButtonServerDetails) /* [1216,26] */ {
+					Private_QUAD_BUTTON_DISCORD(); /* [1218,25] */
 				}
-				else if (G_NavFocusedControl == QuadButtonSessionDetails && GetEnvimaniaSessionId() != "") /* [1192,26] */ {
-					OpenLink("https://envimix.gbx.tools/envimania/sessions/" ^ GetEnvimaniaSessionId(), CMlScript::LinkType::ExternalBrowser); /* [1194,25] */
+				else if (G_NavFocusedControl == QuadButtonSessionDetails && GetEnvimaniaSessionId() != "") /* [1220,26] */ {
+					OpenLink("https://envimix.gbx.tools/envimania/sessions/" ^ GetEnvimaniaSessionId(), CMlScript::LinkType::ExternalBrowser); /* [1222,25] */
 				}
-				else if (G_NavFocusedControl == QuadButtonAdvanced) /* [1196,26] */ {
-					Private_QUAD_BUTTON_ADVANCED(); /* [1198,25] */
+				else if (G_NavFocusedControl == QuadButtonAdvanced) /* [1224,26] */ {
+					Private_QUAD_BUTTON_ADVANCED(); /* [1226,25] */
 				}
-				else if (G_NavFocusedControl == QuadButtonSkin) /* [1200,26] */ {
-					Private_QUAD_BUTTON_SKIN(); /* [1202,25] */
+				else if (G_NavFocusedControl == QuadButtonSkin) /* [1228,26] */ {
+					Private_QUAD_BUTTON_SKIN(); /* [1230,25] */
 				}
-				else if (G_NavFocusedControl == QuadButtonSpectator) /* [1204,26] */ {
-					Private_QUAD_BUTTON_SPECTATOR(); /* [1206,25] */
+				else if (G_NavFocusedControl == QuadButtonSpectator) /* [1232,26] */ {
+					Private_QUAD_BUTTON_SPECTATOR(); /* [1234,25] */
 				}
-				else if (G_NavFocusedControl == QuadButtonMessageBoxClose) /* [1208,26] */ {
-					Private_QuadButtonMessageBoxClose_MouseClick(); /* [1210,25] */
+				else if (G_NavFocusedControl == QuadButtonMessageBoxClose) /* [1236,26] */ {
+					Private_QuadButtonMessageBoxClose_MouseClick(); /* [1238,25] */
 				}
 			}
 		}
 		case CMlScriptEvent::EMenuNavAction::Up: {
-			if (G_NavOnVehicle) /* [1215,17] */ {
-				FrameVehicles.Scroll(<0., -1.>); /* [1217,21] */
+			if (G_NavOnVehicle) /* [1243,17] */ {
+				FrameVehicles.Scroll(<0., -1.>); /* [1245,21] */
 			}
 			else {
-				if (G_NavFocusedControl.StyleSelected) /* [1221,21] */ {
-					G_NavFocusedControl.StyleSelected = False; /* [1223,25] */
-					if (G_NavFocusedControl == QuadButtonContinue) /* [1225,25] */ {
-						G_NavFocusedControl = QuadButtonExit; /* [1227,29] */
-						Private_Focus2(); /* [1228,29] */
+				if (G_NavFocusedControl.StyleSelected) /* [1249,21] */ {
+					G_NavFocusedControl.StyleSelected = False; /* [1251,25] */
+					if (G_NavFocusedControl == QuadButtonContinue) /* [1253,25] */ {
+						G_NavFocusedControl = QuadButtonExit; /* [1255,29] */
+						Private_Focus2(); /* [1256,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonExit) /* [1230,30] */ {
-						if (GetEnvimaniaSessionId() == "") /* [1232,29] */ {
-							G_NavFocusedControl = QuadButtonServerDetails; /* [1234,33] */
+					else if (G_NavFocusedControl == QuadButtonExit) /* [1258,30] */ {
+						if (GetEnvimaniaSessionId() == "") /* [1260,29] */ {
+							G_NavFocusedControl = QuadButtonServerDetails; /* [1262,33] */
 						}
 						else {
-							G_NavFocusedControl = QuadButtonSessionDetails; /* [1238,33] */
+							G_NavFocusedControl = QuadButtonSessionDetails; /* [1266,33] */
 						}
-						Private_Focus3(); /* [1241,29] */
+						Private_Focus3(); /* [1269,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonSessionDetails) /* [1243,30] */ {
-						G_NavFocusedControl = QuadButtonServerDetails; /* [1245,29] */
-						Private_Focus3(); /* [1246,29] */
+					else if (G_NavFocusedControl == QuadButtonSessionDetails) /* [1271,30] */ {
+						G_NavFocusedControl = QuadButtonServerDetails; /* [1273,29] */
+						Private_Focus3(); /* [1274,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonServerDetails) /* [1248,30] */ {
-						G_NavFocusedControl = QuadButtonModeHelp; /* [1250,29] */
-						Private_Focus3(); /* [1251,29] */
+					else if (G_NavFocusedControl == QuadButtonServerDetails) /* [1276,30] */ {
+						G_NavFocusedControl = QuadButtonModeHelp; /* [1278,29] */
+						Private_Focus3(); /* [1279,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonManageServer) /* [1253,30] */ {
-						G_NavFocusedControl = QuadButtonAdvanced; /* [1255,29] */
-						Private_Focus3(); /* [1256,29] */
+					else if (G_NavFocusedControl == QuadButtonManageServer) /* [1281,30] */ {
+						G_NavFocusedControl = QuadButtonAdvanced; /* [1283,29] */
+						Private_Focus3(); /* [1284,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonModeHelp) /* [1258,30] */ {
-						G_NavFocusedControl = QuadButtonManageServer; /* [1260,29] */
-						Private_Focus3(); /* [1261,29] */
+					else if (G_NavFocusedControl == QuadButtonModeHelp) /* [1286,30] */ {
+						G_NavFocusedControl = QuadButtonManageServer; /* [1288,29] */
+						Private_Focus3(); /* [1289,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonAdvanced) /* [1263,30] */ {
-						G_NavFocusedControl = QuadButtonSkin; /* [1265,29] */
-						Private_Focus2(); /* [1266,29] */
+					else if (G_NavFocusedControl == QuadButtonAdvanced) /* [1291,30] */ {
+						G_NavFocusedControl = QuadButtonSkin; /* [1293,29] */
+						Private_Focus2(); /* [1294,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonSkin) /* [1268,30] */ {
-						G_NavFocusedControl = QuadButtonSpectator; /* [1270,29] */
-						Private_Focus2(); /* [1271,29] */
+					else if (G_NavFocusedControl == QuadButtonSkin) /* [1296,30] */ {
+						G_NavFocusedControl = QuadButtonSpectator; /* [1298,29] */
+						Private_Focus2(); /* [1299,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonSpectator) /* [1273,30] */ {
-						G_NavFocusedControl = QuadButtonContinue; /* [1275,29] */
-						Private_Focus2(); /* [1276,29] */
+					else if (G_NavFocusedControl == QuadButtonSpectator) /* [1301,30] */ {
+						G_NavFocusedControl = QuadButtonContinue; /* [1303,29] */
+						Private_Focus2(); /* [1304,29] */
 					}
 				}
-				G_NavFocusedControl.StyleSelected = True; /* [1280,21] */
+				G_NavFocusedControl.StyleSelected = True; /* [1308,21] */
 			}
 		}
 		case CMlScriptEvent::EMenuNavAction::Down: {
-			if (G_NavOnVehicle) /* [1284,17] */ {
-				FrameVehicles.Scroll(<0., 1.>); /* [1286,21] */
+			if (G_NavOnVehicle) /* [1312,17] */ {
+				FrameVehicles.Scroll(<0., 1.>); /* [1314,21] */
 			}
 			else {
-				if (G_NavFocusedControl.StyleSelected) /* [1290,21] */ {
-					G_NavFocusedControl.StyleSelected = False; /* [1292,25] */
-					if (G_NavFocusedControl == QuadButtonContinue) /* [1294,25] */ {
-						G_NavFocusedControl = QuadButtonSpectator; /* [1296,29] */
-						Private_Focus2(); /* [1297,29] */
+				if (G_NavFocusedControl.StyleSelected) /* [1318,21] */ {
+					G_NavFocusedControl.StyleSelected = False; /* [1320,25] */
+					if (G_NavFocusedControl == QuadButtonContinue) /* [1322,25] */ {
+						G_NavFocusedControl = QuadButtonSpectator; /* [1324,29] */
+						Private_Focus2(); /* [1325,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonExit) /* [1299,30] */ {
-						G_NavFocusedControl = QuadButtonContinue; /* [1301,29] */
-						Private_Focus2(); /* [1302,29] */
+					else if (G_NavFocusedControl == QuadButtonExit) /* [1327,30] */ {
+						G_NavFocusedControl = QuadButtonContinue; /* [1329,29] */
+						Private_Focus2(); /* [1330,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonManageServer) /* [1304,30] */ {
-						G_NavFocusedControl = QuadButtonModeHelp; /* [1306,29] */
-						Private_Focus3(); /* [1307,29] */
+					else if (G_NavFocusedControl == QuadButtonManageServer) /* [1332,30] */ {
+						G_NavFocusedControl = QuadButtonModeHelp; /* [1334,29] */
+						Private_Focus3(); /* [1335,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonModeHelp) /* [1309,30] */ {
-						G_NavFocusedControl = QuadButtonServerDetails; /* [1311,29] */
-						Private_Focus3(); /* [1312,29] */
+					else if (G_NavFocusedControl == QuadButtonModeHelp) /* [1337,30] */ {
+						G_NavFocusedControl = QuadButtonServerDetails; /* [1339,29] */
+						Private_Focus3(); /* [1340,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonServerDetails) /* [1314,30] */ {
-						if (GetEnvimaniaSessionId() == "") /* [1316,29] */ {
-							G_NavFocusedControl = QuadButtonExit; /* [1318,33] */
+					else if (G_NavFocusedControl == QuadButtonServerDetails) /* [1342,30] */ {
+						if (GetEnvimaniaSessionId() == "") /* [1344,29] */ {
+							G_NavFocusedControl = QuadButtonExit; /* [1346,33] */
 						}
 						else {
-							G_NavFocusedControl = QuadButtonSessionDetails; /* [1322,33] */
+							G_NavFocusedControl = QuadButtonSessionDetails; /* [1350,33] */
 						}
-						Private_Focus3(); /* [1325,29] */
+						Private_Focus3(); /* [1353,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonSessionDetails) /* [1327,30] */ {
-						G_NavFocusedControl = QuadButtonExit; /* [1329,29] */
-						Private_Focus3(); /* [1330,29] */
+					else if (G_NavFocusedControl == QuadButtonSessionDetails) /* [1355,30] */ {
+						G_NavFocusedControl = QuadButtonExit; /* [1357,29] */
+						Private_Focus3(); /* [1358,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonAdvanced) /* [1332,30] */ {
-						G_NavFocusedControl = QuadButtonManageServer; /* [1334,29] */
-						Private_Focus2(); /* [1335,29] */
+					else if (G_NavFocusedControl == QuadButtonAdvanced) /* [1360,30] */ {
+						G_NavFocusedControl = QuadButtonManageServer; /* [1362,29] */
+						Private_Focus2(); /* [1363,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonSkin) /* [1337,30] */ {
-						G_NavFocusedControl = QuadButtonAdvanced; /* [1339,29] */
-						Private_Focus2(); /* [1340,29] */
+					else if (G_NavFocusedControl == QuadButtonSkin) /* [1365,30] */ {
+						G_NavFocusedControl = QuadButtonAdvanced; /* [1367,29] */
+						Private_Focus2(); /* [1368,29] */
 					}
-					else if (G_NavFocusedControl == QuadButtonSpectator) /* [1342,30] */ {
-						G_NavFocusedControl = QuadButtonSkin; /* [1344,29] */
-						Private_Focus2(); /* [1345,29] */
+					else if (G_NavFocusedControl == QuadButtonSpectator) /* [1370,30] */ {
+						G_NavFocusedControl = QuadButtonSkin; /* [1372,29] */
+						Private_Focus2(); /* [1373,29] */
 					}
 				}
-				G_NavFocusedControl.StyleSelected = True; /* [1349,21] */
+				G_NavFocusedControl.StyleSelected = True; /* [1377,21] */
 			}
 		}
 		case CMlScriptEvent::EMenuNavAction::Left: {
-			G_NavFocusedControl.StyleSelected = False; /* [1353,17] */
-			G_NavOnVehicle = !G_NavOnVehicle; /* [1354,17] */
-			if (!G_NavOnVehicle) /* [1355,17] */ {
-				G_NavFirstControl.StyleSelected = True; /* [1357,21] */
-				G_NavFocusedControl = G_NavFirstControl; /* [1358,21] */
-				Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [1359,21] */
+			G_NavFocusedControl.StyleSelected = False; /* [1381,17] */
+			G_NavOnVehicle = !G_NavOnVehicle; /* [1382,17] */
+			if (!G_NavOnVehicle) /* [1383,17] */ {
+				G_NavFirstControl.StyleSelected = True; /* [1385,21] */
+				G_NavFocusedControl = G_NavFirstControl; /* [1386,21] */
+				Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [1387,21] */
 			}
 		}
 		case CMlScriptEvent::EMenuNavAction::Right: {
-			G_NavFocusedControl.StyleSelected = False; /* [1363,17] */
-			G_NavOnVehicle = !G_NavOnVehicle; /* [1364,17] */
-			if (!G_NavOnVehicle) /* [1365,17] */ {
-				G_NavFirstControl.StyleSelected = True; /* [1367,21] */
-				G_NavFocusedControl = G_NavFirstControl; /* [1368,21] */
-				Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [1369,21] */
+			G_NavFocusedControl.StyleSelected = False; /* [1391,17] */
+			G_NavOnVehicle = !G_NavOnVehicle; /* [1392,17] */
+			if (!G_NavOnVehicle) /* [1393,17] */ {
+				G_NavFirstControl.StyleSelected = True; /* [1395,21] */
+				G_NavFocusedControl = G_NavFirstControl; /* [1396,21] */
+				Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [1397,21] */
 			}
 		}
 	}
 }
 
 SEnvimaniaRecordsFilter Private_GetFilter() {
-	declare netread Text Net_Car for Private_GetPlayer(); /* [1377,9] */
-	declare netread Integer Net_Gravity for Private_GetPlayer(); /* [1378,9] */
+	declare netread Text Net_Car for Private_GetPlayer(); /* [1405,9] */
+	declare netread Integer Net_Gravity for Private_GetPlayer(); /* [1406,9] */
 	declare SEnvimaniaRecordsFilter Filter;
 	Filter.Car = Net_Car;
 	Filter.Gravity = Net_Gravity;
 	Filter.Laps = Private_GetLaps();
-	Filter.Type = "Time"; /* [1380,9] */
-	return Filter; /* [1388,9] */
+	Filter.Type = "Time"; /* [1408,9] */
+	return Filter; /* [1416,9] */
 }
 
 Text ConstructFilterKey(SEnvimaniaRecordsFilter _Filter) {
-	return _Filter.Car ^ "_" ^ _Filter.Gravity ^ "_" ^ _Filter.Laps ^ "_" ^ _Filter.Type; /* [1393,9] */
+	return _Filter.Car ^ "_" ^ _Filter.Gravity ^ "_" ^ _Filter.Laps ^ "_" ^ _Filter.Type; /* [1421,9] */
 }
 
 Text Private_FormatNumberSpace(Integer _Number) {
-	declare Text Txt = TextLib::ToText(_Number); /* [1398,9] */
-	if (_Number < 0) /* [1399,9] */ {
-		Txt = TextLib::SubText(Txt, 1, TextLib::Length(Txt) - 1); /* [1401,13] */
+	declare Text Txt = TextLib::ToText(_Number); /* [1426,9] */
+	if (_Number < 0) /* [1427,9] */ {
+		Txt = TextLib::SubText(Txt, 1, TextLib::Length(Txt) - 1); /* [1429,13] */
 	}
-	declare Text Result = ""; /* [1403,9] */
-	declare Integer Len = TextLib::Length(Txt); /* [1404,9] */
-	declare Integer Count = 0; /* [1405,9] */
-	for (I, 0, Len - 1) /* [1407,9] */ {
-		Result = TextLib::SubText(Txt, Len - 1 - I, 1) ^ Result; /* [1409,13] */
-		Count += 1; /* [1410,13] */
-		if (Count == 3 && I < Len - 1) /* [1412,13] */ {
-			Result = " " ^ Result; /* [1414,17] */
-			Count = 0; /* [1415,17] */
+	declare Text Result = ""; /* [1431,9] */
+	declare Integer Len = TextLib::Length(Txt); /* [1432,9] */
+	declare Integer Count = 0; /* [1433,9] */
+	for (I, 0, Len - 1) /* [1435,9] */ {
+		Result = TextLib::SubText(Txt, Len - 1 - I, 1) ^ Result; /* [1437,13] */
+		Count += 1; /* [1438,13] */
+		if (Count == 3 && I < Len - 1) /* [1440,13] */ {
+			Result = " " ^ Result; /* [1442,17] */
+			Count = 0; /* [1443,17] */
 		}
 	}
-	if (_Number < 0) /* [1419,9] */ {
-		Result = "-" ^ Result; /* [1421,13] */
+	if (_Number < 0) /* [1447,9] */ {
+		Result = "-" ^ Result; /* [1449,13] */
 	}
-	return Result; /* [1424,9] */
+	return Result; /* [1452,9] */
 }
 
 Void Private_UpdateSpectatorButton() {
-	FrameButtonSpectator.DataAttributeSet("checked", IsSpectatorClient ^ ""); /* [1429,9] */
-	if (IsSpectatorClient) /* [1431,9] */ {
-		FrameButtonSpectator.DataAttributeSet("startanimate", Now ^ ""); /* [1433,13] */
-		(FrameButtonSpectator.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tSpectator"; /* [1434,13] */
+	FrameButtonSpectator.DataAttributeSet("checked", IsSpectatorClient ^ ""); /* [1457,9] */
+	if (IsSpectatorClient) /* [1459,9] */ {
+		FrameButtonSpectator.DataAttributeSet("startanimate", Now ^ ""); /* [1461,13] */
+		(FrameButtonSpectator.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tSpectator"; /* [1462,13] */
 	}
 	else {
-		FrameButtonSpectator.DataAttributeSet("startanimate", "-1"); /* [1438,13] */
-		(FrameButtonSpectator.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tSpectator"; /* [1439,13] */
+		FrameButtonSpectator.DataAttributeSet("startanimate", "-1"); /* [1466,13] */
+		(FrameButtonSpectator.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tSpectator"; /* [1467,13] */
 	}
 }
 
@@ -1399,112 +1419,112 @@ main() {
 	QuadButtonEnableVoiceOnImpact = (Page.GetFirstChild("QuadButtonEnableVoiceOnImpact") as CMlQuad);
 	QuadButtonEnableVoiceOnWaypoint = (Page.GetFirstChild("QuadButtonEnableVoiceOnWaypoint") as CMlQuad);
 
-	Page.GetClassChildren("LOADING", Page.MainFrame, True); /* [1445,9] */
-	(FrameButtonSpectator.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tSpectator"; /* [1447,9] */
-	EnableMenuNavigationInputs = True; /* [1449,9] */
-	G_NavFirstControl = QuadButtonContinue; /* [1451,9] */
-	G_NavFocusedControl = G_NavFirstControl; /* [1452,9] */
-	Private_UpdateEnvimaniaSessionButtons(); /* [1453,9] */
-	if (Private_IsExplore()) /* [1455,9] */ {
-		declare metadata Text ExploreMapName for Map; /* [1457,13] */
-		G_MapNameInExplore = ExploreMapName; /* [1458,13] */
+	Page.GetClassChildren("LOADING", Page.MainFrame, True); /* [1473,9] */
+	(FrameButtonSpectator.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tSpectator"; /* [1475,9] */
+	EnableMenuNavigationInputs = True; /* [1477,9] */
+	G_NavFirstControl = QuadButtonContinue; /* [1479,9] */
+	G_NavFocusedControl = G_NavFirstControl; /* [1480,9] */
+	Private_UpdateEnvimaniaSessionButtons(); /* [1481,9] */
+	if (Private_IsExplore()) /* [1483,9] */ {
+		declare metadata Text ExploreMapName for Map; /* [1485,13] */
+		G_MapNameInExplore = ExploreMapName; /* [1486,13] */
 	}
 	else {
-		while (!IsInGameMenuDisplayed) /* [1462,13] */ {
-			yield; /* [1464,17] */
-			ShowInGameMenu(); /* [1465,17] */
+		while (!IsInGameMenuDisplayed) /* [1490,13] */ {
+			yield; /* [1492,17] */
+			ShowInGameMenu(); /* [1493,17] */
 		}
 	}
-	G_PreviousEnableDefaultCar = GetEnableDefaultCar() || GetOverrideEnableDefaultCar(); /* [1469,9] */
-	Private_UpdateSpectatorButton(); /* [1471,9] */
-	G_PreviousIsSpectatorClient = IsSpectatorClient; /* [1472,9] */
-	if (LoadedTitle.TitleId != "Envimix_Turbo@bigbang1112") /* [1474,9] */ {
-		QuadButtonEnableVoiceOnImpact.Parent.Hide(); /* [1476,13] */
-		QuadButtonEnableVoiceOnWaypoint.Parent.Hide(); /* [1477,13] */
+	G_PreviousEnableDefaultCar = GetEnableDefaultCar() || GetOverrideEnableDefaultCar(); /* [1497,9] */
+	Private_UpdateSpectatorButton(); /* [1499,9] */
+	G_PreviousIsSpectatorClient = IsSpectatorClient; /* [1500,9] */
+	if (LoadedTitle.TitleId != "Envimix_Turbo@bigbang1112") /* [1502,9] */ {
+		QuadButtonEnableVoiceOnImpact.Parent.Hide(); /* [1504,13] */
+		QuadButtonEnableVoiceOnWaypoint.Parent.Hide(); /* [1505,13] */
 	}
-	declare persistent Real Persistent_EnvimixVoiceOnImpact for LocalUser; /* [1480,9] */
-	declare persistent Real Persistent_EnvimixVoiceOnWaypoint for LocalUser; /* [1481,9] */
-	declare persistent Boolean Persistent_EnvimixVoiceSettingsIntialized for LocalUser; /* [1483,9] */
-	if (!Persistent_EnvimixVoiceSettingsIntialized) /* [1484,9] */ {
-		Persistent_EnvimixVoiceOnImpact = 0.1; /* [1486,13] */
-		Persistent_EnvimixVoiceOnWaypoint = 0.15; /* [1487,13] */
+	declare persistent Real Persistent_EnvimixVoiceOnImpact for LocalUser; /* [1508,9] */
+	declare persistent Real Persistent_EnvimixVoiceOnWaypoint for LocalUser; /* [1509,9] */
+	declare persistent Boolean Persistent_EnvimixVoiceSettingsIntialized for LocalUser; /* [1511,9] */
+	if (!Persistent_EnvimixVoiceSettingsIntialized) /* [1512,9] */ {
+		Persistent_EnvimixVoiceOnImpact = 0.1; /* [1514,13] */
+		Persistent_EnvimixVoiceOnWaypoint = 0.15; /* [1515,13] */
 	}
-	Persistent_EnvimixVoiceSettingsIntialized = True; /* [1489,9] */
-	if (Persistent_EnvimixVoiceOnImpact < 0.01) /* [1491,9] */ {
-		(QuadButtonEnableVoiceOnImpact.Parent.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tEnable voice on impact"; /* [1493,13] */
-	}
-	else {
-		(QuadButtonEnableVoiceOnImpact.Parent.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tEnable voice on impact"; /* [1497,13] */
-	}
-	if (Persistent_EnvimixVoiceOnWaypoint < 0.01) /* [1500,9] */ {
-		(QuadButtonEnableVoiceOnWaypoint.Parent.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tEnable voice on waypoint"; /* [1502,13] */
+	Persistent_EnvimixVoiceSettingsIntialized = True; /* [1517,9] */
+	if (Persistent_EnvimixVoiceOnImpact < 0.01) /* [1519,9] */ {
+		(QuadButtonEnableVoiceOnImpact.Parent.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tEnable voice on impact"; /* [1521,13] */
 	}
 	else {
-		(QuadButtonEnableVoiceOnWaypoint.Parent.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tEnable voice on waypoint"; /* [1506,13] */
+		(QuadButtonEnableVoiceOnImpact.Parent.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tEnable voice on impact"; /* [1525,13] */
 	}
-	G_UserShift = 0; /* [1509,9] */
-	wait(!(Private_GetPlayer() == Null)); /* [1511,9] */
-	wait(GetMapPlayerModelName() != ""); /* [1512,9] */
-	declare Integer MapVehicleIndex = 0; /* [1514,9] */
-	if (GetDisplayedCars().count > 0) /* [1516,9] */ {
-		FrameVehicles.ScrollActive = True; /* [1518,13] */
-		FrameVehicles.ScrollMax = <0., (GetDisplayedCars().count - MapVehicleIndex - 1) * 20.>; /* [1519,13] */
-		FrameVehicles.ScrollMin = <0., -MapVehicleIndex * 20.>; /* [1520,13] */
-		FrameVehicles.ScrollGridSnap = True; /* [1521,13] */
-		FrameVehicles.ScrollGrid = <0., 20.>; /* [1522,13] */
+	if (Persistent_EnvimixVoiceOnWaypoint < 0.01) /* [1528,9] */ {
+		(QuadButtonEnableVoiceOnWaypoint.Parent.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tEnable voice on waypoint"; /* [1530,13] */
 	}
-	declare persistent Text[Text] Persistent_EnvimixSkins for LocalUser; /* [1525,9] */
-	declare persistent Text[Text] Persistent_EnvimixStadiumSkins for LocalUser; /* [1526,9] */
-	foreach (Car in GetDisplayedCars()) /* [1527,9] */ {
-		declare Text[Text] UserSkins = GetUserSkins(); /* [1529,13] */
-		if (Private_IsTM2CarOnStadium(Car)) /* [1531,13] */ {
-			if (Persistent_EnvimixStadiumSkins.existskey(Car)) /* [1533,17] */ {
-				UserSkins[Car] = Persistent_EnvimixStadiumSkins[Car]; /* [1535,21] */
+	else {
+		(QuadButtonEnableVoiceOnWaypoint.Parent.GetFirstChild("LABEL") as CMlLabel)/* Null is not expected */.Value = "  $tEnable voice on waypoint"; /* [1534,13] */
+	}
+	G_UserShift = 0; /* [1537,9] */
+	wait(!(Private_GetPlayer() == Null)); /* [1539,9] */
+	wait(GetMapPlayerModelName() != ""); /* [1540,9] */
+	declare Integer MapVehicleIndex = 0; /* [1542,9] */
+	if (GetDisplayedCars().count > 0) /* [1544,9] */ {
+		FrameVehicles.ScrollActive = True; /* [1546,13] */
+		FrameVehicles.ScrollMax = <0., (GetDisplayedCars().count - MapVehicleIndex - 1) * 20.>; /* [1547,13] */
+		FrameVehicles.ScrollMin = <0., -MapVehicleIndex * 20.>; /* [1548,13] */
+		FrameVehicles.ScrollGridSnap = True; /* [1549,13] */
+		FrameVehicles.ScrollGrid = <0., 20.>; /* [1550,13] */
+	}
+	declare persistent Text[Text] Persistent_EnvimixSkins for LocalUser; /* [1553,9] */
+	declare persistent Text[Text] Persistent_EnvimixStadiumSkins for LocalUser; /* [1554,9] */
+	foreach (Car in GetDisplayedCars()) /* [1555,9] */ {
+		declare Text[Text] UserSkins = GetUserSkins(); /* [1557,13] */
+		if (Private_IsTM2CarOnStadium(Car)) /* [1559,13] */ {
+			if (Persistent_EnvimixStadiumSkins.existskey(Car)) /* [1561,17] */ {
+				UserSkins[Car] = Persistent_EnvimixStadiumSkins[Car]; /* [1563,21] */
 			}
 			else {
-				UserSkins[Car] = ""; /* [1539,21] */
+				UserSkins[Car] = ""; /* [1567,21] */
 			}
 		}
-		else if (Persistent_EnvimixSkins.existskey(Car)) /* [1542,18] */ {
-			UserSkins[Car] = Persistent_EnvimixSkins[Car]; /* [1544,17] */
+		else if (Persistent_EnvimixSkins.existskey(Car)) /* [1570,18] */ {
+			UserSkins[Car] = Persistent_EnvimixSkins[Car]; /* [1572,17] */
 		}
 		else {
-			UserSkins[Car] = ""; /* [1548,17] */
+			UserSkins[Car] = ""; /* [1576,17] */
 		}
-		SetUserSkins(UserSkins); /* [1551,13] */
+		SetUserSkins(UserSkins); /* [1579,13] */
 	}
-	FrameMenu.RelativePosition_V3.X = -110.0; /* [1554,9] */
-	FrameVehicleList.RelativePosition_V3.X = 110.0; /* [1555,9] */
-	declare Text SelectedCar = Private_GetCar(); /* [1557,9] */
-	if (GetDisplayedCars().exists(SelectedCar)) /* [1558,9] */ {
-		SetClientCar(SelectedCar); /* [1560,13] */
+	FrameMenu.RelativePosition_V3.X = -110.0; /* [1582,9] */
+	FrameVehicleList.RelativePosition_V3.X = 110.0; /* [1583,9] */
+	declare Text SelectedCar = Private_GetCar(); /* [1585,9] */
+	if (GetDisplayedCars().exists(SelectedCar)) /* [1586,9] */ {
+		SetClientCar(SelectedCar); /* [1588,13] */
 	}
-	else if (GetItemCars().exists(GetMapPlayerModelName())) /* [1562,14] */ {
-		SetClientCar(GetItemCars().keyof(GetMapPlayerModelName())); /* [1564,13] */
-	}
-	else {
-		SetClientCar(""); /* [1568,13] */
-	}
-	if (GetDisplayedCars().exists(GetClientCar())) /* [1571,9] */ {
-		G_VehicleIndex = GetDisplayedCars().keyof(GetClientCar()); /* [1573,13] */
+	else if (GetItemCars().exists(GetMapPlayerModelName())) /* [1590,14] */ {
+		SetClientCar(GetItemCars().keyof(GetMapPlayerModelName())); /* [1592,13] */
 	}
 	else {
-		G_VehicleIndex = 0; /* [1577,13] */
+		SetClientCar(""); /* [1596,13] */
 	}
-	while (G_VehicleIndex > 0 && FrameVehicles.ScrollOffset.Y != G_VehicleIndex * 20) /* [1580,9] */ {
-		yield; /* [1582,13] */
-		FrameVehicles.ScrollOffset.Y = G_VehicleIndex * 20.; /* [1583,13] */
+	if (GetDisplayedCars().exists(GetClientCar())) /* [1599,9] */ {
+		G_VehicleIndex = GetDisplayedCars().keyof(GetClientCar()); /* [1601,13] */
 	}
-	G_PreviousScrollOffset = FrameVehicles.ScrollOffset.Y; /* [1586,9] */
-	G_PreviousSkinScrollOffset = FrameSkinList.Parent.ScrollOffset; /* [1587,9] */
-	G_PreviousUISequence = UI.UISequence; /* [1588,9] */
-	Private_UpdateVehicles(); /* [1590,6] */
-	G_Zones = TextLib::Split("|", LocalUser.ZonePath); /* [1592,9] */
-	for (I, 0, FrameInnerVehicles.Controls.count - 1) /* [1594,9] */ {
-		declare CMlFrame Frame = (FrameInnerVehicles.Controls[I] as CMlFrame)/* Null is not expected */; /* [1596,13] */
-		declare CMlQuad Quad = (Frame.GetFirstChild("QuadFlash") as CMlQuad)/* Null is not expected */; /* [1597,13] */
-		AnimMgr.Add(Quad, "<quad opacity=\"0.1\"/>", Now + 1000 + 300 * I, 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1599,13] */
-		AnimMgr.AddChain(Quad, "<quad opacity=\"0\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1600,13] */
+	else {
+		G_VehicleIndex = 0; /* [1605,13] */
+	}
+	while (G_VehicleIndex > 0 && FrameVehicles.ScrollOffset.Y != G_VehicleIndex * 20) /* [1608,9] */ {
+		yield; /* [1610,13] */
+		FrameVehicles.ScrollOffset.Y = G_VehicleIndex * 20.; /* [1611,13] */
+	}
+	G_PreviousScrollOffset = FrameVehicles.ScrollOffset.Y; /* [1614,9] */
+	G_PreviousSkinScrollOffset = FrameSkinList.Parent.ScrollOffset; /* [1615,9] */
+	G_PreviousUISequence = UI.UISequence; /* [1616,9] */
+	Private_UpdateVehicles(); /* [1618,6] */
+	G_Zones = TextLib::Split("|", LocalUser.ZonePath); /* [1620,9] */
+	for (I, 0, FrameInnerVehicles.Controls.count - 1) /* [1622,9] */ {
+		declare CMlFrame Frame = (FrameInnerVehicles.Controls[I] as CMlFrame)/* Null is not expected */; /* [1624,13] */
+		declare CMlQuad Quad = (Frame.GetFirstChild("QuadFlash") as CMlQuad)/* Null is not expected */; /* [1625,13] */
+		AnimMgr.Add(Quad, "<quad opacity=\"0.1\"/>", Now + 1000 + 300 * I, 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1627,13] */
+		AnimMgr.AddChain(Quad, "<quad opacity=\"0\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1628,13] */
 	}
 	while (True) {
 		yield;
@@ -1721,368 +1741,369 @@ main() {
 				}
 			}
 		}
-		if (G_ShowMenuLittleLater != -1 && Now - G_ShowMenuLittleLater > 100 && Now - G_ShowMenuLittleLater < 300) /* [1606,9] */ {
-			ShowInGameMenu(); /* [1608,13] */
+		if (G_ShowMenuLittleLater != -1 && Now - G_ShowMenuLittleLater > 100 && Now - G_ShowMenuLittleLater < 300) /* [1634,9] */ {
+			ShowInGameMenu(); /* [1636,13] */
 		}
-		if (IsSpectatorClient != G_PreviousIsSpectatorClient) /* [1611,9] */ {
-			Private_UpdateSpectatorButton(); /* [1613,13] */
-			G_PreviousIsSpectatorClient = IsSpectatorClient; /* [1614,13] */
+		if (IsSpectatorClient != G_PreviousIsSpectatorClient) /* [1639,9] */ {
+			Private_UpdateSpectatorButton(); /* [1641,13] */
+			G_PreviousIsSpectatorClient = IsSpectatorClient; /* [1642,13] */
 		}
-		declare netread Text Net_Car for Private_GetPlayer(); /* [1617,9] */
-		if (GetEnvimaniaSessionId() != G_PreviousEnvimaniaSessionId) /* [1619,9] */ {
-			Private_UpdateEnvimaniaSessionButtons(); /* [1621,13] */
+		declare netread Text Net_Car for Private_GetPlayer(); /* [1645,9] */
+		if (GetEnvimaniaSessionId() != G_PreviousEnvimaniaSessionId) /* [1647,9] */ {
+			Private_UpdateEnvimaniaSessionButtons(); /* [1649,13] */
 		}
-		if (G_IsMenuOpen != IsMenuNavigationForeground) /* [1624,9] */ {
-			G_IsMenuOpen = IsMenuNavigationForeground; /* [1626,13] */
-			SendCustomEvent("MenuOpen", [G_IsMenuOpen ^ ""]); /* [1628,13] */
-			if (G_IsMenuOpen) /* [1630,13] */ {
-				if (G_NavOnVehicle) /* [1632,17] */ {
+		if (G_IsMenuOpen != IsMenuNavigationForeground) /* [1652,9] */ {
+			G_IsMenuOpen = IsMenuNavigationForeground; /* [1654,13] */
+			SendCustomEvent("MenuOpen", [G_IsMenuOpen ^ ""]); /* [1656,13] */
+			if (G_IsMenuOpen) /* [1658,13] */ {
+				if (G_NavOnVehicle) /* [1660,17] */ {
 				}
 				else {
-					G_NavFirstControl.StyleSelected = True; /* [1638,21] */
-					G_NavFocusedControl = G_NavFirstControl; /* [1639,21] */
+					G_NavFirstControl.StyleSelected = True; /* [1666,21] */
+					G_NavFocusedControl = G_NavFirstControl; /* [1667,21] */
 				}
-				if (G_MenuKind == "") /* [1644,17] */ {
-					FrameMenu.RelativePosition_V3.X = -110.0; /* [1646,21] */
-					AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1647,21] */
-					FrameAdvancedSettings.RelativePosition_V3.X = -110.0; /* [1648,21] */
+				if (G_MenuKind == "") /* [1672,17] */ {
+					FrameMenu.RelativePosition_V3.X = -110.0; /* [1674,21] */
+					AnimMgr.Add(FrameMenu, "<frame pos=\"0 0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1675,21] */
+					FrameAdvancedSettings.RelativePosition_V3.X = -110.0; /* [1676,21] */
 				}
-				else if (G_MenuKind == "Settings") /* [1650,22] */ {
-					FrameAdvancedSettings.RelativePosition_V3.X = -110.0; /* [1652,21] */
-					AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"0 0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1653,21] */
-					FrameMenu.RelativePosition_V3.X = -110.0; /* [1654,21] */
+				else if (G_MenuKind == "Settings") /* [1678,22] */ {
+					FrameAdvancedSettings.RelativePosition_V3.X = -110.0; /* [1680,21] */
+					AnimMgr.Add(FrameAdvancedSettings, "<frame pos=\"0 0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1681,21] */
+					FrameMenu.RelativePosition_V3.X = -110.0; /* [1682,21] */
 				}
-				FrameVehicleList.RelativePosition_V3.X = 110.0; /* [1657,17] */
-				AnimMgr.Add(FrameVehicleList, "<frame pos=\"0 0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1658,17] */
-				G_MenuOpenTime = Now; /* [1660,17] */
+				FrameVehicleList.RelativePosition_V3.X = 110.0; /* [1685,17] */
+				AnimMgr.Add(FrameVehicleList, "<frame pos=\"0 0\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [1686,17] */
+				G_MenuOpenTime = Now; /* [1688,17] */
 			}
 			else {
-				G_NavFocusedControl.StyleSelected = False; /* [1664,17] */
-				if (GetCutOffTimeLimit() != -1 && InputPlayer.RaceStartTime > GetCutOffTimeLimit() && !IsSpectator && Private_HasDisplayedCar()) /* [1667,17] */ {
-					SendCustomEvent("Car", [GetDisplayedCars()[G_VehicleIndex], "True", "False", "True"]); /* [1669,21] */
+				G_NavFocusedControl.StyleSelected = False; /* [1692,17] */
+				if (GetCutOffTimeLimit() != -1 && InputPlayer.RaceStartTime > GetCutOffTimeLimit() && !IsSpectator && Private_HasDisplayedCar()) /* [1695,17] */ {
+					SendCustomEvent("Car", [GetDisplayedCars()[G_VehicleIndex], "True", "False", "True"]); /* [1697,21] */
 				}
-				AnimMgr.Flush(FrameMessageBox); /* [1672,17] */
-				FrameMessageBox.Visible = False; /* [1673,17] */
-				FrameMessageBox.RelativePosition_V3 = <0., -130.>; /* [1674,17] */
+				AnimMgr.Flush(FrameMessageBox); /* [1700,17] */
+				FrameMessageBox.Visible = False; /* [1701,17] */
+				FrameMessageBox.RelativePosition_V3 = <0., -130.>; /* [1702,17] */
 			}
 		}
-		if (G_NavOnVehicle) /* [1678,9] */ {
-			LabelArrow.TextColor = <0., 0.2, 0.4>; /* [1680,13] */
+		if (G_NavOnVehicle) /* [1706,9] */ {
+			LabelArrow.TextColor = <0., 0.2, 0.4>; /* [1708,13] */
 		}
 		else {
-			LabelArrow.TextColor = <1., 1., 1.>; /* [1684,13] */
+			LabelArrow.TextColor = <1., 1., 1.>; /* [1712,13] */
 		}
-		if ((GetEnableDefaultCar() || GetOverrideEnableDefaultCar()) != G_PreviousEnableDefaultCar) /* [1687,9] */ {
-			Private_UpdateVehicles(); /* [1689,13] */
-			G_PreviousEnableDefaultCar = GetEnableDefaultCar() || GetOverrideEnableDefaultCar(); /* [1690,13] */
+		if ((GetEnableDefaultCar() || GetOverrideEnableDefaultCar()) != G_PreviousEnableDefaultCar) /* [1715,9] */ {
+			Private_UpdateVehicles(); /* [1717,13] */
+			G_PreviousEnableDefaultCar = GetEnableDefaultCar() || GetOverrideEnableDefaultCar(); /* [1718,13] */
 		}
-		if (Map.MapInfo.MapUid != G_PreviousMapUid) /* [1706,9] */ {
-			declare Text MapName; /* [1708,13] */
-			if (Private_IsExplore()) /* [1709,13] */ {
-				MapName = G_MapNameInExplore; /* [1711,17] */
+		if (Map.MapInfo.MapUid != G_PreviousMapUid) /* [1734,9] */ {
+			declare Text MapName; /* [1736,13] */
+			if (Private_IsExplore()) /* [1737,13] */ {
+				MapName = G_MapNameInExplore; /* [1739,17] */
 			}
 			else {
-				MapName = Map.MapInfo.Name; /* [1715,17] */
+				MapName = Map.MapInfo.Name; /* [1743,17] */
 			}
-			Private_SetSlidingText(FrameLabelMapName, MapName); /* [1718,13] */
-			if (Map.MapType == "Envimix" || Map.MapType == "TrackMania\\Envimix") /* [1719,13] */ {
-				Private_SetSlidingText(FrameLabelMapType, "$ff0ENVIMIX MAP"); /* [1721,17] */
+			Private_SetSlidingText(FrameLabelMapName, MapName); /* [1746,13] */
+			if (Map.MapType == "Envimix" || Map.MapType == "TrackMania\\Envimix") /* [1747,13] */ {
+				Private_SetSlidingText(FrameLabelMapType, "$ff0ENVIMIX MAP"); /* [1749,17] */
 			}
-			else if (Map.MapType == "EnvimixExplore" || Map.MapType == "TrackMania\\EnvimixExplore") /* [1723,18] */ {
-				Private_SetSlidingText(FrameLabelMapType, "$4afEXPLORE MODE"); /* [1725,17] */
-			}
-			else {
-				Private_SetSlidingText(FrameLabelMapType, "$aaaRACE MAP"); /* [1729,17] */
-			}
-			G_PreviousMapUid = Map.MapInfo.MapUid; /* [1731,13] */
-		}
-		Private_MoveSlidingText(FrameLabelMapName, 10, 0.01); /* [1734,9] */
-		if (Map.MapInfo.AuthorNickName != G_PreviousMapAuthor) /* [1736,9] */ {
-			LabelMapAuthor.SetText(Map.MapInfo.AuthorNickName); /* [1738,13] */
-			G_PreviousMapAuthor = Map.MapInfo.AuthorNickName; /* [1739,13] */
-		}
-		if (Net_Car != G_PreviousCar) /* [1742,9] */ {
-			Private_SetSlidingText(FrameLabelCar, Net_Car); /* [1744,13] */
-			G_PreviousCar = Net_Car; /* [1746,13] */
-		}
-		if (FrameButtonSpectator.DataAttributeGet("checked") == "True") /* [1749,9] */ {
-			declare Integer StartTime = TextLib::ToInteger(FrameButtonSpectator.DataAttributeGet("startanimate")); /* [1751,13] */
-			FrameButtonSpectator.GetFirstChild("LABEL").RelativeScale = (MathLib::Sin((Now - StartTime) / 1000. * MathLib::PI() * 2 - MathLib::PI() / 2) + 1) / 2 * 0.1 + 1; /* [1752,13] */
-		}
-		else {
-			FrameButtonSpectator.GetFirstChild("LABEL").RelativeScale = 1.0; /* [1756,13] */
-		}
-		LabelPbNickname.Value = Private_GetPlayer().User.Name; /* [1759,9] */
-		if (Private_GetPlayer().Score == Null || Private_GetPlayer().Score.BestRace == Null || Private_GetPlayer().Score.BestRace.Time < 0) /* [1760,9] */ {
-			LabelPbTime.Value = "-.--.---"; /* [1762,13] */
-		}
-		else {
-			LabelPbTime.Value = Private_TimeToTextWithMilli(Private_GetPlayer().Score.BestRace.Time); /* [1766,13] */
-		}
-		LabelServerName.Value = Playground.ServerInfo.ServerName; /* [1769,9] */
-		LabelMode.Value = Playground.ServerInfo.ModeName; /* [1770,9] */
-		if (GetCutOffTimeLimit() > 0) /* [1772,9] */ {
-			LabelTimeLimit.Show(); /* [1774,13] */
-			if (GetCutOffTimeLimit() <= GameTime) /* [1776,13] */ {
-				LabelTimeLimit.Value = "0:00"; /* [1778,17] */
+			else if (Map.MapType == "EnvimixExplore" || Map.MapType == "TrackMania\\EnvimixExplore") /* [1751,18] */ {
+				Private_SetSlidingText(FrameLabelMapType, "$4afEXPLORE MODE"); /* [1753,17] */
 			}
 			else {
-				LabelTimeLimit.Value = TextLib::TimeToText(GetCutOffTimeLimit() - GameTime); /* [1782,17] */
+				Private_SetSlidingText(FrameLabelMapType, "$aaaRACE MAP"); /* [1757,17] */
 			}
+			G_PreviousMapUid = Map.MapInfo.MapUid; /* [1759,13] */
+		}
+		Private_MoveSlidingText(FrameLabelMapName, 10, 0.01); /* [1762,9] */
+		if (Map.MapInfo.AuthorNickName != G_PreviousMapAuthor) /* [1764,9] */ {
+			LabelMapAuthor.SetText(Map.MapInfo.AuthorNickName); /* [1766,13] */
+			G_PreviousMapAuthor = Map.MapInfo.AuthorNickName; /* [1767,13] */
+		}
+		if (Net_Car != G_PreviousCar) /* [1770,9] */ {
+			Private_SetSlidingText(FrameLabelCar, Net_Car); /* [1772,13] */
+			G_PreviousCar = Net_Car; /* [1774,13] */
+		}
+		if (FrameButtonSpectator.DataAttributeGet("checked") == "True") /* [1777,9] */ {
+			declare Integer StartTime = TextLib::ToInteger(FrameButtonSpectator.DataAttributeGet("startanimate")); /* [1779,13] */
+			FrameButtonSpectator.GetFirstChild("LABEL").RelativeScale = (MathLib::Sin((Now - StartTime) / 1000. * MathLib::PI() * 2 - MathLib::PI() / 2) + 1) / 2 * 0.1 + 1; /* [1780,13] */
 		}
 		else {
-			LabelTimeLimit.Hide(); /* [1787,13] */
+			FrameButtonSpectator.GetFirstChild("LABEL").RelativeScale = 1.0; /* [1784,13] */
 		}
-		if (Playground.ServerInfo.IsPrivate) /* [1790,9] */ {
-			LabelPlayerCount.Value = Playground.ServerInfo.PlayerCount ^ "/" ^ Playground.ServerInfo.MaxPlayerCount ^ "$ff0🔒"; /* [1792,13] */
-		}
-		else {
-			LabelPlayerCount.Value = Playground.ServerInfo.PlayerCount ^ "/" ^ Playground.ServerInfo.MaxPlayerCount; /* [1796,13] */
-		}
-		if (Playground.ServerInfo.IsPrivateForSpectator) /* [1799,9] */ {
-			LabelSpectatorCount.Value = Playground.ServerInfo.SpectatorCount ^ "/" ^ Playground.ServerInfo.MaxSpectatorCount ^ "$ff0🔒"; /* [1801,13] */
+		LabelPbNickname.Value = Private_GetPlayer().User.Name; /* [1787,9] */
+		if (Private_GetPlayer().Score == Null || Private_GetPlayer().Score.BestRace == Null || Private_GetPlayer().Score.BestRace.Time < 0) /* [1788,9] */ {
+			LabelPbTime.Value = "-.--.---"; /* [1790,13] */
 		}
 		else {
-			LabelSpectatorCount.Value = Playground.ServerInfo.SpectatorCount ^ "/" ^ Playground.ServerInfo.MaxSpectatorCount; /* [1805,13] */
+			LabelPbTime.Value = Private_TimeToTextWithMilli(Private_GetPlayer().Score.BestRace.Time); /* [1794,13] */
 		}
-		if (Players.count > 5) /* [1808,9] */ {
-			FramePlayers.RelativePosition_V3.Y += 0.01; /* [1810,13] */
-			if (FramePlayers.RelativePosition_V3.Y > 3.5) /* [1812,13] */ {
-				FramePlayers.RelativePosition_V3.Y = 0.0; /* [1814,17] */
-				G_UserShift += 1; /* [1815,17] */
-			}
-		}
-		else {
-			G_UserShift = 0; /* [1821,13] */
-			FramePlayers.RelativePosition_V3.Y = 0.0; /* [1822,13] */
-		}
-		for (I, 0, FramePlayers.Controls.count - 1) /* [1825,9] */ {
-			declare CMlLabel Label = (FramePlayers.Controls[I] as CMlLabel)/* Null is not expected */; /* [1827,13] */
-			if (Players.count > I + G_UserShift) /* [1829,13] */ {
-				Label.Value = Players[I + G_UserShift].User.Name; /* [1831,17] */
-				Label.Show(); /* [1832,17] */
-			}
-			else if (Players.count > 5) /* [1834,18] */ {
-				Label.Value = Players[(I + G_UserShift) % 5].User.Name; /* [1836,17] */
-				Label.Show(); /* [1837,17] */
+		LabelServerName.Value = Playground.ServerInfo.ServerName; /* [1797,9] */
+		LabelMode.Value = Playground.ServerInfo.ModeName; /* [1798,9] */
+		if (GetCutOffTimeLimit() > 0) /* [1800,9] */ {
+			LabelTimeLimit.Show(); /* [1802,13] */
+			if (GetCutOffTimeLimit() <= GameTime) /* [1804,13] */ {
+				LabelTimeLimit.Value = "0:00"; /* [1806,17] */
 			}
 			else {
-				Label.Hide(); /* [1841,17] */
+				LabelTimeLimit.Value = TextLib::TimeToText(GetCutOffTimeLimit() - GameTime); /* [1810,17] */
 			}
 		}
-		declare Real VehiclesScrollOffsetY = MathLib::NearestInteger(FrameVehicles.ScrollOffset.Y / 20) * 20.; /* [1845,9] */
-		if (VehiclesScrollOffsetY != G_PreviousScrollOffset) /* [1847,9] */ {
-			declare Real Difference = (VehiclesScrollOffsetY - G_PreviousScrollOffset); /* [1849,13] */
-			declare Integer IndexChange = MathLib::NearestInteger(Difference / 20); /* [1850,13] */
-			G_VehicleIndex += IndexChange; /* [1851,13] */
-			G_PreviousScrollOffset = VehiclesScrollOffsetY; /* [1852,13] */
+		else {
+			LabelTimeLimit.Hide(); /* [1815,13] */
 		}
-		if (G_HoldSkinsScrollbar && MouseLeftButton) /* [1855,9] */ {
-			declare Real NewY = MathLib::Clamp(MouseY - G_HoldSkinsScrollbarPos, QuadSkinScrollbar.Size.Y - 105, 0.0); /* [1857,13] */
-			declare Real TargetScrollOffset = NewY / (QuadSkinScrollbar.Size.Y - 105.) * FrameOuterSkinList.ScrollMax.Y; /* [1859,13] */
-			declare Integer StepIndex = MathLib::NearestInteger(TargetScrollOffset / 15); /* [1860,13] */
-			declare Real SteppedScrollOffset = StepIndex * 15.; /* [1861,13] */
-			SteppedScrollOffset = MathLib::Clamp(SteppedScrollOffset, 0., FrameOuterSkinList.ScrollMax.Y); /* [1863,13] */
-			if (FrameOuterSkinList.ScrollMax.Y > 0) /* [1865,13] */ {
-				QuadSkinScrollbar.RelativePosition_V3.Y = -(SteppedScrollOffset / FrameOuterSkinList.ScrollMax.Y) * (105. - QuadSkinScrollbar.Size.Y); /* [1867,17] */
+		if (Playground.ServerInfo.IsPrivate) /* [1818,9] */ {
+			LabelPlayerCount.Value = Playground.ServerInfo.PlayerCount ^ "/" ^ Playground.ServerInfo.MaxPlayerCount ^ "$ff0🔒"; /* [1820,13] */
+		}
+		else {
+			LabelPlayerCount.Value = Playground.ServerInfo.PlayerCount ^ "/" ^ Playground.ServerInfo.MaxPlayerCount; /* [1824,13] */
+		}
+		if (Playground.ServerInfo.IsPrivateForSpectator) /* [1827,9] */ {
+			LabelSpectatorCount.Value = Playground.ServerInfo.SpectatorCount ^ "/" ^ Playground.ServerInfo.MaxSpectatorCount ^ "$ff0🔒"; /* [1829,13] */
+		}
+		else {
+			LabelSpectatorCount.Value = Playground.ServerInfo.SpectatorCount ^ "/" ^ Playground.ServerInfo.MaxSpectatorCount; /* [1833,13] */
+		}
+		if (Players.count > 5) /* [1836,9] */ {
+			FramePlayers.RelativePosition_V3.Y += 0.01; /* [1838,13] */
+			if (FramePlayers.RelativePosition_V3.Y > 3.5) /* [1840,13] */ {
+				FramePlayers.RelativePosition_V3.Y = 0.0; /* [1842,17] */
+				G_UserShift += 1; /* [1843,17] */
 			}
-			FrameOuterSkinList.ScrollOffset.Y = SteppedScrollOffset; /* [1870,13] */
 		}
-		else if (G_HoldSkinsScrollbar) /* [1872,14] */ {
-			if (G_ScrollbarSkinsMouseOut) /* [1874,13] */ {
-				AnimMgr.Add(QuadSkinScrollbar, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1876,17] */
-				G_ScrollbarSkinsMouseOut = False; /* [1877,17] */
+		else {
+			G_UserShift = 0; /* [1849,13] */
+			FramePlayers.RelativePosition_V3.Y = 0.0; /* [1850,13] */
+		}
+		for (I, 0, FramePlayers.Controls.count - 1) /* [1853,9] */ {
+			declare CMlLabel Label = (FramePlayers.Controls[I] as CMlLabel)/* Null is not expected */; /* [1855,13] */
+			if (Players.count > I + G_UserShift) /* [1857,13] */ {
+				Label.Value = Players[I + G_UserShift].User.Name; /* [1859,17] */
+				Label.Show(); /* [1860,17] */
 			}
-			G_HoldSkinsScrollbar = False; /* [1879,13] */
-		}
-		if (Private_HasDisplayedCar() && GetSkins().existskey(GetDisplayedCars()[G_VehicleIndex])) /* [1882,9] */ {
-			declare SSkin[Text] SkinsForCar = GetSkins()[GetDisplayedCars()[G_VehicleIndex]]; /* [1884,13] */
-			if (SkinsForCar.count > 7) /* [1886,13] */ {
-				FrameSkinList.Parent.ScrollMax.Y = (SkinsForCar.count + 1) * 15. - (7 * 15.); /* [1888,17] */
-				QuadSkinScrollbar.Size.Y = 7. / SkinsForCar.count * QuadSkinScrollable.Size.Y; /* [1889,17] */
-				QuadSkinScrollbar.RelativePosition_V3.Y = -FrameSkinList.Parent.ScrollOffset.Y / FrameSkinList.Parent.ScrollMax.Y * (QuadSkinScrollable.Size.Y - QuadSkinScrollbar.Size.Y); /* [1890,17] */
-				QuadSkinScrollbar.Visible = True; /* [1891,17] */
+			else if (Players.count > 5) /* [1862,18] */ {
+				Label.Value = Players[(I + G_UserShift) % 5].User.Name; /* [1864,17] */
+				Label.Show(); /* [1865,17] */
 			}
 			else {
-				FrameSkinList.Parent.ScrollMax.Y = 0.0; /* [1895,17] */
-				QuadSkinScrollbar.Visible = False; /* [1896,17] */
+				Label.Hide(); /* [1869,17] */
+			}
+		}
+		declare Real VehiclesScrollOffsetY = MathLib::NearestInteger(FrameVehicles.ScrollOffset.Y / 20) * 20.; /* [1873,9] */
+		if (VehiclesScrollOffsetY != G_PreviousScrollOffset) /* [1875,9] */ {
+			declare Real Difference = (VehiclesScrollOffsetY - G_PreviousScrollOffset); /* [1877,13] */
+			declare Integer IndexChange = MathLib::NearestInteger(Difference / 20); /* [1878,13] */
+			G_VehicleIndex += IndexChange; /* [1879,13] */
+			G_PreviousScrollOffset = VehiclesScrollOffsetY; /* [1880,13] */
+		}
+		if (G_HoldSkinsScrollbar && MouseLeftButton) /* [1883,9] */ {
+			declare Real NewY = MathLib::Clamp(MouseY - G_HoldSkinsScrollbarPos, QuadSkinScrollbar.Size.Y - 105, 0.0); /* [1885,13] */
+			declare Real TargetScrollOffset = NewY / (QuadSkinScrollbar.Size.Y - 105.) * FrameOuterSkinList.ScrollMax.Y; /* [1887,13] */
+			declare Integer StepIndex = MathLib::NearestInteger(TargetScrollOffset / 15); /* [1888,13] */
+			declare Real SteppedScrollOffset = StepIndex * 15.; /* [1889,13] */
+			SteppedScrollOffset = MathLib::Clamp(SteppedScrollOffset, 0., FrameOuterSkinList.ScrollMax.Y); /* [1891,13] */
+			if (FrameOuterSkinList.ScrollMax.Y > 0) /* [1893,13] */ {
+				QuadSkinScrollbar.RelativePosition_V3.Y = -(SteppedScrollOffset / FrameOuterSkinList.ScrollMax.Y) * (105. - QuadSkinScrollbar.Size.Y); /* [1895,17] */
+			}
+			FrameOuterSkinList.ScrollOffset.Y = SteppedScrollOffset; /* [1898,13] */
+		}
+		else if (G_HoldSkinsScrollbar) /* [1900,14] */ {
+			if (G_ScrollbarSkinsMouseOut) /* [1902,13] */ {
+				AnimMgr.Add(QuadSkinScrollbar, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1904,17] */
+				G_ScrollbarSkinsMouseOut = False; /* [1905,17] */
+			}
+			G_HoldSkinsScrollbar = False; /* [1907,13] */
+		}
+		if (Private_HasDisplayedCar() && GetSkins().existskey(GetDisplayedCars()[G_VehicleIndex])) /* [1910,9] */ {
+			declare SSkin[Text] SkinsForCar = GetSkins()[GetDisplayedCars()[G_VehicleIndex]]; /* [1912,13] */
+			if (SkinsForCar.count > 7) /* [1914,13] */ {
+				FrameSkinList.Parent.ScrollMax.Y = (SkinsForCar.count + 1) * 15. - (7 * 15.); /* [1916,17] */
+				QuadSkinScrollbar.Size.Y = 7. / SkinsForCar.count * QuadSkinScrollable.Size.Y; /* [1917,17] */
+				QuadSkinScrollbar.RelativePosition_V3.Y = -FrameSkinList.Parent.ScrollOffset.Y / FrameSkinList.Parent.ScrollMax.Y * (QuadSkinScrollable.Size.Y - QuadSkinScrollbar.Size.Y); /* [1918,17] */
+				QuadSkinScrollbar.Visible = True; /* [1919,17] */
+			}
+			else {
+				FrameSkinList.Parent.ScrollMax.Y = 0.0; /* [1923,17] */
+				QuadSkinScrollbar.Visible = False; /* [1924,17] */
 			}
 		}
 		else {
-			FrameSkinList.Parent.ScrollMax.Y = 0.0; /* [1901,13] */
-			QuadSkinScrollbar.Visible = False; /* [1902,13] */
+			FrameSkinList.Parent.ScrollMax.Y = 0.0; /* [1929,13] */
+			QuadSkinScrollbar.Visible = False; /* [1930,13] */
 		}
-		if (FrameSkinList.Parent.ScrollOffset != G_PreviousSkinScrollOffset) /* [1905,9] */ {
-			Private_UpdateSkins(); /* [1907,13] */
-			FrameSkinList.RelativePosition_V3.Y = -FrameSkinList.Parent.ScrollOffset.Y; /* [1908,13] */
-			G_PreviousSkinScrollOffset = FrameSkinList.Parent.ScrollOffset; /* [1909,13] */
+		if (FrameSkinList.Parent.ScrollOffset != G_PreviousSkinScrollOffset) /* [1933,9] */ {
+			Private_UpdateSkins(); /* [1935,13] */
+			FrameSkinList.RelativePosition_V3.Y = -FrameSkinList.Parent.ScrollOffset.Y; /* [1936,13] */
+			G_PreviousSkinScrollOffset = FrameSkinList.Parent.ScrollOffset; /* [1937,13] */
 		}
-		if (GetClientCar() != G_PrevClientCar) /* [1912,9] */ {
-			if (GetDisplayedCars().exists(GetClientCar())) /* [1914,13] */ {
-				G_VehicleIndex = GetDisplayedCars().keyof(GetClientCar()); /* [1916,17] */
-				FrameVehicles.ScrollOffset.Y = G_VehicleIndex * 20.; /* [1917,17] */
-				G_PreviousScrollOffset = FrameVehicles.ScrollOffset.Y; /* [1918,17] */
+		if (GetClientCar() != G_PrevClientCar) /* [1940,9] */ {
+			if (GetDisplayedCars().exists(GetClientCar())) /* [1942,13] */ {
+				G_VehicleIndex = GetDisplayedCars().keyof(GetClientCar()); /* [1944,17] */
+				FrameVehicles.ScrollOffset.Y = G_VehicleIndex * 20.; /* [1945,17] */
+				G_PreviousScrollOffset = FrameVehicles.ScrollOffset.Y; /* [1946,17] */
 			}
-			G_PrevClientCar = GetClientCar(); /* [1920,13] */
+			G_PrevClientCar = GetClientCar(); /* [1948,13] */
 		}
-		if (G_VehicleIndex != G_PreviousVehicleIndex) /* [1923,9] */ {
-			if (Private_HasDisplayedCar()) /* [1925,13] */ {
-				SetClientCar(GetDisplayedCars()[G_VehicleIndex]); /* [1927,17] */
-				Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [1928,17] */
-				Private_UpdateVehicles(); /* [1929,17] */
-				Private_UpdateSkins(); /* [1930,17] */
+		if (G_VehicleIndex != G_PreviousVehicleIndex) /* [1951,9] */ {
+			if (Private_HasDisplayedCar()) /* [1953,13] */ {
+				SetClientCar(GetDisplayedCars()[G_VehicleIndex]); /* [1955,17] */
+				Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [1956,17] */
+				Private_UpdateVehicles(); /* [1957,17] */
+				Private_UpdateSkins(); /* [1958,17] */
 			}
-			G_PreviousVehicleIndex = G_VehicleIndex; /* [1932,13] */
-			if ((InputPlayer.RaceStartTime == 0 || GameTime - InputPlayer.RaceStartTime < 0) && Private_HasDisplayedCar() && !IsSpectator) /* [1933,13] */ {
-				SendCustomEvent("Car", [GetDisplayedCars()[G_VehicleIndex], "True", "True"]); /* [1935,17] */
+			G_PreviousVehicleIndex = G_VehicleIndex; /* [1960,13] */
+			if ((InputPlayer.RaceStartTime == 0 || GameTime - InputPlayer.RaceStartTime < 0) && Private_HasDisplayedCar() && !IsSpectator) /* [1961,13] */ {
+				SendCustomEvent("Car", [GetDisplayedCars()[G_VehicleIndex], "True", "True"]); /* [1963,17] */
 			}
 		}
-		QuadBackground.Visible = Private_IsCarLocked(); /* [1939,9] */
-		LabelLock.Visible = Private_IsCarLocked(); /* [1940,9] */
-		if (Private_IsCarLocked() && GetDisplayedCars().exists(Net_Car)) /* [1942,9] */ {
-			FrameArrow.RelativePosition_V3.Y = FrameVehicles.ScrollAnimOffset.Y + GetDisplayedCars().keyof(Net_Car) * -20.; /* [1944,13] */
+		QuadBackground.Visible = Private_IsCarLocked(); /* [1967,9] */
+		LabelLock.Visible = Private_IsCarLocked(); /* [1968,9] */
+		if (Private_IsCarLocked() && GetDisplayedCars().exists(Net_Car)) /* [1970,9] */ {
+			FrameArrow.RelativePosition_V3.Y = FrameVehicles.ScrollAnimOffset.Y + GetDisplayedCars().keyof(Net_Car) * -20.; /* [1972,13] */
 		}
 		else {
-			FrameArrow.RelativePosition_V3.Y = FrameVehicles.ScrollAnimOffset.Y - VehiclesScrollOffsetY; /* [1948,13] */
+			FrameArrow.RelativePosition_V3.Y = FrameVehicles.ScrollAnimOffset.Y - VehiclesScrollOffsetY; /* [1976,13] */
 		}
-		FrameGhostArrow.RelativePosition_V3.Y = FrameVehicles.ScrollAnimOffset.Y - VehiclesScrollOffsetY; /* [1951,9] */
-		foreach (Control in Page.GetClassChildren_Result) /* [1962,9] */ {
-			if (Control.Visible) /* [1964,13] */ {
-				Control.RelativeRotation += Period * 0.2; /* [1966,17] */
+		FrameGhostArrow.RelativePosition_V3.Y = FrameVehicles.ScrollAnimOffset.Y - VehiclesScrollOffsetY; /* [1979,9] */
+		foreach (Control in Page.GetClassChildren_Result) /* [1990,9] */ {
+			if (Control.Visible) /* [1992,13] */ {
+				Control.RelativeRotation += Period * 0.2; /* [1994,17] */
 			}
 		}
-		G_PreviousMenuKind = G_MenuKind; /* [1970,9] */
-		declare netread Integer Net_Gravity for Private_GetPlayer(); /* [1972,9] */
-		if (FrameTooltip.Visible) /* [1974,9] */ {
-			FrameTooltip.RelativePosition_V3 = <MouseX, MouseY>; /* [1976,13] */
+		G_PreviousMenuKind = G_MenuKind; /* [1998,9] */
+		declare netread Integer Net_Gravity for Private_GetPlayer(); /* [2000,9] */
+		if (FrameTooltip.Visible) /* [2002,9] */ {
+			Private_PlaceTooltip(); /* [2004,13] */
 		}
-		if (GetRatingEnabled() != G_PrevRatingEnabled) /* [1979,9] */ {
-			foreach (Control in FrameInnerVehicles.Controls) /* [1981,13] */ {
-				declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [1983,17] */
-				declare CMlGauge GaugeDifficulty = (Frame.GetFirstChild("GaugeDifficulty") as CMlGauge)/* Null is not expected */; /* [1984,17] */
-				declare CMlGauge GaugeQuality = (Frame.GetFirstChild("GaugeQuality") as CMlGauge)/* Null is not expected */; /* [1985,17] */
-				if (GetRatingEnabled()) /* [1987,17] */ {
-					GaugeDifficulty.Size = <11., 6.5>; /* [1989,21] */
-					GaugeQuality.Size = <11., 6.5>; /* [1990,21] */
+		if (GetRatingEnabled() != G_PrevRatingEnabled) /* [2007,9] */ {
+			foreach (Control in FrameInnerVehicles.Controls) /* [2009,13] */ {
+				declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [2011,17] */
+				declare CMlGauge GaugeDifficulty = (Frame.GetFirstChild("GaugeDifficulty") as CMlGauge)/* Null is not expected */; /* [2012,17] */
+				declare CMlGauge GaugeQuality = (Frame.GetFirstChild("GaugeQuality") as CMlGauge)/* Null is not expected */; /* [2013,17] */
+				if (GetRatingEnabled()) /* [2015,17] */ {
+					GaugeDifficulty.Size = <11., 6.5>; /* [2017,21] */
+					GaugeQuality.Size = <11., 6.5>; /* [2018,21] */
 				}
 				else {
-					GaugeDifficulty.Size.X = 0.0; /* [1994,21] */
-					GaugeQuality.Size.X = 0.0; /* [1995,21] */
+					GaugeDifficulty.Size.X = 0.0; /* [2022,21] */
+					GaugeQuality.Size.X = 0.0; /* [2023,21] */
 				}
 			}
-			G_PrevRatingEnabled = GetRatingEnabled(); /* [1999,13] */
+			G_PrevRatingEnabled = GetRatingEnabled(); /* [2027,13] */
 		}
-		declare netread SEnvimaniaRecord[Text] Net_Validations for Teams[0]; /* [2002,9] */
-		declare netread Integer Net_ValidationsUpdatedAt for Teams[0]; /* [2003,9] */
-		declare netread Integer Net_RatingsUpdatedAt for Teams[0]; /* [2005,9] */
-		if (Net_RatingsUpdatedAt != G_PrevRatingsUpdatedAt || Net_ValidationsUpdatedAt != G_PrevValidationsUpdatedAt) /* [2007,9] */ {
-			declare netread SRating[Text] Net_Ratings for Teams[0]; /* [2009,13] */
-			declare netread SStar[Text] Net_Stars for Teams[0]; /* [2010,13] */
-			foreach (Control in FrameInnerVehicles.Controls) /* [2014,13] */ {
-				declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [2016,17] */
-				declare CMlGauge GaugeDifficulty = (Frame.GetFirstChild("GaugeDifficulty") as CMlGauge)/* Null is not expected */; /* [2017,17] */
-				declare CMlGauge GaugeQuality = (Frame.GetFirstChild("GaugeQuality") as CMlGauge)/* Null is not expected */; /* [2018,17] */
-				declare Text CarName = Frame.DataAttributeGet("car"); /* [2020,17] */
-				declare Text ValidationKey = Private_ConstructValidationFilterKey(CarName); /* [2022,17] */
-				if (Net_Validations.existskey(ValidationKey) || Private_IsDefaultCar(CarName)) /* [2025,17] */ {
-					GaugeDifficulty.Color = <1., 1., 1.>; /* [2027,21] */
-					GaugeQuality.Color = <1., 1., 1.>; /* [2028,21] */
+		declare netread SEnvimaniaRecord[Text] Net_Validations for Teams[0]; /* [2030,9] */
+		declare netread Integer Net_ValidationsUpdatedAt for Teams[0]; /* [2031,9] */
+		declare netread Integer Net_RatingsUpdatedAt for Teams[0]; /* [2033,9] */
+		if (Net_RatingsUpdatedAt != G_PrevRatingsUpdatedAt || Net_ValidationsUpdatedAt != G_PrevValidationsUpdatedAt) /* [2035,9] */ {
+			declare netread SRating[Text] Net_Ratings for Teams[0]; /* [2037,13] */
+			declare netread SStar[Text] Net_Stars for Teams[0]; /* [2038,13] */
+			foreach (Control in FrameInnerVehicles.Controls) /* [2042,13] */ {
+				declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [2044,17] */
+				declare CMlGauge GaugeDifficulty = (Frame.GetFirstChild("GaugeDifficulty") as CMlGauge)/* Null is not expected */; /* [2045,17] */
+				declare CMlGauge GaugeQuality = (Frame.GetFirstChild("GaugeQuality") as CMlGauge)/* Null is not expected */; /* [2046,17] */
+				declare Text CarName = Frame.DataAttributeGet("car"); /* [2048,17] */
+				declare Text ValidationKey = Private_ConstructValidationFilterKey(CarName); /* [2050,17] */
+				if (Net_Validations.existskey(ValidationKey) || Private_IsDefaultCar(CarName)) /* [2053,17] */ {
+					GaugeDifficulty.Color = <1., 1., 1.>; /* [2055,21] */
+					GaugeQuality.Color = <1., 1., 1.>; /* [2056,21] */
 				}
 				else {
-					GaugeDifficulty.Color = <1., 0., 0.>; /* [2033,21] */
-					GaugeQuality.Color = <1., 0., 0.>; /* [2034,21] */
+					GaugeDifficulty.Color = <1., 0., 0.>; /* [2061,21] */
+					GaugeQuality.Color = <1., 0., 0.>; /* [2062,21] */
 				}
-				declare Text FilterKey = Private_ConstructRatingFilterKey(CarName); /* [2037,17] */
-				if (!Net_Ratings.existskey(FilterKey)) /* [2039,17] */ {
-					GaugeDifficulty.Ratio = 0.0; /* [2041,21] */
-					GaugeQuality.Ratio = 0.0; /* [2042,21] */
+				declare Text FilterKey = Private_ConstructRatingFilterKey(CarName); /* [2065,17] */
+				if (!Net_Ratings.existskey(FilterKey)) /* [2067,17] */ {
+					GaugeDifficulty.Ratio = 0.0; /* [2069,21] */
+					GaugeQuality.Ratio = 0.0; /* [2070,21] */
 				}
 				else {
-					declare SRating Rating = Net_Ratings[FilterKey]; /* [2046,21] */
-					if (Rating.Difficulty < 0) /* [2048,21] */ {
-						AnimMgr.Add(GaugeDifficulty, "<gauge ratio=\"0\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [2050,25] */
+					declare SRating Rating = Net_Ratings[FilterKey]; /* [2074,21] */
+					if (Rating.Difficulty < 0) /* [2076,21] */ {
+						AnimMgr.Add(GaugeDifficulty, "<gauge ratio=\"0\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [2078,25] */
 					}
 					else {
-						AnimMgr.Add(GaugeDifficulty, "<gauge ratio=\"" ^ Rating.Difficulty * 0.6 + 0.4 ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [2054,25] */
+						AnimMgr.Add(GaugeDifficulty, "<gauge ratio=\"" ^ Rating.Difficulty * 0.6 + 0.4 ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [2082,25] */
 					}
-					if (Rating.Quality < 0) /* [2057,21] */ {
-						AnimMgr.Add(GaugeQuality, "<gauge ratio=\"0\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [2059,25] */
+					if (Rating.Quality < 0) /* [2085,21] */ {
+						AnimMgr.Add(GaugeQuality, "<gauge ratio=\"0\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [2087,25] */
 					}
 					else {
-						AnimMgr.Add(GaugeQuality, "<gauge ratio=\"" ^ Rating.Quality * 0.6 + 0.4 ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [2063,25] */
+						AnimMgr.Add(GaugeQuality, "<gauge ratio=\"" ^ Rating.Quality * 0.6 + 0.4 ^ "\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [2091,25] */
 					}
 				}
-				declare CMlQuad QuadStar = (Frame.GetFirstChild("QuadStar") as CMlQuad)/* Null is not expected */; /* [2067,17] */
-				QuadStar.Visible = Net_Stars.existskey(FilterKey); /* [2068,17] */
-				declare CMlLabel LabelSkillpoints = (Frame.GetFirstChild("LabelSkillpoints") as CMlLabel); /* [2070,17] */
-				declare CMlLabel LabelActivityPoints = (Frame.GetFirstChild("LabelActivityPoints") as CMlLabel); /* [2071,17] */
-				if (!(LabelSkillpoints == Null)) /* [2073,17] */ {
-					if (GetSkillpoints().existskey(ValidationKey)) /* [2075,21] */ {
-						declare Integer Skillpoints = GetSkillpoints()[ValidationKey]; /* [2077,25] */
-						LabelSkillpoints.SetText(Private_FormatNumberSpace(Skillpoints)); /* [2078,25] */
-						LabelSkillpoints.Show(); /* [2079,25] */
+				declare CMlQuad QuadStar = (Frame.GetFirstChild("QuadStar") as CMlQuad)/* Null is not expected */; /* [2095,17] */
+				QuadStar.Visible = Net_Stars.existskey(FilterKey); /* [2096,17] */
+				declare CMlLabel LabelSkillpoints = (Frame.GetFirstChild("LabelSkillpoints") as CMlLabel); /* [2098,17] */
+				declare CMlLabel LabelActivityPoints = (Frame.GetFirstChild("LabelActivityPoints") as CMlLabel); /* [2099,17] */
+				if (!(LabelSkillpoints == Null)) /* [2101,17] */ {
+					if (GetSkillpoints().existskey(ValidationKey)) /* [2103,21] */ {
+						declare Integer Skillpoints = GetSkillpoints()[ValidationKey]; /* [2105,25] */
+						LabelSkillpoints.SetText(Private_FormatNumberSpace(Skillpoints)); /* [2106,25] */
+						LabelSkillpoints.Show(); /* [2107,25] */
 					}
 					else {
-						LabelSkillpoints.Hide(); /* [2083,25] */
+						LabelSkillpoints.Hide(); /* [2111,25] */
 					}
 				}
-				if (!(LabelActivityPoints == Null)) /* [2087,17] */ {
-					if (GetActivityPoints().existskey(ValidationKey)) /* [2089,21] */ {
-						declare Integer ActivityPoints = GetActivityPoints()[ValidationKey]; /* [2091,25] */
-						LabelActivityPoints.SetText(Private_FormatNumberSpace(ActivityPoints)); /* [2092,25] */
-						LabelActivityPoints.Show(); /* [2093,25] */
+				if (!(LabelActivityPoints == Null)) /* [2115,17] */ {
+					if (GetActivityPoints().existskey(ValidationKey)) /* [2117,21] */ {
+						declare Integer ActivityPoints = GetActivityPoints()[ValidationKey]; /* [2119,25] */
+						LabelActivityPoints.SetText(Private_FormatNumberSpace(ActivityPoints)); /* [2120,25] */
+						LabelActivityPoints.Show(); /* [2121,25] */
 					}
 					else {
-						LabelActivityPoints.Hide(); /* [2097,25] */
+						LabelActivityPoints.Hide(); /* [2125,25] */
 					}
 				}
 			}
-			G_PrevRatingsUpdatedAt = Net_RatingsUpdatedAt; /* [2102,13] */
-			G_PrevValidationsUpdatedAt = Net_ValidationsUpdatedAt; /* [2103,13] */
+			G_PrevRatingsUpdatedAt = Net_RatingsUpdatedAt; /* [2130,13] */
+			G_PrevValidationsUpdatedAt = Net_ValidationsUpdatedAt; /* [2131,13] */
 		}
-		if (G_IsMenuOpen && (GameTime / 100) != (G_PrevGameTime / 100)) /* [2107,9] */ {
-			if (InputPlayer != GUIPlayer) /* [2109,13] */ {
-				foreach (Control in FrameInnerVehicles.Controls) /* [2111,17] */ {
-					declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [2113,21] */
-					declare CMlControl ControlTotalTime = Frame.GetFirstChild("LabelTotalTime"); /* [2114,21] */
-					ControlTotalTime.Hide(); /* [2115,21] */
+		if (G_IsMenuOpen && (GameTime / 100) != (G_PrevGameTime / 100)) /* [2135,9] */ {
+			if (InputPlayer != GUIPlayer) /* [2137,13] */ {
+				foreach (Control in FrameInnerVehicles.Controls) /* [2139,17] */ {
+					declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [2141,21] */
+					declare CMlControl ControlTotalTime = Frame.GetFirstChild("LabelTotalTime"); /* [2142,21] */
+					ControlTotalTime.Hide(); /* [2143,21] */
 				}
 			}
 			else {
-				declare persistent Integer[Text] Persistent_EnvimixTotalTime for Map; /* [2120,17] */
-				if (Persistent_EnvimixTotalTime.count > 0) /* [2121,17] */ {
-					foreach (Control in FrameInnerVehicles.Controls) /* [2123,21] */ {
-						declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [2125,25] */
-						declare Text CarName = Frame.DataAttributeGet("car"); /* [2127,25] */
-						declare CMlControl ControlTotalTime = Frame.GetFirstChild("LabelTotalTime"); /* [2129,25] */
-						if (Persistent_EnvimixTotalTime.existskey(CarName)) /* [2131,25] */ {
-							(ControlTotalTime as CMlLabel)/* Null is not expected */.Value = TimeLib::FormatDelta("0", Persistent_EnvimixTotalTime[CarName] ^ "", TimeLib::EDurationFormats::Abbreviated); /* [2133,29] */
-							ControlTotalTime.Show(); /* [2134,29] */
+				declare persistent Integer[Text] Persistent_EnvimixTotalTime for Map; /* [2148,17] */
+				if (Persistent_EnvimixTotalTime.count > 0) /* [2149,17] */ {
+					foreach (Control in FrameInnerVehicles.Controls) /* [2151,21] */ {
+						declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [2153,25] */
+						declare Text CarName = Frame.DataAttributeGet("car"); /* [2155,25] */
+						declare CMlControl ControlTotalTime = Frame.GetFirstChild("LabelTotalTime"); /* [2157,25] */
+						if (Persistent_EnvimixTotalTime.existskey(CarName)) /* [2159,25] */ {
+							(ControlTotalTime as CMlLabel)/* Null is not expected */.Value = TimeLib::FormatDelta("0", Persistent_EnvimixTotalTime[CarName] ^ "", TimeLib::EDurationFormats::Abbreviated); /* [2161,29] */
+							ControlTotalTime.Show(); /* [2162,29] */
 						}
 						else {
-							ControlTotalTime.Hide(); /* [2138,29] */
+							ControlTotalTime.Hide(); /* [2166,29] */
 						}
 					}
 				}
 			}
-			G_PrevGameTime = GameTime; /* [2144,13] */
+			G_PrevGameTime = GameTime; /* [2172,13] */
 		}
-		declare Text CurrentFilterKey = Private_ConstructValidationFilterKey(Net_Car); /* [2147,9] */
-		if (Private_IsDefaultCar(Net_Car)) /* [2149,9] */ {
-			LabelValidator.Value = Map.MapInfo.AuthorNickName; /* [2151,13] */
+		declare Text CurrentFilterKey = Private_ConstructValidationFilterKey(Net_Car); /* [2175,9] */
+		if (Private_IsDefaultCar(Net_Car)) /* [2177,9] */ {
+			Private_SetValidator(Map.MapInfo.AuthorNickName, "", ""); /* [2179,13] */
 		}
-		else if (Net_Validations.existskey(CurrentFilterKey)) /* [2153,14] */ {
-			LabelValidator.Value = Net_Validations[CurrentFilterKey].User.Nickname; /* [2155,13] */
+		else if (Net_Validations.existskey(CurrentFilterKey)) /* [2181,14] */ {
+			declare SEnvimaniaRecord Validation = Net_Validations[CurrentFilterKey]; /* [2183,13] */
+			Private_SetValidator(Validation.User.Nickname, Validation.DrivenAt, Validation.User.Login); /* [2184,13] */
 		}
-		else if (Net_ValidationsUpdatedAt == 0) /* [2157,14] */ {
-			LabelValidator.Value = "$aaa[unknown]"; /* [2159,13] */
+		else if (Net_ValidationsUpdatedAt == 0) /* [2186,14] */ {
+			Private_SetValidator("$aaa[unknown]", "", ""); /* [2188,13] */
 		}
 		else {
-			LabelValidator.Value = "$aaanobody"; /* [2163,13] */
+			Private_SetValidator("$aaanobody", "", ""); /* [2192,13] */
 		}
-		declare netread Boolean Net_ForceQuit for Playground.Teams[0]; /* [2166,9] */
-		if (Net_ForceQuit) /* [2167,9] */ {
-			CloseInGameMenu(CTmMlScriptIngame::EInGameMenuResult::Quit); /* [2169,13] */
+		declare netread Boolean Net_ForceQuit for Playground.Teams[0]; /* [2195,9] */
+		if (Net_ForceQuit) /* [2196,9] */ {
+			CloseInGameMenu(CTmMlScriptIngame::EInGameMenuResult::Quit); /* [2198,13] */
 		}
 	}
 }

@@ -6,7 +6,7 @@
         <frame clip="1" clipsizen="61 6" clipposn="25 0">
             <label pos="-5.5 0" z-index="0" size="27.5 5" text="01" textsize="3" textfont="RajdhaniMono" id="LabelRank" valign="center2" />
             <label pos="24 0" z-index="0" size="27.5 5" text="1 000 000" textsize="3" textfont="RajdhaniMono" id="LabelRecord" valign="center2" textcolor="0F0" halign="right" style="TextCardRaceRank" />
-            <label pos="26 0" size="100 5" text="$o$i$nBIGBANG111222222222" textsize="2.5" textfont="Oswald" valign="center2" halign="left" id="LabelNickname" />
+            <label pos="26 0" size="100 5" text="$o$i$nBIGBANG111222222222" textsize="2.5" textfont="Oswald" valign="center2" halign="left" id="LabelNickname" scriptevents="1" style="TextCardRaceRank" />
         </frame>
     </framemodel>
     <framemodel id="FramemodelCar">
@@ -216,8 +216,8 @@
         <frameinstance modelid="FramemodelCar" pos="0 -80" />
     </frame>
     <frame pos="130 -60" id="FrameQuit">
-        <quad size="20 10" style="Bgs1" substyle="BgTitle" halign="center" opacity="0.9" colorize="F00" z-index="1" />
-        <quad size="20 10" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" colorize="F00" id="QuadQuit" />
+        <quad size="20 10" style="Bgs1InRace" substyle="BgTitle" halign="center" opacity="0.9" colorize="F00" z-index="1" />
+        <quad size="20 10" style="Bgs1InRace" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" halign="center" pos="0 -0.125" colorize="F00" id="QuadQuit" />
         <label pos="0 -6" z-index="2" size="20 20" text="" valign="center2" textfont="RajdhaniMono" halign="center" textsize="4" textprefix="$t" />
     </frame>
     <frame z-index="110" id="FrameTooltip" hidden="1">
@@ -240,6 +240,10 @@
         <label pos="69 -3.2" z-index="0" size="43.5 6" text="0" valign="center2" textsize="1.5" textfont="RajdhaniMono" id="LabelSilver" />
         <quad pos="75 -3" z-index="0" size="4.5 4.5" halign="center" valign="center" style="MedalsBig" substyle="MedalBronze" id="QuadBronze" />
         <label pos="78 -3.2" z-index="0" size="43.5 6" text="0" valign="center2" textsize="1.5" textfont="RajdhaniMono" id="LabelBronze" />
+    </frame>
+    <frame z-index="110" id="FrameLoginTooltip" hidden="1">
+        <quad pos="0 0" z-index="-1" size="20 6" style="Bgs1" substyle="BgCardOnline" colorize="000" id="QuadLoginTooltip" />
+        <label pos="2 -3.1" z-index="0" size="80 6" text="login" valign="center2" textsize="1.5" textfont="BiryaniDemiBold" id="LabelLoginTooltip" />
     </frame>
     <script><![CDATA[
 
@@ -285,7 +289,7 @@
 	Integer G;
 }
 
-// No consts
+#Const C_NicknameClipRight 55.5
 
 // No settings
 
@@ -322,6 +326,9 @@ declare CMlFrame FrameCompletionMedalsMiddle; // Bound to "FrameCompletionMedals
 declare CMlFrame FrameCompletionMedalsBack; // Bound to "FrameCompletionMedalsBack"
 declare CMlFrame FrameCars; // Bound to "FrameCars"
 declare CMlFrame FrameTooltip; // Bound to "FrameTooltip"
+declare CMlFrame FrameLoginTooltip; // Bound to "FrameLoginTooltip"
+declare CMlQuad QuadLoginTooltip; // Bound to "QuadLoginTooltip"
+declare CMlLabel LabelLoginTooltip; // Bound to "LabelLoginTooltip"
 declare CMlQuad QuadDuck; // Bound to "QuadDuck"
 declare CMlQuad QuadSTM; // Bound to "QuadSTM"
 declare CMlQuad QuadSuperGold; // Bound to "QuadSuperGold"
@@ -342,836 +349,860 @@ declare CMlLabel LabelSilver; // Bound to "LabelSilver"
 declare CMlLabel LabelBronze; // Bound to "LabelBronze"
 
 Text Private_FormatNumberSpace(Integer _Number) {
-	declare Text Txt = TextLib::ToText(_Number); /* [361,9] */
-	if (_Number < 0) /* [362,9] */ {
-		Txt = TextLib::SubText(Txt, 1, TextLib::Length(Txt) - 1); /* [364,13] */
+	declare Text Txt = TextLib::ToText(_Number); /* [374,9] */
+	if (_Number < 0) /* [375,9] */ {
+		Txt = TextLib::SubText(Txt, 1, TextLib::Length(Txt) - 1); /* [377,13] */
 	}
-	declare Text Result = ""; /* [366,9] */
-	declare Integer Len = TextLib::Length(Txt); /* [367,9] */
-	declare Integer Count = 0; /* [368,9] */
-	for (I, 0, Len - 1) /* [370,9] */ {
-		Result = TextLib::SubText(Txt, Len - 1 - I, 1) ^ Result; /* [372,13] */
-		Count += 1; /* [373,13] */
-		if (Count == 3 && I < Len - 1) /* [375,13] */ {
-			Result = " " ^ Result; /* [377,17] */
-			Count = 0; /* [378,17] */
+	declare Text Result = ""; /* [379,9] */
+	declare Integer Len = TextLib::Length(Txt); /* [380,9] */
+	declare Integer Count = 0; /* [381,9] */
+	for (I, 0, Len - 1) /* [383,9] */ {
+		Result = TextLib::SubText(Txt, Len - 1 - I, 1) ^ Result; /* [385,13] */
+		Count += 1; /* [386,13] */
+		if (Count == 3 && I < Len - 1) /* [388,13] */ {
+			Result = " " ^ Result; /* [390,17] */
+			Count = 0; /* [391,17] */
 		}
 	}
-	if (_Number < 0) /* [382,9] */ {
-		Result = "-" ^ Result; /* [384,13] */
+	if (_Number < 0) /* [395,9] */ {
+		Result = "-" ^ Result; /* [397,13] */
 	}
-	return Result; /* [387,9] */
+	return Result; /* [400,9] */
 }
 
 Text Private_GetFullZone(Text[] _Zones, Integer _Index) {
-	declare Text Zone = _Zones[0]; /* [392,9] */
-	for (I, 0, _Zones.count - 1 - 1) /* [394,9] */ {
-		if (I == _Index) /* [396,13] */ {
-			break; /* [398,17] */
+	declare Text Zone = _Zones[0]; /* [405,9] */
+	for (I, 0, _Zones.count - 1 - 1) /* [407,9] */ {
+		if (I == _Index) /* [409,13] */ {
+			break; /* [411,17] */
 		}
-		Zone = Zone ^ "|" ^ _Zones[I + 1]; /* [401,13] */
+		Zone = Zone ^ "|" ^ _Zones[I + 1]; /* [414,13] */
 	}
-	return Zone; /* [404,9] */
+	return Zone; /* [417,9] */
+}
+
+Void Private_SetNickname(CMlLabel _LabelNickname, Text _Login, Text _Nickname) {
+	_LabelNickname.SetText(_Nickname); /* [423,9] */
+	_LabelNickname.DataAttributeSet("Login", _Login); /* [424,9] */
+}
+
+Void Private_PlaceNickname(CMlLabel _LabelNickname, Real _PosX) {
+	_LabelNickname.RelativePosition_V3.X = _PosX; /* [433,9] */
+	_LabelNickname.Size.X = MathLib::Min(_LabelNickname.ComputeWidth(_LabelNickname.Value), C_NicknameClipRight - _PosX); /* [434,9] */
 }
 
 Void Private_UpdateCompletionLeaderboard(STitleUserInfo[Text] _LeaderboardsUserInfos, SPlayerCompletion[] _CompletionLeaderboard) {
-	FrameCompletionMedals.Hide(); /* [409,9] */
-	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [411,9] */
-	declare Text CompletionZone = "World"; /* [413,9] */
-	if (Zones.count > 0) /* [414,9] */ {
-		CompletionZone = Private_GetFullZone(Zones, G_ZoneIndexCompletion); /* [416,13] */
+	FrameCompletionMedals.Hide(); /* [439,9] */
+	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [441,9] */
+	declare Text CompletionZone = "World"; /* [443,9] */
+	if (Zones.count > 0) /* [444,9] */ {
+		CompletionZone = Private_GetFullZone(Zones, G_ZoneIndexCompletion); /* [446,13] */
 	}
-	declare Real CompletionOffsetX = 0.; /* [419,9] */
-	declare Integer Index = 0; /* [420,9] */
-	declare Integer Rank = 1; /* [421,9] */
-	declare Real PrevCompletionScore = -1.; /* [422,9] */
-	declare Integer RankOffset = 0; /* [423,9] */
-	foreach (Control in FrameCompletionPlayers.Controls) /* [424,9] */ {
-		if (!(Control is CMlFrame)) /* [426,13] */ {
-			continue; /* [428,17] */
+	declare Real CompletionOffsetX = 0.; /* [449,9] */
+	declare Integer Index = 0; /* [450,9] */
+	declare Integer Rank = 1; /* [451,9] */
+	declare Real PrevCompletionScore = -1.; /* [452,9] */
+	declare Integer RankOffset = 0; /* [453,9] */
+	foreach (Control in FrameCompletionPlayers.Controls) /* [454,9] */ {
+		if (!(Control is CMlFrame)) /* [456,13] */ {
+			continue; /* [458,17] */
 		}
 		declare Frame = (Control as CMlFrame);
-		if (Index >= _CompletionLeaderboard.count) /* [431,13] */ {
-			Frame.Hide(); /* [433,17] */
-			continue; /* [434,17] */
+		if (Index >= _CompletionLeaderboard.count) /* [461,13] */ {
+			Frame.Hide(); /* [463,17] */
+			continue; /* [464,17] */
 		}
-		declare SPlayerCompletion PlayerCompletion = _CompletionLeaderboard[Index]; /* [437,13] */
-		if (CompletionZone != "World") /* [439,13] */ {
-			while (_LeaderboardsUserInfos.existskey(PlayerCompletion.L) && !TextLib::StartsWith(CompletionZone, _LeaderboardsUserInfos[PlayerCompletion.L].Z)) /* [441,17] */ {
-				Index += 1; /* [443,21] */
-				if (Index >= _CompletionLeaderboard.count) /* [444,21] */ {
-					Frame.Hide(); /* [446,25] */
-					break; /* [447,25] */
+		declare SPlayerCompletion PlayerCompletion = _CompletionLeaderboard[Index]; /* [467,13] */
+		if (CompletionZone != "World") /* [469,13] */ {
+			while (_LeaderboardsUserInfos.existskey(PlayerCompletion.L) && !TextLib::StartsWith(CompletionZone, _LeaderboardsUserInfos[PlayerCompletion.L].Z)) /* [471,17] */ {
+				Index += 1; /* [473,21] */
+				if (Index >= _CompletionLeaderboard.count) /* [474,21] */ {
+					Frame.Hide(); /* [476,25] */
+					break; /* [477,25] */
 				}
-				PlayerCompletion = _CompletionLeaderboard[Index]; /* [449,21] */
+				PlayerCompletion = _CompletionLeaderboard[Index]; /* [479,21] */
 			}
-			if (Index >= _CompletionLeaderboard.count) /* [452,17] */ {
-				continue; /* [454,21] */
+			if (Index >= _CompletionLeaderboard.count) /* [482,17] */ {
+				continue; /* [484,21] */
 			}
 		}
-		if (PrevCompletionScore == PlayerCompletion.S) /* [458,13] */ {
-			RankOffset += 1; /* [460,17] */
+		if (PrevCompletionScore == PlayerCompletion.S) /* [488,13] */ {
+			RankOffset += 1; /* [490,17] */
 		}
 		else {
-			PrevCompletionScore = PlayerCompletion.S; /* [464,17] */
-			RankOffset = 0; /* [465,17] */
+			PrevCompletionScore = PlayerCompletion.S; /* [494,17] */
+			RankOffset = 0; /* [495,17] */
 		}
-		(Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */.SetText(TextLib::FormatInteger(Rank - RankOffset, 2)); /* [468,13] */
-		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [470,13] */
-		LabelRecord.TextColor = <1., 1., 1.>; /* [471,13] */
-		LabelRecord.SetText(TextLib::FormatReal(PlayerCompletion.S * 100, 2, False, False) ^ "%"); /* [472,13] */
-		if (Rank == 1) /* [474,13] */ {
-			CompletionOffsetX = LabelRecord.ComputeWidth(LabelRecord.Value); /* [476,17] */
+		(Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */.SetText(TextLib::FormatInteger(Rank - RankOffset, 2)); /* [498,13] */
+		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [500,13] */
+		LabelRecord.TextColor = <1., 1., 1.>; /* [501,13] */
+		LabelRecord.SetText(TextLib::FormatReal(PlayerCompletion.S * 100, 2, False, False) ^ "%"); /* [502,13] */
+		if (Rank == 1) /* [504,13] */ {
+			CompletionOffsetX = LabelRecord.ComputeWidth(LabelRecord.Value); /* [506,17] */
 		}
-		LabelRecord.RelativePosition_V3.X = CompletionOffsetX + 2.5; /* [479,13] */
-		declare Text Nickname = PlayerCompletion.L; /* [481,13] */
-		if (PlayerCompletion.L == LocalUser.Login) /* [482,13] */ {
-			Nickname = LocalUser.Name; /* [484,17] */
+		LabelRecord.RelativePosition_V3.X = CompletionOffsetX + 2.5; /* [509,13] */
+		declare Text Nickname = PlayerCompletion.L; /* [511,13] */
+		if (PlayerCompletion.L == LocalUser.Login) /* [512,13] */ {
+			Nickname = LocalUser.Name; /* [514,17] */
 		}
-		else if (_LeaderboardsUserInfos.existskey(PlayerCompletion.L)) /* [486,18] */ {
-			Nickname = _LeaderboardsUserInfos[PlayerCompletion.L].N; /* [488,17] */
+		else if (_LeaderboardsUserInfos.existskey(PlayerCompletion.L)) /* [516,18] */ {
+			Nickname = _LeaderboardsUserInfos[PlayerCompletion.L].N; /* [518,17] */
 		}
-		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [491,13] */
-		LabelNickname.SetText(Nickname); /* [492,13] */
-		LabelNickname.RelativePosition_V3.X = CompletionOffsetX + 5; /* [493,13] */
-		Frame.GetFirstChild("QuadHighlight")/* Null is not expected */.Visible = LocalUser.Login == PlayerCompletion.L; /* [495,13] */
-		Frame.Show(); /* [497,13] */
-		Index += 1; /* [499,13] */
-		Rank += 1; /* [500,13] */
+		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [521,13] */
+		Private_SetNickname(LabelNickname, PlayerCompletion.L, Nickname); /* [522,13] */
+		Private_PlaceNickname(LabelNickname, CompletionOffsetX + 5); /* [523,13] */
+		Frame.GetFirstChild("QuadHighlight")/* Null is not expected */.Visible = LocalUser.Login == PlayerCompletion.L; /* [525,13] */
+		Frame.Show(); /* [527,13] */
+		Index += 1; /* [529,13] */
+		Rank += 1; /* [530,13] */
 	}
-	declare Integer CompletionRank = 0; /* [504,9] */
-	declare Real CompletionScore = -1.; /* [505,9] */
-	foreach (Player in _CompletionLeaderboard) /* [506,9] */ {
-		if (CompletionZone != "World" && _LeaderboardsUserInfos.existskey(Player.L) && !TextLib::StartsWith(CompletionZone, _LeaderboardsUserInfos[Player.L].Z)) /* [508,13] */ {
-			continue; /* [510,17] */
+	declare Integer CompletionRank = 0; /* [534,9] */
+	declare Real CompletionScore = -1.; /* [535,9] */
+	foreach (Player in _CompletionLeaderboard) /* [536,9] */ {
+		if (CompletionZone != "World" && _LeaderboardsUserInfos.existskey(Player.L) && !TextLib::StartsWith(CompletionZone, _LeaderboardsUserInfos[Player.L].Z)) /* [538,13] */ {
+			continue; /* [540,17] */
 		}
-		CompletionRank += 1; /* [513,13] */
-		if (Player.L == LocalUser.Login) /* [514,13] */ {
-			CompletionScore = Player.S; /* [516,17] */
-			break; /* [517,17] */
+		CompletionRank += 1; /* [543,13] */
+		if (Player.L == LocalUser.Login) /* [544,13] */ {
+			CompletionScore = Player.S; /* [546,17] */
+			break; /* [547,17] */
 		}
 	}
-	declare CMlLabel LabelPersonalRank = (FramePersonalCompletion.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [521,9] */
-	if (CompletionScore == -1.) /* [522,9] */ {
-		LabelPersonalRank.SetText("--"); /* [524,13] */
-	}
-	else {
-		LabelPersonalRank.SetText(TextLib::FormatInteger(CompletionRank, 2)); /* [528,13] */
-	}
-	declare CMlLabel LabelPersonalRecord = (FramePersonalCompletion.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [531,9] */
-	LabelPersonalRecord.TextColor = <1., 1., 1.>; /* [532,9] */
-	if (CompletionScore == -1.) /* [533,9] */ {
-		LabelPersonalRecord.SetText("-"); /* [535,13] */
+	declare CMlLabel LabelPersonalRank = (FramePersonalCompletion.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [551,9] */
+	if (CompletionScore == -1.) /* [552,9] */ {
+		LabelPersonalRank.SetText("--"); /* [554,13] */
 	}
 	else {
-		LabelPersonalRecord.SetText(TextLib::FormatReal(CompletionScore * 100, 2, False, False) ^ "%"); /* [539,13] */
+		LabelPersonalRank.SetText(TextLib::FormatInteger(CompletionRank, 2)); /* [558,13] */
 	}
-	LabelPersonalRecord.RelativePosition_V3.X = CompletionOffsetX + 2.5; /* [541,9] */
-	declare CMlLabel LabelPersonalNickname = (FramePersonalCompletion.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [543,9] */
-	LabelPersonalNickname.SetText(LocalUser.Name); /* [544,9] */
-	LabelPersonalNickname.RelativePosition_V3.X = CompletionOffsetX + 5; /* [545,9] */
+	declare CMlLabel LabelPersonalRecord = (FramePersonalCompletion.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [561,9] */
+	LabelPersonalRecord.TextColor = <1., 1., 1.>; /* [562,9] */
+	if (CompletionScore == -1.) /* [563,9] */ {
+		LabelPersonalRecord.SetText("-"); /* [565,13] */
+	}
+	else {
+		LabelPersonalRecord.SetText(TextLib::FormatReal(CompletionScore * 100, 2, False, False) ^ "%"); /* [569,13] */
+	}
+	LabelPersonalRecord.RelativePosition_V3.X = CompletionOffsetX + 2.5; /* [571,9] */
+	declare CMlLabel LabelPersonalNickname = (FramePersonalCompletion.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [573,9] */
+	Private_SetNickname(LabelPersonalNickname, LocalUser.Login, LocalUser.Name); /* [574,9] */
+	Private_PlaceNickname(LabelPersonalNickname, CompletionOffsetX + 5); /* [575,9] */
 }
 
 Void Private_UpdateMedalIcons(CMlQuad[] _MedalQuads, SPlayerMedals _Medals) {
-	declare Integer[] MedalArray = [_Medals.D, _Medals.ST, _Medals.SG, _Medals.SS, _Medals.SB, _Medals.A, _Medals.G, _Medals.S, _Medals.B]; /* [551,9] */
-	declare Integer CurrentMedalIndex = 0; /* [552,9] */
-	foreach (MedalQuad in _MedalQuads) /* [554,9] */ {
-		while (MedalArray[CurrentMedalIndex] == 0 && CurrentMedalIndex < MedalArray.count - 1) /* [556,13] */ {
-			CurrentMedalIndex += 1; /* [558,17] */
+	declare Integer[] MedalArray = [_Medals.D, _Medals.ST, _Medals.SG, _Medals.SS, _Medals.SB, _Medals.A, _Medals.G, _Medals.S, _Medals.B]; /* [581,9] */
+	declare Integer CurrentMedalIndex = 0; /* [582,9] */
+	foreach (MedalQuad in _MedalQuads) /* [584,9] */ {
+		while (MedalArray[CurrentMedalIndex] == 0 && CurrentMedalIndex < MedalArray.count - 1) /* [586,13] */ {
+			CurrentMedalIndex += 1; /* [588,17] */
 		}
-		MedalQuad.Visible = MedalArray[CurrentMedalIndex] > 0; /* [561,13] */
-		MedalQuad.ImageUrl = ""; /* [562,13] */
-		MedalQuad.Substyle = ""; /* [563,13] */
+		MedalQuad.Visible = MedalArray[CurrentMedalIndex] > 0; /* [591,13] */
+		MedalQuad.ImageUrl = ""; /* [592,13] */
+		MedalQuad.Substyle = ""; /* [593,13] */
 		switch (CurrentMedalIndex) {
 			case 0: {
-				MedalQuad.ImageUrl = "file://Media/Images/Medals/duck.png"; /* [568,21] */
+				MedalQuad.ImageUrl = "file://Media/Images/Medals/duck.png"; /* [598,21] */
 			}
 			case 1: {
-				MedalQuad.ImageUrl = "file://Media/Images/Medals/stm.png"; /* [571,21] */
+				MedalQuad.ImageUrl = "file://Media/Images/Medals/stm.png"; /* [601,21] */
 			}
 			case 2: {
-				MedalQuad.ImageUrl = "file://Media/Images/Medals/supergold.png"; /* [574,21] */
+				MedalQuad.ImageUrl = "file://Media/Images/Medals/supergold.png"; /* [604,21] */
 			}
 			case 3: {
-				MedalQuad.ImageUrl = "file://Media/Images/Medals/supersilver.png"; /* [577,21] */
+				MedalQuad.ImageUrl = "file://Media/Images/Medals/supersilver.png"; /* [607,21] */
 			}
 			case 4: {
-				MedalQuad.ImageUrl = "file://Media/Images/Medals/superbronze.png"; /* [580,21] */
+				MedalQuad.ImageUrl = "file://Media/Images/Medals/superbronze.png"; /* [610,21] */
 			}
 			case 5: {
-				MedalQuad.Substyle = "MedalNadeo"; /* [583,21] */
+				MedalQuad.Substyle = "MedalNadeo"; /* [613,21] */
 			}
 			case 6: {
-				MedalQuad.Substyle = "MedalGold"; /* [586,21] */
+				MedalQuad.Substyle = "MedalGold"; /* [616,21] */
 			}
 			case 7: {
-				MedalQuad.Substyle = "MedalSilver"; /* [589,21] */
+				MedalQuad.Substyle = "MedalSilver"; /* [619,21] */
 			}
 			case 8: {
-				MedalQuad.Substyle = "MedalBronze"; /* [592,21] */
+				MedalQuad.Substyle = "MedalBronze"; /* [622,21] */
 			}
 		}
-		CurrentMedalIndex += 1; /* [596,13] */
+		CurrentMedalIndex += 1; /* [626,13] */
 	}
 }
 
 CMlQuad[] Private_GetCompletionMedalQuads(Integer _RowIndex) {
-	declare CMlQuad Front = (FrameCompletionMedalsFront.Controls[_RowIndex] as CMlQuad)/* Null is not expected */; /* [603,9] */
-	declare CMlQuad Middle = (FrameCompletionMedalsMiddle.Controls[_RowIndex] as CMlQuad)/* Null is not expected */; /* [604,9] */
-	declare CMlQuad Back = (FrameCompletionMedalsBack.Controls[_RowIndex] as CMlQuad)/* Null is not expected */; /* [605,9] */
-	return [Front, Middle, Back]; /* [606,9] */
+	declare CMlQuad Front = (FrameCompletionMedalsFront.Controls[_RowIndex] as CMlQuad)/* Null is not expected */; /* [633,9] */
+	declare CMlQuad Middle = (FrameCompletionMedalsMiddle.Controls[_RowIndex] as CMlQuad)/* Null is not expected */; /* [634,9] */
+	declare CMlQuad Back = (FrameCompletionMedalsBack.Controls[_RowIndex] as CMlQuad)/* Null is not expected */; /* [635,9] */
+	return [Front, Middle, Back]; /* [636,9] */
 }
 
 Void Private_HideCompletionMedals(Integer _RowIndex) {
-	declare CMlQuad[] MedalQuads = Private_GetCompletionMedalQuads(_RowIndex); /* [611,9] */
-	MedalQuads[0].DataAttributeSet("Medals", ""); /* [612,9] */
-	foreach (MedalQuad in MedalQuads) /* [614,9] */ {
-		MedalQuad.Hide(); /* [616,13] */
+	declare CMlQuad[] MedalQuads = Private_GetCompletionMedalQuads(_RowIndex); /* [641,9] */
+	MedalQuads[0].DataAttributeSet("Medals", ""); /* [642,9] */
+	foreach (MedalQuad in MedalQuads) /* [644,9] */ {
+		MedalQuad.Hide(); /* [646,13] */
 	}
 }
 
 Void Private_ShowCompletionMedals(Integer _RowIndex, Real _PosX, SPlayerMedals _Medals, Text _MedalsJson) {
-	declare CMlQuad[] MedalQuads = Private_GetCompletionMedalQuads(_RowIndex); /* [622,9] */
-	MedalQuads[0].DataAttributeSet("Medals", _MedalsJson); /* [623,9] */
-	for (I, 0, MedalQuads.count - 1) /* [625,9] */ {
-		MedalQuads[I].RelativePosition_V3.X = _PosX + MathLib::ToReal(I) * 0.5; /* [628,13] */
+	declare CMlQuad[] MedalQuads = Private_GetCompletionMedalQuads(_RowIndex); /* [652,9] */
+	MedalQuads[0].DataAttributeSet("Medals", _MedalsJson); /* [653,9] */
+	for (I, 0, MedalQuads.count - 1) /* [655,9] */ {
+		MedalQuads[I].RelativePosition_V3.X = _PosX + MathLib::ToReal(I) * 0.5; /* [658,13] */
 	}
-	Private_UpdateMedalIcons(MedalQuads, _Medals); /* [631,9] */
+	Private_UpdateMedalIcons(MedalQuads, _Medals); /* [661,9] */
 }
 
 Void Private_UpdateCompletionLeaderboard(STitleUserInfo[Text] _LeaderboardsUserInfos, SPlayerMedals[] _CompletionLeaderboard) {
-	FrameCompletionMedals.Show(); /* [636,9] */
-	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [638,9] */
-	declare Text CompletionZone = "World"; /* [640,9] */
-	if (Zones.count > 0) /* [641,9] */ {
-		CompletionZone = Private_GetFullZone(Zones, G_ZoneIndexCompletion); /* [643,13] */
+	FrameCompletionMedals.Show(); /* [666,9] */
+	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [668,9] */
+	declare Text CompletionZone = "World"; /* [670,9] */
+	if (Zones.count > 0) /* [671,9] */ {
+		CompletionZone = Private_GetFullZone(Zones, G_ZoneIndexCompletion); /* [673,13] */
 	}
-	declare Real CompletionOffsetX = 0.; /* [646,9] */
-	declare Integer Index = 0; /* [647,9] */
-	declare Integer Rank = 1; /* [648,9] */
-	declare Integer PrevCompletionScore = -1; /* [649,9] */
-	declare Integer RankOffset = 0; /* [650,9] */
-	declare Integer RowIndex = -1; /* [651,9] */
-	foreach (Control in FrameCompletionPlayers.Controls) /* [652,9] */ {
-		RowIndex += 1; /* [654,13] */
-		Private_HideCompletionMedals(RowIndex); /* [655,13] */
-		if (!(Control is CMlFrame)) /* [657,13] */ {
-			continue; /* [659,17] */
+	declare Real CompletionOffsetX = 0.; /* [676,9] */
+	declare Integer Index = 0; /* [677,9] */
+	declare Integer Rank = 1; /* [678,9] */
+	declare Integer PrevCompletionScore = -1; /* [679,9] */
+	declare Integer RankOffset = 0; /* [680,9] */
+	declare Integer RowIndex = -1; /* [681,9] */
+	foreach (Control in FrameCompletionPlayers.Controls) /* [682,9] */ {
+		RowIndex += 1; /* [684,13] */
+		Private_HideCompletionMedals(RowIndex); /* [685,13] */
+		if (!(Control is CMlFrame)) /* [687,13] */ {
+			continue; /* [689,17] */
 		}
 		declare Frame = (Control as CMlFrame);
-		if (Index >= _CompletionLeaderboard.count) /* [662,13] */ {
-			Frame.Hide(); /* [664,17] */
-			continue; /* [665,17] */
+		if (Index >= _CompletionLeaderboard.count) /* [692,13] */ {
+			Frame.Hide(); /* [694,17] */
+			continue; /* [695,17] */
 		}
-		declare SPlayerMedals PlayerCompletion = _CompletionLeaderboard[Index]; /* [668,13] */
-		if (CompletionZone != "World") /* [670,13] */ {
-			while (_LeaderboardsUserInfos.existskey(PlayerCompletion.L) && !TextLib::StartsWith(CompletionZone, _LeaderboardsUserInfos[PlayerCompletion.L].Z)) /* [672,17] */ {
-				Index += 1; /* [674,21] */
-				if (Index >= _CompletionLeaderboard.count) /* [675,21] */ {
-					Frame.Hide(); /* [677,25] */
-					break; /* [678,25] */
+		declare SPlayerMedals PlayerCompletion = _CompletionLeaderboard[Index]; /* [698,13] */
+		if (CompletionZone != "World") /* [700,13] */ {
+			while (_LeaderboardsUserInfos.existskey(PlayerCompletion.L) && !TextLib::StartsWith(CompletionZone, _LeaderboardsUserInfos[PlayerCompletion.L].Z)) /* [702,17] */ {
+				Index += 1; /* [704,21] */
+				if (Index >= _CompletionLeaderboard.count) /* [705,21] */ {
+					Frame.Hide(); /* [707,25] */
+					break; /* [708,25] */
 				}
-				PlayerCompletion = _CompletionLeaderboard[Index]; /* [680,21] */
+				PlayerCompletion = _CompletionLeaderboard[Index]; /* [710,21] */
 			}
-			if (Index >= _CompletionLeaderboard.count) /* [683,17] */ {
-				continue; /* [685,21] */
+			if (Index >= _CompletionLeaderboard.count) /* [713,17] */ {
+				continue; /* [715,21] */
 			}
 		}
-		declare Integer TotalMedals = PlayerCompletion.D + PlayerCompletion.ST + PlayerCompletion.SG + PlayerCompletion.SS + PlayerCompletion.SB + PlayerCompletion.A + PlayerCompletion.G + PlayerCompletion.S + PlayerCompletion.B; /* [689,13] */
-		if (PrevCompletionScore == TotalMedals) /* [691,13] */ {
-			RankOffset += 1; /* [693,17] */
+		declare Integer TotalMedals = PlayerCompletion.D + PlayerCompletion.ST + PlayerCompletion.SG + PlayerCompletion.SS + PlayerCompletion.SB + PlayerCompletion.A + PlayerCompletion.G + PlayerCompletion.S + PlayerCompletion.B; /* [719,13] */
+		if (PrevCompletionScore == TotalMedals) /* [721,13] */ {
+			RankOffset += 1; /* [723,17] */
 		}
 		else {
-			PrevCompletionScore = TotalMedals; /* [697,17] */
-			RankOffset = 0; /* [698,17] */
+			PrevCompletionScore = TotalMedals; /* [727,17] */
+			RankOffset = 0; /* [728,17] */
 		}
-		(Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */.SetText(TextLib::FormatInteger(Rank - RankOffset, 2)); /* [701,13] */
-		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [703,13] */
-		LabelRecord.TextColor = <1., 1., 1.>; /* [704,13] */
-		LabelRecord.SetText(TotalMedals ^ ""); /* [705,13] */
-		if (Rank == 1) /* [707,13] */ {
-			CompletionOffsetX = LabelRecord.ComputeWidth(LabelRecord.Value); /* [709,17] */
+		(Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */.SetText(TextLib::FormatInteger(Rank - RankOffset, 2)); /* [731,13] */
+		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [733,13] */
+		LabelRecord.TextColor = <1., 1., 1.>; /* [734,13] */
+		LabelRecord.SetText(TotalMedals ^ ""); /* [735,13] */
+		if (Rank == 1) /* [737,13] */ {
+			CompletionOffsetX = LabelRecord.ComputeWidth(LabelRecord.Value); /* [739,17] */
 		}
-		LabelRecord.RelativePosition_V3.X = CompletionOffsetX + 2.5; /* [712,13] */
-		declare Text Nickname = PlayerCompletion.L; /* [714,13] */
-		if (PlayerCompletion.L == LocalUser.Login) /* [715,13] */ {
-			Nickname = LocalUser.Name; /* [717,17] */
+		LabelRecord.RelativePosition_V3.X = CompletionOffsetX + 2.5; /* [742,13] */
+		declare Text Nickname = PlayerCompletion.L; /* [744,13] */
+		if (PlayerCompletion.L == LocalUser.Login) /* [745,13] */ {
+			Nickname = LocalUser.Name; /* [747,17] */
 		}
-		else if (_LeaderboardsUserInfos.existskey(PlayerCompletion.L)) /* [719,18] */ {
-			Nickname = _LeaderboardsUserInfos[PlayerCompletion.L].N; /* [721,17] */
+		else if (_LeaderboardsUserInfos.existskey(PlayerCompletion.L)) /* [749,18] */ {
+			Nickname = _LeaderboardsUserInfos[PlayerCompletion.L].N; /* [751,17] */
 		}
-		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [724,13] */
-		LabelNickname.SetText(Nickname); /* [725,13] */
-		LabelNickname.RelativePosition_V3.X = CompletionOffsetX + 11; /* [726,13] */
-		Private_ShowCompletionMedals(RowIndex, CompletionOffsetX + 6, PlayerCompletion, PlayerCompletion.tojson()); /* [728,13] */
-		Frame.GetFirstChild("QuadHighlight")/* Null is not expected */.Visible = LocalUser.Login == PlayerCompletion.L; /* [730,13] */
-		Frame.Show(); /* [732,13] */
-		Index += 1; /* [734,13] */
-		Rank += 1; /* [735,13] */
+		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [754,13] */
+		Private_SetNickname(LabelNickname, PlayerCompletion.L, Nickname); /* [755,13] */
+		Private_PlaceNickname(LabelNickname, CompletionOffsetX + 11); /* [756,13] */
+		Private_ShowCompletionMedals(RowIndex, CompletionOffsetX + 6, PlayerCompletion, PlayerCompletion.tojson()); /* [758,13] */
+		Frame.GetFirstChild("QuadHighlight")/* Null is not expected */.Visible = LocalUser.Login == PlayerCompletion.L; /* [760,13] */
+		Frame.Show(); /* [762,13] */
+		Index += 1; /* [764,13] */
+		Rank += 1; /* [765,13] */
 	}
-	declare Integer CompletionRank = 0; /* [739,9] */
-	declare Integer CompletionScore = -1; /* [740,9] */
-	declare Text CompletionJson = ""; /* [741,9] */
-	declare SPlayerMedals PersonalMedals; /* [742,9] */
-	foreach (Player in _CompletionLeaderboard) /* [743,9] */ {
-		if (CompletionZone != "World" && _LeaderboardsUserInfos.existskey(Player.L) && !TextLib::StartsWith(CompletionZone, _LeaderboardsUserInfos[Player.L].Z)) /* [745,13] */ {
-			continue; /* [747,17] */
+	declare Integer CompletionRank = 0; /* [769,9] */
+	declare Integer CompletionScore = -1; /* [770,9] */
+	declare Text CompletionJson = ""; /* [771,9] */
+	declare SPlayerMedals PersonalMedals; /* [772,9] */
+	foreach (Player in _CompletionLeaderboard) /* [773,9] */ {
+		if (CompletionZone != "World" && _LeaderboardsUserInfos.existskey(Player.L) && !TextLib::StartsWith(CompletionZone, _LeaderboardsUserInfos[Player.L].Z)) /* [775,13] */ {
+			continue; /* [777,17] */
 		}
-		CompletionRank += 1; /* [750,13] */
-		if (Player.L == LocalUser.Login) /* [751,13] */ {
-			CompletionScore = Player.D + Player.ST + Player.SG + Player.SS + Player.SB + Player.A + Player.G + Player.S + Player.B; /* [753,17] */
-			CompletionJson = Player.tojson(); /* [754,17] */
-			PersonalMedals = Player; /* [755,17] */
-			break; /* [756,17] */
+		CompletionRank += 1; /* [780,13] */
+		if (Player.L == LocalUser.Login) /* [781,13] */ {
+			CompletionScore = Player.D + Player.ST + Player.SG + Player.SS + Player.SB + Player.A + Player.G + Player.S + Player.B; /* [783,17] */
+			CompletionJson = Player.tojson(); /* [784,17] */
+			PersonalMedals = Player; /* [785,17] */
+			break; /* [786,17] */
 		}
 	}
-	declare CMlLabel LabelPersonalRank = (FramePersonalCompletion.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [760,9] */
-	if (CompletionScore == -1.) /* [761,9] */ {
-		LabelPersonalRank.SetText("--"); /* [763,13] */
+	declare CMlLabel LabelPersonalRank = (FramePersonalCompletion.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [790,9] */
+	if (CompletionScore == -1.) /* [791,9] */ {
+		LabelPersonalRank.SetText("--"); /* [793,13] */
 	}
 	else {
-		LabelPersonalRank.SetText(TextLib::FormatInteger(CompletionRank, 2)); /* [767,13] */
+		LabelPersonalRank.SetText(TextLib::FormatInteger(CompletionRank, 2)); /* [797,13] */
 	}
-	declare CMlLabel LabelPersonalRecord = (FramePersonalCompletion.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [770,9] */
-	LabelPersonalRecord.TextColor = <1., 1., 1.>; /* [771,9] */
-	if (CompletionScore == -1.) /* [772,9] */ {
-		LabelPersonalRecord.SetText("-"); /* [774,13] */
-	}
-	else {
-		LabelPersonalRecord.SetText(CompletionScore ^ ""); /* [778,13] */
-	}
-	LabelPersonalRecord.RelativePosition_V3.X = CompletionOffsetX + 2.5; /* [780,9] */
-	declare CMlLabel LabelPersonalNickname = (FramePersonalCompletion.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [782,9] */
-	LabelPersonalNickname.SetText(LocalUser.Name); /* [783,9] */
-	LabelPersonalNickname.RelativePosition_V3.X = CompletionOffsetX + 11; /* [784,9] */
-	declare Integer PersonalRowIndex = FrameCompletionPlayers.Controls.count; /* [786,9] */
-	if (CompletionScore == -1) /* [787,9] */ {
-		Private_HideCompletionMedals(PersonalRowIndex); /* [789,13] */
+	declare CMlLabel LabelPersonalRecord = (FramePersonalCompletion.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [800,9] */
+	LabelPersonalRecord.TextColor = <1., 1., 1.>; /* [801,9] */
+	if (CompletionScore == -1.) /* [802,9] */ {
+		LabelPersonalRecord.SetText("-"); /* [804,13] */
 	}
 	else {
-		Private_ShowCompletionMedals(PersonalRowIndex, CompletionOffsetX + 6, PersonalMedals, CompletionJson); /* [793,13] */
+		LabelPersonalRecord.SetText(CompletionScore ^ ""); /* [808,13] */
+	}
+	LabelPersonalRecord.RelativePosition_V3.X = CompletionOffsetX + 2.5; /* [810,9] */
+	declare CMlLabel LabelPersonalNickname = (FramePersonalCompletion.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [812,9] */
+	Private_SetNickname(LabelPersonalNickname, LocalUser.Login, LocalUser.Name); /* [813,9] */
+	Private_PlaceNickname(LabelPersonalNickname, CompletionOffsetX + 11); /* [814,9] */
+	declare Integer PersonalRowIndex = FrameCompletionPlayers.Controls.count; /* [816,9] */
+	if (CompletionScore == -1) /* [817,9] */ {
+		Private_HideCompletionMedals(PersonalRowIndex); /* [819,13] */
+	}
+	else {
+		Private_ShowCompletionMedals(PersonalRowIndex, CompletionOffsetX + 6, PersonalMedals, CompletionJson); /* [823,13] */
 	}
 }
 
 Void Private_UpdateCompletionLeaderboard(STitleUserInfo[Text] _LeaderboardsUserInfos) {
-	if (G_SelectedCar == "") /* [799,9] */ {
-		declare SPlayerCompletion[] EnvimixCompletion for Page; /* [801,13] */
-		Private_UpdateCompletionLeaderboard(_LeaderboardsUserInfos, EnvimixCompletion); /* [802,13] */
+	if (G_SelectedCar == "") /* [829,9] */ {
+		declare SPlayerCompletion[] EnvimixCompletion for Page; /* [831,13] */
+		Private_UpdateCompletionLeaderboard(_LeaderboardsUserInfos, EnvimixCompletion); /* [832,13] */
 	}
 	else {
-		declare SPlayerCompletion[][Text] EnvimixCombinationCompletion for Page; /* [806,13] */
-		declare Text CarKey = G_SelectedCar ^ "_0"; /* [807,13] */
-		if (EnvimixCombinationCompletion.existskey(CarKey)) /* [808,13] */ {
-			Private_UpdateCompletionLeaderboard(_LeaderboardsUserInfos, EnvimixCombinationCompletion[CarKey]); /* [810,17] */
+		declare SPlayerCompletion[][Text] EnvimixCombinationCompletion for Page; /* [836,13] */
+		declare Text CarKey = G_SelectedCar ^ "_0"; /* [837,13] */
+		if (EnvimixCombinationCompletion.existskey(CarKey)) /* [838,13] */ {
+			Private_UpdateCompletionLeaderboard(_LeaderboardsUserInfos, EnvimixCombinationCompletion[CarKey]); /* [840,17] */
 		}
 		else {
-			declare SPlayerCompletion[] EnvimixCompletion for Page; /* [814,17] */
-			Private_UpdateCompletionLeaderboard(_LeaderboardsUserInfos, EnvimixCompletion); /* [815,17] */
+			declare SPlayerCompletion[] EnvimixCompletion for Page; /* [844,17] */
+			Private_UpdateCompletionLeaderboard(_LeaderboardsUserInfos, EnvimixCompletion); /* [845,17] */
 		}
 	}
 }
 
 Void Private_UpdateCompletionLeaderboard() {
-	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [822,9] */
-	Private_UpdateCompletionLeaderboard(LeaderboardsUserInfos); /* [823,9] */
+	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [852,9] */
+	Private_UpdateCompletionLeaderboard(LeaderboardsUserInfos); /* [853,9] */
 }
 
 Void Private_UpdateSkillpointsLeaderboard(STitleUserInfo[Text] _LeaderboardsUserInfos) {
-	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [828,9] */
-	declare SPlayerScore[] SkillpointsLeaderboard; /* [830,9] */
-	if (G_SelectedCar == "") /* [831,9] */ {
-		declare SPlayerScore[] EnvimixMostSkillpoints for Page; /* [833,13] */
-		SkillpointsLeaderboard = EnvimixMostSkillpoints; /* [834,13] */
+	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [858,9] */
+	declare SPlayerScore[] SkillpointsLeaderboard; /* [860,9] */
+	if (G_SelectedCar == "") /* [861,9] */ {
+		declare SPlayerScore[] EnvimixMostSkillpoints for Page; /* [863,13] */
+		SkillpointsLeaderboard = EnvimixMostSkillpoints; /* [864,13] */
 	}
 	else {
-		declare SPlayerScore[][Text] EnvimixCombinationMostSkillpoints for Page; /* [838,13] */
-		declare Text CarKey = G_SelectedCar ^ "_0"; /* [839,13] */
-		if (EnvimixCombinationMostSkillpoints.existskey(CarKey)) /* [840,13] */ {
-			SkillpointsLeaderboard = EnvimixCombinationMostSkillpoints[CarKey]; /* [842,17] */
+		declare SPlayerScore[][Text] EnvimixCombinationMostSkillpoints for Page; /* [868,13] */
+		declare Text CarKey = G_SelectedCar ^ "_0"; /* [869,13] */
+		if (EnvimixCombinationMostSkillpoints.existskey(CarKey)) /* [870,13] */ {
+			SkillpointsLeaderboard = EnvimixCombinationMostSkillpoints[CarKey]; /* [872,17] */
 		}
 		else {
-			declare SPlayerScore[] EnvimixMostSkillpoints for Page; /* [846,17] */
-			SkillpointsLeaderboard = EnvimixMostSkillpoints; /* [847,17] */
+			declare SPlayerScore[] EnvimixMostSkillpoints for Page; /* [876,17] */
+			SkillpointsLeaderboard = EnvimixMostSkillpoints; /* [877,17] */
 		}
 	}
-	declare Text SkillpointsZone = "World"; /* [851,9] */
-	if (Zones.count > 0) /* [852,9] */ {
-		SkillpointsZone = Private_GetFullZone(Zones, G_ZoneIndexSkillpoints); /* [854,13] */
+	declare Text SkillpointsZone = "World"; /* [881,9] */
+	if (Zones.count > 0) /* [882,9] */ {
+		SkillpointsZone = Private_GetFullZone(Zones, G_ZoneIndexSkillpoints); /* [884,13] */
 	}
-	declare Real SkillpointsOffsetX = 0.; /* [857,9] */
-	declare Integer Index = 0; /* [858,9] */
-	declare Integer Rank = 1; /* [859,9] */
-	declare Integer PrevSkillpointsScore = -1; /* [860,9] */
-	declare Integer RankOffset = 0; /* [861,9] */
-	foreach (Control in FrameMostSkillpointsPlayers.Controls) /* [862,9] */ {
-		if (!(Control is CMlFrame)) /* [864,13] */ {
-			continue; /* [866,17] */
+	declare Real SkillpointsOffsetX = 0.; /* [887,9] */
+	declare Integer Index = 0; /* [888,9] */
+	declare Integer Rank = 1; /* [889,9] */
+	declare Integer PrevSkillpointsScore = -1; /* [890,9] */
+	declare Integer RankOffset = 0; /* [891,9] */
+	foreach (Control in FrameMostSkillpointsPlayers.Controls) /* [892,9] */ {
+		if (!(Control is CMlFrame)) /* [894,13] */ {
+			continue; /* [896,17] */
 		}
 		declare Frame = (Control as CMlFrame);
-		if (Index >= SkillpointsLeaderboard.count) /* [869,13] */ {
-			Frame.Hide(); /* [871,17] */
-			continue; /* [872,17] */
+		if (Index >= SkillpointsLeaderboard.count) /* [899,13] */ {
+			Frame.Hide(); /* [901,17] */
+			continue; /* [902,17] */
 		}
-		declare SPlayerScore PlayerScore = SkillpointsLeaderboard[Index]; /* [875,13] */
-		if (SkillpointsZone != "World") /* [877,13] */ {
-			while (_LeaderboardsUserInfos.existskey(PlayerScore.L) && !TextLib::StartsWith(SkillpointsZone, _LeaderboardsUserInfos[PlayerScore.L].Z)) /* [879,17] */ {
-				Index += 1; /* [881,21] */
-				if (Index >= SkillpointsLeaderboard.count) /* [882,21] */ {
-					Frame.Hide(); /* [884,25] */
-					break; /* [885,25] */
+		declare SPlayerScore PlayerScore = SkillpointsLeaderboard[Index]; /* [905,13] */
+		if (SkillpointsZone != "World") /* [907,13] */ {
+			while (_LeaderboardsUserInfos.existskey(PlayerScore.L) && !TextLib::StartsWith(SkillpointsZone, _LeaderboardsUserInfos[PlayerScore.L].Z)) /* [909,17] */ {
+				Index += 1; /* [911,21] */
+				if (Index >= SkillpointsLeaderboard.count) /* [912,21] */ {
+					Frame.Hide(); /* [914,25] */
+					break; /* [915,25] */
 				}
-				PlayerScore = SkillpointsLeaderboard[Index]; /* [887,21] */
+				PlayerScore = SkillpointsLeaderboard[Index]; /* [917,21] */
 			}
-			if (Index >= SkillpointsLeaderboard.count) /* [890,17] */ {
-				continue; /* [892,21] */
+			if (Index >= SkillpointsLeaderboard.count) /* [920,17] */ {
+				continue; /* [922,21] */
 			}
 		}
-		if (PrevSkillpointsScore == PlayerScore.S) /* [896,13] */ {
-			RankOffset += 1; /* [898,17] */
+		if (PrevSkillpointsScore == PlayerScore.S) /* [926,13] */ {
+			RankOffset += 1; /* [928,17] */
 		}
 		else {
-			PrevSkillpointsScore = PlayerScore.S; /* [902,17] */
-			RankOffset = 0; /* [903,17] */
+			PrevSkillpointsScore = PlayerScore.S; /* [932,17] */
+			RankOffset = 0; /* [933,17] */
 		}
-		(Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */.SetText(TextLib::FormatInteger(Rank - RankOffset, 2)); /* [906,13] */
-		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [908,13] */
-		LabelRecord.TextColor = <0., 1., 0.>; /* [909,13] */
-		LabelRecord.SetText(Private_FormatNumberSpace(PlayerScore.S)); /* [910,13] */
-		if (Rank == 1) /* [912,13] */ {
-			SkillpointsOffsetX = LabelRecord.ComputeWidth(LabelRecord.Value); /* [914,17] */
+		(Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */.SetText(TextLib::FormatInteger(Rank - RankOffset, 2)); /* [936,13] */
+		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [938,13] */
+		LabelRecord.TextColor = <0., 1., 0.>; /* [939,13] */
+		LabelRecord.SetText(Private_FormatNumberSpace(PlayerScore.S)); /* [940,13] */
+		if (Rank == 1) /* [942,13] */ {
+			SkillpointsOffsetX = LabelRecord.ComputeWidth(LabelRecord.Value); /* [944,17] */
 		}
-		LabelRecord.RelativePosition_V3.X = SkillpointsOffsetX + 2.5; /* [917,13] */
-		declare Text Nickname = PlayerScore.L; /* [919,13] */
-		if (PlayerScore.L == LocalUser.Login) /* [920,13] */ {
-			Nickname = LocalUser.Name; /* [922,17] */
+		LabelRecord.RelativePosition_V3.X = SkillpointsOffsetX + 2.5; /* [947,13] */
+		declare Text Nickname = PlayerScore.L; /* [949,13] */
+		if (PlayerScore.L == LocalUser.Login) /* [950,13] */ {
+			Nickname = LocalUser.Name; /* [952,17] */
 		}
-		else if (_LeaderboardsUserInfos.existskey(PlayerScore.L)) /* [924,18] */ {
-			Nickname = _LeaderboardsUserInfos[PlayerScore.L].N; /* [926,17] */
+		else if (_LeaderboardsUserInfos.existskey(PlayerScore.L)) /* [954,18] */ {
+			Nickname = _LeaderboardsUserInfos[PlayerScore.L].N; /* [956,17] */
 		}
-		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [929,13] */
-		LabelNickname.SetText(Nickname); /* [930,13] */
-		LabelNickname.RelativePosition_V3.X = SkillpointsOffsetX + 5; /* [931,13] */
-		Frame.GetFirstChild("QuadHighlight")/* Null is not expected */.Visible = LocalUser.Login == PlayerScore.L; /* [933,13] */
-		Frame.Show(); /* [935,13] */
-		Index += 1; /* [937,13] */
-		Rank += 1; /* [938,13] */
+		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [959,13] */
+		Private_SetNickname(LabelNickname, PlayerScore.L, Nickname); /* [960,13] */
+		Private_PlaceNickname(LabelNickname, SkillpointsOffsetX + 5); /* [961,13] */
+		Frame.GetFirstChild("QuadHighlight")/* Null is not expected */.Visible = LocalUser.Login == PlayerScore.L; /* [963,13] */
+		Frame.Show(); /* [965,13] */
+		Index += 1; /* [967,13] */
+		Rank += 1; /* [968,13] */
 	}
-	declare Integer CompletionRank = 0; /* [942,9] */
-	declare Integer PointsScore = -1; /* [943,9] */
-	foreach (Player in SkillpointsLeaderboard) /* [944,9] */ {
-		if (SkillpointsZone != "World" && _LeaderboardsUserInfos.existskey(Player.L) && !TextLib::StartsWith(SkillpointsZone, _LeaderboardsUserInfos[Player.L].Z)) /* [946,13] */ {
-			continue; /* [948,17] */
+	declare Integer CompletionRank = 0; /* [972,9] */
+	declare Integer PointsScore = -1; /* [973,9] */
+	foreach (Player in SkillpointsLeaderboard) /* [974,9] */ {
+		if (SkillpointsZone != "World" && _LeaderboardsUserInfos.existskey(Player.L) && !TextLib::StartsWith(SkillpointsZone, _LeaderboardsUserInfos[Player.L].Z)) /* [976,13] */ {
+			continue; /* [978,17] */
 		}
-		CompletionRank += 1; /* [951,13] */
-		if (Player.L == LocalUser.Login) /* [952,13] */ {
-			PointsScore = Player.S; /* [954,17] */
-			break; /* [955,17] */
+		CompletionRank += 1; /* [981,13] */
+		if (Player.L == LocalUser.Login) /* [982,13] */ {
+			PointsScore = Player.S; /* [984,17] */
+			break; /* [985,17] */
 		}
 	}
-	declare CMlLabel LabelPersonalRank = (FramePersonalSkillpoints.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [959,9] */
-	if (PointsScore == -1) /* [960,9] */ {
-		LabelPersonalRank.SetText("--"); /* [962,13] */
-	}
-	else {
-		LabelPersonalRank.SetText(TextLib::FormatInteger(CompletionRank, 2)); /* [966,13] */
-	}
-	declare CMlLabel LabelPersonalRecord = (FramePersonalSkillpoints.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [969,9] */
-	LabelPersonalRecord.TextColor = <0., 1., 0.>; /* [970,9] */
-	if (PointsScore == -1) /* [971,9] */ {
-		LabelPersonalRecord.SetText("-"); /* [973,13] */
+	declare CMlLabel LabelPersonalRank = (FramePersonalSkillpoints.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [989,9] */
+	if (PointsScore == -1) /* [990,9] */ {
+		LabelPersonalRank.SetText("--"); /* [992,13] */
 	}
 	else {
-		LabelPersonalRecord.SetText(Private_FormatNumberSpace(PointsScore)); /* [977,13] */
+		LabelPersonalRank.SetText(TextLib::FormatInteger(CompletionRank, 2)); /* [996,13] */
 	}
-	LabelPersonalRecord.RelativePosition_V3.X = SkillpointsOffsetX + 2.5; /* [979,9] */
-	declare CMlLabel LabelPersonalNickname = (FramePersonalSkillpoints.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [981,9] */
-	LabelPersonalNickname.SetText(LocalUser.Name); /* [982,9] */
-	LabelPersonalNickname.RelativePosition_V3.X = SkillpointsOffsetX + 5; /* [983,9] */
+	declare CMlLabel LabelPersonalRecord = (FramePersonalSkillpoints.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [999,9] */
+	LabelPersonalRecord.TextColor = <0., 1., 0.>; /* [1000,9] */
+	if (PointsScore == -1) /* [1001,9] */ {
+		LabelPersonalRecord.SetText("-"); /* [1003,13] */
+	}
+	else {
+		LabelPersonalRecord.SetText(Private_FormatNumberSpace(PointsScore)); /* [1007,13] */
+	}
+	LabelPersonalRecord.RelativePosition_V3.X = SkillpointsOffsetX + 2.5; /* [1009,9] */
+	declare CMlLabel LabelPersonalNickname = (FramePersonalSkillpoints.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [1011,9] */
+	Private_SetNickname(LabelPersonalNickname, LocalUser.Login, LocalUser.Name); /* [1012,9] */
+	Private_PlaceNickname(LabelPersonalNickname, SkillpointsOffsetX + 5); /* [1013,9] */
 }
 
 Void Private_UpdateSkillpointsLeaderboard() {
-	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [988,9] */
-	Private_UpdateSkillpointsLeaderboard(LeaderboardsUserInfos); /* [989,9] */
+	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [1018,9] */
+	Private_UpdateSkillpointsLeaderboard(LeaderboardsUserInfos); /* [1019,9] */
 }
 
 Void Private_UpdateActivityPointsLeaderboard(STitleUserInfo[Text] _LeaderboardsUserInfos) {
-	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [994,9] */
-	declare SPlayerScore[] ActivityPointsLeaderboard; /* [996,9] */
-	if (G_SelectedCar == "") /* [997,9] */ {
-		declare SPlayerScore[] EnvimixMostActivityPoints for Page; /* [999,13] */
-		ActivityPointsLeaderboard = EnvimixMostActivityPoints; /* [1000,13] */
+	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [1024,9] */
+	declare SPlayerScore[] ActivityPointsLeaderboard; /* [1026,9] */
+	if (G_SelectedCar == "") /* [1027,9] */ {
+		declare SPlayerScore[] EnvimixMostActivityPoints for Page; /* [1029,13] */
+		ActivityPointsLeaderboard = EnvimixMostActivityPoints; /* [1030,13] */
 	}
 	else {
-		declare SPlayerScore[][Text] EnvimixCombinationMostActivityPoints for Page; /* [1004,13] */
-		declare Text CarKey = G_SelectedCar ^ "_0"; /* [1005,13] */
-		if (EnvimixCombinationMostActivityPoints.existskey(CarKey)) /* [1006,13] */ {
-			ActivityPointsLeaderboard = EnvimixCombinationMostActivityPoints[CarKey]; /* [1008,17] */
+		declare SPlayerScore[][Text] EnvimixCombinationMostActivityPoints for Page; /* [1034,13] */
+		declare Text CarKey = G_SelectedCar ^ "_0"; /* [1035,13] */
+		if (EnvimixCombinationMostActivityPoints.existskey(CarKey)) /* [1036,13] */ {
+			ActivityPointsLeaderboard = EnvimixCombinationMostActivityPoints[CarKey]; /* [1038,17] */
 		}
 		else {
-			declare SPlayerScore[] EnvimixMostActivityPoints for Page; /* [1012,17] */
-			ActivityPointsLeaderboard = EnvimixMostActivityPoints; /* [1013,17] */
+			declare SPlayerScore[] EnvimixMostActivityPoints for Page; /* [1042,17] */
+			ActivityPointsLeaderboard = EnvimixMostActivityPoints; /* [1043,17] */
 		}
 	}
-	declare Text ActivityPointsZone = "World"; /* [1017,9] */
-	if (Zones.count > 0) /* [1018,9] */ {
-		ActivityPointsZone = Private_GetFullZone(Zones, G_ZoneIndexActivityPoints); /* [1020,13] */
+	declare Text ActivityPointsZone = "World"; /* [1047,9] */
+	if (Zones.count > 0) /* [1048,9] */ {
+		ActivityPointsZone = Private_GetFullZone(Zones, G_ZoneIndexActivityPoints); /* [1050,13] */
 	}
-	declare Real ActivityPointsOffsetX = 0.; /* [1023,9] */
-	declare Integer Index = 0; /* [1024,9] */
-	declare Integer Rank = 1; /* [1025,9] */
-	declare Integer PrevActivityPointsScore = -1; /* [1026,9] */
-	declare Integer RankOffset = 0; /* [1027,9] */
-	foreach (Control in FrameMostActivityPointsPlayers.Controls) /* [1028,9] */ {
-		if (!(Control is CMlFrame)) /* [1030,13] */ {
-			continue; /* [1032,17] */
+	declare Real ActivityPointsOffsetX = 0.; /* [1054,9] */
+	declare Integer Index = 0; /* [1055,9] */
+	declare Integer Rank = 1; /* [1056,9] */
+	declare Integer PrevActivityPointsScore = 0; /* [1057,9] */
+	declare Integer RankOffset = 0; /* [1058,9] */
+	foreach (Control in FrameMostActivityPointsPlayers.Controls) /* [1059,9] */ {
+		if (!(Control is CMlFrame)) /* [1061,13] */ {
+			continue; /* [1063,17] */
 		}
 		declare Frame = (Control as CMlFrame);
-		if (Index >= ActivityPointsLeaderboard.count) /* [1035,13] */ {
-			Frame.Hide(); /* [1037,17] */
-			continue; /* [1038,17] */
+		if (Index >= ActivityPointsLeaderboard.count) /* [1066,13] */ {
+			Frame.Hide(); /* [1068,17] */
+			continue; /* [1069,17] */
 		}
-		declare SPlayerScore PlayerScore = ActivityPointsLeaderboard[Index]; /* [1041,13] */
-		if (ActivityPointsZone != "World") /* [1043,13] */ {
-			while (_LeaderboardsUserInfos.existskey(PlayerScore.L) && !TextLib::StartsWith(ActivityPointsZone, _LeaderboardsUserInfos[PlayerScore.L].Z)) /* [1045,17] */ {
-				Index += 1; /* [1047,21] */
-				if (Index >= ActivityPointsLeaderboard.count) /* [1048,21] */ {
-					Frame.Hide(); /* [1050,25] */
-					break; /* [1051,25] */
+		declare SPlayerScore PlayerScore = ActivityPointsLeaderboard[Index]; /* [1072,13] */
+		if (ActivityPointsZone != "World") /* [1074,13] */ {
+			while (_LeaderboardsUserInfos.existskey(PlayerScore.L) && !TextLib::StartsWith(ActivityPointsZone, _LeaderboardsUserInfos[PlayerScore.L].Z)) /* [1076,17] */ {
+				Index += 1; /* [1078,21] */
+				if (Index >= ActivityPointsLeaderboard.count) /* [1079,21] */ {
+					Frame.Hide(); /* [1081,25] */
+					break; /* [1082,25] */
 				}
-				PlayerScore = ActivityPointsLeaderboard[Index]; /* [1053,21] */
+				PlayerScore = ActivityPointsLeaderboard[Index]; /* [1084,21] */
 			}
-			if (Index >= ActivityPointsLeaderboard.count) /* [1056,17] */ {
-				continue; /* [1058,21] */
+			if (Index >= ActivityPointsLeaderboard.count) /* [1087,17] */ {
+				continue; /* [1089,21] */
 			}
 		}
-		if (PrevActivityPointsScore == PlayerScore.S) /* [1062,13] */ {
-			RankOffset += 1; /* [1064,17] */
+		if (Rank > 1 && PrevActivityPointsScore == PlayerScore.S) /* [1093,13] */ {
+			RankOffset += 1; /* [1095,17] */
 		}
 		else {
-			PrevActivityPointsScore = PlayerScore.S; /* [1068,17] */
-			RankOffset = 0; /* [1069,17] */
+			PrevActivityPointsScore = PlayerScore.S; /* [1099,17] */
+			RankOffset = 0; /* [1100,17] */
 		}
-		(Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */.SetText(TextLib::FormatInteger(Rank - RankOffset, 2)); /* [1072,13] */
-		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [1074,13] */
-		LabelRecord.TextColor = <0., 1., 1.>; /* [1075,13] */
-		LabelRecord.SetText(Private_FormatNumberSpace(PlayerScore.S)); /* [1076,13] */
-		if (Rank == 1) /* [1078,13] */ {
-			ActivityPointsOffsetX = LabelRecord.ComputeWidth(LabelRecord.Value); /* [1080,17] */
+		(Frame.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */.SetText(TextLib::FormatInteger(Rank - RankOffset, 2)); /* [1103,13] */
+		declare CMlLabel LabelRecord = (Frame.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [1105,13] */
+		LabelRecord.TextColor = <0., 1., 1.>; /* [1106,13] */
+		LabelRecord.SetText(Private_FormatNumberSpace(PlayerScore.S)); /* [1107,13] */
+		ActivityPointsOffsetX = MathLib::Max(ActivityPointsOffsetX, LabelRecord.ComputeWidth(LabelRecord.Value)); /* [1108,13] */
+		declare Text Nickname = PlayerScore.L; /* [1110,13] */
+		if (PlayerScore.L == LocalUser.Login) /* [1111,13] */ {
+			Nickname = LocalUser.Name; /* [1113,17] */
 		}
-		LabelRecord.RelativePosition_V3.X = ActivityPointsOffsetX + 2.5; /* [1083,13] */
-		declare Text Nickname = PlayerScore.L; /* [1085,13] */
-		if (PlayerScore.L == LocalUser.Login) /* [1086,13] */ {
-			Nickname = LocalUser.Name; /* [1088,17] */
+		else if (_LeaderboardsUserInfos.existskey(PlayerScore.L)) /* [1115,18] */ {
+			Nickname = _LeaderboardsUserInfos[PlayerScore.L].N; /* [1117,17] */
 		}
-		else if (_LeaderboardsUserInfos.existskey(PlayerScore.L)) /* [1090,18] */ {
-			Nickname = _LeaderboardsUserInfos[PlayerScore.L].N; /* [1092,17] */
-		}
-		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [1095,13] */
-		LabelNickname.SetText(Nickname); /* [1096,13] */
-		LabelNickname.RelativePosition_V3.X = ActivityPointsOffsetX + 5; /* [1097,13] */
-		Frame.GetFirstChild("QuadHighlight")/* Null is not expected */.Visible = LocalUser.Login == PlayerScore.L; /* [1099,13] */
-		Frame.Show(); /* [1101,13] */
-		Index += 1; /* [1103,13] */
-		Rank += 1; /* [1104,13] */
+		declare CMlLabel LabelNickname = (Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [1120,13] */
+		Private_SetNickname(LabelNickname, PlayerScore.L, Nickname); /* [1121,13] */
+		Frame.GetFirstChild("QuadHighlight")/* Null is not expected */.Visible = LocalUser.Login == PlayerScore.L; /* [1123,13] */
+		Frame.Show(); /* [1125,13] */
+		Index += 1; /* [1127,13] */
+		Rank += 1; /* [1128,13] */
 	}
-	declare Integer CompletionRank = 0; /* [1108,9] */
-	declare Integer PointsScore = -1; /* [1109,9] */
-	foreach (Player in ActivityPointsLeaderboard) /* [1110,9] */ {
-		if (ActivityPointsZone != "World" && _LeaderboardsUserInfos.existskey(Player.L) && !TextLib::StartsWith(ActivityPointsZone, _LeaderboardsUserInfos[Player.L].Z)) /* [1112,13] */ {
-			continue; /* [1114,17] */
+	declare Integer CompletionRank = 0; /* [1132,9] */
+	declare Boolean HasPointsScore = False; /* [1133,9] */
+	declare Integer PointsScore = 0; /* [1134,9] */
+	foreach (Player in ActivityPointsLeaderboard) /* [1135,9] */ {
+		if (ActivityPointsZone != "World" && _LeaderboardsUserInfos.existskey(Player.L) && !TextLib::StartsWith(ActivityPointsZone, _LeaderboardsUserInfos[Player.L].Z)) /* [1137,13] */ {
+			continue; /* [1139,17] */
 		}
-		CompletionRank += 1; /* [1117,13] */
-		if (Player.L == LocalUser.Login) /* [1118,13] */ {
-			PointsScore = Player.S; /* [1120,17] */
-			break; /* [1121,17] */
+		CompletionRank += 1; /* [1142,13] */
+		if (Player.L == LocalUser.Login) /* [1143,13] */ {
+			HasPointsScore = True; /* [1145,17] */
+			PointsScore = Player.S; /* [1146,17] */
+			break; /* [1147,17] */
 		}
 	}
-	declare CMlLabel LabelPersonalRank = (FramePersonalActivityPoints.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [1125,9] */
-	if (PointsScore == -1) /* [1126,9] */ {
-		LabelPersonalRank.SetText("--"); /* [1128,13] */
+	declare CMlLabel LabelPersonalRank = (FramePersonalActivityPoints.GetFirstChild("LabelRank") as CMlLabel)/* Null is not expected */; /* [1151,9] */
+	if (!HasPointsScore) /* [1152,9] */ {
+		LabelPersonalRank.SetText("--"); /* [1154,13] */
 	}
 	else {
-		LabelPersonalRank.SetText(TextLib::FormatInteger(CompletionRank, 2)); /* [1132,13] */
+		LabelPersonalRank.SetText(TextLib::FormatInteger(CompletionRank, 2)); /* [1158,13] */
 	}
-	declare CMlLabel LabelPersonalRecord = (FramePersonalActivityPoints.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [1135,9] */
-	LabelPersonalRecord.TextColor = <0., 1., 1.>; /* [1136,9] */
-	if (PointsScore == -1) /* [1137,9] */ {
-		LabelPersonalRecord.SetText("-"); /* [1139,13] */
+	declare CMlLabel LabelPersonalRecord = (FramePersonalActivityPoints.GetFirstChild("LabelRecord") as CMlLabel)/* Null is not expected */; /* [1161,9] */
+	LabelPersonalRecord.TextColor = <0., 1., 1.>; /* [1162,9] */
+	if (!HasPointsScore) /* [1163,9] */ {
+		LabelPersonalRecord.SetText("-"); /* [1165,13] */
 	}
 	else {
-		LabelPersonalRecord.SetText(Private_FormatNumberSpace(PointsScore)); /* [1143,13] */
+		LabelPersonalRecord.SetText(Private_FormatNumberSpace(PointsScore)); /* [1169,13] */
 	}
-	LabelPersonalRecord.RelativePosition_V3.X = ActivityPointsOffsetX + 2.5; /* [1145,9] */
-	declare CMlLabel LabelPersonalNickname = (FramePersonalActivityPoints.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [1147,9] */
-	LabelPersonalNickname.SetText(LocalUser.Name); /* [1148,9] */
-	LabelPersonalNickname.RelativePosition_V3.X = ActivityPointsOffsetX + 5; /* [1149,9] */
+	ActivityPointsOffsetX = MathLib::Max(ActivityPointsOffsetX, LabelPersonalRecord.ComputeWidth(LabelPersonalRecord.Value)); /* [1171,9] */
+	foreach (Control in FrameMostActivityPointsPlayers.Controls) /* [1173,9] */ {
+		if (!(Control is CMlFrame)) /* [1175,13] */ {
+			continue; /* [1177,17] */
+		}
+		declare Frame = (Control as CMlFrame);
+		Frame.GetFirstChild("LabelRecord")/* Null is not expected */.RelativePosition_V3.X = ActivityPointsOffsetX + 2.5; /* [1180,13] */
+		Private_PlaceNickname((Frame.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */, ActivityPointsOffsetX + 5); /* [1181,13] */
+	}
+	LabelPersonalRecord.RelativePosition_V3.X = ActivityPointsOffsetX + 2.5; /* [1184,9] */
+	declare CMlLabel LabelPersonalNickname = (FramePersonalActivityPoints.GetFirstChild("LabelNickname") as CMlLabel)/* Null is not expected */; /* [1186,9] */
+	Private_SetNickname(LabelPersonalNickname, LocalUser.Login, LocalUser.Name); /* [1187,9] */
+	Private_PlaceNickname(LabelPersonalNickname, ActivityPointsOffsetX + 5); /* [1188,9] */
 }
 
 Void Private_UpdateActivityPointsLeaderboard() {
-	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [1154,9] */
-	Private_UpdateActivityPointsLeaderboard(LeaderboardsUserInfos); /* [1155,9] */
+	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [1193,9] */
+	Private_UpdateActivityPointsLeaderboard(LeaderboardsUserInfos); /* [1194,9] */
 }
 
 Void Private_ShowCars() {
-	if (G_CombinationRecordCountValues.count == 0) /* [1160,9] */ {
-		G_ShowCarsRequested = True; /* [1162,13] */
+	if (G_CombinationRecordCountValues.count == 0) /* [1199,9] */ {
+		G_ShowCarsRequested = True; /* [1201,13] */
 	}
-	for (I, 0, FrameCars.Controls.count - 1) /* [1165,9] */ {
-		declare CMlFrame Frame = (FrameCars.Controls[I] as CMlFrame)/* Null is not expected */; /* [1167,13] */
-		AnimMgr.Flush(Frame); /* [1169,13] */
-		if (I >= G_CombinationRecordCountValues.count) /* [1171,13] */ {
-			Frame.Hide(); /* [1173,17] */
-			continue; /* [1174,17] */
+	for (I, 0, FrameCars.Controls.count - 1) /* [1204,9] */ {
+		declare CMlFrame Frame = (FrameCars.Controls[I] as CMlFrame)/* Null is not expected */; /* [1206,13] */
+		AnimMgr.Flush(Frame); /* [1208,13] */
+		if (I >= G_CombinationRecordCountValues.count) /* [1210,13] */ {
+			Frame.Hide(); /* [1212,17] */
+			continue; /* [1213,17] */
 		}
-		declare SCombinationRecordCount RecordCount = G_CombinationRecordCountValues[I]; /* [1176,13] */
-		if (RecordCount.E == 0) /* [1178,13] */ {
-			AnimMgr.Add(Frame, "<frame pos=\"0 " ^ Frame.RelativePosition_V3.Y ^ "\"/>", Now + I * 100, 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1180,17] */
-			continue; /* [1181,17] */
+		declare SCombinationRecordCount RecordCount = G_CombinationRecordCountValues[I]; /* [1215,13] */
+		if (RecordCount.E == 0) /* [1217,13] */ {
+			AnimMgr.Add(Frame, "<frame pos=\"0 " ^ Frame.RelativePosition_V3.Y ^ "\"/>", Now + I * 100, 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1219,17] */
+			continue; /* [1220,17] */
 		}
-		AnimMgr.Add(Frame, "<frame hidden=\"0\" pos=\"0 " ^ Frame.RelativePosition_V3.Y ^ "\"/>", Now + I * 100, 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1184,13] */
+		AnimMgr.Add(Frame, "<frame hidden=\"0\" pos=\"0 " ^ Frame.RelativePosition_V3.Y ^ "\"/>", Now + I * 100, 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1223,13] */
 	}
 }
 
 Void Private_UpdateCars() {
-	declare SCombinationRecordCount[Text] CombinationRecordCount for Page; /* [1193,9] */
-	G_CombinationRecordCountKeys.clear(); /* [1195,9] */
-	G_CombinationRecordCountValues.clear(); /* [1196,9] */
-	foreach (K => V in CombinationRecordCount) /* [1197,9] */ {
-		G_CombinationRecordCountKeys.add(K); /* [1199,13] */
-		G_CombinationRecordCountValues.add(V); /* [1200,13] */
+	declare SCombinationRecordCount[Text] CombinationRecordCount for Page; /* [1232,9] */
+	G_CombinationRecordCountKeys.clear(); /* [1234,9] */
+	G_CombinationRecordCountValues.clear(); /* [1235,9] */
+	foreach (K => V in CombinationRecordCount) /* [1236,9] */ {
+		G_CombinationRecordCountKeys.add(K); /* [1238,13] */
+		G_CombinationRecordCountValues.add(V); /* [1239,13] */
 	}
-	for (I, 0, G_CombinationRecordCountValues.count - 1) /* [1204,9] */ {
-		for (J, I + 1, G_CombinationRecordCountValues.count - 1) /* [1206,13] */ {
-			if (G_CombinationRecordCountValues[J].E > G_CombinationRecordCountValues[I].E) /* [1208,17] */ {
-				declare SCombinationRecordCount TempVal = G_CombinationRecordCountValues[I]; /* [1211,21] */
-				G_CombinationRecordCountValues[I] = G_CombinationRecordCountValues[J]; /* [1212,21] */
-				G_CombinationRecordCountValues[J] = TempVal; /* [1213,21] */
-				declare Text TempKey = G_CombinationRecordCountKeys[I]; /* [1216,21] */
-				G_CombinationRecordCountKeys[I] = G_CombinationRecordCountKeys[J]; /* [1217,21] */
-				G_CombinationRecordCountKeys[J] = TempKey; /* [1218,21] */
+	for (I, 0, G_CombinationRecordCountValues.count - 1) /* [1243,9] */ {
+		for (J, I + 1, G_CombinationRecordCountValues.count - 1) /* [1245,13] */ {
+			if (G_CombinationRecordCountValues[J].E > G_CombinationRecordCountValues[I].E) /* [1247,17] */ {
+				declare SCombinationRecordCount TempVal = G_CombinationRecordCountValues[I]; /* [1250,21] */
+				G_CombinationRecordCountValues[I] = G_CombinationRecordCountValues[J]; /* [1251,21] */
+				G_CombinationRecordCountValues[J] = TempVal; /* [1252,21] */
+				declare Text TempKey = G_CombinationRecordCountKeys[I]; /* [1255,21] */
+				G_CombinationRecordCountKeys[I] = G_CombinationRecordCountKeys[J]; /* [1256,21] */
+				G_CombinationRecordCountKeys[J] = TempKey; /* [1257,21] */
 			}
 		}
 	}
-	declare SPlayerScore[][Text] SkillpointsLeaderboard; /* [1223,9] */
-	declare SPlayerScore[][Text] ActivityPointsLeaderboard; /* [1224,9] */
-	declare SPlayerScore[][Text] EnvimixCombinationMostSkillpoints for Page; /* [1225,9] */
-	SkillpointsLeaderboard = EnvimixCombinationMostSkillpoints; /* [1226,9] */
-	declare SPlayerScore[][Text] EnvimixCombinationMostActivityPoints for Page; /* [1227,9] */
-	ActivityPointsLeaderboard = EnvimixCombinationMostActivityPoints; /* [1228,9] */
-	declare Integer BaseRecordCount = -1; /* [1230,9] */
-	for (I, 0, FrameCars.Controls.count - 1) /* [1232,9] */ {
-		declare CMlFrame Frame = (FrameCars.Controls[I] as CMlFrame)/* Null is not expected */; /* [1234,13] */
-		if (I >= G_CombinationRecordCountValues.count) /* [1235,13] */ {
-			Frame.Hide(); /* [1237,17] */
-			continue; /* [1238,17] */
+	declare SPlayerScore[][Text] SkillpointsLeaderboard; /* [1262,9] */
+	declare SPlayerScore[][Text] ActivityPointsLeaderboard; /* [1263,9] */
+	declare SPlayerScore[][Text] EnvimixCombinationMostSkillpoints for Page; /* [1264,9] */
+	SkillpointsLeaderboard = EnvimixCombinationMostSkillpoints; /* [1265,9] */
+	declare SPlayerScore[][Text] EnvimixCombinationMostActivityPoints for Page; /* [1266,9] */
+	ActivityPointsLeaderboard = EnvimixCombinationMostActivityPoints; /* [1267,9] */
+	declare Integer BaseRecordCount = -1; /* [1269,9] */
+	for (I, 0, FrameCars.Controls.count - 1) /* [1271,9] */ {
+		declare CMlFrame Frame = (FrameCars.Controls[I] as CMlFrame)/* Null is not expected */; /* [1273,13] */
+		if (I >= G_CombinationRecordCountValues.count) /* [1274,13] */ {
+			Frame.Hide(); /* [1276,17] */
+			continue; /* [1277,17] */
 		}
-		declare Text CarKey = G_CombinationRecordCountKeys[I]; /* [1240,13] */
-		declare SCombinationRecordCount RecordCount = G_CombinationRecordCountValues[I]; /* [1241,13] */
-		if (RecordCount.E == 0) /* [1243,13] */ {
-			AnimMgr.Flush(Frame); /* [1245,17] */
-			Frame.RelativePosition_V3.X = 0.0; /* [1246,17] */
-			Frame.Hide(); /* [1247,17] */
-			continue; /* [1248,17] */
+		declare Text CarKey = G_CombinationRecordCountKeys[I]; /* [1279,13] */
+		declare SCombinationRecordCount RecordCount = G_CombinationRecordCountValues[I]; /* [1280,13] */
+		if (RecordCount.E == 0) /* [1282,13] */ {
+			AnimMgr.Flush(Frame); /* [1284,17] */
+			Frame.RelativePosition_V3.X = 0.0; /* [1285,17] */
+			Frame.Hide(); /* [1286,17] */
+			continue; /* [1287,17] */
 		}
-		declare  CarSplit = TextLib::Split("_", CarKey); /* [1251,13] */
-		declare Text CarName = CarSplit[0]; /* [1252,13] */
-		declare CMlLabel LabelCarName = (Frame.GetFirstChild("LabelCarName") as CMlLabel)/* Null is not expected */; /* [1254,13] */
-		LabelCarName.SetText(CarName); /* [1255,13] */
-		declare CMlQuad QuadCar = (Frame.GetFirstChild("QuadCar") as CMlQuad)/* Null is not expected */; /* [1257,13] */
-		QuadCar.ChangeImageUrl("file://Media/Images/Cars/" ^ CarName ^ ".png"); /* [1258,13] */
-		declare CMlLabel LabelSkillpoints = (Frame.GetFirstChild("LabelSkillpoints") as CMlLabel)/* Null is not expected */; /* [1260,13] */
-		declare Boolean PlayerHasSkillpoints = False; /* [1261,13] */
-		if (SkillpointsLeaderboard.existskey(CarKey)) /* [1263,13] */ {
-			foreach (Player in SkillpointsLeaderboard[CarKey]) /* [1265,17] */ {
-				if (Player.L == LocalUser.Login) /* [1267,21] */ {
-					LabelSkillpoints.SetText(Private_FormatNumberSpace(Player.S)); /* [1269,25] */
-					PlayerHasSkillpoints = True; /* [1270,25] */
-					break; /* [1271,25] */
+		declare  CarSplit = TextLib::Split("_", CarKey); /* [1290,13] */
+		declare Text CarName = CarSplit[0]; /* [1291,13] */
+		declare CMlLabel LabelCarName = (Frame.GetFirstChild("LabelCarName") as CMlLabel)/* Null is not expected */; /* [1293,13] */
+		LabelCarName.SetText(CarName); /* [1294,13] */
+		declare CMlQuad QuadCar = (Frame.GetFirstChild("QuadCar") as CMlQuad)/* Null is not expected */; /* [1296,13] */
+		QuadCar.ChangeImageUrl("file://Media/Images/Cars/" ^ CarName ^ ".png"); /* [1297,13] */
+		declare CMlLabel LabelSkillpoints = (Frame.GetFirstChild("LabelSkillpoints") as CMlLabel)/* Null is not expected */; /* [1299,13] */
+		declare Boolean PlayerHasSkillpoints = False; /* [1300,13] */
+		if (SkillpointsLeaderboard.existskey(CarKey)) /* [1302,13] */ {
+			foreach (Player in SkillpointsLeaderboard[CarKey]) /* [1304,17] */ {
+				if (Player.L == LocalUser.Login) /* [1306,21] */ {
+					LabelSkillpoints.SetText(Private_FormatNumberSpace(Player.S)); /* [1308,25] */
+					PlayerHasSkillpoints = True; /* [1309,25] */
+					break; /* [1310,25] */
 				}
 			}
 		}
-		if (!PlayerHasSkillpoints) /* [1276,13] */ {
-			LabelSkillpoints.SetText("0"); /* [1278,17] */
+		if (!PlayerHasSkillpoints) /* [1315,13] */ {
+			LabelSkillpoints.SetText("0"); /* [1317,17] */
 		}
-		declare CMlLabel LabelActivityPoints = (Frame.GetFirstChild("LabelActivityPoints") as CMlLabel)/* Null is not expected */; /* [1281,13] */
-		declare Boolean PlayerHasActivityPoints = False; /* [1282,13] */
-		if (ActivityPointsLeaderboard.existskey(CarKey)) /* [1284,13] */ {
-			foreach (Player in ActivityPointsLeaderboard[CarKey]) /* [1286,17] */ {
-				if (Player.L == LocalUser.Login) /* [1288,21] */ {
-					LabelActivityPoints.SetText(Private_FormatNumberSpace(Player.S)); /* [1290,25] */
-					PlayerHasActivityPoints = True; /* [1291,25] */
-					break; /* [1292,25] */
+		declare CMlLabel LabelActivityPoints = (Frame.GetFirstChild("LabelActivityPoints") as CMlLabel)/* Null is not expected */; /* [1320,13] */
+		declare Boolean PlayerHasActivityPoints = False; /* [1321,13] */
+		if (ActivityPointsLeaderboard.existskey(CarKey)) /* [1323,13] */ {
+			foreach (Player in ActivityPointsLeaderboard[CarKey]) /* [1325,17] */ {
+				if (Player.L == LocalUser.Login) /* [1327,21] */ {
+					LabelActivityPoints.SetText(Private_FormatNumberSpace(Player.S)); /* [1329,25] */
+					PlayerHasActivityPoints = True; /* [1330,25] */
+					break; /* [1331,25] */
 				}
 			}
 		}
-		if (!PlayerHasActivityPoints) /* [1297,13] */ {
-			LabelActivityPoints.SetText("0"); /* [1299,17] */
+		if (!PlayerHasActivityPoints) /* [1336,13] */ {
+			LabelActivityPoints.SetText("0"); /* [1338,17] */
 		}
-		declare CMlQuad QuadSelectCar = (Frame.GetFirstChild("QuadSelectCar") as CMlQuad)/* Null is not expected */; /* [1302,13] */
-		QuadSelectCar.StyleSelected = G_SelectedCar == CarName; /* [1303,13] */
-		QuadSelectCar.DataAttributeSet("CarName", CarName); /* [1304,13] */
-		if (BaseRecordCount == -1) /* [1306,13] */ {
-			BaseRecordCount = RecordCount.E; /* [1308,17] */
+		declare CMlQuad QuadSelectCar = (Frame.GetFirstChild("QuadSelectCar") as CMlQuad)/* Null is not expected */; /* [1341,13] */
+		QuadSelectCar.StyleSelected = G_SelectedCar == CarName; /* [1342,13] */
+		QuadSelectCar.DataAttributeSet("CarName", CarName); /* [1343,13] */
+		if (BaseRecordCount == -1) /* [1345,13] */ {
+			BaseRecordCount = RecordCount.E; /* [1347,17] */
 		}
-		declare CMlGauge GaugePopularity = (Frame.GetFirstChild("GaugePopularity") as CMlGauge)/* Null is not expected */; /* [1311,13] */
-		GaugePopularity.Ratio = RecordCount.E * 0.98 / BaseRecordCount; /* [1312,13] */
-		Frame.Show(); /* [1314,13] */
+		declare CMlGauge GaugePopularity = (Frame.GetFirstChild("GaugePopularity") as CMlGauge)/* Null is not expected */; /* [1350,13] */
+		GaugePopularity.Ratio = RecordCount.E * 0.98 / BaseRecordCount; /* [1351,13] */
+		Frame.Show(); /* [1353,13] */
 	}
-	if (G_ShowCarsRequested) /* [1317,9] */ {
-		Private_ShowCars(); /* [1319,13] */
-		if (G_CombinationRecordCountValues.count > 0) /* [1321,13] */ {
-			G_ShowCarsRequested = False; /* [1323,17] */
+	if (G_ShowCarsRequested) /* [1356,9] */ {
+		Private_ShowCars(); /* [1358,13] */
+		if (G_CombinationRecordCountValues.count > 0) /* [1360,13] */ {
+			G_ShowCarsRequested = False; /* [1362,17] */
 		}
 	}
 }
 
 Void Private_UpdateAllLeaderboardsWithoutCars() {
-	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [1331,9] */
-	Private_UpdateCompletionLeaderboard(LeaderboardsUserInfos); /* [1333,9] */
-	Private_UpdateSkillpointsLeaderboard(LeaderboardsUserInfos); /* [1334,9] */
-	Private_UpdateActivityPointsLeaderboard(LeaderboardsUserInfos); /* [1335,9] */
+	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [1370,9] */
+	Private_UpdateCompletionLeaderboard(LeaderboardsUserInfos); /* [1372,9] */
+	Private_UpdateSkillpointsLeaderboard(LeaderboardsUserInfos); /* [1373,9] */
+	Private_UpdateActivityPointsLeaderboard(LeaderboardsUserInfos); /* [1374,9] */
 }
 
 Void Private_UpdateAllLeaderboards() {
-	Private_UpdateAllLeaderboardsWithoutCars(); /* [1340,9] */
-	Private_UpdateCars(); /* [1341,9] */
+	Private_UpdateAllLeaderboardsWithoutCars(); /* [1379,9] */
+	Private_UpdateCars(); /* [1380,9] */
 }
 
 Void Private_Show() {
-	AnimMgr.Add(FrameCompletion, "<frame hidden=\"0\" pos=\"-105 65\"/>", Now + 400, 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1346,9] */
-	AnimMgr.Add(FrameMostSkillpoints, "<frame hidden=\"0\" pos=\"-35 65\"/>", Now + 200, 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1347,9] */
-	AnimMgr.Add(FrameMostActivityPoints, "<frame hidden=\"0\" pos=\"35 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1348,9] */
-	AnimMgr.Add(FrameOverallCompletion, "<frame hidden=\"0\" pos=\"105 65\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1350,9] */
-	AnimMgr.Add(FrameQuit, "<frame hidden=\"0\" pos=\"130 -60\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1351,9] */
-	Private_ShowCars(); /* [1353,9] */
-	G_OpenedAt = Now; /* [1355,9] */
+	AnimMgr.Add(FrameCompletion, "<frame hidden=\"0\" pos=\"-105 65\"/>", Now + 400, 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1385,9] */
+	AnimMgr.Add(FrameMostSkillpoints, "<frame hidden=\"0\" pos=\"-35 65\"/>", Now + 200, 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1386,9] */
+	AnimMgr.Add(FrameMostActivityPoints, "<frame hidden=\"0\" pos=\"35 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1387,9] */
+	AnimMgr.Add(FrameOverallCompletion, "<frame hidden=\"0\" pos=\"105 65\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1389,9] */
+	AnimMgr.Add(FrameQuit, "<frame hidden=\"0\" pos=\"130 -60\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1390,9] */
+	Private_ShowCars(); /* [1392,9] */
+	G_OpenedAt = Now; /* [1394,9] */
 }
 
 Void Private_Hide() {
-	FrameQuit.Visible = False; /* [1360,9] */
-	AnimMgr.Add(FrameCompletion, "<frame hidden=\"1\" pos=\"-210 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1362,9] */
-	AnimMgr.Add(FrameMostSkillpoints, "<frame hidden=\"1\" pos=\"-210 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1363,9] */
-	AnimMgr.Add(FrameMostActivityPoints, "<frame hidden=\"1\" pos=\"-210 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1364,9] */
-	AnimMgr.Add(FrameOverallCompletion, "<frame hidden=\"1\" pos=\"210 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1365,9] */
-	AnimMgr.Add(FrameQuit, "<frame hidden=\"0\" pos=\"130 -90\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1366,9] */
-	for (I, 0, FrameCars.Controls.count - 1) /* [1368,9] */ {
-		declare CMlFrame Frame = (FrameCars.Controls[I] as CMlFrame)/* Null is not expected */; /* [1370,13] */
-		AnimMgr.Add(Frame, "<frame hidden=\"1\" pos=\"100 " ^ Frame.RelativePosition_V3.Y ^ "\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1371,13] */
+	FrameQuit.Visible = False; /* [1399,9] */
+	AnimMgr.Add(FrameCompletion, "<frame hidden=\"1\" pos=\"-210 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1401,9] */
+	AnimMgr.Add(FrameMostSkillpoints, "<frame hidden=\"1\" pos=\"-210 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1402,9] */
+	AnimMgr.Add(FrameMostActivityPoints, "<frame hidden=\"1\" pos=\"-210 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1403,9] */
+	AnimMgr.Add(FrameOverallCompletion, "<frame hidden=\"1\" pos=\"210 65\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1404,9] */
+	AnimMgr.Add(FrameQuit, "<frame hidden=\"0\" pos=\"130 -90\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [1405,9] */
+	for (I, 0, FrameCars.Controls.count - 1) /* [1407,9] */ {
+		declare CMlFrame Frame = (FrameCars.Controls[I] as CMlFrame)/* Null is not expected */; /* [1409,13] */
+		AnimMgr.Add(Frame, "<frame hidden=\"1\" pos=\"100 " ^ Frame.RelativePosition_V3.Y ^ "\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1410,13] */
 	}
 }
 
 Void Private_SelectZone(CMlControl _Control) {
-	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [1377,9] */
-	declare Integer Index = 0; /* [1378,9] */
+	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [1416,9] */
+	declare Integer Index = 0; /* [1417,9] */
 	switch (_Control.Parent.Parent.ControlId) {
 		case "FrameCompletion": {
-			if (Zones.count == 0) /* [1383,17] */ {
-				G_ZoneIndexCompletion = 0; /* [1385,21] */
+			if (Zones.count == 0) /* [1422,17] */ {
+				G_ZoneIndexCompletion = 0; /* [1424,21] */
 			}
 			else {
-				G_ZoneIndexCompletion = (G_ZoneIndexCompletion + 1) % Zones.count; /* [1389,21] */
+				G_ZoneIndexCompletion = (G_ZoneIndexCompletion + 1) % Zones.count; /* [1428,21] */
 			}
-			Index = G_ZoneIndexCompletion; /* [1391,17] */
+			Index = G_ZoneIndexCompletion; /* [1430,17] */
 		}
 		case "FrameMostSkillpoints": {
-			if (Zones.count == 0) /* [1394,17] */ {
-				G_ZoneIndexSkillpoints = 0; /* [1396,21] */
+			if (Zones.count == 0) /* [1433,17] */ {
+				G_ZoneIndexSkillpoints = 0; /* [1435,21] */
 			}
 			else {
-				G_ZoneIndexSkillpoints = (G_ZoneIndexSkillpoints + 1) % Zones.count; /* [1400,21] */
+				G_ZoneIndexSkillpoints = (G_ZoneIndexSkillpoints + 1) % Zones.count; /* [1439,21] */
 			}
-			Index = G_ZoneIndexSkillpoints; /* [1402,17] */
+			Index = G_ZoneIndexSkillpoints; /* [1441,17] */
 		}
 		case "FrameMostActivityPoints": {
-			if (Zones.count == 0) /* [1405,17] */ {
-				G_ZoneIndexActivityPoints = 0; /* [1407,21] */
+			if (Zones.count == 0) /* [1444,17] */ {
+				G_ZoneIndexActivityPoints = 0; /* [1446,21] */
 			}
 			else {
-				G_ZoneIndexActivityPoints = (G_ZoneIndexActivityPoints + 1) % Zones.count; /* [1411,21] */
+				G_ZoneIndexActivityPoints = (G_ZoneIndexActivityPoints + 1) % Zones.count; /* [1450,21] */
 			}
-			Index = G_ZoneIndexActivityPoints; /* [1413,17] */
+			Index = G_ZoneIndexActivityPoints; /* [1452,17] */
 		}
 	}
-	declare Text Zone = "World"; /* [1417,9] */
-	if (Zones.count > 0) /* [1418,9] */ {
-		Zone = Zones[Index]; /* [1420,13] */
+	declare Text Zone = "World"; /* [1456,9] */
+	if (Zones.count > 0) /* [1457,9] */ {
+		Zone = Zones[Index]; /* [1459,13] */
 	}
-	declare CMlLabel LabelZone = (_Control.Parent.GetFirstChild("LabelZone") as CMlLabel)/* Null is not expected */; /* [1423,9] */
-	LabelZone.SetText("|Zone|" ^ Zone); /* [1424,9] */
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 1, 1.0); /* [1426,9] */
-	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [1428,9] */
+	declare CMlLabel LabelZone = (_Control.Parent.GetFirstChild("LabelZone") as CMlLabel)/* Null is not expected */; /* [1462,9] */
+	LabelZone.SetText("|Zone|" ^ Zone); /* [1463,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 1, 1.0); /* [1465,9] */
+	declare STitleUserInfo[Text] LeaderboardsUserInfos for Page; /* [1467,9] */
 	switch (_Control.Parent.Parent.ControlId) {
 		case "FrameCompletion": {
-			Private_UpdateCompletionLeaderboard(LeaderboardsUserInfos); /* [1433,17] */
+			Private_UpdateCompletionLeaderboard(LeaderboardsUserInfos); /* [1472,17] */
 		}
 		case "FrameMostSkillpoints": {
-			Private_UpdateSkillpointsLeaderboard(LeaderboardsUserInfos); /* [1436,17] */
+			Private_UpdateSkillpointsLeaderboard(LeaderboardsUserInfos); /* [1475,17] */
 		}
 		case "FrameMostActivityPoints": {
-			Private_UpdateActivityPointsLeaderboard(LeaderboardsUserInfos); /* [1439,17] */
+			Private_UpdateActivityPointsLeaderboard(LeaderboardsUserInfos); /* [1478,17] */
 		}
 	}
 }
 
 Void Private_SelectCar(CMlControl _Control) {
-	declare Text CarName = _Control.DataAttributeGet("CarName"); /* [1446,9] */
-	if (G_SelectedCar == CarName) /* [1447,9] */ {
-		G_SelectedCar = ""; /* [1449,13] */
+	declare Text CarName = _Control.DataAttributeGet("CarName"); /* [1485,9] */
+	if (G_SelectedCar == CarName) /* [1486,9] */ {
+		G_SelectedCar = ""; /* [1488,13] */
 	}
 	else {
-		G_SelectedCar = CarName; /* [1453,13] */
+		G_SelectedCar = CarName; /* [1492,13] */
 	}
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1455,9] */
-	Private_UpdateAllLeaderboards(); /* [1457,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1494,9] */
+	Private_UpdateAllLeaderboards(); /* [1496,9] */
 }
 
 Void Private_UpdateTooltip(SPlayerMedals _Medals) {
-	LabelDuck.Value = _Medals.D ^ ""; /* [1550,9] */
-	declare Real Offset = 10.; /* [1552,9] */
-	Offset += LabelDuck.ComputeWidth(LabelDuck.Value); /* [1554,9] */
-	QuadSTM.RelativePosition_V3.X = Offset; /* [1555,9] */
-	Offset += 3.; /* [1556,9] */
-	LabelSTM.RelativePosition_V3.X = Offset; /* [1557,9] */
-	LabelSTM.Value = _Medals.ST ^ ""; /* [1558,9] */
-	Offset += LabelSTM.ComputeWidth(LabelSTM.Value) + 4.; /* [1560,9] */
-	QuadSuperGold.RelativePosition_V3.X = Offset; /* [1561,9] */
-	Offset += 3.; /* [1562,9] */
-	LabelSuperGold.RelativePosition_V3.X = Offset; /* [1563,9] */
-	LabelSuperGold.Value = _Medals.SG ^ ""; /* [1564,9] */
-	Offset += LabelSuperGold.ComputeWidth(LabelSuperGold.Value) + 4.; /* [1566,9] */
-	QuadSuperSilver.RelativePosition_V3.X = Offset; /* [1567,9] */
-	Offset += 3.; /* [1568,9] */
-	LabelSuperSilver.RelativePosition_V3.X = Offset; /* [1569,9] */
-	LabelSuperSilver.Value = _Medals.SS ^ ""; /* [1570,9] */
-	Offset += LabelSuperSilver.ComputeWidth(LabelSuperSilver.Value) + 4.; /* [1572,9] */
-	QuadSuperBronze.RelativePosition_V3.X = Offset; /* [1573,9] */
-	Offset += 3.; /* [1574,9] */
-	LabelSuperBronze.RelativePosition_V3.X = Offset; /* [1575,9] */
-	LabelSuperBronze.Value = _Medals.SB ^ ""; /* [1576,9] */
-	Offset += LabelSuperBronze.ComputeWidth(LabelSuperBronze.Value) + 4.; /* [1578,9] */
-	QuadNadeo.RelativePosition_V3.X = Offset; /* [1579,9] */
-	Offset += 3.; /* [1580,9] */
-	LabelNadeo.RelativePosition_V3.X = Offset; /* [1581,9] */
-	LabelNadeo.Value = _Medals.A ^ ""; /* [1582,9] */
-	Offset += LabelNadeo.ComputeWidth(LabelNadeo.Value) + 4.; /* [1584,9] */
-	QuadGold.RelativePosition_V3.X = Offset; /* [1585,9] */
-	Offset += 3.; /* [1586,9] */
-	LabelGold.RelativePosition_V3.X = Offset; /* [1587,9] */
-	LabelGold.Value = _Medals.G ^ ""; /* [1588,9] */
-	Offset += LabelGold.ComputeWidth(LabelGold.Value) + 4.; /* [1590,9] */
-	QuadSilver.RelativePosition_V3.X = Offset; /* [1591,9] */
-	Offset += 3.; /* [1592,9] */
-	LabelSilver.RelativePosition_V3.X = Offset; /* [1593,9] */
-	LabelSilver.Value = _Medals.S ^ ""; /* [1594,9] */
-	Offset += LabelSilver.ComputeWidth(LabelSilver.Value) + 4.; /* [1596,9] */
-	QuadBronze.RelativePosition_V3.X = Offset; /* [1597,9] */
-	Offset += 3.; /* [1598,9] */
-	LabelBronze.RelativePosition_V3.X = Offset; /* [1599,9] */
-	LabelBronze.Value = _Medals.B ^ ""; /* [1600,9] */
-	Offset += LabelBronze.ComputeWidth(LabelBronze.Value); /* [1602,9] */
-	declare CMlQuad QuadTooltip = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [1604,9] */
-	QuadTooltip.Size.X = Offset + 2.; /* [1605,9] */
-	FrameTooltip.Show(); /* [1607,9] */
+	LabelDuck.Value = _Medals.D ^ ""; /* [1594,9] */
+	declare Real Offset = 10.; /* [1596,9] */
+	Offset += LabelDuck.ComputeWidth(LabelDuck.Value); /* [1598,9] */
+	QuadSTM.RelativePosition_V3.X = Offset; /* [1599,9] */
+	Offset += 3.; /* [1600,9] */
+	LabelSTM.RelativePosition_V3.X = Offset; /* [1601,9] */
+	LabelSTM.Value = _Medals.ST ^ ""; /* [1602,9] */
+	Offset += LabelSTM.ComputeWidth(LabelSTM.Value) + 4.; /* [1604,9] */
+	QuadSuperGold.RelativePosition_V3.X = Offset; /* [1605,9] */
+	Offset += 3.; /* [1606,9] */
+	LabelSuperGold.RelativePosition_V3.X = Offset; /* [1607,9] */
+	LabelSuperGold.Value = _Medals.SG ^ ""; /* [1608,9] */
+	Offset += LabelSuperGold.ComputeWidth(LabelSuperGold.Value) + 4.; /* [1610,9] */
+	QuadSuperSilver.RelativePosition_V3.X = Offset; /* [1611,9] */
+	Offset += 3.; /* [1612,9] */
+	LabelSuperSilver.RelativePosition_V3.X = Offset; /* [1613,9] */
+	LabelSuperSilver.Value = _Medals.SS ^ ""; /* [1614,9] */
+	Offset += LabelSuperSilver.ComputeWidth(LabelSuperSilver.Value) + 4.; /* [1616,9] */
+	QuadSuperBronze.RelativePosition_V3.X = Offset; /* [1617,9] */
+	Offset += 3.; /* [1618,9] */
+	LabelSuperBronze.RelativePosition_V3.X = Offset; /* [1619,9] */
+	LabelSuperBronze.Value = _Medals.SB ^ ""; /* [1620,9] */
+	Offset += LabelSuperBronze.ComputeWidth(LabelSuperBronze.Value) + 4.; /* [1622,9] */
+	QuadNadeo.RelativePosition_V3.X = Offset; /* [1623,9] */
+	Offset += 3.; /* [1624,9] */
+	LabelNadeo.RelativePosition_V3.X = Offset; /* [1625,9] */
+	LabelNadeo.Value = _Medals.A ^ ""; /* [1626,9] */
+	Offset += LabelNadeo.ComputeWidth(LabelNadeo.Value) + 4.; /* [1628,9] */
+	QuadGold.RelativePosition_V3.X = Offset; /* [1629,9] */
+	Offset += 3.; /* [1630,9] */
+	LabelGold.RelativePosition_V3.X = Offset; /* [1631,9] */
+	LabelGold.Value = _Medals.G ^ ""; /* [1632,9] */
+	Offset += LabelGold.ComputeWidth(LabelGold.Value) + 4.; /* [1634,9] */
+	QuadSilver.RelativePosition_V3.X = Offset; /* [1635,9] */
+	Offset += 3.; /* [1636,9] */
+	LabelSilver.RelativePosition_V3.X = Offset; /* [1637,9] */
+	LabelSilver.Value = _Medals.S ^ ""; /* [1638,9] */
+	Offset += LabelSilver.ComputeWidth(LabelSilver.Value) + 4.; /* [1640,9] */
+	QuadBronze.RelativePosition_V3.X = Offset; /* [1641,9] */
+	Offset += 3.; /* [1642,9] */
+	LabelBronze.RelativePosition_V3.X = Offset; /* [1643,9] */
+	LabelBronze.Value = _Medals.B ^ ""; /* [1644,9] */
+	Offset += LabelBronze.ComputeWidth(LabelBronze.Value); /* [1646,9] */
+	declare CMlQuad QuadTooltip = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [1648,9] */
+	QuadTooltip.Size.X = Offset + 2.; /* [1649,9] */
+	FrameTooltip.Show(); /* [1651,9] */
+}
+
+Void Private_UpdateLoginTooltip(Text _Login) {
+	LabelLoginTooltip.Value = _Login; /* [1656,9] */
+	QuadLoginTooltip.Size.X = LabelLoginTooltip.ComputeWidth(_Login) + 4.; /* [1657,9] */
+	FrameLoginTooltip.RelativePosition_V3 = <MouseX, MouseY>; /* [1658,9] */
+	FrameLoginTooltip.Show(); /* [1659,9] */
 }
 
 main() {
@@ -1197,6 +1228,9 @@ main() {
 	FrameCompletionMedalsBack = (Page.GetFirstChild("FrameCompletionMedalsBack") as CMlFrame);
 	FrameCars = (Page.GetFirstChild("FrameCars") as CMlFrame);
 	FrameTooltip = (Page.GetFirstChild("FrameTooltip") as CMlFrame);
+	FrameLoginTooltip = (Page.GetFirstChild("FrameLoginTooltip") as CMlFrame);
+	QuadLoginTooltip = (Page.GetFirstChild("QuadLoginTooltip") as CMlQuad);
+	LabelLoginTooltip = (Page.GetFirstChild("LabelLoginTooltip") as CMlLabel);
 	QuadDuck = (Page.GetFirstChild("QuadDuck") as CMlQuad);
 	QuadSTM = (Page.GetFirstChild("QuadSTM") as CMlQuad);
 	QuadSuperGold = (Page.GetFirstChild("QuadSuperGold") as CMlQuad);
@@ -1216,30 +1250,30 @@ main() {
 	LabelSilver = (Page.GetFirstChild("LabelSilver") as CMlLabel);
 	LabelBronze = (Page.GetFirstChild("LabelBronze") as CMlLabel);
 
-	G_EnvimixCompletionPercentage = -1.0; /* [1462,9] */
-	FrameCompletion.RelativePosition_V3.X = -210.0; /* [1464,9] */
-	FrameCompletion.Visible = False; /* [1465,9] */
-	FrameMostSkillpoints.RelativePosition_V3.X = -210.0; /* [1467,9] */
-	FrameMostSkillpoints.Visible = False; /* [1468,9] */
-	FrameMostActivityPoints.RelativePosition_V3.X = -210.0; /* [1470,9] */
-	FrameMostActivityPoints.Visible = False; /* [1471,9] */
-	FrameOverallCompletion.RelativePosition_V3.X = 210.0; /* [1473,9] */
-	FrameOverallCompletion.Visible = False; /* [1474,9] */
-	FrameQuit.RelativePosition_V3.Y = -90.0; /* [1476,9] */
-	FrameQuit.Visible = False; /* [1477,9] */
-	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [1479,9] */
-	if (Zones.count == 0 || (Zones.count == 1 && Zones[0] == "World")) /* [1481,9] */ {
-		FrameCompletion.GetFirstChild("QuadZone").Hide(); /* [1483,13] */
-		FrameMostSkillpoints.GetFirstChild("QuadZone").Hide(); /* [1484,13] */
-		FrameMostActivityPoints.GetFirstChild("QuadZone").Hide(); /* [1485,13] */
+	G_EnvimixCompletionPercentage = -1.0; /* [1501,9] */
+	FrameCompletion.RelativePosition_V3.X = -210.0; /* [1503,9] */
+	FrameCompletion.Visible = False; /* [1504,9] */
+	FrameMostSkillpoints.RelativePosition_V3.X = -210.0; /* [1506,9] */
+	FrameMostSkillpoints.Visible = False; /* [1507,9] */
+	FrameMostActivityPoints.RelativePosition_V3.X = -210.0; /* [1509,9] */
+	FrameMostActivityPoints.Visible = False; /* [1510,9] */
+	FrameOverallCompletion.RelativePosition_V3.X = 210.0; /* [1512,9] */
+	FrameOverallCompletion.Visible = False; /* [1513,9] */
+	FrameQuit.RelativePosition_V3.Y = -90.0; /* [1515,9] */
+	FrameQuit.Visible = False; /* [1516,9] */
+	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [1518,9] */
+	if (Zones.count == 0 || (Zones.count == 1 && Zones[0] == "World")) /* [1520,9] */ {
+		FrameCompletion.GetFirstChild("QuadZone").Hide(); /* [1522,13] */
+		FrameMostSkillpoints.GetFirstChild("QuadZone").Hide(); /* [1523,13] */
+		FrameMostActivityPoints.GetFirstChild("QuadZone").Hide(); /* [1524,13] */
 	}
-	foreach (Control in FrameCars.Controls) /* [1488,9] */ {
-		declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [1490,13] */
-		Frame.RelativePosition_V3.X = 100.0; /* [1491,13] */
-		Frame.Visible = False; /* [1492,13] */
+	foreach (Control in FrameCars.Controls) /* [1527,9] */ {
+		declare CMlFrame Frame = (Control as CMlFrame)/* Null is not expected */; /* [1529,13] */
+		Frame.RelativePosition_V3.X = 100.0; /* [1530,13] */
+		Frame.Visible = False; /* [1531,13] */
 	}
-	G_AudioClick = Audio.CreateSound("file://Media/Sounds/Click.wav"); /* [1495,9] */
-	Private_UpdateAllLeaderboards(); /* [1497,9] */
+	G_AudioClick = Audio.CreateSound("file://Media/Sounds/Click.wav"); /* [1534,9] */
+	Private_UpdateAllLeaderboards(); /* [1536,9] */
 	while (True) {
 		yield;
 		foreach (Event in PendingEvents) {
@@ -1248,19 +1282,19 @@ main() {
 					switch (Event.Control) {
 						case QuadQuit: {
 							// Start of anonymous function
-							SendCustomEvent("MainMenu", [""]); /* [111,13] */
-							G_AudioClick.Play(); /* [112,13] */
+							SendCustomEvent("MainMenu", [""]); /* [115,13] */
+							G_AudioClick.Play(); /* [116,13] */
 							// End of anonymous function
 						}
 					}
 					// Start of anonymous function
 					declare Control = Event.Control;
 					declare ControlId = Event.ControlId;
-					if (ControlId == "QuadZone") /* [314,13] */ {
-						Private_SelectZone(Control); /* [316,17] */
+					if (ControlId == "QuadZone") /* [318,13] */ {
+						Private_SelectZone(Control); /* [320,17] */
 					}
-					if (ControlId == "QuadSelectCar") /* [319,13] */ {
-						Private_SelectCar(Control); /* [321,17] */
+					if (ControlId == "QuadSelectCar") /* [323,13] */ {
+						Private_SelectCar(Control); /* [325,17] */
 					}
 					// End of anonymous function
 				}
@@ -1268,26 +1302,32 @@ main() {
 					switch (Event.Control) {
 						case QuadQuit: {
 							// Start of anonymous function
-							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [117,13] */
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [121,13] */
 							// End of anonymous function
 						}
 					}
 					// Start of anonymous function
 					declare Control = Event.Control;
 					declare ControlId = Event.ControlId;
-					if (ControlId == "QuadZone") /* [327,13] */ {
-						Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [329,17] */
+					if (ControlId == "QuadZone") /* [331,13] */ {
+						Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [333,17] */
 					}
-					if (ControlId == "QuadSelectCar") /* [331,13] */ {
-						Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [333,17] */
+					if (ControlId == "QuadSelectCar") /* [335,13] */ {
+						Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [337,17] */
 					}
-					if (ControlId == "QuadTopmostMedal") /* [335,13] */ {
-						AnimMgr.Add(Control, "<quad scale=\"1.15\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [337,17] */
-						declare Text MedalsJson = Control.DataAttributeGet("Medals"); /* [339,17] */
-						if (MedalsJson != "") /* [340,17] */ {
-							declare SPlayerMedals Medals; /* [342,21] */
-							Medals.fromjson(MedalsJson); /* [343,21] */
-							Private_UpdateTooltip(Medals); /* [344,21] */
+					if (ControlId == "QuadTopmostMedal") /* [339,13] */ {
+						AnimMgr.Add(Control, "<quad scale=\"1.15\"/>", 300, CAnimManager::EAnimManagerEasing::QuadOut); /* [341,17] */
+						declare Text MedalsJson = Control.DataAttributeGet("Medals"); /* [343,17] */
+						if (MedalsJson != "") /* [344,17] */ {
+							declare SPlayerMedals Medals; /* [346,21] */
+							Medals.fromjson(MedalsJson); /* [347,21] */
+							Private_UpdateTooltip(Medals); /* [348,21] */
+						}
+					}
+					if (ControlId == "LabelNickname") /* [351,13] */ {
+						declare Text Login = Control.DataAttributeGet("Login"); /* [353,17] */
+						if (Login != "") /* [354,17] */ {
+							Private_UpdateLoginTooltip(Login); /* [356,21] */
 						}
 					}
 					// End of anonymous function
@@ -1301,29 +1341,29 @@ main() {
 					}
 					switch (Type) {
 						case "AnimateOpen": {
-							EnableMenuNavigationInputs = True; /* [125,21] */
-							Private_Show(); /* [126,21] */
+							EnableMenuNavigationInputs = True; /* [129,21] */
+							Private_Show(); /* [130,21] */
 						}
 						case "AnimateClose": {
-							EnableMenuNavigationInputs = False; /* [129,21] */
-							Private_Hide(); /* [130,21] */
+							EnableMenuNavigationInputs = False; /* [133,21] */
+							Private_Hide(); /* [134,21] */
 						}
 						case "CompletionStats": {
-							G_EnvimixCompletionPercentage = TextLib::ToReal(Data[0]); /* [133,21] */
-							G_EnvimixCompletionPercentages.fromjson(Data[3]); /* [134,21] */
-							Private_UpdateCompletionLeaderboard(); /* [135,21] */
-							Private_UpdateCars(); /* [136,21] */
-						}
-						case "SkillpointStats": {
-							Private_UpdateSkillpointsLeaderboard(); /* [139,21] */
+							G_EnvimixCompletionPercentage = TextLib::ToReal(Data[0]); /* [137,21] */
+							G_EnvimixCompletionPercentages.fromjson(Data[3]); /* [138,21] */
+							Private_UpdateCompletionLeaderboard(); /* [139,21] */
 							Private_UpdateCars(); /* [140,21] */
 						}
-						case "ActivityPointStats": {
-							Private_UpdateActivityPointsLeaderboard(); /* [143,21] */
+						case "SkillpointStats": {
+							Private_UpdateSkillpointsLeaderboard(); /* [143,21] */
 							Private_UpdateCars(); /* [144,21] */
 						}
+						case "ActivityPointStats": {
+							Private_UpdateActivityPointsLeaderboard(); /* [147,21] */
+							Private_UpdateCars(); /* [148,21] */
+						}
 						case "UserInfos": {
-							Private_UpdateAllLeaderboards(); /* [147,21] */
+							Private_UpdateAllLeaderboards(); /* [151,21] */
 						}
 					}
 					// End of anonymous function
@@ -1333,118 +1373,118 @@ main() {
 					declare Action = Event.MenuNavAction;
 					switch (Action) {
 						case CMlScriptEvent::EMenuNavAction::Cancel: {
-							SendCustomEvent("MainMenu", [""]); /* [157,21] */
+							SendCustomEvent("MainMenu", [""]); /* [161,21] */
 						}
 						case CMlScriptEvent::EMenuNavAction::Left: {
-							if (G_FocusedQuad == Null) /* [160,21] */ {
-								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [162,25] */
+							if (G_FocusedQuad == Null) /* [164,21] */ {
+								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [166,25] */
 							}
-							G_FocusedQuad.StyleSelected = G_SelectedCar != "" && G_FocusedQuad.DataAttributeGet("CarName") == G_SelectedCar; /* [164,21] */
-							if (G_FocusedQuad == (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad)) /* [165,21] */ {
-								G_FocusedQuad = (FrameCars.GetFirstChild("QuadSelectCar") as CMlQuad); /* [167,25] */
+							G_FocusedQuad.StyleSelected = G_SelectedCar != "" && G_FocusedQuad.DataAttributeGet("CarName") == G_SelectedCar; /* [168,21] */
+							if (G_FocusedQuad == (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad)) /* [169,21] */ {
+								G_FocusedQuad = (FrameCars.GetFirstChild("QuadSelectCar") as CMlQuad); /* [171,25] */
 							}
-							else if (G_FocusedQuad == (FrameMostSkillpoints.GetFirstChild("QuadZone") as CMlQuad)) /* [169,26] */ {
-								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [171,25] */
+							else if (G_FocusedQuad == (FrameMostSkillpoints.GetFirstChild("QuadZone") as CMlQuad)) /* [173,26] */ {
+								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [175,25] */
 							}
-							else if (G_FocusedQuad == (FrameMostActivityPoints.GetFirstChild("QuadZone") as CMlQuad)) /* [173,26] */ {
-								G_FocusedQuad = (FrameMostSkillpoints.GetFirstChild("QuadZone") as CMlQuad); /* [175,25] */
+							else if (G_FocusedQuad == (FrameMostActivityPoints.GetFirstChild("QuadZone") as CMlQuad)) /* [177,26] */ {
+								G_FocusedQuad = (FrameMostSkillpoints.GetFirstChild("QuadZone") as CMlQuad); /* [179,25] */
 							}
-							else if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [177,26] */ {
-								G_FocusedQuad = (FrameMostActivityPoints.GetFirstChild("QuadZone") as CMlQuad); /* [179,25] */
-							}
-							else if (G_FocusedQuad == QuadQuit) /* [181,26] */ {
+							else if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [181,26] */ {
 								G_FocusedQuad = (FrameMostActivityPoints.GetFirstChild("QuadZone") as CMlQuad); /* [183,25] */
 							}
-							G_FocusedQuad.StyleSelected = True; /* [185,21] */
+							else if (G_FocusedQuad == QuadQuit) /* [185,26] */ {
+								G_FocusedQuad = (FrameMostActivityPoints.GetFirstChild("QuadZone") as CMlQuad); /* [187,25] */
+							}
+							G_FocusedQuad.StyleSelected = True; /* [189,21] */
 						}
 						case CMlScriptEvent::EMenuNavAction::Right: {
-							if (G_FocusedQuad == Null) /* [188,21] */ {
-								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [190,25] */
+							if (G_FocusedQuad == Null) /* [192,21] */ {
+								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [194,25] */
 							}
-							G_FocusedQuad.StyleSelected = G_SelectedCar != "" && G_FocusedQuad.DataAttributeGet("CarName") == G_SelectedCar; /* [192,21] */
-							if (G_FocusedQuad == (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad)) /* [193,21] */ {
-								G_FocusedQuad = (FrameMostSkillpoints.GetFirstChild("QuadZone") as CMlQuad); /* [195,25] */
+							G_FocusedQuad.StyleSelected = G_SelectedCar != "" && G_FocusedQuad.DataAttributeGet("CarName") == G_SelectedCar; /* [196,21] */
+							if (G_FocusedQuad == (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad)) /* [197,21] */ {
+								G_FocusedQuad = (FrameMostSkillpoints.GetFirstChild("QuadZone") as CMlQuad); /* [199,25] */
 							}
-							else if (G_FocusedQuad == (FrameMostSkillpoints.GetFirstChild("QuadZone") as CMlQuad)) /* [197,26] */ {
-								G_FocusedQuad = (FrameMostActivityPoints.GetFirstChild("QuadZone") as CMlQuad); /* [199,25] */
+							else if (G_FocusedQuad == (FrameMostSkillpoints.GetFirstChild("QuadZone") as CMlQuad)) /* [201,26] */ {
+								G_FocusedQuad = (FrameMostActivityPoints.GetFirstChild("QuadZone") as CMlQuad); /* [203,25] */
 							}
-							else if (G_FocusedQuad == (FrameMostActivityPoints.GetFirstChild("QuadZone") as CMlQuad)) /* [201,26] */ {
-								G_FocusedQuad = (FrameCars.GetFirstChild("QuadSelectCar") as CMlQuad); /* [203,25] */
+							else if (G_FocusedQuad == (FrameMostActivityPoints.GetFirstChild("QuadZone") as CMlQuad)) /* [205,26] */ {
+								G_FocusedQuad = (FrameCars.GetFirstChild("QuadSelectCar") as CMlQuad); /* [207,25] */
 							}
-							else if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [205,26] */ {
-								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [207,25] */
-							}
-							else if (G_FocusedQuad == QuadQuit) /* [209,26] */ {
+							else if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [209,26] */ {
 								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [211,25] */
 							}
-							G_FocusedQuad.StyleSelected = True; /* [213,21] */
+							else if (G_FocusedQuad == QuadQuit) /* [213,26] */ {
+								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [215,25] */
+							}
+							G_FocusedQuad.StyleSelected = True; /* [217,21] */
 						}
 						case CMlScriptEvent::EMenuNavAction::Down: {
-							if (G_FocusedQuad == Null) /* [216,21] */ {
-								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [218,25] */
+							if (G_FocusedQuad == Null) /* [220,21] */ {
+								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [222,25] */
 							}
-							G_FocusedQuad.StyleSelected = G_SelectedCar != "" && G_FocusedQuad.DataAttributeGet("CarName") == G_SelectedCar; /* [220,21] */
-							if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [221,21] */ {
-								declare Boolean CurrentFound = False; /* [223,25] */
-								declare Boolean IsLastControl = True; /* [224,25] */
-								foreach (Control in G_FocusedQuad.Parent.Parent.Controls) /* [226,25] */ {
-									if (CurrentFound) /* [228,29] */ {
-										G_FocusedQuad = ((Control as CMlFrame)/* Null is not expected */.GetFirstChild("QuadSelectCar") as CMlQuad); /* [230,33] */
-										IsLastControl = False; /* [231,33] */
-										break; /* [232,33] */
+							G_FocusedQuad.StyleSelected = G_SelectedCar != "" && G_FocusedQuad.DataAttributeGet("CarName") == G_SelectedCar; /* [224,21] */
+							if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [225,21] */ {
+								declare Boolean CurrentFound = False; /* [227,25] */
+								declare Boolean IsLastControl = True; /* [228,25] */
+								foreach (Control in G_FocusedQuad.Parent.Parent.Controls) /* [230,25] */ {
+									if (CurrentFound) /* [232,29] */ {
+										G_FocusedQuad = ((Control as CMlFrame)/* Null is not expected */.GetFirstChild("QuadSelectCar") as CMlQuad); /* [234,33] */
+										IsLastControl = False; /* [235,33] */
+										break; /* [236,33] */
 									}
-									if (G_FocusedQuad.Parent == Control) /* [235,29] */ {
-										CurrentFound = True; /* [237,33] */
+									if (G_FocusedQuad.Parent == Control) /* [239,29] */ {
+										CurrentFound = True; /* [241,33] */
 									}
 								}
-								if (IsLastControl) /* [241,25] */ {
-									G_FocusedQuad = QuadQuit; /* [243,29] */
+								if (IsLastControl) /* [245,25] */ {
+									G_FocusedQuad = QuadQuit; /* [247,29] */
 								}
 							}
-							else if (G_FocusedQuad == QuadQuit) /* [246,26] */ {
-								G_FocusedQuad = (FrameCars.GetFirstChild("QuadSelectCar") as CMlQuad); /* [248,25] */
+							else if (G_FocusedQuad == QuadQuit) /* [250,26] */ {
+								G_FocusedQuad = (FrameCars.GetFirstChild("QuadSelectCar") as CMlQuad); /* [252,25] */
 							}
-							G_FocusedQuad.StyleSelected = True; /* [250,21] */
+							G_FocusedQuad.StyleSelected = True; /* [254,21] */
 						}
 						case CMlScriptEvent::EMenuNavAction::Up: {
-							if (G_FocusedQuad == Null) /* [253,21] */ {
-								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [255,25] */
+							if (G_FocusedQuad == Null) /* [257,21] */ {
+								G_FocusedQuad = (FrameCompletion.GetFirstChild("QuadZone") as CMlQuad); /* [259,25] */
 							}
-							G_FocusedQuad.StyleSelected = G_SelectedCar != "" && G_FocusedQuad.DataAttributeGet("CarName") == G_SelectedCar; /* [257,21] */
-							if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [258,21] */ {
-								declare Boolean CurrentFound = False; /* [260,25] */
-								declare Boolean IsFirstControl = True; /* [261,25] */
-								for (I, 0, G_FocusedQuad.Parent.Parent.Controls.count - 1) /* [263,25] */ {
-									declare CMlControl Control = G_FocusedQuad.Parent.Parent.Controls[G_FocusedQuad.Parent.Parent.Controls.count - I - 1]; /* [265,29] */
-									if (CurrentFound) /* [267,29] */ {
-										G_FocusedQuad = ((Control as CMlFrame)/* Null is not expected */.GetFirstChild("QuadSelectCar") as CMlQuad); /* [269,33] */
-										IsFirstControl = False; /* [270,33] */
-										break; /* [271,33] */
+							G_FocusedQuad.StyleSelected = G_SelectedCar != "" && G_FocusedQuad.DataAttributeGet("CarName") == G_SelectedCar; /* [261,21] */
+							if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [262,21] */ {
+								declare Boolean CurrentFound = False; /* [264,25] */
+								declare Boolean IsFirstControl = True; /* [265,25] */
+								for (I, 0, G_FocusedQuad.Parent.Parent.Controls.count - 1) /* [267,25] */ {
+									declare CMlControl Control = G_FocusedQuad.Parent.Parent.Controls[G_FocusedQuad.Parent.Parent.Controls.count - I - 1]; /* [269,29] */
+									if (CurrentFound) /* [271,29] */ {
+										G_FocusedQuad = ((Control as CMlFrame)/* Null is not expected */.GetFirstChild("QuadSelectCar") as CMlQuad); /* [273,33] */
+										IsFirstControl = False; /* [274,33] */
+										break; /* [275,33] */
 									}
-									if (G_FocusedQuad.Parent == Control) /* [274,29] */ {
-										CurrentFound = True; /* [276,33] */
+									if (G_FocusedQuad.Parent == Control) /* [278,29] */ {
+										CurrentFound = True; /* [280,33] */
 									}
 								}
-								if (IsFirstControl) /* [280,25] */ {
-									G_FocusedQuad = QuadQuit; /* [282,29] */
+								if (IsFirstControl) /* [284,25] */ {
+									G_FocusedQuad = QuadQuit; /* [286,29] */
 								}
 							}
-							else if (G_FocusedQuad == QuadQuit) /* [285,26] */ {
-								declare CMlFrame LastControl = (FrameCars.Controls[FrameCars.Controls.count - 1] as CMlFrame)/* Null is not expected */; /* [287,25] */
-								G_FocusedQuad = (LastControl.GetFirstChild("QuadSelectCar") as CMlQuad); /* [288,25] */
+							else if (G_FocusedQuad == QuadQuit) /* [289,26] */ {
+								declare CMlFrame LastControl = (FrameCars.Controls[FrameCars.Controls.count - 1] as CMlFrame)/* Null is not expected */; /* [291,25] */
+								G_FocusedQuad = (LastControl.GetFirstChild("QuadSelectCar") as CMlQuad); /* [292,25] */
 							}
-							G_FocusedQuad.StyleSelected = True; /* [290,21] */
+							G_FocusedQuad.StyleSelected = True; /* [294,21] */
 						}
 						case CMlScriptEvent::EMenuNavAction::Select: {
-							if (!(G_FocusedQuad == Null)) /* [293,21] */ {
-								if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [295,25] */ {
-									Private_SelectCar(G_FocusedQuad); /* [297,29] */
+							if (!(G_FocusedQuad == Null)) /* [297,21] */ {
+								if (G_FocusedQuad.ControlId == "QuadSelectCar") /* [299,25] */ {
+									Private_SelectCar(G_FocusedQuad); /* [301,29] */
 								}
-								else if (G_FocusedQuad.ControlId == "QuadZone") /* [299,30] */ {
-									Private_SelectZone(G_FocusedQuad); /* [301,29] */
+								else if (G_FocusedQuad.ControlId == "QuadZone") /* [303,30] */ {
+									Private_SelectZone(G_FocusedQuad); /* [305,29] */
 								}
-								else if (G_FocusedQuad == QuadQuit) /* [303,30] */ {
-									SendCustomEvent("MainMenu", [""]); /* [305,29] */
+								else if (G_FocusedQuad == QuadQuit) /* [307,30] */ {
+									SendCustomEvent("MainMenu", [""]); /* [309,29] */
 								}
 							}
 						}
@@ -1455,44 +1495,48 @@ main() {
 					// Start of anonymous function
 					declare Control = Event.Control;
 					declare ControlId = Event.ControlId;
-					if (ControlId == "QuadTopmostMedal") /* [351,13] */ {
-						AnimMgr.Add(Control, "<quad scale=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [353,17] */
+					if (ControlId == "QuadTopmostMedal") /* [363,13] */ {
+						AnimMgr.Add(Control, "<quad scale=\"1\"/>", 200, CAnimManager::EAnimManagerEasing::QuadOut); /* [365,17] */
 					}
-					FrameTooltip.Hide(); /* [355,13] */
+					FrameTooltip.Hide(); /* [367,13] */
+					FrameLoginTooltip.Hide(); /* [368,13] */
 					// End of anonymous function
 				}
 			}
 		}
-		if (G_OpenedAt != -1) /* [1502,9] */ {
-			declare Real Percentage; /* [1504,13] */
-			if (G_SelectedCar == "") /* [1505,13] */ {
-				Percentage = G_EnvimixCompletionPercentage; /* [1507,17] */
+		if (G_OpenedAt != -1) /* [1541,9] */ {
+			declare Real Percentage; /* [1543,13] */
+			if (G_SelectedCar == "") /* [1544,13] */ {
+				Percentage = G_EnvimixCompletionPercentage; /* [1546,17] */
 			}
 			else {
-				declare Text CarKey = G_SelectedCar ^ "_0"; /* [1511,17] */
-				if (G_EnvimixCompletionPercentages.existskey(CarKey)) /* [1512,17] */ {
-					Percentage = G_EnvimixCompletionPercentages[CarKey]; /* [1514,21] */
+				declare Text CarKey = G_SelectedCar ^ "_0"; /* [1550,17] */
+				if (G_EnvimixCompletionPercentages.existskey(CarKey)) /* [1551,17] */ {
+					Percentage = G_EnvimixCompletionPercentages[CarKey]; /* [1553,21] */
 				}
 				else {
-					Percentage = -1.0; /* [1518,21] */
+					Percentage = -1.0; /* [1557,21] */
 				}
 			}
-			if (Percentage == -1) /* [1522,13] */ {
-				LabelOverallCompletion.Value = "?%"; /* [1524,17] */
+			if (Percentage == -1) /* [1561,13] */ {
+				LabelOverallCompletion.Value = "?%"; /* [1563,17] */
 			}
 			else {
-				declare Real AnimatedOverallCompletion = AnimLib::EaseOutQuad(Now - G_OpenedAt, 0.0, Percentage * 100, 1000); /* [1528,17] */
-				LabelOverallCompletion.Value = TextLib::FormatReal(AnimatedOverallCompletion, 2, False, False) ^ "%"; /* [1529,17] */
+				declare Real AnimatedOverallCompletion = AnimLib::EaseOutQuad(Now - G_OpenedAt, 0.0, Percentage * 100, 1000); /* [1567,17] */
+				LabelOverallCompletion.Value = TextLib::FormatReal(AnimatedOverallCompletion, 2, False, False) ^ "%"; /* [1568,17] */
 			}
-			if (G_SelectedCar == "") /* [1532,13] */ {
-				LabelOverallCompletionName.Value = "Overall completion"; /* [1534,17] */
+			if (G_SelectedCar == "") /* [1571,13] */ {
+				LabelOverallCompletionName.Value = "Overall completion"; /* [1573,17] */
 			}
 			else {
-				LabelOverallCompletionName.Value = G_SelectedCar ^ " completion"; /* [1538,17] */
+				LabelOverallCompletionName.Value = G_SelectedCar ^ " completion"; /* [1577,17] */
 			}
 		}
-		if (FrameTooltip.Visible) /* [1542,9] */ {
-			FrameTooltip.RelativePosition_V3 = <MouseX, MouseY>; /* [1544,13] */
+		if (FrameTooltip.Visible) /* [1581,9] */ {
+			FrameTooltip.RelativePosition_V3 = <MouseX, MouseY>; /* [1583,13] */
+		}
+		if (FrameLoginTooltip.Visible) /* [1586,9] */ {
+			FrameLoginTooltip.RelativePosition_V3 = <MouseX, MouseY>; /* [1588,13] */
 		}
 	}
 }
