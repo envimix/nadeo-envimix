@@ -15,7 +15,7 @@
         <is_solo>0</is_solo>
         <is_hotseat>0</is_hotseat>
         <sort_index>1000</sort_index>
-        <random_map_order>0</random_map_order>
+        <random_map_order>1</random_map_order>
     </filter>
     <script_settings>
         <setting name="S_TimeLimit" type="integer" value="900"/>
