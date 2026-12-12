@@ -520,37 +520,43 @@ main() {
 		if (G_ServersRequest.StatusCode == 200) /* [465,9] */ {
 			declare SOnlineServer[] Response = []; /* [467,13] */
 			declare Text CleanerResult = Private_ToCleanerJson(G_ServersRequest.Result); /* [468,13] */
-			if (Response.fromjson(CleanerResult)) /* [469,13] */ {
+			if (!Response.fromjson(CleanerResult) && Response.count == 0) /* [469,13] */ {
+				declare SOnlineServer[Text] IndexedResponse = []; /* [472,17] */
+				IndexedResponse.fromjson(CleanerResult); /* [474,17] */
+				foreach (Index => Server in IndexedResponse) /* [476,17] */ {
+					Response.add(Server); /* [478,21] */
+				}
+				log(G_ServersRequest.Result); /* [481,17] */
 			}
-			if (G_AppendRequest) /* [472,13] */ {
-				foreach (Server in Response) /* [474,17] */ {
-					declare Boolean AlreadyLoaded = False; /* [476,21] */
-					foreach (LoadedServer in G_Servers) /* [477,21] */ {
-						if (LoadedServer.Login == Server.Login) /* [479,25] */ {
-							AlreadyLoaded = True; /* [481,29] */
-							break; /* [482,29] */
+			if (G_AppendRequest) /* [483,13] */ {
+				foreach (Server in Response) /* [485,17] */ {
+					declare Boolean AlreadyLoaded = False; /* [487,21] */
+					foreach (LoadedServer in G_Servers) /* [488,21] */ {
+						if (LoadedServer.Login == Server.Login) /* [490,25] */ {
+							AlreadyLoaded = True; /* [492,29] */
+							break; /* [493,29] */
 						}
 					}
-					if (!AlreadyLoaded) /* [485,21] */ 					G_Servers.add(Server); /* [486,25] */
+					if (!AlreadyLoaded) /* [496,21] */ 					G_Servers.add(Server); /* [497,25] */
 				}
 			}
 			else {
-				G_Servers = Response; /* [491,17] */
+				G_Servers = Response; /* [502,17] */
 			}
-			G_HasMoreServers = Response.count == C_PageLength; /* [493,13] */
-			if (G_Servers.count == 0) /* [494,13] */ 			LabelStatus.SetText("No servers found"); /* [495,17] */
-			else 			LabelStatus.SetText(""); /* [497,17] */
+			G_HasMoreServers = Response.count == C_PageLength; /* [504,13] */
+			if (G_Servers.count == 0) /* [505,13] */ 			LabelStatus.SetText("No servers found"); /* [506,17] */
+			else 			LabelStatus.SetText(""); /* [508,17] */
 		}
 		else {
-			if (!G_AppendRequest) /* [501,13] */ 			G_Servers = []; /* [502,17] */
-			else 			G_Offset = MathLib::Max(0, G_Offset - C_PageLength); /* [504,17] */
-			LabelStatus.SetText("Server list unavailable (" ^ G_ServersRequest.StatusCode ^ ")"); /* [505,13] */
+			if (!G_AppendRequest) /* [512,13] */ 			G_Servers = []; /* [513,17] */
+			else 			G_Offset = MathLib::Max(0, G_Offset - C_PageLength); /* [515,17] */
+			LabelStatus.SetText("Server list unavailable (" ^ G_ServersRequest.StatusCode ^ ")"); /* [516,13] */
 		}
-		Http.Destroy(G_ServersRequest); /* [508,9] */
-		G_ServersRequest = Null; /* [509,9] */
-		Private_UpdateServerList(); /* [510,9] */
-		Private_UpdateServerPanel(); /* [511,9] */
-		if (!G_AppendRequest && G_Servers.count > 0) /* [513,9] */ 		Private_FadeInServerList(); /* [514,13] */
+		Http.Destroy(G_ServersRequest); /* [519,9] */
+		G_ServersRequest = Null; /* [520,9] */
+		Private_UpdateServerList(); /* [521,9] */
+		Private_UpdateServerPanel(); /* [522,9] */
+		if (!G_AppendRequest && G_Servers.count > 0) /* [524,9] */ 		Private_FadeInServerList(); /* [525,13] */
 	}
 }
 ]]></script>

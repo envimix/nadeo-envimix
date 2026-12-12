@@ -142,6 +142,8 @@
 	SPlayerScore[][Text] EnvimixCombinationMostSkillpoints;
 	SPlayerScore[][Text] DefaultCarCombinationMostSkillpoints;
 	SPlayerScore[][Text] GlobalCombinationMostSkillpoints;
+	SPlayerScore[][Text] CampaignMostSkillpoints;
+	SPlayerScore[][Text] MapMostSkillpoints;
 }
 
 #Struct STitleCompletionStats {
@@ -167,6 +169,8 @@
 	SPlayerScore[][Text] EnvimixCombinationMostActivityPoints;
 	SPlayerScore[][Text] DefaultCarCombinationMostActivityPoints;
 	SPlayerScore[][Text] GlobalCombinationMostActivityPoints;
+	SPlayerScore[][Text] CampaignMostActivityPoints;
+	SPlayerScore[][Text] MapMostActivityPoints;
 }
 
 #Const C_EnvimixWebAPI "https://api.envimix.gbx.tools"
@@ -297,406 +301,406 @@ SUserInfo Private_CreateUserInfo(CUser _User) {
 	UserInfo.Color = _User.Color;
 	UserInfo.SteamUserId = _User.SteamUserId;
 	UserInfo.FameStars = _User.FameStars;
-	UserInfo.LadderPoints = _User.LadderPoints; /* [298,9] */
-	return UserInfo; /* [312,9] */
+	UserInfo.LadderPoints = _User.LadderPoints; /* [302,9] */
+	return UserInfo; /* [316,9] */
 }
 
 Void Private_RequestUserToken() {
 	declare SAuthenticateUserRequest UserRequest;
 	UserRequest.Token = G_ManiaPlanetAuthenticationToken;
-	UserRequest.User = Private_CreateUserInfo(LocalUser); /* [688,9] */
-	log("Requesting user token..."); /* [694,9] */
-	G_UserTokenRequest = Http.CreatePost(C_EnvimixWebAPI ^ "/users", UserRequest.tojson(), "Content-Type: application/json"); /* [696,9] */
+	UserRequest.User = Private_CreateUserInfo(LocalUser); /* [690,9] */
+	log("Requesting user token..."); /* [696,9] */
+	G_UserTokenRequest = Http.CreatePost(C_EnvimixWebAPI ^ "/users", UserRequest.tojson(), "Content-Type: application/json"); /* [698,9] */
 }
 
 Void Private_ResetUserTokenState() {
-	G_UserTokenRequestTimeout = -1; /* [701,9] */
-	G_UserTokenFirstRequestTimeout = -1; /* [702,9] */
-	G_UserTokenReceived = -1; /* [703,9] */
+	G_UserTokenRequestTimeout = -1; /* [703,9] */
+	G_UserTokenFirstRequestTimeout = -1; /* [704,9] */
+	G_UserTokenReceived = -1; /* [705,9] */
 }
 
 Void Private_CheckToken() {
-	if (G_ManiaPlanetAuthenticationRequested && Authentication_GetTokenResponseReceived) /* [709,9] */ {
-		G_ManiaPlanetAuthenticationRequested = False; /* [711,13] */
-		if (Authentication_ErrorCode == 0) /* [713,13] */ {
-			log("ManiaPlanet authentication token received."); /* [715,17] */
-			G_ManiaPlanetAuthenticationToken = Authentication_Token; /* [716,17] */
-			G_ManiaPlanetAuthReceivedAt = Now; /* [717,17] */
-			LayerCustomEvent(G_OnlinePlayMenuLayer, "Authenticate", [G_ManiaPlanetAuthenticationToken]); /* [718,17] */
-			Private_RequestUserToken(); /* [719,17] */
+	if (G_ManiaPlanetAuthenticationRequested && Authentication_GetTokenResponseReceived) /* [711,9] */ {
+		G_ManiaPlanetAuthenticationRequested = False; /* [713,13] */
+		if (Authentication_ErrorCode == 0) /* [715,13] */ {
+			log("ManiaPlanet authentication token received."); /* [717,17] */
+			G_ManiaPlanetAuthenticationToken = Authentication_Token; /* [718,17] */
+			G_ManiaPlanetAuthReceivedAt = Now; /* [719,17] */
+			LayerCustomEvent(G_OnlinePlayMenuLayer, "Authenticate", [G_ManiaPlanetAuthenticationToken]); /* [720,17] */
+			Private_RequestUserToken(); /* [721,17] */
 		}
 		else {
-			log("ManiaPlanet authentication token not received (error " ^ Authentication_ErrorCode ^ ")."); /* [723,17] */
+			log("ManiaPlanet authentication token not received (error " ^ Authentication_ErrorCode ^ ")."); /* [725,17] */
 		}
 	}
-	if (G_ManiaPlanetAuthReceivedAt != -1 && Now - G_ManiaPlanetAuthReceivedAt >= 1800000 && !G_ManiaPlanetAuthenticationRequested) /* [728,9] */ {
-		log("Refreshing ManiaPlanet authentication token..."); /* [730,13] */
-		G_ManiaPlanetAuthenticationRequested = True; /* [731,13] */
-		Authentication_GetToken(NullId, "Envimix"); /* [732,13] */
+	if (G_ManiaPlanetAuthReceivedAt != -1 && Now - G_ManiaPlanetAuthReceivedAt >= 1800000 && !G_ManiaPlanetAuthenticationRequested) /* [730,9] */ {
+		log("Refreshing ManiaPlanet authentication token..."); /* [732,13] */
+		G_ManiaPlanetAuthenticationRequested = True; /* [733,13] */
+		Authentication_GetToken(NullId, "Envimix"); /* [734,13] */
 	}
-	if (G_UserTokenRequestTimeout != -1 && Now - G_UserTokenRequestTimeout >= 10000) /* [736,9] */ {
-		if (Now - G_UserTokenFirstRequestTimeout >= 1800000) /* [739,13] */ {
-			Private_ResetUserTokenState(); /* [741,17] */
-			G_ManiaPlanetAuthenticationRequested = True; /* [742,17] */
-			Authentication_GetToken(NullId, "Envimix"); /* [743,17] */
-			return; /* [744,17] */
+	if (G_UserTokenRequestTimeout != -1 && Now - G_UserTokenRequestTimeout >= 10000) /* [738,9] */ {
+		if (Now - G_UserTokenFirstRequestTimeout >= 1800000) /* [741,13] */ {
+			Private_ResetUserTokenState(); /* [743,17] */
+			G_ManiaPlanetAuthenticationRequested = True; /* [744,17] */
+			Authentication_GetToken(NullId, "Envimix"); /* [745,17] */
+			return; /* [746,17] */
 		}
-		Private_RequestUserToken(); /* [747,13] */
-		G_UserTokenRequestTimeout = -1; /* [748,13] */
+		Private_RequestUserToken(); /* [749,13] */
+		G_UserTokenRequestTimeout = -1; /* [750,13] */
 	}
-	if (!(G_UserTokenRequest == Null) && G_UserTokenRequest.IsCompleted) /* [752,9] */ {
-		if (G_UserTokenRequest.StatusCode != 200) /* [754,13] */ {
-			if (G_UserTokenRequest.StatusCode == 429) /* [756,17] */ {
-				log("User token request rate limited (429). Retry in 10 seconds."); /* [759,21] */
+	if (!(G_UserTokenRequest == Null) && G_UserTokenRequest.IsCompleted) /* [754,9] */ {
+		if (G_UserTokenRequest.StatusCode != 200) /* [756,13] */ {
+			if (G_UserTokenRequest.StatusCode == 429) /* [758,17] */ {
+				log("User token request rate limited (429). Retry in 10 seconds."); /* [761,21] */
 			}
 			else {
-				log("User token request failed (" ^ G_UserTokenRequest.StatusCode ^ "). Retry in 10 seconds."); /* [763,21] */
+				log("User token request failed (" ^ G_UserTokenRequest.StatusCode ^ "). Retry in 10 seconds."); /* [765,21] */
 			}
-			Http.Destroy(G_UserTokenRequest); /* [765,17] */
-			G_UserTokenRequest = Null; /* [766,17] */
-			G_UserTokenRequestTimeout = Now; /* [767,17] */
-			if (G_UserTokenFirstRequestTimeout == -1) /* [769,17] */ 			G_UserTokenFirstRequestTimeout = Now; /* [770,21] */
-			return; /* [772,17] */
+			Http.Destroy(G_UserTokenRequest); /* [767,17] */
+			G_UserTokenRequest = Null; /* [768,17] */
+			G_UserTokenRequestTimeout = Now; /* [769,17] */
+			if (G_UserTokenFirstRequestTimeout == -1) /* [771,17] */ 			G_UserTokenFirstRequestTimeout = Now; /* [772,21] */
+			return; /* [774,17] */
 		}
-		if (GetEnvimixTurboUserToken() == "") /* [775,13] */ {
-			log("User token created (200)."); /* [777,17] */
+		if (GetEnvimixTurboUserToken() == "") /* [777,13] */ {
+			log("User token created (200)."); /* [779,17] */
 		}
 		else {
-			log("User token refreshed (200)."); /* [781,17] */
+			log("User token refreshed (200)."); /* [783,17] */
 		}
-		declare SAuthenticateUserReponse Response; /* [784,13] */
-		if (!Response.fromjson(G_UserTokenRequest.Result)) /* [785,13] */ {
-			log("User token creation has a JSON issue."); /* [787,17] */
+		declare SAuthenticateUserReponse Response; /* [786,13] */
+		if (!Response.fromjson(G_UserTokenRequest.Result)) /* [787,13] */ {
+			log("User token creation has a JSON issue."); /* [789,17] */
 		}
-		if (Response.Login != LocalUser.Login) /* [790,13] */ {
-			log("User token creation failed (login mismatch, local: " ^ LocalUser.Login ^ " != server: " ^ Response.Login ^ ")."); /* [792,17] */
+		if (Response.Login != LocalUser.Login) /* [792,13] */ {
+			log("User token creation failed (login mismatch, local: " ^ LocalUser.Login ^ " != server: " ^ Response.Login ^ ")."); /* [794,17] */
 		}
 		else {
-			SetEnvimixTurboUserIsAdmin(Response.IsAdmin); /* [796,17] */
-			if (Response.IsAdmin) /* [797,17] */ {
-				log("Admin detected! Extra features have been enabled."); /* [799,21] */
+			SetEnvimixTurboUserIsAdmin(Response.IsAdmin); /* [798,17] */
+			if (Response.IsAdmin) /* [799,17] */ {
+				log("Admin detected! Extra features have been enabled."); /* [801,21] */
 			}
-			SetEnvimixTurboUserCanAccessUnreleased(Response.CanAccessUnreleased); /* [802,17] */
-			SetEnvimixTurboUserBanReason(Response.BanReason/* Null is not expected */); /* [804,17] */
-			SetEnvimixTurboUserToken(Response.Token/* Null is not expected */); /* [806,17] */
-			if (G_UserTokenReceived == -1) /* [807,17] */ 			G_UserTokenReceived = Now; /* [808,21] */
+			SetEnvimixTurboUserCanAccessUnreleased(Response.CanAccessUnreleased); /* [804,17] */
+			SetEnvimixTurboUserBanReason(Response.BanReason/* Null is not expected */); /* [806,17] */
+			SetEnvimixTurboUserToken(Response.Token/* Null is not expected */); /* [808,17] */
+			if (G_UserTokenReceived == -1) /* [809,17] */ 			G_UserTokenReceived = Now; /* [810,21] */
 		}
-		Http.Destroy(G_UserTokenRequest); /* [813,13] */
-		G_UserTokenRequest = Null; /* [814,13] */
+		Http.Destroy(G_UserTokenRequest); /* [815,13] */
+		G_UserTokenRequest = Null; /* [816,13] */
 	}
-	if (G_UserTokenReceived != -1 && Now - G_UserTokenReceived >= 1200000 && Now - G_UserTokenReceived < 1800000 && G_UserTokenRequest == Null) /* [819,9] */ {
-		log("Running user token refresh..."); /* [821,13] */
-		Private_ResetUserTokenState(); /* [822,13] */
-		Private_RequestUserToken(); /* [823,13] */
+	if (G_UserTokenReceived != -1 && Now - G_UserTokenReceived >= 1200000 && Now - G_UserTokenReceived < 1800000 && G_UserTokenRequest == Null) /* [821,9] */ {
+		log("Running user token refresh..."); /* [823,13] */
+		Private_ResetUserTokenState(); /* [824,13] */
+		Private_RequestUserToken(); /* [825,13] */
 	}
 }
 
 Void Private_SwitchToMainMenu() {
-	log("Switching to Main Menu..."); /* [829,9] */
-	G_LeaderboardsOpen = False; /* [830,9] */
-	LayerCustomEvent(G_SoloMenuLayer, "AnimateClose", [""]); /* [831,9] */
-	LayerCustomEvent(G_LeaderboardsLayer, "AnimateClose", [""]); /* [832,9] */
-	LayerCustomEvent(G_MainMenuLayer, "AnimateOpen", [""]); /* [833,9] */
-	LayerCustomEvent(G_MainMenuLayer, "PlayMenuChanged", [""]); /* [834,9] */
-	LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateClose", [""]); /* [835,9] */
-	LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateClose", [""]); /* [836,9] */
-	LayerCustomEvent(G_EditorsMenuLayer, "AnimateClose", [""]); /* [837,9] */
+	log("Switching to Main Menu..."); /* [831,9] */
+	G_LeaderboardsOpen = False; /* [832,9] */
+	LayerCustomEvent(G_SoloMenuLayer, "AnimateClose", [""]); /* [833,9] */
+	LayerCustomEvent(G_LeaderboardsLayer, "AnimateClose", [""]); /* [834,9] */
+	LayerCustomEvent(G_MainMenuLayer, "AnimateOpen", [""]); /* [835,9] */
+	LayerCustomEvent(G_MainMenuLayer, "PlayMenuChanged", [""]); /* [836,9] */
+	LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateClose", [""]); /* [837,9] */
+	LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateClose", [""]); /* [838,9] */
+	LayerCustomEvent(G_EditorsMenuLayer, "AnimateClose", [""]); /* [839,9] */
 }
 
 Void Private_SwitchToPlayMenu(Text _Menu) {
-	if (_Menu == "Local") /* [842,9] */ 	LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateOpen", [""]); /* [843,13] */
-	else 	LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateClose", [""]); /* [845,13] */
-	if (_Menu == "Online") /* [847,9] */ {
-		LayerCustomEvent(G_OnlinePlayMenuLayer, "Authenticate", [G_ManiaPlanetAuthenticationToken]); /* [849,13] */
-		LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateOpen", [""]); /* [850,13] */
+	if (_Menu == "Local") /* [844,9] */ 	LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateOpen", [""]); /* [845,13] */
+	else 	LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateClose", [""]); /* [847,13] */
+	if (_Menu == "Online") /* [849,9] */ {
+		LayerCustomEvent(G_OnlinePlayMenuLayer, "Authenticate", [G_ManiaPlanetAuthenticationToken]); /* [851,13] */
+		LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateOpen", [""]); /* [852,13] */
 	}
 	else {
-		LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateClose", [""]); /* [854,13] */
+		LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateClose", [""]); /* [856,13] */
 	}
-	if (_Menu == "Editors") /* [857,9] */ 	LayerCustomEvent(G_EditorsMenuLayer, "AnimateOpen", [""]); /* [858,13] */
-	else 	LayerCustomEvent(G_EditorsMenuLayer, "AnimateClose", [""]); /* [860,13] */
-	LayerCustomEvent(G_MainMenuLayer, "PlayMenuChanged", [_Menu]); /* [862,9] */
+	if (_Menu == "Editors") /* [859,9] */ 	LayerCustomEvent(G_EditorsMenuLayer, "AnimateOpen", [""]); /* [860,13] */
+	else 	LayerCustomEvent(G_EditorsMenuLayer, "AnimateClose", [""]); /* [862,13] */
+	LayerCustomEvent(G_MainMenuLayer, "PlayMenuChanged", [_Menu]); /* [864,9] */
 }
 
 Void Private_RequestStats() {
-	G_StatsRequestedAt = Now; /* [867,9] */
-	G_StatsGeneralRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/stats/general"); /* [868,9] */
-	G_StatsSkillpointsRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/stats/skillpoints"); /* [869,9] */
-	G_StatsActivityPointsRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/stats/activity-points"); /* [870,9] */
-	G_StatsCompletionRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/stats/completion"); /* [871,9] */
+	G_StatsRequestedAt = Now; /* [869,9] */
+	G_StatsGeneralRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/stats/general"); /* [870,9] */
+	G_StatsSkillpointsRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/stats/skillpoints"); /* [871,9] */
+	G_StatsActivityPointsRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/stats/activity-points"); /* [872,9] */
+	G_StatsCompletionRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/stats/completion"); /* [873,9] */
 }
 
 Void Private_RequestStatsIfOutdated() {
-	if (G_StatsRequestedAt == -1 || Now - G_StatsRequestedAt > 60000) /* [877,9] */ {
-		Private_RequestStats(); /* [879,13] */
+	if (G_StatsRequestedAt == -1 || Now - G_StatsRequestedAt > 60000) /* [879,9] */ {
+		Private_RequestStats(); /* [881,13] */
 	}
 }
 
 Void Private_SwitchToLeaderboards() {
-	log("Switching to Leaderboards..."); /* [885,9] */
-	G_LeaderboardsOpen = True; /* [886,9] */
-	LayerCustomEvent(G_MainMenuLayer, "AnimateClose", [""]); /* [887,9] */
-	LayerCustomEvent(G_MainMenuLayer, "PlayMenuChanged", [""]); /* [888,9] */
-	LayerCustomEvent(G_LeaderboardsLayer, "AnimateOpen", [""]); /* [889,9] */
-	LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateClose", [""]); /* [890,9] */
-	LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateClose", [""]); /* [891,9] */
-	LayerCustomEvent(G_EditorsMenuLayer, "AnimateClose", [""]); /* [892,9] */
-	Private_RequestStatsIfOutdated(); /* [894,9] */
+	log("Switching to Leaderboards..."); /* [887,9] */
+	G_LeaderboardsOpen = True; /* [888,9] */
+	LayerCustomEvent(G_MainMenuLayer, "AnimateClose", [""]); /* [889,9] */
+	LayerCustomEvent(G_MainMenuLayer, "PlayMenuChanged", [""]); /* [890,9] */
+	LayerCustomEvent(G_LeaderboardsLayer, "AnimateOpen", [""]); /* [891,9] */
+	LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateClose", [""]); /* [892,9] */
+	LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateClose", [""]); /* [893,9] */
+	LayerCustomEvent(G_EditorsMenuLayer, "AnimateClose", [""]); /* [894,9] */
+	Private_RequestStatsIfOutdated(); /* [896,9] */
 }
 
 Boolean Private_IsCampaignAccessible(CCampaign _Campaign) {
-	return True; /* [902,9] */
+	return True; /* [904,9] */
 }
 
 Void Private_PlayMap(CCampaign _Campaign, CMapInfo _MapInfo) {
-	if (G_PlayMapInProgress || !Private_IsCampaignAccessible(_Campaign)) /* [907,9] */ {
-		return; /* [909,13] */
+	if (G_PlayMapInProgress || !Private_IsCampaignAccessible(_Campaign)) /* [909,9] */ {
+		return; /* [911,13] */
 	}
-	G_PlayMapInProgress = True; /* [912,9] */
-	G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(_MapInfo, System.CurrentLocalDateText); /* [914,9] */
-	G_LoadingLayer.IsVisible = True; /* [915,9] */
-	if (TitleControl.IsReady) /* [917,9] */ {
-		TitleControl.PlayCampaign(_Campaign, _MapInfo, "", ""); /* [919,13] */
+	G_PlayMapInProgress = True; /* [914,9] */
+	G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(_MapInfo, System.CurrentLocalDateText); /* [916,9] */
+	G_LoadingLayer.IsVisible = True; /* [917,9] */
+	if (TitleControl.IsReady) /* [919,9] */ {
+		TitleControl.PlayCampaign(_Campaign, _MapInfo, "", ""); /* [921,13] */
 	}
-	G_PlayMapInProgress = False; /* [922,9] */
+	G_PlayMapInProgress = False; /* [924,9] */
 }
 
 CCampaign Private_GetCampaignForMaps() {
-	declare Integer SoloCampaignIndex for G_SoloMenuLayer.LocalPage; /* [928,9] */
-	declare Integer CampaignIndex = SoloCampaignIndex; /* [929,9] */
-	if (CampaignIndex < 0 || CampaignIndex >= DataFileMgr.Campaigns.count || CampaignIndex % G_CampaignSetSize != 0) /* [930,9] */ {
-		return DataFileMgr.Campaigns[0]; /* [932,13] */
+	declare Integer SoloCampaignIndex for G_SoloMenuLayer.LocalPage; /* [930,9] */
+	declare Integer CampaignIndex = SoloCampaignIndex; /* [931,9] */
+	if (CampaignIndex < 0 || CampaignIndex >= DataFileMgr.Campaigns.count || CampaignIndex % G_CampaignSetSize != 0) /* [932,9] */ {
+		return DataFileMgr.Campaigns[0]; /* [934,13] */
 	}
-	return DataFileMgr.Campaigns[CampaignIndex]; /* [934,9] */
+	return DataFileMgr.Campaigns[CampaignIndex]; /* [936,9] */
 }
 
 Void Private_PlayMap(Integer _MapGroupNum, Integer _MapInfoNum) {
-	if (DataFileMgr.Campaigns.count == 0) /* [939,9] */ {
-		return; /* [941,13] */
+	if (DataFileMgr.Campaigns.count == 0) /* [941,9] */ {
+		return; /* [943,13] */
 	}
-	declare CCampaign Campaign = Private_GetCampaignForMaps(); /* [944,9] */
-	declare CMapInfo MapInfo = Campaign.MapGroups[_MapGroupNum].MapInfos[_MapInfoNum]; /* [945,9] */
-	Private_PlayMap(Campaign, MapInfo); /* [947,9] */
+	declare CCampaign Campaign = Private_GetCampaignForMaps(); /* [946,9] */
+	declare CMapInfo MapInfo = Campaign.MapGroups[_MapGroupNum].MapInfos[_MapInfoNum]; /* [947,9] */
+	Private_PlayMap(Campaign, MapInfo); /* [949,9] */
 }
 
 Void Private_PlayLocalMap(Text _FilePath) {
-	if (G_PlayMapInProgress) /* [952,9] */ {
-		return; /* [954,13] */
+	if (G_PlayMapInProgress) /* [954,9] */ {
+		return; /* [956,13] */
 	}
-	G_PlayMapInProgress = True; /* [957,9] */
-	declare Text[] SplitPath = TextLib::Split("\\", _FilePath); /* [959,9] */
-	SplitPath.removekey(SplitPath.count - 1); /* [960,9] */
-	declare Text JoinedPath = TextLib::Join("\\", SplitPath); /* [961,9] */
-	declare CTaskResult_MapList MapInfoInList = DataFileMgr.Map_GetGameList(JoinedPath, False); /* [963,9] */
-	wait(!MapInfoInList.IsProcessing); /* [964,9] */
-	foreach (MapInfo in MapInfoInList.MapInfos) /* [966,9] */ {
-		if (MapInfo.FileName == _FilePath) /* [968,13] */ {
-			G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MapInfo, System.CurrentLocalDateText); /* [970,17] */
-			G_LoadingLayer.IsVisible = True; /* [971,17] */
-			DataFileMgr.TaskResult_Release(MapInfoInList.Id); /* [973,17] */
-			break; /* [974,17] */
+	G_PlayMapInProgress = True; /* [959,9] */
+	declare Text[] SplitPath = TextLib::Split("\\", _FilePath); /* [961,9] */
+	SplitPath.removekey(SplitPath.count - 1); /* [962,9] */
+	declare Text JoinedPath = TextLib::Join("\\", SplitPath); /* [963,9] */
+	declare CTaskResult_MapList MapInfoInList = DataFileMgr.Map_GetGameList(JoinedPath, False); /* [965,9] */
+	wait(!MapInfoInList.IsProcessing); /* [966,9] */
+	foreach (MapInfo in MapInfoInList.MapInfos) /* [968,9] */ {
+		if (MapInfo.FileName == _FilePath) /* [970,13] */ {
+			G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MapInfo, System.CurrentLocalDateText); /* [972,17] */
+			G_LoadingLayer.IsVisible = True; /* [973,17] */
+			DataFileMgr.TaskResult_Release(MapInfoInList.Id); /* [975,17] */
+			break; /* [976,17] */
 		}
 	}
-	if (TitleControl.IsReady) /* [978,9] */ {
-		TitleControl.PlayMap(_FilePath, "", ""); /* [980,13] */
+	if (TitleControl.IsReady) /* [980,9] */ {
+		TitleControl.PlayMap(_FilePath, "", ""); /* [982,13] */
 	}
-	G_PlayMapInProgress = False; /* [983,9] */
+	G_PlayMapInProgress = False; /* [985,9] */
 }
 
 Void Private_EditReplay(Text[] _FilePaths) {
-	if (_FilePaths.count == 0 || G_PlayMapInProgress) /* [988,9] */ {
-		return; /* [990,13] */
+	if (_FilePaths.count == 0 || G_PlayMapInProgress) /* [990,9] */ {
+		return; /* [992,13] */
 	}
-	G_PlayMapInProgress = True; /* [993,9] */
-	declare Text FilePath = _FilePaths[0]; /* [995,9] */
-	declare Text[] SplitPath = TextLib::Split("\\", FilePath); /* [997,9] */
-	SplitPath.removekey(SplitPath.count - 1); /* [998,9] */
-	declare Text JoinedPath = TextLib::Join("\\", SplitPath); /* [999,9] */
-	declare CTaskResult_ReplayList ReplayInfoInList = DataFileMgr.Replay_GetGameList(JoinedPath, False); /* [1001,9] */
-	wait(!ReplayInfoInList.IsProcessing); /* [1002,9] */
-	declare Boolean MapFound = False; /* [1004,9] */
-	foreach (ReplayInfo in ReplayInfoInList.ReplayInfos) /* [1005,9] */ {
-		if (ReplayInfo.FileName == FilePath) /* [1007,13] */ {
-			foreach (MapInfo in DataFileMgr.Campaigns) /* [1009,17] */ {
-				foreach (MapGroup in MapInfo.MapGroups) /* [1011,21] */ {
-					foreach (Map in MapGroup.MapInfos) /* [1013,25] */ {
-						if (Map.MapUid == ReplayInfo.MapUid) /* [1015,29] */ {
-							G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(Map, System.CurrentLocalDateText); /* [1017,33] */
-							G_LoadingLayer.IsVisible = True; /* [1018,33] */
-							MapFound = True; /* [1019,33] */
-							break; /* [1020,33] */
+	G_PlayMapInProgress = True; /* [995,9] */
+	declare Text FilePath = _FilePaths[0]; /* [997,9] */
+	declare Text[] SplitPath = TextLib::Split("\\", FilePath); /* [999,9] */
+	SplitPath.removekey(SplitPath.count - 1); /* [1000,9] */
+	declare Text JoinedPath = TextLib::Join("\\", SplitPath); /* [1001,9] */
+	declare CTaskResult_ReplayList ReplayInfoInList = DataFileMgr.Replay_GetGameList(JoinedPath, False); /* [1003,9] */
+	wait(!ReplayInfoInList.IsProcessing); /* [1004,9] */
+	declare Boolean MapFound = False; /* [1006,9] */
+	foreach (ReplayInfo in ReplayInfoInList.ReplayInfos) /* [1007,9] */ {
+		if (ReplayInfo.FileName == FilePath) /* [1009,13] */ {
+			foreach (MapInfo in DataFileMgr.Campaigns) /* [1011,17] */ {
+				foreach (MapGroup in MapInfo.MapGroups) /* [1013,21] */ {
+					foreach (Map in MapGroup.MapInfos) /* [1015,25] */ {
+						if (Map.MapUid == ReplayInfo.MapUid) /* [1017,29] */ {
+							G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(Map, System.CurrentLocalDateText); /* [1019,33] */
+							G_LoadingLayer.IsVisible = True; /* [1020,33] */
+							MapFound = True; /* [1021,33] */
+							break; /* [1022,33] */
 						}
 					}
-					if (MapFound) /* [1024,25] */ {
-						break; /* [1026,29] */
+					if (MapFound) /* [1026,25] */ {
+						break; /* [1028,29] */
 					}
 				}
-				if (MapFound) /* [1030,21] */ {
-					break; /* [1032,25] */
+				if (MapFound) /* [1032,21] */ {
+					break; /* [1034,25] */
 				}
 			}
-			if (!MapFound) /* [1036,17] */ {
-				G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(ReplayInfo.MapUid, System.CurrentLocalDateText); /* [1038,21] */
-				G_LoadingLayer.IsVisible = True; /* [1039,21] */
+			if (!MapFound) /* [1038,17] */ {
+				G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(ReplayInfo.MapUid, System.CurrentLocalDateText); /* [1040,21] */
+				G_LoadingLayer.IsVisible = True; /* [1041,21] */
 			}
-			DataFileMgr.TaskResult_Release(ReplayInfoInList.Id); /* [1042,17] */
-			break; /* [1043,17] */
+			DataFileMgr.TaskResult_Release(ReplayInfoInList.Id); /* [1044,17] */
+			break; /* [1045,17] */
 		}
 	}
-	if (TitleControl.IsReady) /* [1047,9] */ {
-		TitleControl.EditReplay(_FilePaths); /* [1049,13] */
+	if (TitleControl.IsReady) /* [1049,9] */ {
+		TitleControl.EditReplay(_FilePaths); /* [1051,13] */
 	}
-	G_PlayMapInProgress = False; /* [1052,9] */
+	G_PlayMapInProgress = False; /* [1054,9] */
 }
 
 Void Private_EditMap(Text _FilePath) {
-	if (G_PlayMapInProgress) /* [1057,9] */ {
-		return; /* [1059,13] */
+	if (G_PlayMapInProgress) /* [1059,9] */ {
+		return; /* [1061,13] */
 	}
-	G_PlayMapInProgress = True; /* [1062,9] */
-	declare Text[] SplitPath = TextLib::Split("\\", _FilePath); /* [1064,9] */
-	SplitPath.removekey(SplitPath.count - 1); /* [1065,9] */
-	declare Text JoinedPath = TextLib::Join("\\", SplitPath); /* [1066,9] */
-	declare CTaskResult_MapList MapInfoInList = DataFileMgr.Map_GetGameList(JoinedPath, False); /* [1068,9] */
-	wait(!MapInfoInList.IsProcessing); /* [1069,9] */
-	foreach (MapInfo in MapInfoInList.MapInfos) /* [1071,9] */ {
-		if (MapInfo.FileName == _FilePath) /* [1073,13] */ {
-			G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MapInfo, System.CurrentLocalDateText); /* [1075,17] */
-			G_LoadingLayer.IsVisible = True; /* [1076,17] */
-			DataFileMgr.TaskResult_Release(MapInfoInList.Id); /* [1078,17] */
-			break; /* [1079,17] */
+	G_PlayMapInProgress = True; /* [1064,9] */
+	declare Text[] SplitPath = TextLib::Split("\\", _FilePath); /* [1066,9] */
+	SplitPath.removekey(SplitPath.count - 1); /* [1067,9] */
+	declare Text JoinedPath = TextLib::Join("\\", SplitPath); /* [1068,9] */
+	declare CTaskResult_MapList MapInfoInList = DataFileMgr.Map_GetGameList(JoinedPath, False); /* [1070,9] */
+	wait(!MapInfoInList.IsProcessing); /* [1071,9] */
+	foreach (MapInfo in MapInfoInList.MapInfos) /* [1073,9] */ {
+		if (MapInfo.FileName == _FilePath) /* [1075,13] */ {
+			G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MapInfo, System.CurrentLocalDateText); /* [1077,17] */
+			G_LoadingLayer.IsVisible = True; /* [1078,17] */
+			DataFileMgr.TaskResult_Release(MapInfoInList.Id); /* [1080,17] */
+			break; /* [1081,17] */
 		}
 	}
-	if (TitleControl.IsReady) /* [1083,9] */ {
-		TitleControl.EditMap(_FilePath, "", ""); /* [1085,13] */
+	if (TitleControl.IsReady) /* [1085,9] */ {
+		TitleControl.EditMap(_FilePath, "", ""); /* [1087,13] */
 	}
-	G_PlayMapInProgress = False; /* [1088,9] */
+	G_PlayMapInProgress = False; /* [1090,9] */
 }
 
 Void Private_ExploreMap(Integer _MapGroupNum, Integer _MapInfoNum) {
-	if (DataFileMgr.Campaigns.count == 0) /* [1093,9] */ {
-		return; /* [1095,13] */
+	if (DataFileMgr.Campaigns.count == 0) /* [1095,9] */ {
+		return; /* [1097,13] */
 	}
-	declare CCampaign Campaign = Private_GetCampaignForMaps(); /* [1098,9] */
-	if (!Private_IsCampaignAccessible(Campaign)) /* [1099,9] */ {
-		return; /* [1101,13] */
+	declare CCampaign Campaign = Private_GetCampaignForMaps(); /* [1100,9] */
+	if (!Private_IsCampaignAccessible(Campaign)) /* [1101,9] */ {
+		return; /* [1103,13] */
 	}
-	declare CMapInfo MapInfo = Campaign.MapGroups[_MapGroupNum].MapInfos[_MapInfoNum]; /* [1103,9] */
-	G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MapInfo, System.CurrentLocalDateText); /* [1105,9] */
-	G_LoadingLayer.IsVisible = True; /* [1106,9] */
-	wait(TitleControl.IsReady); /* [1108,9] */
-	log("Exploring map: " ^ MapInfo.FileName); /* [1109,9] */
-	TitleControl.EditNewMapFromBaseMap(MapInfo.FileName, "", "", "EnvimixExplore.Script.txt", "Explore.Script.txt", "<settings><setting name=\"S_OriginalMapName\" type=\"text\" value=\"" ^ MapInfo.Name ^ "\"/><setting name=\"S_OriginalMapUid\" type=\"text\" value=\"" ^ MapInfo.MapUid ^ "\"/><setting name=\"S_OriginalAuthorNickName\" type=\"text\" value=\"" ^ MapInfo.AuthorNickName ^ "\"/></settings>"); /* [1110,9] */
+	declare CMapInfo MapInfo = Campaign.MapGroups[_MapGroupNum].MapInfos[_MapInfoNum]; /* [1105,9] */
+	G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MapInfo, System.CurrentLocalDateText); /* [1107,9] */
+	G_LoadingLayer.IsVisible = True; /* [1108,9] */
+	wait(TitleControl.IsReady); /* [1110,9] */
+	log("Exploring map: " ^ MapInfo.FileName); /* [1111,9] */
+	TitleControl.EditNewMapFromBaseMap(MapInfo.FileName, "", "", "EnvimixExplore.Script.txt", "Explore.Script.txt", "<settings><setting name=\"S_OriginalMapName\" type=\"text\" value=\"" ^ MapInfo.Name ^ "\"/><setting name=\"S_OriginalMapUid\" type=\"text\" value=\"" ^ MapInfo.MapUid ^ "\"/><setting name=\"S_OriginalAuthorNickName\" type=\"text\" value=\"" ^ MapInfo.AuthorNickName ^ "\"/></settings>"); /* [1112,9] */
 }
 
 Void Private_ViewGhost(Integer _MapGroupNum, Integer _MapInfoNum, Text _Car, Text _GhostUrl) {
-	if (DataFileMgr.Campaigns.count == 0) /* [1115,9] */ {
-		return; /* [1117,13] */
+	if (DataFileMgr.Campaigns.count == 0) /* [1117,9] */ {
+		return; /* [1119,13] */
 	}
-	declare CCampaign Campaign = Private_GetCampaignForMaps(); /* [1120,9] */
-	if (!Private_IsCampaignAccessible(Campaign)) /* [1121,9] */ {
-		return; /* [1123,13] */
+	declare CCampaign Campaign = Private_GetCampaignForMaps(); /* [1122,9] */
+	if (!Private_IsCampaignAccessible(Campaign)) /* [1123,9] */ {
+		return; /* [1125,13] */
 	}
-	declare CMapInfo MapInfo = Campaign.MapGroups[_MapGroupNum].MapInfos[_MapInfoNum]; /* [1125,9] */
-	G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MapInfo, System.CurrentLocalDateText); /* [1127,9] */
-	G_LoadingLayer.IsVisible = True; /* [1128,9] */
-	wait(TitleControl.IsReady); /* [1130,9] */
-	TitleControl.PlayMap(MapInfo.FileName, "Modes/TrackMania/ViewGhost.Script.txt", "<mode_script_settings><setting name=\"S_Car\" type=\"text\" value=\"" ^ _Car ^ "\"/><setting name=\"S_GhostUrl\" type=\"text\" value=\"" ^ _GhostUrl ^ "\"/></mode_script_settings>"); /* [1131,9] */
+	declare CMapInfo MapInfo = Campaign.MapGroups[_MapGroupNum].MapInfos[_MapInfoNum]; /* [1127,9] */
+	G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MapInfo, System.CurrentLocalDateText); /* [1129,9] */
+	G_LoadingLayer.IsVisible = True; /* [1130,9] */
+	wait(TitleControl.IsReady); /* [1132,9] */
+	TitleControl.PlayMap(MapInfo.FileName, "Modes/TrackMania/ViewGhost.Script.txt", "<mode_script_settings><setting name=\"S_Car\" type=\"text\" value=\"" ^ _Car ^ "\"/><setting name=\"S_GhostUrl\" type=\"text\" value=\"" ^ _GhostUrl ^ "\"/></mode_script_settings>"); /* [1133,9] */
 }
 
 Void Private_TryOpenRequestedMap() {
-	if (GetEnvimixOpenMapUid() == "") /* [1136,9] */ {
-		return; /* [1138,13] */
+	if (GetEnvimixOpenMapUid() == "") /* [1138,9] */ {
+		return; /* [1140,13] */
 	}
-	log("Trying to open requested map UID: " ^ GetEnvimixOpenMapUid()); /* [1141,9] */
-	declare Integer CampaignIndex = 0; /* [1143,9] */
-	while (CampaignIndex < DataFileMgr.Campaigns.count) /* [1144,9] */ {
-		declare CCampaign Campaign = DataFileMgr.Campaigns[CampaignIndex]; /* [1146,13] */
-		foreach (MapGroup in Campaign.MapGroups) /* [1147,13] */ {
-			for (I, 0, MapGroup.MapInfos.count - 1) /* [1149,17] */ {
-				declare CMapInfo MapInfo = MapGroup.MapInfos[I]; /* [1151,21] */
-				if (MapInfo.MapUid == GetEnvimixOpenMapUid()) /* [1152,21] */ {
-					SetEnvimixOpenMapUid(""); /* [1154,25] */
-					Private_PlayMap(Campaign, MapInfo); /* [1155,25] */
-					return; /* [1156,25] */
+	log("Trying to open requested map UID: " ^ GetEnvimixOpenMapUid()); /* [1143,9] */
+	declare Integer CampaignIndex = 0; /* [1145,9] */
+	while (CampaignIndex < DataFileMgr.Campaigns.count) /* [1146,9] */ {
+		declare CCampaign Campaign = DataFileMgr.Campaigns[CampaignIndex]; /* [1148,13] */
+		foreach (MapGroup in Campaign.MapGroups) /* [1149,13] */ {
+			for (I, 0, MapGroup.MapInfos.count - 1) /* [1151,17] */ {
+				declare CMapInfo MapInfo = MapGroup.MapInfos[I]; /* [1153,21] */
+				if (MapInfo.MapUid == GetEnvimixOpenMapUid()) /* [1154,21] */ {
+					SetEnvimixOpenMapUid(""); /* [1156,25] */
+					Private_PlayMap(Campaign, MapInfo); /* [1157,25] */
+					return; /* [1158,25] */
 				}
 			}
 		}
-		CampaignIndex += G_CampaignSetSize; /* [1160,13] */
+		CampaignIndex += G_CampaignSetSize; /* [1162,13] */
 	}
-	log("Requested map UID not found: " ^ GetEnvimixOpenMapUid()); /* [1163,9] */
-	SetEnvimixOpenMapUid(""); /* [1164,9] */
+	log("Requested map UID not found: " ^ GetEnvimixOpenMapUid()); /* [1165,9] */
+	SetEnvimixOpenMapUid(""); /* [1166,9] */
 }
 
 Void Private_SubmitTitle() {
 	declare SSubmitTitleRequest Request;
 	Request.TitleId = LoadedTitle.TitleId;
 	Request.Name = LoadedTitle.Name;
-	Request.Version = LoadedTitle.TitleVersion; /* [1169,9] */
-	G_SubmitTitleRequest = Http.CreatePost(C_EnvimixWebAPI ^ "/titles", Request.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [1176,9] */
+	Request.Version = LoadedTitle.TitleVersion; /* [1171,9] */
+	G_SubmitTitleRequest = Http.CreatePost(C_EnvimixWebAPI ^ "/titles", Request.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [1178,9] */
 }
 
 Text Private_GetDefaultCar(CMapInfo _MapInfo) {
-	declare Text[Text] MapDefaultCars for LocalUser; /* [1181,9] */
-	if (MapDefaultCars.existskey(_MapInfo.MapUid)) /* [1182,9] */ {
-		return MapDefaultCars[_MapInfo.MapUid]; /* [1184,13] */
+	declare Text[Text] MapDefaultCars for LocalUser; /* [1183,9] */
+	if (MapDefaultCars.existskey(_MapInfo.MapUid)) /* [1184,9] */ {
+		return MapDefaultCars[_MapInfo.MapUid]; /* [1186,13] */
 	}
-	return _MapInfo.CollectionName ^ "Car"; /* [1188,9] */
+	return _MapInfo.CollectionName ^ "Car"; /* [1190,9] */
 }
 
 Boolean Private_IsDefaultCar(CMapInfo _MapInfo, Text _Car) {
-	return _Car == Private_GetDefaultCar(_MapInfo); /* [1193,9] */
+	return _Car == Private_GetDefaultCar(_MapInfo); /* [1195,9] */
 }
 
 Text Private_GetScoreContext(CMapInfo _MapInfo, Text _Car) {
-	return G_ScoreContextPrefix ^ _Car ^ G_ScoreContextSuffix; /* [1199,9] */
+	return G_ScoreContextPrefix ^ _Car ^ G_ScoreContextSuffix; /* [1201,9] */
 }
 
 CCampaign[] Private_GetSubmittedCampaigns() {
-	declare CCampaign[] Campaigns = []; /* [1205,9] */
-	Campaigns.add(DataFileMgr.Campaigns[0]); /* [1206,9] */
-	Campaigns.add(DataFileMgr.Campaigns[11]); /* [1207,9] */
-	Campaigns.add(DataFileMgr.Campaigns[22]); /* [1208,9] */
-	Campaigns.add(DataFileMgr.Campaigns[33]); /* [1209,9] */
-	Campaigns.add(DataFileMgr.Campaigns[44]); /* [1210,9] */
-	return Campaigns; /* [1211,9] */
+	declare CCampaign[] Campaigns = []; /* [1207,9] */
+	Campaigns.add(DataFileMgr.Campaigns[0]); /* [1208,9] */
+	Campaigns.add(DataFileMgr.Campaigns[11]); /* [1209,9] */
+	Campaigns.add(DataFileMgr.Campaigns[22]); /* [1210,9] */
+	Campaigns.add(DataFileMgr.Campaigns[33]); /* [1211,9] */
+	Campaigns.add(DataFileMgr.Campaigns[44]); /* [1212,9] */
+	return Campaigns; /* [1213,9] */
 }
 
 Text Private_GetCampaignName(CCampaign _Campaign) {
-	if (_Campaign == DataFileMgr.Campaigns[0]) /* [1217,9] */ {
-		return "Canyon"; /* [1219,13] */
+	if (_Campaign == DataFileMgr.Campaigns[0]) /* [1219,9] */ {
+		return "Canyon"; /* [1221,13] */
 	}
-	if (_Campaign == DataFileMgr.Campaigns[11]) /* [1222,9] */ {
-		return "Stadium"; /* [1224,13] */
+	if (_Campaign == DataFileMgr.Campaigns[11]) /* [1224,9] */ {
+		return "Stadium"; /* [1226,13] */
 	}
-	if (_Campaign == DataFileMgr.Campaigns[22]) /* [1227,9] */ {
-		return "Valley"; /* [1229,13] */
+	if (_Campaign == DataFileMgr.Campaigns[22]) /* [1229,9] */ {
+		return "Valley"; /* [1231,13] */
 	}
-	if (_Campaign == DataFileMgr.Campaigns[33]) /* [1232,9] */ {
-		return "Lagoon"; /* [1234,13] */
+	if (_Campaign == DataFileMgr.Campaigns[33]) /* [1234,9] */ {
+		return "Lagoon"; /* [1236,13] */
 	}
-	if (_Campaign == DataFileMgr.Campaigns[44]) /* [1237,9] */ {
-		return "Platform"; /* [1239,13] */
+	if (_Campaign == DataFileMgr.Campaigns[44]) /* [1239,9] */ {
+		return "Platform"; /* [1241,13] */
 	}
-	return ""; /* [1242,9] */
+	return ""; /* [1244,9] */
 }
 
 SMapInfo Private_AddDistributionMapMetadata(SMapInfo _MapInfo) {
-	return _MapInfo; /* [1249,9] */
+	return _MapInfo; /* [1251,9] */
 }
 
 Void Private_SubmitCampaignMaps() {
 	declare SSubmitMapsRequest Request;
-	Request.TitleId = LoadedTitle.TitleId; /* [1254,9] */
-	if (DataFileMgr.Campaigns.count == 0) /* [1259,9] */ {
-		return; /* [1261,13] */
+	Request.TitleId = LoadedTitle.TitleId; /* [1256,9] */
+	if (DataFileMgr.Campaigns.count == 0) /* [1261,9] */ {
+		return; /* [1263,13] */
 	}
-	declare CCampaign[] Campaigns = Private_GetSubmittedCampaigns(); /* [1264,9] */
-	foreach (Campaign in Campaigns) /* [1266,9] */ {
-		declare Text CampaignName = Private_GetCampaignName(Campaign); /* [1268,13] */
-		declare Integer Order = 0; /* [1269,13] */
-		foreach (Group in Campaign.MapGroups) /* [1270,13] */ {
-			foreach (Map in Group.MapInfos) /* [1272,17] */ {
+	declare CCampaign[] Campaigns = Private_GetSubmittedCampaigns(); /* [1266,9] */
+	foreach (Campaign in Campaigns) /* [1268,9] */ {
+		declare Text CampaignName = Private_GetCampaignName(Campaign); /* [1270,13] */
+		declare Integer Order = 0; /* [1271,13] */
+		foreach (Group in Campaign.MapGroups) /* [1272,13] */ {
+			foreach (Map in Group.MapInfos) /* [1274,17] */ {
 				declare SMapInfo MapInfo;
 				MapInfo.Name = Map.Name;
 				MapInfo.Uid = Map.MapUid;
@@ -710,261 +714,295 @@ Void Private_SubmitCampaignMaps() {
 				MapInfo.SilverTime = Map.TMObjective_SilverTime;
 				MapInfo.BronzeTime = Map.TMObjective_BronzeTime;
 				MapInfo.DefaultCar = Private_GetDefaultCar(Map);
-				MapInfo.MedalPoints = 0; /* [1274,21] */
-				MapInfo = Private_AddDistributionMapMetadata(MapInfo); /* [1290,21] */
-				if (MapInfo.DefaultCar == "") /* [1291,21] */ {
-					log("Campaign submission cancelled: missing car or medal points for " ^ MapInfo.Uid ^ "."); /* [1293,25] */
-					return; /* [1294,25] */
+				MapInfo.MedalPoints = 0; /* [1276,21] */
+				MapInfo = Private_AddDistributionMapMetadata(MapInfo); /* [1292,21] */
+				if (MapInfo.DefaultCar == "") /* [1293,21] */ {
+					log("Campaign submission cancelled: missing car or medal points for " ^ MapInfo.Uid ^ "."); /* [1295,25] */
+					return; /* [1296,25] */
 				}
-				if (Map.TMObjective_IsLapRace) /* [1296,21] */ {
-					MapInfo.Laps = Map.TMObjective_NbLaps; /* [1298,25] */
+				if (Map.TMObjective_IsLapRace) /* [1298,21] */ {
+					MapInfo.Laps = Map.TMObjective_NbLaps; /* [1300,25] */
 				}
 				else {
-					MapInfo.Laps = 1; /* [1302,25] */
+					MapInfo.Laps = 1; /* [1304,25] */
 				}
-				Request.Maps/* Null is not expected */.add(MapInfo); /* [1304,21] */
-				Order += 1; /* [1305,21] */
+				Request.Maps/* Null is not expected */.add(MapInfo); /* [1306,21] */
+				Order += 1; /* [1307,21] */
 			}
 		}
 	}
-	G_SubmitMapsRequest = Http.CreatePost(C_EnvimixWebAPI ^ "/maps", Request.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [1310,9] */
+	G_SubmitMapsRequest = Http.CreatePost(C_EnvimixWebAPI ^ "/maps", Request.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [1312,9] */
 }
 
 Text Private_GetTotdUrl() {
-	return C_EnvimixWebAPI ^ "/totd/" ^ LoadedTitle.TitleId ^ "?version=2"; /* [1316,9] */
+	return C_EnvimixWebAPI ^ "/totd/" ^ LoadedTitle.TitleId ^ "?version=2"; /* [1318,9] */
 }
 
 Void Private_RequestTotd() {
-	G_TotdRequest = Http.CreateGet(Private_GetTotdUrl()); /* [1321,9] */
+	G_TotdRequest = Http.CreateGet(Private_GetTotdUrl()); /* [1323,9] */
 }
 
 Void Private_RequestTitleRelease() {
-	if (!(G_TitleReleaseRequest == Null)) /* [1326,9] */ {
-		return; /* [1328,13] */
+	if (!(G_TitleReleaseRequest == Null)) /* [1328,9] */ {
+		return; /* [1330,13] */
 	}
-	G_TitleReleaseRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/release"); /* [1331,9] */
+	G_TitleReleaseRequest = Http.CreateGet(C_EnvimixWebAPI ^ "/titles/" ^ LoadedTitle.TitleId ^ "/release"); /* [1333,9] */
 }
 
 Void Private_RestoreRecords() {
-	G_RestoreRecordsRequest = Http.CreatePost(C_EnvimixWebAPI ^ "/envimania/restore-records", "", "Authorization: Bearer " ^ GetEnvimixTurboUserToken()); /* [1336,9] */
+	G_RestoreRecordsRequest = Http.CreatePost(C_EnvimixWebAPI ^ "/envimania/restore-records", "", "Authorization: Bearer " ^ GetEnvimixTurboUserToken()); /* [1338,9] */
 }
 
 Text Private_GetCampaignReleasedAt(Integer _CampaignSetNum) {
-	return ""; /* [1343,9] */
+	return ""; /* [1345,9] */
 }
 
 Void Private_EvaluateOfflinePoints(STitleGeneralStats _Stats) {
-	if (DataFileMgr.Campaigns.count == 0) /* [1348,9] */ {
-		return; /* [1350,13] */
+	if (DataFileMgr.Campaigns.count == 0) /* [1350,9] */ {
+		return; /* [1352,13] */
 	}
-	declare Integer SkillpointsTotal = 0; /* [1353,9] */
-	declare Integer ActivityPointsTotal = 0; /* [1354,9] */
-	declare Integer CampaignCount = (DataFileMgr.Campaigns.count + G_CampaignSetSize - 1) / G_CampaignSetSize; /* [1356,9] */
-	for (I, 0, CampaignCount - 1) /* [1357,9] */ {
-		declare CCampaign Campaign = DataFileMgr.Campaigns[I * G_CampaignSetSize]; /* [1359,13] */
-		declare Text CampaignReleaseAt = Private_GetCampaignReleasedAt(I); /* [1361,13] */
-		foreach (MapGroup in Campaign.MapGroups) /* [1363,13] */ {
-			yield; /* [1365,17] */
-			foreach (MapInfo in MapGroup.MapInfos) /* [1366,17] */ {
-				foreach (Car in G_Cars) /* [1368,21] */ {
-					if (Private_IsDefaultCar(MapInfo, Car)) /* [1370,25] */ {
-						continue; /* [1372,29] */
+	declare Integer SkillpointsTotal = 0; /* [1355,9] */
+	declare Integer ActivityPointsTotal = 0; /* [1356,9] */
+	declare Integer CampaignCount = (DataFileMgr.Campaigns.count + G_CampaignSetSize - 1) / G_CampaignSetSize; /* [1358,9] */
+	for (I, 0, CampaignCount - 1) /* [1359,9] */ {
+		declare CCampaign Campaign = DataFileMgr.Campaigns[I * G_CampaignSetSize]; /* [1361,13] */
+		declare Text CampaignReleaseAt = Private_GetCampaignReleasedAt(I); /* [1363,13] */
+		foreach (MapGroup in Campaign.MapGroups) /* [1365,13] */ {
+			yield; /* [1367,17] */
+			foreach (MapInfo in MapGroup.MapInfos) /* [1368,17] */ {
+				foreach (Car in G_Cars) /* [1370,21] */ {
+					if (Private_IsDefaultCar(MapInfo, Car)) /* [1372,25] */ {
+						continue; /* [1374,29] */
 					}
-					declare Text ScoreContext = Private_GetScoreContext(MapInfo, Car); /* [1375,25] */
-					declare Integer PbTime = ScoreMgr.Map_GetRecord(NullId, MapInfo.MapUid, ScoreContext); /* [1377,25] */
-					if (PbTime == -1) /* [1379,25] */ {
-						continue; /* [1381,29] */
+					declare Text ScoreContext = Private_GetScoreContext(MapInfo, Car); /* [1377,25] */
+					declare Integer PbTime = ScoreMgr.Map_GetRecord(NullId, MapInfo.MapUid, ScoreContext); /* [1379,25] */
+					if (PbTime == -1) /* [1381,25] */ {
+						continue; /* [1383,29] */
 					}
-					declare Text CombinationKey = Car ^ "_0"; /* [1384,25] */
-					if (!_Stats.Combinations.existskey(MapInfo.MapUid) || !_Stats.Combinations[MapInfo.MapUid].existskey(CombinationKey)) /* [1386,25] */ {
-						continue; /* [1388,29] */
+					declare Text CombinationKey = Car ^ "_0"; /* [1386,25] */
+					if (!_Stats.Combinations.existskey(MapInfo.MapUid) || !_Stats.Combinations[MapInfo.MapUid].existskey(CombinationKey)) /* [1388,25] */ {
+						continue; /* [1390,29] */
 					}
-					declare SCombinationStat Combination = _Stats.Combinations[MapInfo.MapUid][CombinationKey]; /* [1391,25] */
-					declare Integer[] Skillpoints = Combination.S; /* [1392,25] */
-					declare Boolean PbCounting = True; /* [1394,25] */
-					declare Integer PbRankCounter = 0; /* [1395,25] */
-					declare Integer PbSkillpointRankCounter = 0; /* [1396,25] */
-					declare Integer TotalRecCount = 0; /* [1397,25] */
-					for (J, 0, Skillpoints.count / 2 - 1) /* [1399,25] */ {
-						declare Integer Time = Skillpoints[J * 2]; /* [1401,29] */
-						declare Integer Count = Skillpoints[J * 2 + 1]; /* [1402,29] */
-						TotalRecCount += Count; /* [1404,29] */
-						if (PbCounting) /* [1406,29] */ {
-							PbSkillpointRankCounter += Count; /* [1408,33] */
+					declare SCombinationStat Combination = _Stats.Combinations[MapInfo.MapUid][CombinationKey]; /* [1393,25] */
+					declare Integer[] Skillpoints = Combination.S; /* [1394,25] */
+					declare Boolean PbCounting = True; /* [1396,25] */
+					declare Integer PbRankCounter = 0; /* [1397,25] */
+					declare Integer PbSkillpointRankCounter = 0; /* [1398,25] */
+					declare Integer TotalRecCount = 0; /* [1399,25] */
+					for (J, 0, Skillpoints.count / 2 - 1) /* [1401,25] */ {
+						declare Integer Time = Skillpoints[J * 2]; /* [1403,29] */
+						declare Integer Count = Skillpoints[J * 2 + 1]; /* [1404,29] */
+						TotalRecCount += Count; /* [1406,29] */
+						if (PbCounting) /* [1408,29] */ {
+							PbSkillpointRankCounter += Count; /* [1410,33] */
 						}
-						if (Time >= PbTime) /* [1412,29] */ {
-							PbCounting = False; /* [1414,33] */
-							continue; /* [1415,33] */
+						if (Time >= PbTime) /* [1414,29] */ {
+							PbCounting = False; /* [1416,33] */
+							continue; /* [1417,33] */
 						}
-						if (PbCounting) /* [1418,29] */ {
-							PbRankCounter += Count; /* [1420,33] */
+						if (PbCounting) /* [1420,29] */ {
+							PbRankCounter += Count; /* [1422,33] */
 						}
 					}
-					if (PbSkillpointRankCounter == 0) /* [1424,25] */ {
-						PbSkillpointRankCounter = 1; /* [1426,29] */
+					if (PbSkillpointRankCounter == 0) /* [1426,25] */ {
+						PbSkillpointRankCounter = 1; /* [1428,29] */
 					}
-					declare Real SkillpointsReal = (TotalRecCount - PbSkillpointRankCounter) * 100. / PbSkillpointRankCounter; /* [1428,25] */
-					declare Integer CeilingSkillpoints; /* [1429,25] */
-					if (SkillpointsReal == MathLib::TruncInteger(SkillpointsReal)) /* [1430,25] */ {
-						CeilingSkillpoints = MathLib::TruncInteger(SkillpointsReal); /* [1432,29] */
+					declare Real SkillpointsReal = (TotalRecCount - PbSkillpointRankCounter) * 100. / PbSkillpointRankCounter; /* [1430,25] */
+					declare Integer CeilingSkillpoints; /* [1431,25] */
+					if (SkillpointsReal == MathLib::TruncInteger(SkillpointsReal)) /* [1432,25] */ {
+						CeilingSkillpoints = MathLib::TruncInteger(SkillpointsReal); /* [1434,29] */
 					}
 					else {
-						CeilingSkillpoints = MathLib::CeilingInteger(SkillpointsReal); /* [1436,29] */
+						CeilingSkillpoints = MathLib::CeilingInteger(SkillpointsReal); /* [1438,29] */
 					}
-					SkillpointsTotal += CeilingSkillpoints; /* [1439,25] */
-					declare Integer Wr = PbTime; /* [1441,25] */
-					if (Skillpoints.count > 0) /* [1442,25] */ {
-						Wr = Skillpoints[0]; /* [1444,29] */
+					SkillpointsTotal += CeilingSkillpoints; /* [1441,25] */
+					declare Integer Wr = PbTime; /* [1443,25] */
+					if (Skillpoints.count > 0) /* [1444,25] */ {
+						Wr = Skillpoints[0]; /* [1446,29] */
 					}
-					declare Real WrPb = Wr * 1. / PbTime; /* [1446,25] */
-					declare Real ActivityPointsReal = 1000 * MathLib::Exp(TotalRecCount * (WrPb - 1)); /* [1447,25] */
-					declare Integer ActivityPoints = MathLib::NearestInteger(ActivityPointsReal); /* [1448,25] */
-					declare Text ValidationLogin = Combination.VL; /* [1450,25] */
-					declare Text ValidationTimestampInSeconds = Combination.VD; /* [1451,25] */
-					if (ValidationLogin == LocalUser.Login && ValidationTimestampInSeconds != "" && CampaignReleaseAt != "") /* [1453,25] */ {
-						declare Text CampaignReleaseTimestampInSeconds = CampaignReleaseAt; /* [1455,29] */
-						declare Integer ValidationAge = TimeLib::GetDelta(ValidationTimestampInSeconds, CampaignReleaseTimestampInSeconds); /* [1456,29] */
-						declare Real ExtraActivityPointsReal = 100 + ValidationAge / 86400. * 10; /* [1457,29] */
-						declare Integer ExtraActivityPointsInt = MathLib::NearestInteger(ExtraActivityPointsReal); /* [1458,29] */
-						ActivityPoints += ExtraActivityPointsInt; /* [1459,29] */
+					declare Real WrPb = Wr * 1. / PbTime; /* [1448,25] */
+					declare Real ActivityPointsReal = 1000 * MathLib::Exp(TotalRecCount * (WrPb - 1)); /* [1449,25] */
+					declare Integer ActivityPoints = MathLib::NearestInteger(ActivityPointsReal); /* [1450,25] */
+					declare Text ValidationLogin = Combination.VL; /* [1452,25] */
+					declare Text ValidationTimestampInSeconds = Combination.VD; /* [1453,25] */
+					if (ValidationLogin == LocalUser.Login && ValidationTimestampInSeconds != "" && CampaignReleaseAt != "") /* [1455,25] */ {
+						declare Text CampaignReleaseTimestampInSeconds = CampaignReleaseAt; /* [1457,29] */
+						declare Integer ValidationAge = TimeLib::GetDelta(ValidationTimestampInSeconds, CampaignReleaseTimestampInSeconds); /* [1458,29] */
+						declare Real ExtraActivityPointsReal = 100 + ValidationAge / 86400. * 10; /* [1459,29] */
+						declare Integer ExtraActivityPointsInt = MathLib::NearestInteger(ExtraActivityPointsReal); /* [1460,29] */
+						ActivityPoints += ExtraActivityPointsInt; /* [1461,29] */
 					}
-					ActivityPointsTotal += ActivityPoints; /* [1462,25] */
+					ActivityPointsTotal += ActivityPoints; /* [1464,25] */
 				}
 			}
 		}
 	}
-	LayerCustomEvent(G_SoloMenuLayer, "SetPoints", [SkillpointsTotal ^ "", ActivityPointsTotal ^ ""]); /* [1468,9] */
+	LayerCustomEvent(G_SoloMenuLayer, "SetPoints", [SkillpointsTotal ^ "", ActivityPointsTotal ^ ""]); /* [1470,9] */
 }
 
 Void Private_ProcessTitleGeneralStats(STitleGeneralStats _Stats) {
-	declare Text[Text][Text] TitleStars for G_SoloMenuLayer.LocalPage; /* [1473,9] */
-	TitleStars = _Stats.Stars; /* [1474,9] */
-	declare SCombinationStat[Text][Text] TitleCombinations for G_SoloMenuLayer.LocalPage; /* [1476,9] */
-	TitleCombinations = _Stats.Combinations; /* [1477,9] */
-	declare STitleUserInfo[Text] LeaderboardsUserInfos for G_LeaderboardsLayer.LocalPage; /* [1479,9] */
-	LeaderboardsUserInfos = _Stats.Players; /* [1480,9] */
-	declare STitleUserInfo[Text] SoloUserInfos for G_SoloMenuLayer.LocalPage; /* [1482,9] */
-	SoloUserInfos = _Stats.Players; /* [1483,9] */
-	LayerCustomEvent(G_SoloMenuLayer, "GeneralStats", [""]); /* [1485,9] */
-	LayerCustomEvent(G_LeaderboardsLayer, "UserInfos", [""]); /* [1486,9] */
-	Private_EvaluateOfflinePoints(_Stats); /* [1487,9] */
+	declare Text[Text][Text] TitleStars for G_SoloMenuLayer.LocalPage; /* [1475,9] */
+	TitleStars = _Stats.Stars; /* [1476,9] */
+	declare SCombinationStat[Text][Text] TitleCombinations for G_SoloMenuLayer.LocalPage; /* [1478,9] */
+	TitleCombinations = _Stats.Combinations; /* [1479,9] */
+	declare STitleUserInfo[Text] LeaderboardsUserInfos for G_LeaderboardsLayer.LocalPage; /* [1481,9] */
+	LeaderboardsUserInfos = _Stats.Players; /* [1482,9] */
+	declare STitleUserInfo[Text] SoloUserInfos for G_SoloMenuLayer.LocalPage; /* [1484,9] */
+	SoloUserInfos = _Stats.Players; /* [1485,9] */
+	LayerCustomEvent(G_SoloMenuLayer, "GeneralStats", [""]); /* [1487,9] */
+	LayerCustomEvent(G_LeaderboardsLayer, "UserInfos", [""]); /* [1488,9] */
+	Private_EvaluateOfflinePoints(_Stats); /* [1489,9] */
 }
 
 Void Private_ProcessTitleCompletionStats(STitleCompletionStats _Stats) {
-	declare SPlayerCompletion[] EnvimixCompletion for G_LeaderboardsLayer.LocalPage; /* [1492,9] */
-	declare SPlayerMedals[] DefaultCarCompletion for G_LeaderboardsLayer.LocalPage; /* [1493,9] */
-	declare SPlayerCompletion[] GlobalCompletion for G_LeaderboardsLayer.LocalPage; /* [1494,9] */
-	EnvimixCompletion = _Stats.EnvimixCompletion; /* [1496,9] */
-	DefaultCarCompletion = _Stats.DefaultCarCompletion; /* [1497,9] */
-	GlobalCompletion = _Stats.GlobalCompletion; /* [1498,9] */
-	declare SCombinationRecordCount[Text] CombinationRecordCount for G_LeaderboardsLayer.LocalPage; /* [1500,9] */
-	CombinationRecordCount = _Stats.CombinationRecordCount; /* [1501,9] */
-	declare SPlayerCompletion[][Text] EnvimixCombinationCompletion for G_LeaderboardsLayer.LocalPage; /* [1503,9] */
-	declare SPlayerMedals[][Text] DefaultCarCombinationCompletion for G_LeaderboardsLayer.LocalPage; /* [1504,9] */
-	declare SPlayerCompletion[][Text] GlobalCombinationCompletion for G_LeaderboardsLayer.LocalPage; /* [1505,9] */
-	EnvimixCombinationCompletion = _Stats.EnvimixCombinationCompletion; /* [1507,9] */
-	DefaultCarCombinationCompletion = _Stats.DefaultCarCombinationCompletion; /* [1508,9] */
-	GlobalCombinationCompletion = _Stats.GlobalCombinationCompletion; /* [1509,9] */
-	LayerCustomEvent(G_LeaderboardsLayer, "CompletionStats", [_Stats.EnvimixCompletionPercentage ^ "", _Stats.DefaultCarCompletionPercentage ^ "", _Stats.GlobalCompletionPercentage ^ "", _Stats.EnvimixCompletionPercentages.tojson(), _Stats.DefaultCarCompletionPercentages.tojson(), _Stats.GlobalCompletionPercentages.tojson()]); /* [1511,9] */
+	declare SPlayerCompletion[] EnvimixCompletion for G_LeaderboardsLayer.LocalPage; /* [1494,9] */
+	declare SPlayerMedals[] DefaultCarCompletion for G_LeaderboardsLayer.LocalPage; /* [1495,9] */
+	declare SPlayerCompletion[] GlobalCompletion for G_LeaderboardsLayer.LocalPage; /* [1496,9] */
+	EnvimixCompletion = _Stats.EnvimixCompletion; /* [1498,9] */
+	DefaultCarCompletion = _Stats.DefaultCarCompletion; /* [1499,9] */
+	GlobalCompletion = _Stats.GlobalCompletion; /* [1500,9] */
+	declare SCombinationRecordCount[Text] CombinationRecordCount for G_LeaderboardsLayer.LocalPage; /* [1502,9] */
+	CombinationRecordCount = _Stats.CombinationRecordCount; /* [1503,9] */
+	declare SPlayerCompletion[][Text] EnvimixCombinationCompletion for G_LeaderboardsLayer.LocalPage; /* [1505,9] */
+	declare SPlayerMedals[][Text] DefaultCarCombinationCompletion for G_LeaderboardsLayer.LocalPage; /* [1506,9] */
+	declare SPlayerCompletion[][Text] GlobalCombinationCompletion for G_LeaderboardsLayer.LocalPage; /* [1507,9] */
+	EnvimixCombinationCompletion = _Stats.EnvimixCombinationCompletion; /* [1509,9] */
+	DefaultCarCombinationCompletion = _Stats.DefaultCarCombinationCompletion; /* [1510,9] */
+	GlobalCombinationCompletion = _Stats.GlobalCombinationCompletion; /* [1511,9] */
+	LayerCustomEvent(G_LeaderboardsLayer, "CompletionStats", [_Stats.EnvimixCompletionPercentage ^ "", _Stats.DefaultCarCompletionPercentage ^ "", _Stats.GlobalCompletionPercentage ^ "", _Stats.EnvimixCompletionPercentages.tojson(), _Stats.DefaultCarCompletionPercentages.tojson(), _Stats.GlobalCompletionPercentages.tojson()]); /* [1513,9] */
+}
+
+Integer[Text] Private_GetLocalPlayerPoints(SPlayerScore[][Text] _AreaScores) {
+	declare Integer[Text] Points = []; /* [1519,9] */
+	foreach (Area => Scores in _AreaScores) /* [1520,9] */ {
+		foreach (PlayerScore in Scores) /* [1522,13] */ {
+			if (PlayerScore.L == LocalUser.Login) /* [1524,17] */ {
+				Points[Area] = PlayerScore.S; /* [1526,21] */
+				break; /* [1527,21] */
+			}
+		}
+	}
+	return Points; /* [1531,9] */
 }
 
 Void Private_ProcessTitleSkillpointStats(STitleSkillpointStats _Stats) {
-	declare SPlayerScore[] EnvimixMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1516,9] */
-	declare SPlayerScore[] DefaultCarMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1517,9] */
-	declare SPlayerScore[] GlobalMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1518,9] */
-	EnvimixMostSkillpoints = _Stats.EnvimixMostSkillpoints; /* [1520,9] */
-	DefaultCarMostSkillpoints = _Stats.DefaultCarMostSkillpoints; /* [1521,9] */
-	GlobalMostSkillpoints = _Stats.GlobalMostSkillpoints; /* [1522,9] */
-	declare SPlayerScore[][Text] EnvimixCombinationMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1524,9] */
-	declare SPlayerScore[][Text] DefaultCarCombinationMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1525,9] */
-	declare SPlayerScore[][Text] GlobalCombinationMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1526,9] */
-	EnvimixCombinationMostSkillpoints = _Stats.EnvimixCombinationMostSkillpoints; /* [1528,9] */
-	DefaultCarCombinationMostSkillpoints = _Stats.DefaultCarCombinationMostSkillpoints; /* [1529,9] */
-	GlobalCombinationMostSkillpoints = _Stats.GlobalCombinationMostSkillpoints; /* [1530,9] */
-	LayerCustomEvent(G_LeaderboardsLayer, "SkillpointStats", [""]); /* [1532,9] */
-	foreach (PlayerScore in _Stats.GlobalMostSkillpoints) /* [1534,9] */ {
-		if (PlayerScore.L == LocalUser.Login) /* [1536,13] */ {
-			LayerCustomEvent(G_SoloMenuLayer, "Skillpoints", [PlayerScore.S ^ ""]); /* [1538,17] */
-			break; /* [1539,17] */
+	declare SPlayerScore[] EnvimixMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1536,9] */
+	declare SPlayerScore[] DefaultCarMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1537,9] */
+	declare SPlayerScore[] GlobalMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1538,9] */
+	EnvimixMostSkillpoints = _Stats.EnvimixMostSkillpoints; /* [1540,9] */
+	DefaultCarMostSkillpoints = _Stats.DefaultCarMostSkillpoints; /* [1541,9] */
+	GlobalMostSkillpoints = _Stats.GlobalMostSkillpoints; /* [1542,9] */
+	declare SPlayerScore[][Text] EnvimixCombinationMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1544,9] */
+	declare SPlayerScore[][Text] DefaultCarCombinationMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1545,9] */
+	declare SPlayerScore[][Text] GlobalCombinationMostSkillpoints for G_LeaderboardsLayer.LocalPage; /* [1546,9] */
+	EnvimixCombinationMostSkillpoints = _Stats.EnvimixCombinationMostSkillpoints; /* [1548,9] */
+	DefaultCarCombinationMostSkillpoints = _Stats.DefaultCarCombinationMostSkillpoints; /* [1549,9] */
+	GlobalCombinationMostSkillpoints = _Stats.GlobalCombinationMostSkillpoints; /* [1550,9] */
+	LayerCustomEvent(G_LeaderboardsLayer, "SkillpointStats", [""]); /* [1552,9] */
+	declare Integer[Text] CampaignSkillpoints for G_SoloMenuLayer.LocalPage; /* [1554,9] */
+	CampaignSkillpoints = Private_GetLocalPlayerPoints(_Stats.CampaignMostSkillpoints); /* [1555,9] */
+	declare Integer[Text] MapSkillpoints for G_SoloMenuLayer.LocalPage; /* [1556,9] */
+	MapSkillpoints = Private_GetLocalPlayerPoints(_Stats.MapMostSkillpoints); /* [1557,9] */
+	LayerCustomEvent(G_SoloMenuLayer, "SkillpointBreakdown", [""]); /* [1558,9] */
+	foreach (PlayerScore in _Stats.GlobalMostSkillpoints) /* [1560,9] */ {
+		if (PlayerScore.L == LocalUser.Login) /* [1562,13] */ {
+			LayerCustomEvent(G_SoloMenuLayer, "Skillpoints", [PlayerScore.S ^ ""]); /* [1564,17] */
+			break; /* [1565,17] */
 		}
 	}
 }
 
 Void Private_ProcessTitleActivityPointStats(STitleActivityPointStats _Stats) {
-	declare SPlayerScore[] EnvimixMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1546,9] */
-	declare SPlayerScore[] DefaultCarMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1547,9] */
-	declare SPlayerScore[] GlobalMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1548,9] */
-	EnvimixMostActivityPoints = _Stats.EnvimixMostActivityPoints; /* [1550,9] */
-	DefaultCarMostActivityPoints = _Stats.DefaultCarMostActivityPoints; /* [1551,9] */
-	GlobalMostActivityPoints = _Stats.GlobalMostActivityPoints; /* [1552,9] */
-	declare SPlayerScore[][Text] EnvimixCombinationMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1554,9] */
-	declare SPlayerScore[][Text] DefaultCarCombinationMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1555,9] */
-	declare SPlayerScore[][Text] GlobalCombinationMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1556,9] */
-	EnvimixCombinationMostActivityPoints = _Stats.EnvimixCombinationMostActivityPoints; /* [1558,9] */
-	DefaultCarCombinationMostActivityPoints = _Stats.DefaultCarCombinationMostActivityPoints; /* [1559,9] */
-	GlobalCombinationMostActivityPoints = _Stats.GlobalCombinationMostActivityPoints; /* [1560,9] */
-	LayerCustomEvent(G_LeaderboardsLayer, "ActivityPointStats", [""]); /* [1562,9] */
-	foreach (PlayerScore in _Stats.GlobalMostActivityPoints) /* [1564,9] */ {
-		if (PlayerScore.L == LocalUser.Login) /* [1566,13] */ {
-			LayerCustomEvent(G_SoloMenuLayer, "ActivityPoints", [PlayerScore.S ^ ""]); /* [1568,17] */
-			break; /* [1569,17] */
+	declare SPlayerScore[] EnvimixMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1572,9] */
+	declare SPlayerScore[] DefaultCarMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1573,9] */
+	declare SPlayerScore[] GlobalMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1574,9] */
+	EnvimixMostActivityPoints = _Stats.EnvimixMostActivityPoints; /* [1576,9] */
+	DefaultCarMostActivityPoints = _Stats.DefaultCarMostActivityPoints; /* [1577,9] */
+	GlobalMostActivityPoints = _Stats.GlobalMostActivityPoints; /* [1578,9] */
+	declare SPlayerScore[][Text] EnvimixCombinationMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1580,9] */
+	declare SPlayerScore[][Text] DefaultCarCombinationMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1581,9] */
+	declare SPlayerScore[][Text] GlobalCombinationMostActivityPoints for G_LeaderboardsLayer.LocalPage; /* [1582,9] */
+	EnvimixCombinationMostActivityPoints = _Stats.EnvimixCombinationMostActivityPoints; /* [1584,9] */
+	DefaultCarCombinationMostActivityPoints = _Stats.DefaultCarCombinationMostActivityPoints; /* [1585,9] */
+	GlobalCombinationMostActivityPoints = _Stats.GlobalCombinationMostActivityPoints; /* [1586,9] */
+	LayerCustomEvent(G_LeaderboardsLayer, "ActivityPointStats", [""]); /* [1588,9] */
+	declare Integer[Text] CampaignActivityPoints for G_SoloMenuLayer.LocalPage; /* [1590,9] */
+	CampaignActivityPoints = Private_GetLocalPlayerPoints(_Stats.CampaignMostActivityPoints); /* [1591,9] */
+	declare Integer[Text] MapActivityPoints for G_SoloMenuLayer.LocalPage; /* [1592,9] */
+	MapActivityPoints = Private_GetLocalPlayerPoints(_Stats.MapMostActivityPoints); /* [1593,9] */
+	LayerCustomEvent(G_SoloMenuLayer, "ActivityPointBreakdown", [""]); /* [1594,9] */
+	foreach (PlayerScore in _Stats.GlobalMostActivityPoints) /* [1596,9] */ {
+		if (PlayerScore.L == LocalUser.Login) /* [1598,13] */ {
+			LayerCustomEvent(G_SoloMenuLayer, "ActivityPoints", [PlayerScore.S ^ ""]); /* [1600,17] */
+			break; /* [1601,17] */
 		}
 	}
 }
 
 Void Private_RequestLeaderboards(Text _MapUid, Integer _Laps, Text[] _Cars, Text _Zone) {
-	declare Text RequestKey = _MapUid ^ "@" ^ _Zone; /* [1577,9] */
-	foreach (Car in _Cars) /* [1579,9] */ {
-		if (Car == "") /* [1581,13] */ {
-			continue; /* [1583,17] */
+	declare Text RequestKey = _MapUid ^ "@" ^ _Zone; /* [1609,9] */
+	foreach (Car in _Cars) /* [1611,9] */ {
+		if (Car == "") /* [1613,13] */ {
+			continue; /* [1615,17] */
 		}
-		if (G_LeaderboardRequests.existskey(RequestKey) && G_LeaderboardRequests[RequestKey].existskey(Car)) /* [1586,13] */ {
-			Http.Destroy(G_LeaderboardRequests[RequestKey][Car]); /* [1588,17] */
+		if (G_LeaderboardRequests.existskey(RequestKey) && G_LeaderboardRequests[RequestKey].existskey(Car)) /* [1618,13] */ {
+			Http.Destroy(G_LeaderboardRequests[RequestKey][Car]); /* [1620,17] */
 		}
-		if (!G_LeaderboardRequests.existskey(RequestKey)) /* [1591,13] */ {
-			G_LeaderboardRequests[RequestKey] = []; /* [1593,17] */
+		if (!G_LeaderboardRequests.existskey(RequestKey)) /* [1623,13] */ {
+			G_LeaderboardRequests[RequestKey] = []; /* [1625,17] */
 		}
-		G_LeaderboardRequests[RequestKey][Car] = Http.CreateGet(C_EnvimixWebAPI ^ "/envimania/records/" ^ _MapUid ^ "/" ^ Car ^ "?gravity=0&laps=" ^ _Laps ^ "&zone=" ^ _Zone); /* [1596,13] */
-		yield; /* [1597,13] */
+		G_LeaderboardRequests[RequestKey][Car] = Http.CreateGet(C_EnvimixWebAPI ^ "/envimania/records/" ^ _MapUid ^ "/" ^ Car ^ "?gravity=0&laps=" ^ _Laps ^ "&zone=" ^ _Zone); /* [1628,13] */
+		yield; /* [1629,13] */
 	}
 }
 
+Text[] Private_GetMysteriousMapUids(CCampaign _Campaign) {
+	declare Text CampaignName = Private_GetCampaignName(_Campaign); /* [1636,9] */
+	if (CampaignName == "Canyon") /* [1638,9] */ {
+		return ["MS7s5nIP1Fe82E7zvAoPpzTDWp6", "s_eH814Hvo0TUxB3OZ5pubdB_Ng", "b83Up7PF3FonQNjuKUT2ywTRBM7"]; /* [1640,13] */
+	}
+	if (CampaignName == "Valley") /* [1643,9] */ {
+		return ["7hpHIyKTVYqYsZB33AzY4tsNYi8", "4FummMsXwZr21pLe6BKh1jKqpp"]; /* [1645,13] */
+	}
+	return []; /* [1648,9] */
+}
+
 Void Private_Quickplay(Text[] _UnlockedMapUids) {
-	if (MathLib::Rand(0, 50) == 0) /* [1606,9] */ {
-		log("Going to a mysterious place..."); /* [1608,13] */
-		declare Text[] MysteriousMapUids = ["MS7s5nIP1Fe82E7zvAoPpzTDWp6", "s_eH814Hvo0TUxB3OZ5pubdB_Ng", "b83Up7PF3FonQNjuKUT2ywTRBM7"]; /* [1609,13] */
-		declare Text MysteriousMapUid = MysteriousMapUids[MathLib::Rand(0, MysteriousMapUids.count - 1)]; /* [1610,13] */
-		declare Text Xml = "<?xml version='1.0' encoding='utf-8' ?>"; /* [1611,13] */
-		Xml = Xml ^ "<maniacode noconfirmation=\"1\">"; /* [1612,13] */
-		Xml = Xml ^ "<play_map><name>0</name><url>" ^ C_EnvimixWebAPI ^ "/maps/" ^ MysteriousMapUid ^ "/download</url></play_map>"; /* [1613,13] */
-		Xml = Xml ^ "</maniacode>"; /* [1614,13] */
-		G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MysteriousMapUid, System.CurrentLocalDateText); /* [1615,13] */
-		G_LoadingLayer.IsVisible = True; /* [1616,13] */
-		Audio.PlaySoundEvent("file://Media/Sounds/hmm.wav", 1.0); /* [1617,13] */
-		if (TitleControl.IsReady) /* [1618,13] */ {
-			TitleControl.ProcessManiaCodeXml(Xml); /* [1620,17] */
+	if (DataFileMgr.Campaigns.count == 0) /* [1656,9] */ {
+		return; /* [1658,13] */
+	}
+	declare CCampaign Campaign = Private_GetCampaignForMaps(); /* [1661,9] */
+	declare Text[] MysteriousMapUids = Private_GetMysteriousMapUids(Campaign); /* [1664,9] */
+	if (MysteriousMapUids.count > 0 && MathLib::Rand(0, 50) == 0) /* [1665,9] */ {
+		log("Going to a mysterious place..."); /* [1667,13] */
+		declare Text MysteriousMapUid = MysteriousMapUids[MathLib::Rand(0, MysteriousMapUids.count - 1)]; /* [1668,13] */
+		declare Text Xml = "<?xml version='1.0' encoding='utf-8' ?>"; /* [1669,13] */
+		Xml = Xml ^ "<maniacode noconfirmation=\"1\">"; /* [1670,13] */
+		Xml = Xml ^ "<play_map><name>0</name><url>" ^ C_EnvimixWebAPI ^ "/maps/" ^ MysteriousMapUid ^ "/download</url></play_map>"; /* [1671,13] */
+		Xml = Xml ^ "</maniacode>"; /* [1672,13] */
+		G_LoadingLayer.ManialinkPage = Loading::GetLoadingManialink(MysteriousMapUid, System.CurrentLocalDateText); /* [1673,13] */
+		G_LoadingLayer.IsVisible = True; /* [1674,13] */
+		Audio.PlaySoundEvent("file://Media/Sounds/hmm.wav", 1.0); /* [1675,13] */
+		if (TitleControl.IsReady) /* [1676,13] */ {
+			TitleControl.ProcessManiaCodeXml(Xml); /* [1678,17] */
 		}
-		return; /* [1622,13] */
+		return; /* [1680,13] */
 	}
-	if (DataFileMgr.Campaigns.count == 0) /* [1625,9] */ {
-		return; /* [1627,13] */
-	}
-	declare CCampaign Campaign = Private_GetCampaignForMaps(); /* [1630,9] */
-	declare CMapInfo[] MapInfos = []; /* [1631,9] */
-	foreach (MapGroup in Campaign.MapGroups) /* [1633,9] */ {
-		foreach (MapInfo in MapGroup.MapInfos) /* [1635,13] */ {
-			if (_UnlockedMapUids.count > 0 && !_UnlockedMapUids.exists(MapInfo.MapUid)) /* [1637,17] */ {
-				continue; /* [1639,21] */
+	declare CMapInfo[] MapInfos = []; /* [1683,9] */
+	foreach (MapGroup in Campaign.MapGroups) /* [1685,9] */ {
+		foreach (MapInfo in MapGroup.MapInfos) /* [1687,13] */ {
+			if (_UnlockedMapUids.count > 0 && !_UnlockedMapUids.exists(MapInfo.MapUid)) /* [1689,17] */ {
+				continue; /* [1691,21] */
 			}
-			MapInfos.add(MapInfo); /* [1641,17] */
+			MapInfos.add(MapInfo); /* [1693,17] */
 		}
 	}
-	if (MapInfos.count == 0) /* [1645,9] */ {
-		return; /* [1647,13] */
+	if (MapInfos.count == 0) /* [1697,9] */ {
+		return; /* [1699,13] */
 	}
-	declare Integer RandomIndex = MathLib::Rand(0, MapInfos.count - 1); /* [1650,9] */
-	declare CMapInfo MapToPlay = MapInfos[RandomIndex]; /* [1651,9] */
-	Private_PlayMap(Campaign, MapToPlay); /* [1653,9] */
+	declare Integer RandomIndex = MathLib::Rand(0, MapInfos.count - 1); /* [1702,9] */
+	declare CMapInfo MapToPlay = MapInfos[RandomIndex]; /* [1703,9] */
+	Private_PlayMap(Campaign, MapToPlay); /* [1705,9] */
 }
 
 main() {
@@ -977,324 +1015,322 @@ main() {
 	G_ScoreContextSuffix = "2";
 	G_CampaignSetSize = 11;
 
-	SetCampaignsReleaseChecked(False); /* [251,9] */
-	G_Cars = ["CanyonCar", "StadiumCar", "ValleyCar", "LagoonCar", "TrafficCar", "DesertCar", "SnowCar", "RallyCar", "IslandCar", "BayCar", "CoastCar"]; /* [252,9] */
-	G_ManiaPlanetAuthenticationRequested = True; /* [254,9] */
-	Authentication_GetToken(NullId, "Envimix"); /* [255,9] */
-	declare CUILayer PreloadLayer = UILayerCreate(); /* [257,9] */
-	PreloadLayer.ManialinkPage = "file://Media/Manialinks/PreloadThumbnails.xml"; /* [258,9] */
-	yield; /* [260,9] */
-	while (PreloadLayer.IsLocalPageScriptRunning) /* [261,9] */ {
-		yield; /* [263,13] */
+	SetCampaignsReleaseChecked(False); /* [255,9] */
+	G_Cars = ["CanyonCar", "StadiumCar", "ValleyCar", "LagoonCar", "TrafficCar", "DesertCar", "SnowCar", "RallyCar", "IslandCar", "BayCar", "CoastCar"]; /* [256,9] */
+	G_ManiaPlanetAuthenticationRequested = True; /* [258,9] */
+	Authentication_GetToken(NullId, "Envimix"); /* [259,9] */
+	declare CUILayer PreloadLayer = UILayerCreate(); /* [261,9] */
+	PreloadLayer.ManialinkPage = "file://Media/Manialinks/PreloadThumbnails.xml"; /* [262,9] */
+	yield; /* [264,9] */
+	while (PreloadLayer.IsLocalPageScriptRunning) /* [265,9] */ {
+		yield; /* [267,13] */
 	}
-	UILayerDestroy(PreloadLayer); /* [266,9] */
-	declare CUILayer IntroLayer = UILayerCreate(); /* [268,9] */
-	IntroLayer.ManialinkPage = "file://Media/Manialinks/Intro.xml"; /* [269,9] */
-	G_MainMenuLayer = UILayerCreate(); /* [271,9] */
-	G_MainMenuLayer.ManialinkPage = "file://Media/Manialinks/MainMenu.xml"; /* [272,9] */
-	G_SoloMenuLayer = UILayerCreate(); /* [274,9] */
-	G_SoloMenuLayer.ManialinkPage = "file://Media/Manialinks/SoloMenu.xml"; /* [275,9] */
-	G_LeaderboardsLayer = UILayerCreate(); /* [277,9] */
-	G_LeaderboardsLayer.ManialinkPage = "file://Media/Manialinks/Leaderboards.xml"; /* [278,9] */
-	G_LoadingLayer = UILayerCreate(); /* [280,9] */
-	G_LoadingLayer.Type = CUILayer::EUILayerType::LoadingScreen; /* [281,9] */
-	G_LocalPlayMenuLayer = UILayerCreate(); /* [283,9] */
-	G_LocalPlayMenuLayer.ManialinkPage = "file://Media/Manialinks/LocalPlayMenu.xml"; /* [284,9] */
-	G_OnlinePlayMenuLayer = UILayerCreate(); /* [286,9] */
-	G_OnlinePlayMenuLayer.ManialinkPage = "file://Media/Manialinks/OnlinePlayMenu.xml"; /* [287,9] */
-	G_EditorsMenuLayer = UILayerCreate(); /* [289,9] */
-	G_EditorsMenuLayer.ManialinkPage = "file://Media/Manialinks/EditorsMenu.xml"; /* [290,9] */
-	Private_RequestTotd(); /* [292,9] */
-	Private_RequestTitleRelease(); /* [293,9] */
+	UILayerDestroy(PreloadLayer); /* [270,9] */
+	declare CUILayer IntroLayer = UILayerCreate(); /* [272,9] */
+	IntroLayer.ManialinkPage = "file://Media/Manialinks/Intro.xml"; /* [273,9] */
+	G_MainMenuLayer = UILayerCreate(); /* [275,9] */
+	G_MainMenuLayer.ManialinkPage = "file://Media/Manialinks/MainMenu.xml"; /* [276,9] */
+	G_SoloMenuLayer = UILayerCreate(); /* [278,9] */
+	G_SoloMenuLayer.ManialinkPage = "file://Media/Manialinks/SoloMenu.xml"; /* [279,9] */
+	G_LeaderboardsLayer = UILayerCreate(); /* [281,9] */
+	G_LeaderboardsLayer.ManialinkPage = "file://Media/Manialinks/Leaderboards.xml"; /* [282,9] */
+	G_LoadingLayer = UILayerCreate(); /* [284,9] */
+	G_LoadingLayer.Type = CUILayer::EUILayerType::LoadingScreen; /* [285,9] */
+	G_LocalPlayMenuLayer = UILayerCreate(); /* [287,9] */
+	G_LocalPlayMenuLayer.ManialinkPage = "file://Media/Manialinks/LocalPlayMenu.xml"; /* [288,9] */
+	G_OnlinePlayMenuLayer = UILayerCreate(); /* [290,9] */
+	G_OnlinePlayMenuLayer.ManialinkPage = "file://Media/Manialinks/OnlinePlayMenu.xml"; /* [291,9] */
+	G_EditorsMenuLayer = UILayerCreate(); /* [293,9] */
+	G_EditorsMenuLayer.ManialinkPage = "file://Media/Manialinks/EditorsMenu.xml"; /* [294,9] */
+	Private_RequestTotd(); /* [296,9] */
+	Private_RequestTitleRelease(); /* [297,9] */
 	while (True) {
 		yield;
-		declare Text LbRequestMapUid = ""; /* [319,9] */
-		declare Integer LbRequestLaps = 0; /* [320,9] */
-		declare Text LbRequestZone = "World"; /* [321,9] */
-		declare Text[] LbRequestCars = []; /* [322,9] */
-		foreach (E in PendingEvents) /* [324,9] */ {
+		declare Text LbRequestMapUid = ""; /* [323,9] */
+		declare Integer LbRequestLaps = 0; /* [324,9] */
+		declare Text LbRequestZone = "World"; /* [325,9] */
+		declare Text[] LbRequestCars = []; /* [326,9] */
+		foreach (E in PendingEvents) /* [328,9] */ {
 			switch (E.Type) {
 				case CManiaAppEvent::EType::LayerCustomEvent: {
 					switch (E.CustomEventType) {
 						case "MenuSolo": {
-							log("Switching to Solo Menu..."); /* [332,29] */
-							LayerCustomEvent(G_SoloMenuLayer, "AnimateOpen", [""]); /* [333,29] */
-							LayerCustomEvent(G_MainMenuLayer, "AnimateClose", [""]); /* [334,29] */
-							LayerCustomEvent(G_MainMenuLayer, "PlayMenuChanged", [""]); /* [335,29] */
-							LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateClose", [""]); /* [336,29] */
-							LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateClose", [""]); /* [337,29] */
-							LayerCustomEvent(G_EditorsMenuLayer, "AnimateClose", [""]); /* [338,29] */
+							log("Switching to Solo Menu..."); /* [336,29] */
+							LayerCustomEvent(G_SoloMenuLayer, "AnimateOpen", [""]); /* [337,29] */
+							LayerCustomEvent(G_MainMenuLayer, "AnimateClose", [""]); /* [338,29] */
+							LayerCustomEvent(G_MainMenuLayer, "PlayMenuChanged", [""]); /* [339,29] */
+							LayerCustomEvent(G_LocalPlayMenuLayer, "AnimateClose", [""]); /* [340,29] */
+							LayerCustomEvent(G_OnlinePlayMenuLayer, "AnimateClose", [""]); /* [341,29] */
+							LayerCustomEvent(G_EditorsMenuLayer, "AnimateClose", [""]); /* [342,29] */
 						}
 						case "MenuLocal": {
-							Private_SwitchToPlayMenu("Local"); /* [341,29] */
+							Private_SwitchToPlayMenu("Local"); /* [345,29] */
 						}
 						case "MenuLocalLegacy": {
-							G_LoadingLayer.IsVisible = False; /* [344,29] */
-							Menu_Local(); /* [345,29] */
+							G_LoadingLayer.IsVisible = False; /* [348,29] */
+							Menu_Local(); /* [349,29] */
 						}
 						case "MenuInternet": {
-							Private_SwitchToPlayMenu("Online"); /* [348,29] */
+							Private_SwitchToPlayMenu("Online"); /* [352,29] */
 						}
 						case "MenuInternetLegacy": {
-							G_LoadingLayer.IsVisible = False; /* [351,29] */
-							Menu_Internet(); /* [352,29] */
+							G_LoadingLayer.IsVisible = False; /* [355,29] */
+							Menu_Internet(); /* [356,29] */
 						}
 						case "MenuEditor": {
-							Private_SwitchToPlayMenu("Editors"); /* [355,29] */
+							Private_SwitchToPlayMenu("Editors"); /* [359,29] */
 						}
 						case "MenuEditorLegacy": {
-							G_LoadingLayer.IsVisible = False; /* [358,29] */
-							Menu_Editor(); /* [359,29] */
+							G_LoadingLayer.IsVisible = False; /* [362,29] */
+							Menu_Editor(); /* [363,29] */
 						}
 						case "MainMenu": {
-							Private_SwitchToMainMenu(); /* [362,29] */
+							Private_SwitchToMainMenu(); /* [366,29] */
 						}
 						case "Leaderboards": {
-							Private_SwitchToLeaderboards(); /* [365,29] */
+							Private_SwitchToLeaderboards(); /* [369,29] */
 						}
 						case "Quit": {
-							Menu_Quit(); /* [368,29] */
+							Menu_Quit(); /* [372,29] */
 						}
 						case "PlayMap": {
-							declare Integer PlayMapGroupNum = TextLib::ToInteger(E.CustomEventData[0]); /* [371,29] */
-							declare Integer PlayMapInfoNum = TextLib::ToInteger(E.CustomEventData[1]); /* [372,29] */
-							Private_PlayMap(PlayMapGroupNum, PlayMapInfoNum); /* [373,29] */
+							declare Integer PlayMapGroupNum = TextLib::ToInteger(E.CustomEventData[0]); /* [375,29] */
+							declare Integer PlayMapInfoNum = TextLib::ToInteger(E.CustomEventData[1]); /* [376,29] */
+							Private_PlayMap(PlayMapGroupNum, PlayMapInfoNum); /* [377,29] */
 						}
 						case "ExploreMap": {
-							declare Integer ExploreMapGroupNum = TextLib::ToInteger(E.CustomEventData[0]); /* [376,29] */
-							declare Integer ExploreMapInfoNum = TextLib::ToInteger(E.CustomEventData[1]); /* [377,29] */
-							Private_ExploreMap(ExploreMapGroupNum, ExploreMapInfoNum); /* [378,29] */
+							declare Integer ExploreMapGroupNum = TextLib::ToInteger(E.CustomEventData[0]); /* [380,29] */
+							declare Integer ExploreMapInfoNum = TextLib::ToInteger(E.CustomEventData[1]); /* [381,29] */
+							Private_ExploreMap(ExploreMapGroupNum, ExploreMapInfoNum); /* [382,29] */
 						}
 						case "SubmitCampaignMaps": {
-							Private_SubmitCampaignMaps(); /* [381,29] */
+							Private_SubmitCampaignMaps(); /* [385,29] */
 						}
 						case "SubmitTitle": {
-							Private_SubmitTitle(); /* [384,29] */
+							Private_SubmitTitle(); /* [388,29] */
 						}
 						case "Totd": {
-							Private_RequestTotd(); /* [387,29] */
+							Private_RequestTotd(); /* [391,29] */
 						}
 						case "Stats": {
-							Private_RequestStats(); /* [390,29] */
-							Private_RequestTitleRelease(); /* [391,29] */
+							Private_RequestStats(); /* [394,29] */
+							Private_RequestTitleRelease(); /* [395,29] */
 						}
 						case "RestoreRecords": {
-							Private_RestoreRecords(); /* [394,29] */
+							Private_RestoreRecords(); /* [398,29] */
 						}
 						case "LoadLeaderboards": {
-							LbRequestMapUid = E.CustomEventData[0]; /* [397,29] */
-							LbRequestLaps = TextLib::ToInteger(E.CustomEventData[1]); /* [398,29] */
-							LbRequestCars.fromjson(E.CustomEventData[2]); /* [399,29] */
-							LbRequestZone = "World"; /* [400,29] */
-							if (E.CustomEventData.count > 3 && E.CustomEventData[3] != "") /* [401,29] */ {
-								LbRequestZone = E.CustomEventData[3]; /* [403,33] */
+							LbRequestMapUid = E.CustomEventData[0]; /* [401,29] */
+							LbRequestLaps = TextLib::ToInteger(E.CustomEventData[1]); /* [402,29] */
+							LbRequestCars.fromjson(E.CustomEventData[2]); /* [403,29] */
+							LbRequestZone = "World"; /* [404,29] */
+							if (E.CustomEventData.count > 3 && E.CustomEventData[3] != "") /* [405,29] */ {
+								LbRequestZone = E.CustomEventData[3]; /* [407,33] */
 							}
 						}
 						case "Quickplay": {
-							declare Text[] UnlockedMapUids = []; /* [407,29] */
-							if (E.CustomEventData.count != 1 || !UnlockedMapUids.fromjson(E.CustomEventData[0])) /* [408,29] */ {
-								break; /* [410,33] */
+							declare Text[] UnlockedMapUids = []; /* [411,29] */
+							if (E.CustomEventData.count == 1 && UnlockedMapUids.fromjson(E.CustomEventData[0])) /* [412,29] */ {
+								Private_Quickplay(UnlockedMapUids); /* [414,33] */
 							}
-							Private_Quickplay(UnlockedMapUids); /* [412,29] */
 						}
 						case "PlayLocalMap": {
-							Private_PlayLocalMap(E.CustomEventData[0]); /* [415,29] */
+							Private_PlayLocalMap(E.CustomEventData[0]); /* [418,29] */
 						}
 						case "ViewGhost": {
-							declare Integer ViewGhostGroupNum = TextLib::ToInteger(E.CustomEventData[0]); /* [418,29] */
-							declare Integer ViewGhostInfoNum = TextLib::ToInteger(E.CustomEventData[1]); /* [419,29] */
-							declare Text Car = E.CustomEventData[2]; /* [420,29] */
-							declare Text GhostUrl = E.CustomEventData[3]; /* [421,29] */
-							Private_ViewGhost(ViewGhostGroupNum, ViewGhostInfoNum, Car, GhostUrl); /* [422,29] */
+							declare Integer ViewGhostGroupNum = TextLib::ToInteger(E.CustomEventData[0]); /* [421,29] */
+							declare Integer ViewGhostInfoNum = TextLib::ToInteger(E.CustomEventData[1]); /* [422,29] */
+							declare Text Car = E.CustomEventData[2]; /* [423,29] */
+							declare Text GhostUrl = E.CustomEventData[3]; /* [424,29] */
+							Private_ViewGhost(ViewGhostGroupNum, ViewGhostInfoNum, Car, GhostUrl); /* [425,29] */
 						}
 						case "EditReplay": {
-							declare Text[] ReplayPaths = []; /* [425,29] */
-							foreach (Path in E.CustomEventData) /* [426,29] */ {
-								ReplayPaths.add(Path); /* [428,33] */
+							declare Text[] ReplayPaths = []; /* [428,29] */
+							if (E.CustomEventData.count == 1 && ReplayPaths.fromjson(E.CustomEventData[0])) /* [429,29] */ {
+								Private_EditReplay(ReplayPaths); /* [431,33] */
 							}
-							Private_EditReplay(ReplayPaths); /* [430,29] */
 						}
 						case "EditMap": {
-							Private_EditMap(E.CustomEventData[0]); /* [433,29] */
+							Private_EditMap(E.CustomEventData[0]); /* [435,29] */
 						}
 						case "NewMap": {
-							if (TitleControl.IsReady) /* [436,29] */ {
-								TitleControl.EditNewMap(E.CustomEventData[0], "", "", "", "", "", ""); /* [438,33] */
+							if (TitleControl.IsReady) /* [438,29] */ {
+								TitleControl.EditNewMap(E.CustomEventData[0], "", "", "", "", "", ""); /* [440,33] */
 							}
 						}
 						case "InterfaceDesigner": {
-							if (TitleControl.IsReady) /* [442,29] */ {
-								TitleControl.OpenEditor(CTitleControl::EEditorType::InterfaceDesigner); /* [444,33] */
+							if (TitleControl.IsReady) /* [444,29] */ {
+								TitleControl.OpenEditor(CTitleControl::EEditorType::InterfaceDesigner); /* [446,33] */
 							}
 						}
 					}
 				}
 			}
 		}
-		if (LbRequestMapUid != "") /* [452,9] */ {
-			Private_RequestLeaderboards(LbRequestMapUid, LbRequestLaps, LbRequestCars, LbRequestZone); /* [454,13] */
+		if (LbRequestMapUid != "") /* [454,9] */ {
+			Private_RequestLeaderboards(LbRequestMapUid, LbRequestLaps, LbRequestCars, LbRequestZone); /* [456,13] */
 		}
-		if (G_LeaderboardsOpen) /* [457,9] */ {
-			Private_RequestStatsIfOutdated(); /* [459,13] */
+		if (G_LeaderboardsOpen) /* [459,9] */ {
+			Private_RequestStatsIfOutdated(); /* [461,13] */
 		}
-		Private_CheckToken(); /* [462,9] */
-		if (!G_ManiaPlanetAuthenticationRequested && Now - G_ManiaPlanetAuthReceivedAt < 1800000 && G_UserTokenRequest == Null) /* [466,9] */ {
-			Private_TryOpenRequestedMap(); /* [468,13] */
+		Private_CheckToken(); /* [464,9] */
+		if (!G_ManiaPlanetAuthenticationRequested && Now - G_ManiaPlanetAuthReceivedAt < 1800000 && G_UserTokenRequest == Null) /* [468,9] */ {
+			Private_TryOpenRequestedMap(); /* [470,13] */
 		}
-		if (!(G_SubmitMapsRequest == Null) && G_SubmitMapsRequest.IsCompleted) /* [471,9] */ {
-			if (G_SubmitMapsRequest.StatusCode == 200) /* [473,13] */ {
-				log("Campaign maps submitted successfully (200)."); /* [475,17] */
+		if (!(G_SubmitMapsRequest == Null) && G_SubmitMapsRequest.IsCompleted) /* [473,9] */ {
+			if (G_SubmitMapsRequest.StatusCode == 200) /* [475,13] */ {
+				log("Campaign maps submitted successfully (200)."); /* [477,17] */
 			}
 			else {
-				log("Campaign maps submission failed (" ^ G_SubmitMapsRequest.StatusCode ^ ")."); /* [479,17] */
+				log("Campaign maps submission failed (" ^ G_SubmitMapsRequest.StatusCode ^ ")."); /* [481,17] */
 			}
-			Http.Destroy(G_SubmitMapsRequest); /* [481,13] */
-			G_SubmitMapsRequest = Null; /* [482,13] */
+			Http.Destroy(G_SubmitMapsRequest); /* [483,13] */
+			G_SubmitMapsRequest = Null; /* [484,13] */
 		}
-		if (!(G_SubmitTitleRequest == Null) && G_SubmitTitleRequest.IsCompleted) /* [485,9] */ {
-			if (G_SubmitTitleRequest.StatusCode == 200) /* [487,13] */ {
-				log("Title submitted successfully (200)."); /* [489,17] */
+		if (!(G_SubmitTitleRequest == Null) && G_SubmitTitleRequest.IsCompleted) /* [487,9] */ {
+			if (G_SubmitTitleRequest.StatusCode == 200) /* [489,13] */ {
+				log("Title submitted successfully (200)."); /* [491,17] */
 			}
 			else {
-				log("Title submission failed (" ^ G_SubmitTitleRequest.StatusCode ^ ")."); /* [493,17] */
+				log("Title submission failed (" ^ G_SubmitTitleRequest.StatusCode ^ ")."); /* [495,17] */
 			}
-			Http.Destroy(G_SubmitTitleRequest); /* [495,13] */
-			G_SubmitTitleRequest = Null; /* [496,13] */
+			Http.Destroy(G_SubmitTitleRequest); /* [497,13] */
+			G_SubmitTitleRequest = Null; /* [498,13] */
 		}
-		if (!(G_TotdRequest == Null) && G_TotdRequest.IsCompleted) /* [499,9] */ {
-			if (G_TotdRequest.StatusCode == 200) /* [501,13] */ {
-				log("TOTD received (200)."); /* [503,17] */
-				LayerCustomEvent(G_MainMenuLayer, "Totd", [G_TotdRequest.Result]); /* [504,17] */
+		if (!(G_TotdRequest == Null) && G_TotdRequest.IsCompleted) /* [501,9] */ {
+			if (G_TotdRequest.StatusCode == 200) /* [503,13] */ {
+				log("TOTD received (200)."); /* [505,17] */
+				LayerCustomEvent(G_MainMenuLayer, "Totd", [G_TotdRequest.Result]); /* [506,17] */
 			}
 			else {
-				log("TOTD request failed (" ^ G_TotdRequest.StatusCode ^ ")."); /* [508,17] */
-				if (G_TotdRequest.StatusCode == C_OfflineHttpCode) /* [509,17] */ {
-					LayerCustomEvent(G_MainMenuLayer, "TotdError", ["in offline mode"]); /* [511,21] */
+				log("TOTD request failed (" ^ G_TotdRequest.StatusCode ^ ")."); /* [510,17] */
+				if (G_TotdRequest.StatusCode == C_OfflineHttpCode) /* [511,17] */ {
+					LayerCustomEvent(G_MainMenuLayer, "TotdError", ["in offline mode"]); /* [513,21] */
 				}
 				else {
-					LayerCustomEvent(G_MainMenuLayer, "TotdError", ["(error code: " ^ G_TotdRequest.StatusCode ^ ")"]); /* [515,21] */
+					LayerCustomEvent(G_MainMenuLayer, "TotdError", ["(error code: " ^ G_TotdRequest.StatusCode ^ ")"]); /* [517,21] */
 				}
 			}
-			Http.Destroy(G_TotdRequest); /* [519,13] */
-			G_TotdRequest = Null; /* [520,13] */
+			Http.Destroy(G_TotdRequest); /* [521,13] */
+			G_TotdRequest = Null; /* [522,13] */
 		}
-		if (!(G_StatsGeneralRequest == Null) && G_StatsGeneralRequest.IsCompleted) /* [523,9] */ {
-			if (G_StatsGeneralRequest.StatusCode == 200) /* [525,13] */ {
-				log("General stats received (200)."); /* [527,17] */
-				declare STitleGeneralStats Stats; /* [529,17] */
-				Stats.fromjson(G_StatsGeneralRequest.Result); /* [530,17] */
-				yield; /* [531,17] */
-				Private_ProcessTitleGeneralStats(Stats); /* [532,17] */
+		if (!(G_StatsGeneralRequest == Null) && G_StatsGeneralRequest.IsCompleted) /* [525,9] */ {
+			if (G_StatsGeneralRequest.StatusCode == 200) /* [527,13] */ {
+				log("General stats received (200)."); /* [529,17] */
+				declare STitleGeneralStats Stats; /* [531,17] */
+				Stats.fromjson(G_StatsGeneralRequest.Result); /* [532,17] */
+				yield; /* [533,17] */
+				Private_ProcessTitleGeneralStats(Stats); /* [534,17] */
 			}
 			else {
-				log("General stats request failed (" ^ G_StatsGeneralRequest.StatusCode ^ ")."); /* [536,17] */
+				log("General stats request failed (" ^ G_StatsGeneralRequest.StatusCode ^ ")."); /* [538,17] */
 			}
-			Http.Destroy(G_StatsGeneralRequest); /* [538,13] */
-			G_StatsGeneralRequest = Null; /* [539,13] */
+			Http.Destroy(G_StatsGeneralRequest); /* [540,13] */
+			G_StatsGeneralRequest = Null; /* [541,13] */
 		}
-		if (!(G_StatsSkillpointsRequest == Null) && G_StatsSkillpointsRequest.IsCompleted) /* [542,9] */ {
-			if (G_StatsSkillpointsRequest.StatusCode == 200) /* [544,13] */ {
-				log("Skillpoint stats received (200)."); /* [546,17] */
-				declare STitleSkillpointStats Stats; /* [547,17] */
-				Stats.fromjson(G_StatsSkillpointsRequest.Result); /* [548,17] */
-				yield; /* [549,17] */
-				Private_ProcessTitleSkillpointStats(Stats); /* [550,17] */
+		if (!(G_StatsSkillpointsRequest == Null) && G_StatsSkillpointsRequest.IsCompleted) /* [544,9] */ {
+			if (G_StatsSkillpointsRequest.StatusCode == 200) /* [546,13] */ {
+				log("Skillpoint stats received (200)."); /* [548,17] */
+				declare STitleSkillpointStats Stats; /* [549,17] */
+				Stats.fromjson(G_StatsSkillpointsRequest.Result); /* [550,17] */
+				yield; /* [551,17] */
+				Private_ProcessTitleSkillpointStats(Stats); /* [552,17] */
 			}
 			else {
-				log("Skillpoint stats request failed (" ^ G_StatsSkillpointsRequest.StatusCode ^ ")."); /* [554,17] */
+				log("Skillpoint stats request failed (" ^ G_StatsSkillpointsRequest.StatusCode ^ ")."); /* [556,17] */
 			}
-			Http.Destroy(G_StatsSkillpointsRequest); /* [556,13] */
-			G_StatsSkillpointsRequest = Null; /* [557,13] */
+			Http.Destroy(G_StatsSkillpointsRequest); /* [558,13] */
+			G_StatsSkillpointsRequest = Null; /* [559,13] */
 		}
-		if (!(G_StatsActivityPointsRequest == Null) && G_StatsActivityPointsRequest.IsCompleted) /* [560,9] */ {
-			if (G_StatsActivityPointsRequest.StatusCode == 200) /* [562,13] */ {
-				log("Activity point stats received (200)."); /* [564,17] */
-				declare STitleActivityPointStats Stats; /* [565,17] */
-				Stats.fromjson(G_StatsActivityPointsRequest.Result); /* [566,17] */
-				yield; /* [567,17] */
-				Private_ProcessTitleActivityPointStats(Stats); /* [568,17] */
+		if (!(G_StatsActivityPointsRequest == Null) && G_StatsActivityPointsRequest.IsCompleted) /* [562,9] */ {
+			if (G_StatsActivityPointsRequest.StatusCode == 200) /* [564,13] */ {
+				log("Activity point stats received (200)."); /* [566,17] */
+				declare STitleActivityPointStats Stats; /* [567,17] */
+				Stats.fromjson(G_StatsActivityPointsRequest.Result); /* [568,17] */
+				yield; /* [569,17] */
+				Private_ProcessTitleActivityPointStats(Stats); /* [570,17] */
 			}
 			else {
-				log("Activity point stats request failed (" ^ G_StatsActivityPointsRequest.StatusCode ^ ")."); /* [572,17] */
+				log("Activity point stats request failed (" ^ G_StatsActivityPointsRequest.StatusCode ^ ")."); /* [574,17] */
 			}
-			Http.Destroy(G_StatsActivityPointsRequest); /* [574,13] */
-			G_StatsActivityPointsRequest = Null; /* [575,13] */
+			Http.Destroy(G_StatsActivityPointsRequest); /* [576,13] */
+			G_StatsActivityPointsRequest = Null; /* [577,13] */
 		}
-		if (!(G_StatsCompletionRequest == Null) && G_StatsCompletionRequest.IsCompleted) /* [578,9] */ {
-			if (G_StatsCompletionRequest.StatusCode == 200) /* [580,13] */ {
-				log("Completion stats received (200)."); /* [582,17] */
-				declare STitleCompletionStats Stats; /* [583,17] */
-				Stats.fromjson(G_StatsCompletionRequest.Result); /* [584,17] */
-				yield; /* [585,17] */
-				Private_ProcessTitleCompletionStats(Stats); /* [586,17] */
+		if (!(G_StatsCompletionRequest == Null) && G_StatsCompletionRequest.IsCompleted) /* [580,9] */ {
+			if (G_StatsCompletionRequest.StatusCode == 200) /* [582,13] */ {
+				log("Completion stats received (200)."); /* [584,17] */
+				declare STitleCompletionStats Stats; /* [585,17] */
+				Stats.fromjson(G_StatsCompletionRequest.Result); /* [586,17] */
+				yield; /* [587,17] */
+				Private_ProcessTitleCompletionStats(Stats); /* [588,17] */
 			}
 			else {
-				log("Completion stats request failed (" ^ G_StatsCompletionRequest.StatusCode ^ ")."); /* [590,17] */
+				log("Completion stats request failed (" ^ G_StatsCompletionRequest.StatusCode ^ ")."); /* [592,17] */
 			}
-			Http.Destroy(G_StatsCompletionRequest); /* [592,13] */
-			G_StatsCompletionRequest = Null; /* [593,13] */
+			Http.Destroy(G_StatsCompletionRequest); /* [594,13] */
+			G_StatsCompletionRequest = Null; /* [595,13] */
 		}
-		if (!(G_TitleReleaseRequest == Null) && G_TitleReleaseRequest.IsCompleted) /* [596,9] */ {
-			SetCampaignsReleaseChecked(False); /* [598,13] */
-			if (G_TitleReleaseRequest.StatusCode == 200) /* [599,13] */ {
-				declare STitleReleaseInfo ReleaseInfo; /* [601,17] */
-				SetCampaignsReleaseChecked(ReleaseInfo.fromjson(G_TitleReleaseRequest.Result)); /* [602,17] */
-				if (!GetCampaignsReleaseChecked()) /* [603,17] */ {
-					log("Title release info JSON not parsed entirely, there could be some problems."); /* [605,21] */
-				}
-				else {
-					SetCampaignsReleasedAt(ReleaseInfo.CampaignsReleasedAt); /* [609,21] */
-				}
-			}
-			else {
-				log("Title release info request failed (" ^ G_TitleReleaseRequest.StatusCode ^ ")."); /* [614,17] */
-			}
-			Http.Destroy(G_TitleReleaseRequest); /* [616,13] */
-			G_TitleReleaseRequest = Null; /* [617,13] */
-		}
-		if (!(G_RestoreRecordsRequest == Null) && G_RestoreRecordsRequest.IsCompleted) /* [620,9] */ {
-			if (G_RestoreRecordsRequest.StatusCode == 200) /* [622,13] */ {
-				log("Restoring records began (200)."); /* [624,17] */
-			}
-			else {
-				log("Restoring records request failed (" ^ G_RestoreRecordsRequest.StatusCode ^ ")."); /* [628,17] */
-			}
-			Http.Destroy(G_RestoreRecordsRequest); /* [630,13] */
-			G_RestoreRecordsRequest = Null; /* [631,13] */
-		}
-		declare Text[] RequestKeysToRemove = []; /* [634,9] */
-		foreach (RequestKey => Requests in G_LeaderboardRequests) /* [636,9] */ {
-			declare Text[] LbRequestsToRemove = []; /* [638,13] */
-			declare Text[] RequestKeyParts = TextLib::Split("@", RequestKey); /* [639,13] */
-			declare Text MapUid = RequestKeyParts[0]; /* [640,13] */
-			declare Text Zone = "World"; /* [641,13] */
-			if (RequestKeyParts.count > 1) /* [642,13] */ {
-				Zone = RequestKeyParts[1]; /* [644,17] */
-			}
-			foreach (Car => Request in Requests) /* [647,13] */ {
-				if (!Request.IsCompleted) /* [649,17] */ {
-					continue; /* [651,21] */
-				}
-				if (Request.StatusCode == 200) /* [654,17] */ {
-					log("Leaderboard from map " ^ MapUid ^ " for car " ^ Car ^ " in zone " ^ Zone ^ " received (200)."); /* [656,21] */
-					LayerCustomEvent(G_SoloMenuLayer, "LeaderboardData", [MapUid, Car, Request.Result, Zone]); /* [657,21] */
+		if (!(G_TitleReleaseRequest == Null) && G_TitleReleaseRequest.IsCompleted) /* [598,9] */ {
+			SetCampaignsReleaseChecked(False); /* [600,13] */
+			if (G_TitleReleaseRequest.StatusCode == 200) /* [601,13] */ {
+				declare STitleReleaseInfo ReleaseInfo; /* [603,17] */
+				SetCampaignsReleaseChecked(ReleaseInfo.fromjson(G_TitleReleaseRequest.Result)); /* [604,17] */
+				if (!GetCampaignsReleaseChecked()) /* [605,17] */ {
+					log("Title release info JSON not parsed entirely, there could be some problems."); /* [607,21] */
 				}
 				else {
-					log("Leaderboard request from map " ^ MapUid ^ " for car " ^ Car ^ " in zone " ^ Zone ^ " failed (" ^ Request.StatusCode ^ ")."); /* [661,21] */
-					LayerCustomEvent(G_SoloMenuLayer, "LeaderboardError", [MapUid, Car, Request.StatusCode ^ "", Zone]); /* [662,21] */
+					SetCampaignsReleasedAt(ReleaseInfo.CampaignsReleasedAt); /* [611,21] */
 				}
-				Http.Destroy(Request); /* [665,17] */
-				LbRequestsToRemove.add(Car); /* [666,17] */
 			}
-			foreach (Car in LbRequestsToRemove) /* [669,13] */ {
-				G_LeaderboardRequests[RequestKey].removekey(Car); /* [671,17] */
+			else {
+				log("Title release info request failed (" ^ G_TitleReleaseRequest.StatusCode ^ ")."); /* [616,17] */
 			}
-			if (G_LeaderboardRequests[RequestKey].count == 0) /* [674,13] */ {
-				RequestKeysToRemove.add(RequestKey); /* [676,17] */
+			Http.Destroy(G_TitleReleaseRequest); /* [618,13] */
+			G_TitleReleaseRequest = Null; /* [619,13] */
+		}
+		if (!(G_RestoreRecordsRequest == Null) && G_RestoreRecordsRequest.IsCompleted) /* [622,9] */ {
+			if (G_RestoreRecordsRequest.StatusCode == 200) /* [624,13] */ {
+				log("Restoring records began (200)."); /* [626,17] */
+			}
+			else {
+				log("Restoring records request failed (" ^ G_RestoreRecordsRequest.StatusCode ^ ")."); /* [630,17] */
+			}
+			Http.Destroy(G_RestoreRecordsRequest); /* [632,13] */
+			G_RestoreRecordsRequest = Null; /* [633,13] */
+		}
+		declare Text[] RequestKeysToRemove = []; /* [636,9] */
+		foreach (RequestKey => Requests in G_LeaderboardRequests) /* [638,9] */ {
+			declare Text[] LbRequestsToRemove = []; /* [640,13] */
+			declare Text[] RequestKeyParts = TextLib::Split("@", RequestKey); /* [641,13] */
+			declare Text MapUid = RequestKeyParts[0]; /* [642,13] */
+			declare Text Zone = "World"; /* [643,13] */
+			if (RequestKeyParts.count > 1) /* [644,13] */ {
+				Zone = RequestKeyParts[1]; /* [646,17] */
+			}
+			foreach (Car => Request in Requests) /* [649,13] */ {
+				if (!Request.IsCompleted) /* [651,17] */ {
+					continue; /* [653,21] */
+				}
+				if (Request.StatusCode == 200) /* [656,17] */ {
+					log("Leaderboard from map " ^ MapUid ^ " for car " ^ Car ^ " in zone " ^ Zone ^ " received (200)."); /* [658,21] */
+					LayerCustomEvent(G_SoloMenuLayer, "LeaderboardData", [MapUid, Car, Request.Result, Zone]); /* [659,21] */
+				}
+				else {
+					log("Leaderboard request from map " ^ MapUid ^ " for car " ^ Car ^ " in zone " ^ Zone ^ " failed (" ^ Request.StatusCode ^ ")."); /* [663,21] */
+					LayerCustomEvent(G_SoloMenuLayer, "LeaderboardError", [MapUid, Car, Request.StatusCode ^ "", Zone]); /* [664,21] */
+				}
+				Http.Destroy(Request); /* [667,17] */
+				LbRequestsToRemove.add(Car); /* [668,17] */
+			}
+			foreach (Car in LbRequestsToRemove) /* [671,13] */ {
+				G_LeaderboardRequests[RequestKey].removekey(Car); /* [673,17] */
+			}
+			if (G_LeaderboardRequests[RequestKey].count == 0) /* [676,13] */ {
+				RequestKeysToRemove.add(RequestKey); /* [678,17] */
 			}
 		}
-		foreach (RequestKey in RequestKeysToRemove) /* [680,9] */ {
-			G_LeaderboardRequests.removekey(RequestKey); /* [682,13] */
+		foreach (RequestKey in RequestKeysToRemove) /* [682,9] */ {
+			G_LeaderboardRequests.removekey(RequestKey); /* [684,13] */
 		}
 	}
 }

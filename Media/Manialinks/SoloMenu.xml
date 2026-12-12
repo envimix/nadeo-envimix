@@ -16,7 +16,9 @@
         <quad id="QuadMapThumbnail" size="40 40" halign="center" valign="center" z-index="2" />
         <quad pos="0 -13.5" size="40 6.5" halign="center" bgcolor="111E" z-index="3" />
         <label id="LabelMapName" pos="-17.5 -17.1" size="35 5" textfont="OswaldMono" textsize="2.6" valign="center2" z-index="4" />
-        <label id="LabelCompleted" pos="-16.5 16" z-index="4" size="20 5" text="$s" textsize="2" halign="center" valign="center" hidden="1" />
+        <label id="LabelCompleted" pos="-16 16" z-index="4" size="20 5" text="$s" textsize="2" halign="center" valign="center" hidden="1" />
+        <label id="LabelMapSkillpoints" pos="18 -8" size="18 3" halign="right" valign="bottom" textfont="RajdhaniMono" textsize="2" textprefix="$0F0" textemboss="1" z-index="4" hidden="1" />
+        <label id="LabelMapActivityPoints" pos="18 -12" size="18 3" halign="right" valign="bottom" textfont="RajdhaniMono" textsize="2" textprefix="$0FF" textemboss="1" z-index="4" hidden="1" />
         <label id="LabelMapLaps" pos="17.5 17.5" size="27 5" halign="right" textfont="RajdhaniMono" textsize="1.7" textemboss="1" z-index="4" hidden="1" />
     </framemodel>
     <framemodel id="FramemodelGridRow">
@@ -41,6 +43,8 @@
         </frame>
         <quad id="QuadCampaignButton" size="62 9.25" valign="center" style="Bgs1" substyle="BgCardInventoryItem" colorize="258" opacity=".75" scriptevents="1" z-index="2" />
         <label id="LabelCampaignEntry" pos="31 -.1" size="58 8" halign="center" valign="center2" style="TextTitle3" textsize="2.4" textemboss="1" z-index="3" />
+        <label id="LabelCampaignSkillpoints" pos="2.5 -3.5" size="20 3" halign="left" valign="bottom" textfont="RajdhaniMono" textsize="1" textprefix="$0F0" textemboss="1" z-index="3" />
+        <label id="LabelCampaignActivityPoints" pos="59.5 -3.5" size="20 3" halign="right" valign="bottom" textfont="RajdhaniMono" textsize="1" textprefix="$0FF" textemboss="1" z-index="3" />
     </framemodel>
     <framemodel id="FramemodelRating">
         <gauge pos="0 0" z-index="0" size="35 8" drawbg="0" valign="center" />
@@ -398,6 +402,12 @@ declare Integer[Text] G_FinishedCars;
 declare Text[Text][Text] G_TitleStars;
 declare SCombinationStat[Text][Text] G_TitleCombinations;
 declare STitleUserInfo[Text] G_SoloUserInfos;
+declare Integer[Text] G_CampaignSkillpoints;
+declare Integer[Text] G_CampaignActivityPoints;
+declare Integer[Text] G_MapSkillpoints;
+declare Integer[Text] G_MapActivityPoints;
+declare Boolean G_ReceivedSkillpointBreakdown;
+declare Boolean G_ReceivedActivityPointBreakdown;
 declare SEnvimaniaRecordsResponse[Text] G_Leaderboards;
 declare Integer[Text] G_LeaderboardErrors;
 declare Integer[Text] G_LeaderboardRequestedAt;
@@ -436,305 +446,336 @@ declare CMlQuad QuadBack; // Bound to "QuadBack"
 declare CMlFrame FrameTooltip; // Bound to "FrameTooltip"
 
 Boolean Private_IsCarAvailable(CMapInfo _Map, Text _Car) {
-	return _Car != _Map.CollectionName ^ "Car"; /* [168,9] */
+	return _Car != _Map.CollectionName ^ "Car"; /* [175,9] */
 }
 
 Text Private_ScoreContext(Text _Car) {
-	return _Car ^ C_ScoreContextSuffix; /* [173,9] */
+	return _Car ^ C_ScoreContextSuffix; /* [180,9] */
 }
 
 Text Private_CarAtColumn(Integer _Column) {
-	if (G_IsTMUF) /* [178,9] */ {
-		return G_Cars[_Column + 5]; /* [180,13] */
+	if (G_IsTMUF) /* [185,9] */ {
+		return G_Cars[_Column + 5]; /* [187,13] */
 	}
-	return G_Cars[_Column]; /* [182,9] */
+	return G_Cars[_Column]; /* [189,9] */
 }
 
 Void Private_PickFunnyCar() {
-	G_FunnyCar = G_FunnyCars[MathLib::Rand(0, G_FunnyCars.count - 1)] ^ "?"; /* [188,9] */
+	G_FunnyCar = G_FunnyCars[MathLib::Rand(0, G_FunnyCars.count - 1)] ^ "?"; /* [195,9] */
 }
 
 Integer Private_VisibleCarColumns() {
-	if (G_IsTMUF) /* [193,9] */ {
-		return 6; /* [195,13] */
+	if (G_IsTMUF) /* [200,9] */ {
+		return 6; /* [202,13] */
 	}
-	return 5; /* [197,9] */
+	return 5; /* [204,9] */
 }
 
 Integer Private_GetLaps(CMapInfo _Map) {
-	if (_Map.TMObjective_IsLapRace) /* [202,9] */ {
-		return MathLib::Max(1, _Map.TMObjective_NbLaps); /* [204,13] */
+	if (_Map.TMObjective_IsLapRace) /* [209,9] */ {
+		return MathLib::Max(1, _Map.TMObjective_NbLaps); /* [211,13] */
 	}
-	return 1; /* [206,9] */
+	return 1; /* [213,9] */
 }
 
 Text Private_FormatTime(Integer _Time) {
-	declare Text Formatted = TextLib::TimeToText(_Time, True); /* [211,9] */
-	declare Text[] Parts = TextLib::Split(".", Formatted); /* [212,9] */
-	if (Parts.count > 1 && TextLib::Length(Parts[1]) == 2) /* [213,9] */ {
-		return Formatted ^ MathLib::Abs(_Time % 10); /* [215,13] */
+	declare Text Formatted = TextLib::TimeToText(_Time, True); /* [218,9] */
+	declare Text[] Parts = TextLib::Split(".", Formatted); /* [219,9] */
+	if (Parts.count > 1 && TextLib::Length(Parts[1]) == 2) /* [220,9] */ {
+		return Formatted ^ MathLib::Abs(_Time % 10); /* [222,13] */
 	}
-	return Formatted; /* [217,9] */
+	return Formatted; /* [224,9] */
 }
 
 Text Private_CampaignName(Integer _Index) {
-	if (_Index < G_CampaignNames.count) /* [222,9] */ {
-		return G_CampaignNames[_Index]; /* [224,13] */
+	if (_Index < G_CampaignNames.count) /* [229,9] */ {
+		return G_CampaignNames[_Index]; /* [231,13] */
 	}
-	return "Campaign " ^ _Index + 1; /* [227,9] */
+	return "Campaign " ^ _Index + 1; /* [234,9] */
 }
 
 Void Private_PlayClickSound() {
-	G_AudioClick.Stop(); /* [232,9] */
-	G_AudioClick.Play(); /* [233,9] */
+	G_AudioClick.Stop(); /* [239,9] */
+	G_AudioClick.Play(); /* [240,9] */
 }
 
 Void Private_FitLabelText(CMlLabel _Label, Text _Value, Real _Size) {
-	_Label.SetText(_Value); /* [238,9] */
-	_Label.TextSizeReal = _Size; /* [239,9] */
-	while (_Label.TextSizeReal > 1.5 && _Label.ComputeWidth(_Value) > _Label.Size.X - 1) /* [240,9] */ {
-		_Label.TextSizeReal -= 0.25; /* [242,13] */
+	_Label.SetText(_Value); /* [245,9] */
+	_Label.TextSizeReal = _Size; /* [246,9] */
+	while (_Label.TextSizeReal > 1.5 && _Label.ComputeWidth(_Value) > _Label.Size.X - 1) /* [247,9] */ {
+		_Label.TextSizeReal -= 0.25; /* [249,13] */
 	}
 }
 
 Void Private_ShrinkLabelText(CMlLabel _Label, Text _Text, Text _Prefix, Real _FitWidth) {
-	declare Integer VisibleLength = TextLib::Length(TextLib::StripFormatting(_Text)); /* [255,9] */
-	declare Text MonoProbe = ""; /* [256,9] */
-	declare Integer ProbeLength = 0; /* [257,9] */
-	while (ProbeLength < VisibleLength) /* [258,9] */ {
-		MonoProbe = MonoProbe ^ "0"; /* [260,13] */
-		ProbeLength += 1; /* [261,13] */
+	declare Integer VisibleLength = TextLib::Length(TextLib::StripFormatting(_Text)); /* [262,9] */
+	declare Text MonoProbe = ""; /* [263,9] */
+	declare Integer ProbeLength = 0; /* [264,9] */
+	while (ProbeLength < VisibleLength) /* [265,9] */ {
+		MonoProbe = MonoProbe ^ "0"; /* [267,13] */
+		ProbeLength += 1; /* [268,13] */
 	}
-	declare Real MaxWidth = _FitWidth * 0.92; /* [264,9] */
-	declare Real TextWidth = MathLib::Max(_Label.ComputeWidth(_Prefix ^ _Text), _Label.ComputeWidth(_Prefix ^ MonoProbe)); /* [265,9] */
-	declare Integer Attempts = 0; /* [266,9] */
-	while (TextWidth > MaxWidth && Attempts < 4) /* [268,9] */ {
-		_Label.TextSizeReal *= MaxWidth / TextWidth; /* [270,13] */
-		declare Real NewWidth = MathLib::Max(_Label.ComputeWidth(_Prefix ^ _Text), _Label.ComputeWidth(_Prefix ^ MonoProbe)); /* [271,13] */
-		if (NewWidth >= TextWidth) /* [274,13] */ {
-			break; /* [276,17] */
+	declare Real MaxWidth = _FitWidth * 0.92; /* [271,9] */
+	declare Real TextWidth = MathLib::Max(_Label.ComputeWidth(_Prefix ^ _Text), _Label.ComputeWidth(_Prefix ^ MonoProbe)); /* [272,9] */
+	declare Integer Attempts = 0; /* [273,9] */
+	while (TextWidth > MaxWidth && Attempts < 4) /* [275,9] */ {
+		_Label.TextSizeReal *= MaxWidth / TextWidth; /* [277,13] */
+		declare Real NewWidth = MathLib::Max(_Label.ComputeWidth(_Prefix ^ _Text), _Label.ComputeWidth(_Prefix ^ MonoProbe)); /* [278,13] */
+		if (NewWidth >= TextWidth) /* [281,13] */ {
+			break; /* [283,17] */
 		}
-		TextWidth = NewWidth; /* [279,13] */
-		Attempts += 1; /* [280,13] */
+		TextWidth = NewWidth; /* [286,13] */
+		Attempts += 1; /* [287,13] */
 	}
 }
 
 Void Private_PlaceTooltip() {
-	declare CMlQuad QuadTooltip = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [287,9] */
-	FrameTooltip.RelativePosition_V3 = <MathLib::Min(MouseX, 160. - QuadTooltip.Size.X), MathLib::Max(MouseY, QuadTooltip.Size.Y - 90.)>; /* [288,9] */
+	declare CMlQuad QuadTooltip = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [294,9] */
+	FrameTooltip.RelativePosition_V3 = <MathLib::Min(MouseX, 160. - QuadTooltip.Size.X), MathLib::Max(MouseY, QuadTooltip.Size.Y - 90.)>; /* [295,9] */
 }
 
 Void Private_ShowTooltip(Text _Text) {
-	declare CMlLabel Label = (FrameTooltip.GetFirstChild("LabelText") as CMlLabel)/* Null is not expected */; /* [293,9] */
-	declare CMlQuad Background = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [294,9] */
-	Label.Size.X = Label.ComputeWidth(_Text) + 1; /* [295,9] */
-	Background.Size.X = Label.Size.X + 4; /* [296,9] */
-	Label.SetText(_Text); /* [297,9] */
-	FrameTooltip.Show(); /* [298,9] */
-	Private_PlaceTooltip(); /* [299,9] */
+	declare CMlLabel Label = (FrameTooltip.GetFirstChild("LabelText") as CMlLabel)/* Null is not expected */; /* [300,9] */
+	declare CMlQuad Background = (FrameTooltip.GetFirstChild("QuadTooltip") as CMlQuad)/* Null is not expected */; /* [301,9] */
+	Label.Size.X = Label.ComputeWidth(_Text) + 1; /* [302,9] */
+	Background.Size.X = Label.Size.X + 4; /* [303,9] */
+	Label.SetText(_Text); /* [304,9] */
+	FrameTooltip.Show(); /* [305,9] */
+	Private_PlaceTooltip(); /* [306,9] */
 }
 
 Text Private_FormatNumberSpace(Integer _Number) {
-	declare Text Txt = TextLib::ToText(_Number); /* [304,9] */
-	if (_Number < 0) /* [305,9] */ {
-		Txt = TextLib::SubText(Txt, 1, TextLib::Length(Txt) - 1); /* [307,13] */
+	declare Text Txt = TextLib::ToText(_Number); /* [311,9] */
+	if (_Number < 0) /* [312,9] */ {
+		Txt = TextLib::SubText(Txt, 1, TextLib::Length(Txt) - 1); /* [314,13] */
 	}
-	declare Text Result = ""; /* [309,9] */
-	declare Integer Len = TextLib::Length(Txt); /* [310,9] */
-	declare Integer Count = 0; /* [311,9] */
-	for (I, 0, Len - 1) /* [313,9] */ {
-		Result = TextLib::SubText(Txt, Len - 1 - I, 1) ^ Result; /* [315,13] */
-		Count += 1; /* [316,13] */
-		if (Count == 3 && I < Len - 1) /* [318,13] */ {
-			Result = " " ^ Result; /* [320,17] */
-			Count = 0; /* [321,17] */
+	declare Text Result = ""; /* [316,9] */
+	declare Integer Len = TextLib::Length(Txt); /* [317,9] */
+	declare Integer Count = 0; /* [318,9] */
+	for (I, 0, Len - 1) /* [320,9] */ {
+		Result = TextLib::SubText(Txt, Len - 1 - I, 1) ^ Result; /* [322,13] */
+		Count += 1; /* [323,13] */
+		if (Count == 3 && I < Len - 1) /* [325,13] */ {
+			Result = " " ^ Result; /* [327,17] */
+			Count = 0; /* [328,17] */
 		}
 	}
-	if (_Number < 0) /* [325,9] */ {
-		Result = "-" ^ Result; /* [327,13] */
+	if (_Number < 0) /* [332,9] */ {
+		Result = "-" ^ Result; /* [334,13] */
 	}
-	return Result; /* [330,9] */
+	return Result; /* [337,9] */
 }
 
 Void Private_PlayPointsIncreaseSound() {
-	for (I, 0, 10 - 1) /* [335,9] */ {
-		Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 0, 0.8, I * 100); /* [337,13] */
+	for (I, 0, 10 - 1) /* [342,9] */ {
+		Audio.PlaySoundEvent(CAudioManager::ELibSound::ScoreIncrease, 0, 0.8, I * 100); /* [344,13] */
 	}
 }
 
 Void Private_SetSkillpoints(Integer _Skillpoints) {
-	G_ExpectedSkillpoints = _Skillpoints; /* [343,9] */
-	G_SkillpointsReceivedAt = Now; /* [344,9] */
-	if (EnableMenuNavigationInputs && G_ExpectedSkillpoints > G_CurrentSkillpoints) /* [345,9] */ {
-		Private_PlayPointsIncreaseSound(); /* [347,13] */
+	G_ExpectedSkillpoints = _Skillpoints; /* [350,9] */
+	G_SkillpointsReceivedAt = Now; /* [351,9] */
+	if (EnableMenuNavigationInputs && G_ExpectedSkillpoints > G_CurrentSkillpoints) /* [352,9] */ {
+		Private_PlayPointsIncreaseSound(); /* [354,13] */
 	}
 }
 
 Void Private_SetActivityPoints(Integer _ActivityPoints) {
-	G_ExpectedActivityPoints = _ActivityPoints; /* [353,9] */
-	G_ActivityPointsReceivedAt = Now; /* [354,9] */
-	if (EnableMenuNavigationInputs && G_ExpectedActivityPoints > G_CurrentActivityPoints) /* [355,9] */ {
-		Private_PlayPointsIncreaseSound(); /* [357,13] */
+	G_ExpectedActivityPoints = _ActivityPoints; /* [360,9] */
+	G_ActivityPointsReceivedAt = Now; /* [361,9] */
+	if (EnableMenuNavigationInputs && G_ExpectedActivityPoints > G_CurrentActivityPoints) /* [362,9] */ {
+		Private_PlayPointsIncreaseSound(); /* [364,13] */
 	}
 }
 
 Void Private_AnimateStats() {
-	declare Integer Duration = 1000; /* [364,9] */
-	if (G_CompletionUpdatedAt != -1) /* [366,9] */ {
-		declare Integer Time = Now - G_CompletionUpdatedAt; /* [368,13] */
-		declare Real PercentageDiff = G_ExpectedCompletionPercentage - G_CurrentCompletionPercentage; /* [369,13] */
-		declare Real Percentage = AnimLib::EaseOutQuad(Time, G_CurrentCompletionPercentage, PercentageDiff, Duration); /* [370,13] */
-		LabelCompletionPercentage.SetText("Nadeo Envimix completion: $o" ^ TextLib::FormatReal(Percentage, 2, False, True) ^ "%"); /* [371,13] */
-		if (Time >= Duration) /* [373,13] */ {
-			G_CompletionUpdatedAt = -1; /* [375,17] */
-			G_CurrentCompletionPercentage = G_ExpectedCompletionPercentage; /* [376,17] */
+	declare Integer Duration = 1000; /* [371,9] */
+	if (G_CompletionUpdatedAt != -1) /* [373,9] */ {
+		declare Integer Time = Now - G_CompletionUpdatedAt; /* [375,13] */
+		declare Real PercentageDiff = G_ExpectedCompletionPercentage - G_CurrentCompletionPercentage; /* [376,13] */
+		declare Real Percentage = AnimLib::EaseOutQuad(Time, G_CurrentCompletionPercentage, PercentageDiff, Duration); /* [377,13] */
+		LabelCompletionPercentage.SetText("Nadeo Envimix completion: $o" ^ TextLib::FormatReal(Percentage, 2, False, True) ^ "%"); /* [378,13] */
+		if (Time >= Duration) /* [380,13] */ {
+			G_CompletionUpdatedAt = -1; /* [382,17] */
+			G_CurrentCompletionPercentage = G_ExpectedCompletionPercentage; /* [383,17] */
 		}
 	}
-	if (G_SkillpointsReceivedAt != -1) /* [380,9] */ {
-		declare Integer Time = Now - G_SkillpointsReceivedAt; /* [382,13] */
-		declare Integer SkillpointsDiff = G_ExpectedSkillpoints - G_CurrentSkillpoints; /* [383,13] */
-		declare Integer Skillpoints = MathLib::FloorInteger(AnimLib::EaseOutQuad(Time, MathLib::ToReal(G_CurrentSkillpoints), MathLib::ToReal(SkillpointsDiff), Duration)); /* [384,13] */
-		LabelSkillpoints.SetText(Private_FormatNumberSpace(Skillpoints)); /* [385,13] */
-		if (Time >= Duration || SkillpointsDiff == 0) /* [387,13] */ {
-			G_SkillpointsReceivedAt = -1; /* [389,17] */
-			G_CurrentSkillpoints = G_ExpectedSkillpoints; /* [390,17] */
+	if (G_SkillpointsReceivedAt != -1) /* [387,9] */ {
+		declare Integer Time = Now - G_SkillpointsReceivedAt; /* [389,13] */
+		declare Integer SkillpointsDiff = G_ExpectedSkillpoints - G_CurrentSkillpoints; /* [390,13] */
+		declare Integer Skillpoints = MathLib::FloorInteger(AnimLib::EaseOutQuad(Time, MathLib::ToReal(G_CurrentSkillpoints), MathLib::ToReal(SkillpointsDiff), Duration)); /* [391,13] */
+		LabelSkillpoints.SetText(Private_FormatNumberSpace(Skillpoints)); /* [392,13] */
+		if (Time >= Duration || SkillpointsDiff == 0) /* [394,13] */ {
+			G_SkillpointsReceivedAt = -1; /* [396,17] */
+			G_CurrentSkillpoints = G_ExpectedSkillpoints; /* [397,17] */
 		}
 	}
-	if (G_ActivityPointsReceivedAt != -1) /* [394,9] */ {
-		declare Integer Time = Now - G_ActivityPointsReceivedAt; /* [396,13] */
-		declare Integer ActivityPointsDiff = G_ExpectedActivityPoints - G_CurrentActivityPoints; /* [397,13] */
-		declare Integer ActivityPoints = MathLib::FloorInteger(AnimLib::EaseOutQuad(Time, MathLib::ToReal(G_CurrentActivityPoints), MathLib::ToReal(ActivityPointsDiff), Duration)); /* [398,13] */
-		LabelActivityPoints.SetText(Private_FormatNumberSpace(ActivityPoints)); /* [399,13] */
-		if (Time >= Duration || ActivityPointsDiff == 0) /* [401,13] */ {
-			G_ActivityPointsReceivedAt = -1; /* [403,17] */
-			G_CurrentActivityPoints = G_ExpectedActivityPoints; /* [404,17] */
+	if (G_ActivityPointsReceivedAt != -1) /* [401,9] */ {
+		declare Integer Time = Now - G_ActivityPointsReceivedAt; /* [403,13] */
+		declare Integer ActivityPointsDiff = G_ExpectedActivityPoints - G_CurrentActivityPoints; /* [404,13] */
+		declare Integer ActivityPoints = MathLib::FloorInteger(AnimLib::EaseOutQuad(Time, MathLib::ToReal(G_CurrentActivityPoints), MathLib::ToReal(ActivityPointsDiff), Duration)); /* [405,13] */
+		LabelActivityPoints.SetText(Private_FormatNumberSpace(ActivityPoints)); /* [406,13] */
+		if (Time >= Duration || ActivityPointsDiff == 0) /* [408,13] */ {
+			G_ActivityPointsReceivedAt = -1; /* [410,17] */
+			G_CurrentActivityPoints = G_ExpectedActivityPoints; /* [411,17] */
 		}
 	}
 }
 
 Void Private_UpdateCompletion() {
-	if (G_CampaignCount == 0) /* [411,9] */ {
-		return; /* [413,13] */
+	if (G_CampaignCount == 0) /* [418,9] */ {
+		return; /* [420,13] */
 	}
-	G_FinishedCars.clear(); /* [416,9] */
-	declare Integer Finished = 0; /* [417,9] */
-	declare Integer Total = 0; /* [418,9] */
-	declare Integer CountedCampaigns = MathLib::Min(G_CampaignCount, C_CompletionCampaignCount); /* [419,9] */
-	for (Set, 0, CountedCampaigns - 1) /* [420,9] */ {
-		foreach (Group in DataFileMgr.Campaigns[Set * C_CampaignSetSize].MapGroups) /* [422,13] */ {
-			foreach (Map in Group.MapInfos) /* [424,17] */ {
-				if (G_FinishedCars.existskey(Map.MapUid)) /* [426,21] */ {
-					continue; /* [428,25] */
+	G_FinishedCars.clear(); /* [423,9] */
+	declare Integer Finished = 0; /* [424,9] */
+	declare Integer Total = 0; /* [425,9] */
+	declare Integer CountedCampaigns = MathLib::Min(G_CampaignCount, C_CompletionCampaignCount); /* [426,9] */
+	for (Set, 0, CountedCampaigns - 1) /* [427,9] */ {
+		foreach (Group in DataFileMgr.Campaigns[Set * C_CampaignSetSize].MapGroups) /* [429,13] */ {
+			foreach (Map in Group.MapInfos) /* [431,17] */ {
+				if (G_FinishedCars.existskey(Map.MapUid)) /* [433,21] */ {
+					continue; /* [435,25] */
 				}
-				declare Integer MapFinished = 0; /* [431,21] */
-				foreach (Car in G_Cars) /* [432,21] */ {
-					if (!Private_IsCarAvailable(Map, Car)) /* [434,25] */ {
-						continue; /* [436,29] */
+				declare Integer MapFinished = 0; /* [438,21] */
+				foreach (Car in G_Cars) /* [439,21] */ {
+					if (!Private_IsCarAvailable(Map, Car)) /* [441,25] */ {
+						continue; /* [443,29] */
 					}
-					Total += 1; /* [439,25] */
-					if (ScoreMgr.Map_GetRecord(NullId, Map.MapUid, Private_ScoreContext(Car)) > 0) /* [440,25] */ {
-						Finished += 1; /* [442,29] */
-						MapFinished += 1; /* [443,29] */
+					Total += 1; /* [446,25] */
+					if (ScoreMgr.Map_GetRecord(NullId, Map.MapUid, Private_ScoreContext(Car)) > 0) /* [447,25] */ {
+						Finished += 1; /* [449,29] */
+						MapFinished += 1; /* [450,29] */
 					}
 				}
-				G_FinishedCars[Map.MapUid] = MapFinished; /* [446,21] */
+				G_FinishedCars[Map.MapUid] = MapFinished; /* [453,21] */
 			}
 		}
 	}
-	G_ExpectedCompletionPercentage = 0.0; /* [451,9] */
-	if (Total > 0) /* [452,9] */ {
-		G_ExpectedCompletionPercentage = 100. * Finished / Total; /* [454,13] */
+	G_ExpectedCompletionPercentage = 0.0; /* [458,9] */
+	if (Total > 0) /* [459,9] */ {
+		G_ExpectedCompletionPercentage = 100. * Finished / Total; /* [461,13] */
 	}
-	G_CompletionUpdatedAt = Now; /* [456,9] */
+	G_CompletionUpdatedAt = Now; /* [463,9] */
+}
+
+Boolean Private_IsMapCompleted(CMapInfo _Map) {
+	if (!G_TitleCombinations.existskey(_Map.MapUid)) /* [470,9] */ {
+		return False; /* [472,13] */
+	}
+	declare SCombinationStat[Text] Combinations = G_TitleCombinations[_Map.MapUid]; /* [475,9] */
+	declare Boolean Completed = True; /* [476,9] */
+	declare Boolean AnyValidated = False; /* [477,9] */
+	foreach (Car in G_Cars) /* [478,9] */ {
+		if (!Private_IsCarAvailable(_Map, Car) || !Combinations.existskey(Car ^ "_0")) /* [480,13] */ {
+			continue; /* [482,17] */
+		}
+		AnyValidated = True; /* [485,13] */
+		if (ScoreMgr.Map_GetRecord(NullId, _Map.MapUid, Private_ScoreContext(Car)) <= 0) /* [487,13] */ {
+			Completed = False; /* [489,17] */
+			break; /* [490,17] */
+		}
+	}
+	return Completed && AnyValidated; /* [494,9] */
 }
 
 Void Private_DrawMapTile(CMlFrame _Tile, CMlFrame _Selector, CMapInfo _Map, Integer _Row, Integer _Column) {
-	declare CMlQuad Button = (_Selector.GetFirstChild("QuadMapButton") as CMlQuad)/* Null is not expected */; /* [461,9] */
-	declare CMlQuad Thumbnail = (_Tile.GetFirstChild("QuadMapThumbnail") as CMlQuad)/* Null is not expected */; /* [462,9] */
-	declare CMlLabel Name = (_Tile.GetFirstChild("LabelMapName") as CMlLabel)/* Null is not expected */; /* [463,9] */
-	declare CMlLabel Laps = (_Tile.GetFirstChild("LabelMapLaps") as CMlLabel)/* Null is not expected */; /* [464,9] */
-	declare CMlControl Complete = _Tile.GetFirstChild("LabelCompleted"); /* [465,9] */
-	_Selector.RelativePosition_V3.X = _Tile.RelativePosition_V3.X; /* [467,9] */
-	G_MapTileArtwork[Button] = _Tile; /* [468,9] */
-	declare Text RowText = _Row ^ ""; /* [469,9] */
-	declare Text ColumnText = _Column ^ ""; /* [470,9] */
-	declare Text ThumbnailUrl = "file://Thumbnails/MapUid/" ^ _Map.MapUid; /* [471,9] */
-	if (Button.DataAttributeGet("Row") != RowText || Button.DataAttributeGet("Column") != ColumnText || Thumbnail.ImageUrl != ThumbnailUrl) /* [472,9] */ {
-		AnimMgr.Flush(_Tile); /* [474,13] */
-		AnimMgr.Flush(_Selector); /* [475,13] */
-		_Tile.RelativeScale = 1.0; /* [476,13] */
-		_Selector.RelativeScale = 1.0; /* [477,13] */
-		Button.DataAttributeSet("Row", RowText); /* [478,13] */
-		Button.DataAttributeSet("Column", ColumnText); /* [479,13] */
+	declare CMlQuad Button = (_Selector.GetFirstChild("QuadMapButton") as CMlQuad)/* Null is not expected */; /* [499,9] */
+	declare CMlQuad Thumbnail = (_Tile.GetFirstChild("QuadMapThumbnail") as CMlQuad)/* Null is not expected */; /* [500,9] */
+	declare CMlLabel Name = (_Tile.GetFirstChild("LabelMapName") as CMlLabel)/* Null is not expected */; /* [501,9] */
+	declare CMlLabel Laps = (_Tile.GetFirstChild("LabelMapLaps") as CMlLabel)/* Null is not expected */; /* [502,9] */
+	declare CMlControl Complete = _Tile.GetFirstChild("LabelCompleted"); /* [503,9] */
+	declare CMlLabel Skillpoints = (_Tile.GetFirstChild("LabelMapSkillpoints") as CMlLabel)/* Null is not expected */; /* [504,9] */
+	declare CMlLabel ActivityPoints = (_Tile.GetFirstChild("LabelMapActivityPoints") as CMlLabel)/* Null is not expected */; /* [505,9] */
+	_Selector.RelativePosition_V3.X = _Tile.RelativePosition_V3.X; /* [507,9] */
+	G_MapTileArtwork[Button] = _Tile; /* [508,9] */
+	declare Text RowText = _Row ^ ""; /* [509,9] */
+	declare Text ColumnText = _Column ^ ""; /* [510,9] */
+	declare Text ThumbnailUrl = "file://Thumbnails/MapUid/" ^ _Map.MapUid; /* [511,9] */
+	if (Button.DataAttributeGet("Row") != RowText || Button.DataAttributeGet("Column") != ColumnText || Thumbnail.ImageUrl != ThumbnailUrl) /* [512,9] */ {
+		AnimMgr.Flush(_Tile); /* [514,13] */
+		AnimMgr.Flush(_Selector); /* [515,13] */
+		_Tile.RelativeScale = 1.0; /* [516,13] */
+		_Selector.RelativeScale = 1.0; /* [517,13] */
+		Button.DataAttributeSet("Row", RowText); /* [518,13] */
+		Button.DataAttributeSet("Column", ColumnText); /* [519,13] */
 	}
-	Button.StyleSelected = _Row == G_SelectedRow && _Column == G_SelectedColumn && (G_MapConfirmedAt != -1 || G_MapPreviewByKeyboard); /* [481,9] */
-	if (Thumbnail.ImageUrl != ThumbnailUrl) /* [482,9] */ {
-		Thumbnail.ChangeImageUrl(ThumbnailUrl); /* [484,13] */
+	Button.StyleSelected = _Row == G_SelectedRow && _Column == G_SelectedColumn && (G_MapConfirmedAt != -1 || G_MapPreviewByKeyboard); /* [521,9] */
+	if (Thumbnail.ImageUrl != ThumbnailUrl) /* [522,9] */ {
+		Thumbnail.ChangeImageUrl(ThumbnailUrl); /* [524,13] */
 	}
-	Private_FitLabelText(Name, _Map.Name, 2.6); /* [487,9] */
-	declare Integer LapCount = Private_GetLaps(_Map); /* [488,9] */
-	Laps.SetText(LapCount ^ " laps"); /* [489,9] */
-	Laps.Visible = LapCount > 1; /* [490,9] */
-	declare Integer AvailableCars = G_Cars.count; /* [491,9] */
-	if (G_Cars.exists(_Map.CollectionName ^ "Car")) /* [492,9] */ {
-		AvailableCars -= 1; /* [494,13] */
+	Private_FitLabelText(Name, _Map.Name, 2.6); /* [527,9] */
+	declare Integer LapCount = Private_GetLaps(_Map); /* [528,9] */
+	Laps.SetText(LapCount ^ " laps"); /* [529,9] */
+	Laps.Visible = LapCount > 1; /* [530,9] */
+	Complete.Visible = Private_IsMapCompleted(_Map); /* [531,9] */
+	declare Integer MapSkillpoints = 0; /* [534,9] */
+	if (G_MapSkillpoints.existskey(_Map.MapUid)) /* [535,9] */ {
+		MapSkillpoints = G_MapSkillpoints[_Map.MapUid]; /* [537,13] */
 	}
-	Complete.Visible = G_FinishedCars.existskey(_Map.MapUid) && G_FinishedCars[_Map.MapUid] == AvailableCars; /* [496,9] */
+	declare Integer MapActivityPoints = 0; /* [539,9] */
+	if (G_MapActivityPoints.existskey(_Map.MapUid)) /* [540,9] */ {
+		MapActivityPoints = G_MapActivityPoints[_Map.MapUid]; /* [542,13] */
+	}
+	declare Boolean HasPoints = MapSkillpoints != 0 || MapActivityPoints != 0; /* [546,9] */
+	Skillpoints.Visible = G_ReceivedSkillpointBreakdown && HasPoints; /* [547,9] */
+	Skillpoints.SetText(Private_FormatNumberSpace(MapSkillpoints)); /* [548,9] */
+	ActivityPoints.Visible = G_ReceivedActivityPointBreakdown && HasPoints; /* [549,9] */
+	ActivityPoints.SetText(Private_FormatNumberSpace(MapActivityPoints)); /* [550,9] */
 }
 
 Void Private_DrawGrid(Boolean _Redraw) {
-	declare Real Offset = FrameCampaignViewport.ScrollOffset.Y; /* [501,9] */
-	declare Integer FirstRow = 0; /* [502,9] */
-	while (FirstRow < G_Rows.count && G_Rows[FirstRow].Top + G_Rows[FirstRow].Height <= Offset) /* [503,9] */ {
-		FirstRow += 1; /* [505,13] */
+	declare Real Offset = FrameCampaignViewport.ScrollOffset.Y; /* [555,9] */
+	declare Integer FirstRow = 0; /* [556,9] */
+	while (FirstRow < G_Rows.count && G_Rows[FirstRow].Top + G_Rows[FirstRow].Height <= Offset) /* [557,9] */ {
+		FirstRow += 1; /* [559,13] */
 	}
-	if (!_Redraw && FirstRow == G_FirstRenderedRow) /* [507,9] */ {
-		return; /* [509,13] */
+	if (!_Redraw && FirstRow == G_FirstRenderedRow) /* [561,9] */ {
+		return; /* [563,13] */
 	}
-	G_FirstRenderedRow = FirstRow; /* [511,9] */
-	for (Slot, 0, FrameCampaignGrid.Controls.count - 1) /* [514,9] */ {
-		declare Integer RowIndex = FirstRow + Slot; /* [516,13] */
-		declare CMlFrame RowFrame = (FrameCampaignGrid.Controls[Slot] as CMlFrame)/* Null is not expected */; /* [517,13] */
-		declare CMlFrame SelectorRow = (FrameCampaignSelectors.Controls[Slot] as CMlFrame)/* Null is not expected */; /* [518,13] */
-		if (G_Campaign == Null || RowIndex >= G_Rows.count) /* [519,13] */ {
-			RowFrame.Hide(); /* [521,17] */
-			SelectorRow.Hide(); /* [522,17] */
-			continue; /* [523,17] */
+	G_FirstRenderedRow = FirstRow; /* [565,9] */
+	for (Slot, 0, FrameCampaignGrid.Controls.count - 1) /* [568,9] */ {
+		declare Integer RowIndex = FirstRow + Slot; /* [570,13] */
+		declare CMlFrame RowFrame = (FrameCampaignGrid.Controls[Slot] as CMlFrame)/* Null is not expected */; /* [571,13] */
+		declare CMlFrame SelectorRow = (FrameCampaignSelectors.Controls[Slot] as CMlFrame)/* Null is not expected */; /* [572,13] */
+		if (G_Campaign == Null || RowIndex >= G_Rows.count) /* [573,13] */ {
+			RowFrame.Hide(); /* [575,17] */
+			SelectorRow.Hide(); /* [576,17] */
+			continue; /* [577,17] */
 		}
-		RowFrame.Show(); /* [526,13] */
-		declare SGridRow Row = G_Rows[RowIndex]; /* [527,13] */
-		declare CMapGroup Group = G_Campaign.MapGroups[Row.GroupIndex]; /* [528,13] */
-		RowFrame.RelativePosition_V3.Y = -Row.Top; /* [529,13] */
-		declare CMlFrame GroupBar = (RowFrame.GetFirstChild("FrameGroupBar") as CMlFrame)/* Null is not expected */; /* [530,13] */
-		declare CMlFrame MapRow = (RowFrame.GetFirstChild("FrameMapRow") as CMlFrame)/* Null is not expected */; /* [531,13] */
-		GroupBar.Visible = Row.FirstMapIndex == -1; /* [532,13] */
-		MapRow.Visible = Row.FirstMapIndex != -1; /* [533,13] */
-		SelectorRow.Visible = Row.FirstMapIndex != -1; /* [534,13] */
-		if (GroupBar.Visible) /* [535,13] */ {
-			declare CMlQuad Accent = (GroupBar.GetFirstChild("QuadGroupAccent") as CMlQuad)/* Null is not expected */; /* [537,17] */
-			declare CMlLabel GroupName = (GroupBar.GetFirstChild("LabelGroupName") as CMlLabel)/* Null is not expected */; /* [538,17] */
-			declare CMlLabel MapCount = (GroupBar.GetFirstChild("LabelGroupMapCount") as CMlLabel)/* Null is not expected */; /* [539,17] */
-			if (Row.GroupIndex < G_GroupNames.count) /* [540,17] */ {
-				GroupName.SetText(G_GroupNames[Row.GroupIndex]); /* [542,21] */
-				Accent.ModulateColor = G_GroupColors[Row.GroupIndex]; /* [543,21] */
+		RowFrame.Show(); /* [580,13] */
+		declare SGridRow Row = G_Rows[RowIndex]; /* [581,13] */
+		declare CMapGroup Group = G_Campaign.MapGroups[Row.GroupIndex]; /* [582,13] */
+		RowFrame.RelativePosition_V3.Y = -Row.Top; /* [583,13] */
+		declare CMlFrame GroupBar = (RowFrame.GetFirstChild("FrameGroupBar") as CMlFrame)/* Null is not expected */; /* [584,13] */
+		declare CMlFrame MapRow = (RowFrame.GetFirstChild("FrameMapRow") as CMlFrame)/* Null is not expected */; /* [585,13] */
+		GroupBar.Visible = Row.FirstMapIndex == -1; /* [586,13] */
+		MapRow.Visible = Row.FirstMapIndex != -1; /* [587,13] */
+		SelectorRow.Visible = Row.FirstMapIndex != -1; /* [588,13] */
+		if (GroupBar.Visible) /* [589,13] */ {
+			declare CMlQuad Accent = (GroupBar.GetFirstChild("QuadGroupAccent") as CMlQuad)/* Null is not expected */; /* [591,17] */
+			declare CMlLabel GroupName = (GroupBar.GetFirstChild("LabelGroupName") as CMlLabel)/* Null is not expected */; /* [592,17] */
+			declare CMlLabel MapCount = (GroupBar.GetFirstChild("LabelGroupMapCount") as CMlLabel)/* Null is not expected */; /* [593,17] */
+			if (Row.GroupIndex < G_GroupNames.count) /* [594,17] */ {
+				GroupName.SetText(G_GroupNames[Row.GroupIndex]); /* [596,21] */
+				Accent.ModulateColor = G_GroupColors[Row.GroupIndex]; /* [597,21] */
 			}
 			else {
-				GroupName.SetText("Group " ^ Row.GroupIndex + 1); /* [547,21] */
-				Accent.ModulateColor = <0.6, 0.75, 0.9>; /* [548,21] */
+				GroupName.SetText("Group " ^ Row.GroupIndex + 1); /* [601,21] */
+				Accent.ModulateColor = <0.6, 0.75, 0.9>; /* [602,21] */
 			}
-			MapCount.SetText(Group.MapInfos.count ^ " maps"); /* [550,17] */
+			MapCount.SetText(Group.MapInfos.count ^ " maps"); /* [604,17] */
 		}
 		else {
-			SelectorRow.RelativePosition_V3.Y = RowFrame.RelativePosition_V3.Y + MapRow.RelativePosition_V3.Y; /* [554,17] */
-			for (Column, 0, MapRow.Controls.count - 1) /* [555,17] */ {
-				declare CMlFrame Tile = (MapRow.Controls[Column] as CMlFrame)/* Null is not expected */; /* [557,21] */
-				declare CMlFrame Selector = (SelectorRow.Controls[Column] as CMlFrame)/* Null is not expected */; /* [558,21] */
-				declare Integer MapIndex = Row.FirstMapIndex + Column; /* [559,21] */
-				declare Boolean HasMap = MapIndex < Group.MapInfos.count; /* [560,21] */
-				Tile.Visible = HasMap; /* [561,21] */
-				Selector.Visible = HasMap; /* [562,21] */
-				if (HasMap) /* [563,21] */ {
-					Private_DrawMapTile(Tile, Selector, Group.MapInfos[MapIndex], RowIndex, Column); /* [565,25] */
+			SelectorRow.RelativePosition_V3.Y = RowFrame.RelativePosition_V3.Y + MapRow.RelativePosition_V3.Y; /* [608,17] */
+			for (Column, 0, MapRow.Controls.count - 1) /* [609,17] */ {
+				declare CMlFrame Tile = (MapRow.Controls[Column] as CMlFrame)/* Null is not expected */; /* [611,21] */
+				declare CMlFrame Selector = (SelectorRow.Controls[Column] as CMlFrame)/* Null is not expected */; /* [612,21] */
+				declare Integer MapIndex = Row.FirstMapIndex + Column; /* [613,21] */
+				declare Boolean HasMap = MapIndex < Group.MapInfos.count; /* [614,21] */
+				Tile.Visible = HasMap; /* [615,21] */
+				Selector.Visible = HasMap; /* [616,21] */
+				if (HasMap) /* [617,21] */ {
+					Private_DrawMapTile(Tile, Selector, Group.MapInfos[MapIndex], RowIndex, Column); /* [619,25] */
 				}
 			}
 		}
@@ -742,668 +783,682 @@ Void Private_DrawGrid(Boolean _Redraw) {
 }
 
 Void Private_ReleaseScrollbar() {
-	if (G_DraggingScrollbar && G_ScrollbarMouseOut) /* [574,9] */ {
-		AnimMgr.Add(QuadScrollbar, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [576,13] */
+	if (G_DraggingScrollbar && G_ScrollbarMouseOut) /* [628,9] */ {
+		AnimMgr.Add(QuadScrollbar, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [630,13] */
 	}
-	G_DraggingScrollbar = False; /* [578,9] */
-	G_ScrollbarMouseOut = False; /* [579,9] */
+	G_DraggingScrollbar = False; /* [632,9] */
+	G_ScrollbarMouseOut = False; /* [633,9] */
 }
 
 Void Private_UpdateGridScroll() {
-	declare Real Max = FrameCampaignViewport.ScrollMax.Y; /* [584,9] */
-	if (G_DraggingScrollbar && MouseLeftButton && Max > 0) /* [585,9] */ {
-		declare Real TrackTop = QuadScrollbarTrack.AbsolutePosition_V3.Y; /* [587,13] */
-		declare Real Travel = C_ViewportHeight - QuadScrollbar.Size.Y; /* [588,13] */
-		declare Real ThumbOffset = MathLib::Clamp(TrackTop - MouseY - G_ScrollbarGrabOffset, 0., Travel); /* [589,13] */
-		FrameCampaignViewport.ScrollOffset.Y = Max * ThumbOffset / Travel; /* [590,13] */
+	declare Real Max = FrameCampaignViewport.ScrollMax.Y; /* [638,9] */
+	if (G_DraggingScrollbar && MouseLeftButton && Max > 0) /* [639,9] */ {
+		declare Real TrackTop = QuadScrollbarTrack.AbsolutePosition_V3.Y; /* [641,13] */
+		declare Real Travel = C_ViewportHeight - QuadScrollbar.Size.Y; /* [642,13] */
+		declare Real ThumbOffset = MathLib::Clamp(TrackTop - MouseY - G_ScrollbarGrabOffset, 0., Travel); /* [643,13] */
+		FrameCampaignViewport.ScrollOffset.Y = Max * ThumbOffset / Travel; /* [644,13] */
 	}
-	else if (G_DraggingScrollbar) /* [592,14] */ {
-		Private_ReleaseScrollbar(); /* [594,13] */
+	else if (G_DraggingScrollbar) /* [646,14] */ {
+		Private_ReleaseScrollbar(); /* [648,13] */
 	}
-	declare Real Offset = FrameCampaignViewport.ScrollOffset.Y; /* [597,9] */
-	if (Max > 0) /* [598,9] */ {
-		QuadScrollbar.RelativePosition_V3.Y = -Offset / Max * (C_ViewportHeight - QuadScrollbar.Size.Y); /* [600,13] */
+	declare Real Offset = FrameCampaignViewport.ScrollOffset.Y; /* [651,9] */
+	if (Max > 0) /* [652,9] */ {
+		QuadScrollbar.RelativePosition_V3.Y = -Offset / Max * (C_ViewportHeight - QuadScrollbar.Size.Y); /* [654,13] */
 	}
-	QuadGridScrollArea.RelativePosition_V3.Y = -Offset; /* [602,9] */
-	Private_DrawGrid(False); /* [603,9] */
+	QuadGridScrollArea.RelativePosition_V3.Y = -Offset; /* [656,9] */
+	Private_DrawGrid(False); /* [657,9] */
 }
 
 Void Private_BuildGrid() {
-	G_Rows.clear(); /* [608,9] */
-	declare Real Top = 0.; /* [609,9] */
-	if (!(G_Campaign == Null) && G_Campaign.MapGroups.count > 0) /* [610,9] */ {
-		for (GroupIndex, 0, G_Campaign.MapGroups.count - 1) /* [612,13] */ {
-			declare Integer MapCount = G_Campaign.MapGroups[GroupIndex].MapInfos.count; /* [614,17] */
-			if (MapCount == 0) /* [615,17] */ {
-				continue; /* [617,21] */
+	G_Rows.clear(); /* [662,9] */
+	declare Real Top = 0.; /* [663,9] */
+	if (!(G_Campaign == Null) && G_Campaign.MapGroups.count > 0) /* [664,9] */ {
+		for (GroupIndex, 0, G_Campaign.MapGroups.count - 1) /* [666,13] */ {
+			declare Integer MapCount = G_Campaign.MapGroups[GroupIndex].MapInfos.count; /* [668,17] */
+			if (MapCount == 0) /* [669,17] */ {
+				continue; /* [671,21] */
 			}
 			declare SGridRow GroupRow;
 			GroupRow.GroupIndex = GroupIndex;
 			GroupRow.FirstMapIndex = -1;
 			GroupRow.Top = Top;
-			GroupRow.Height = C_GroupBarHeight; /* [620,17] */
-			G_Rows.add(GroupRow); /* [621,17] */
-			Top += C_GroupBarHeight; /* [622,17] */
-			declare Integer MapIndex = 0; /* [623,17] */
-			while (MapIndex < MapCount) /* [624,17] */ {
+			GroupRow.Height = C_GroupBarHeight; /* [674,17] */
+			G_Rows.add(GroupRow); /* [675,17] */
+			Top += C_GroupBarHeight; /* [676,17] */
+			declare Integer MapIndex = 0; /* [677,17] */
+			while (MapIndex < MapCount) /* [678,17] */ {
 				declare SGridRow MapRow;
 				MapRow.GroupIndex = GroupIndex;
 				MapRow.FirstMapIndex = MapIndex;
 				MapRow.Top = Top;
-				MapRow.Height = C_MapRowHeight; /* [626,21] */
-				G_Rows.add(MapRow); /* [627,21] */
-				Top += C_MapRowHeight; /* [628,21] */
-				MapIndex += C_Columns; /* [629,21] */
+				MapRow.Height = C_MapRowHeight; /* [680,21] */
+				G_Rows.add(MapRow); /* [681,21] */
+				Top += C_MapRowHeight; /* [682,21] */
+				MapIndex += C_Columns; /* [683,21] */
 			}
 		}
 	}
-	LabelEmptyCampaign.Visible = G_Rows.count == 0; /* [633,9] */
-	QuadQuickplay.Parent.Visible = G_Rows.count > 0; /* [634,9] */
-	FrameCampaignViewport.ScrollMax.Y = MathLib::Max(0., Top - C_ViewportHeight); /* [635,9] */
-	FrameCampaignViewport.ScrollOffset.Y = 0.0; /* [636,9] */
-	Private_ReleaseScrollbar(); /* [637,9] */
-	QuadScrollbar.Visible = Top > C_ViewportHeight; /* [638,9] */
-	QuadScrollbarTrack.Visible = QuadScrollbar.Visible; /* [639,9] */
-	if (QuadScrollbar.Visible) /* [640,9] */ {
-		QuadScrollbar.Size.Y = MathLib::Clamp(C_ViewportHeight * C_ViewportHeight / Top, 12., C_ViewportHeight - 1.); /* [642,13] */
-		QuadScrollbar.RelativePosition_V3.Y = 0.0; /* [643,13] */
+	LabelEmptyCampaign.Visible = G_Rows.count == 0; /* [687,9] */
+	QuadQuickplay.Parent.Visible = G_Rows.count > 0; /* [688,9] */
+	FrameCampaignViewport.ScrollMax.Y = MathLib::Max(0., Top - C_ViewportHeight); /* [689,9] */
+	FrameCampaignViewport.ScrollOffset.Y = 0.0; /* [690,9] */
+	Private_ReleaseScrollbar(); /* [691,9] */
+	QuadScrollbar.Visible = Top > C_ViewportHeight; /* [692,9] */
+	QuadScrollbarTrack.Visible = QuadScrollbar.Visible; /* [693,9] */
+	if (QuadScrollbar.Visible) /* [694,9] */ {
+		QuadScrollbar.Size.Y = MathLib::Clamp(C_ViewportHeight * C_ViewportHeight / Top, 12., C_ViewportHeight - 1.); /* [696,13] */
+		QuadScrollbar.RelativePosition_V3.Y = 0.0; /* [697,13] */
 	}
-	Private_DrawGrid(True); /* [645,9] */
+	Private_DrawGrid(True); /* [699,9] */
 }
 
 Void Private_UpdateCampaignList() {
-	for (I, 0, FrameCampaignList.Controls.count - 1) /* [650,9] */ {
-		declare CMlFrame Entry = (FrameCampaignList.Controls[I] as CMlFrame)/* Null is not expected */; /* [652,13] */
-		Entry.Visible = I < G_CampaignCount; /* [653,13] */
-		if (!Entry.Visible) /* [654,13] */ {
-			continue; /* [656,17] */
+	for (I, 0, FrameCampaignList.Controls.count - 1) /* [704,9] */ {
+		declare CMlFrame Entry = (FrameCampaignList.Controls[I] as CMlFrame)/* Null is not expected */; /* [706,13] */
+		Entry.Visible = I < G_CampaignCount; /* [707,13] */
+		if (!Entry.Visible) /* [708,13] */ {
+			continue; /* [710,17] */
 		}
-		declare CMlQuad Button = (Entry.GetFirstChild("QuadCampaignButton") as CMlQuad)/* Null is not expected */; /* [659,13] */
-		declare CMlFrame ArtFrame = (Entry.GetFirstChild("FrameCampaignArt") as CMlFrame)/* Null is not expected */; /* [660,13] */
-		declare CMlQuad Art = (ArtFrame.GetFirstChild("QuadCampaignArt") as CMlQuad)/* Null is not expected */; /* [661,13] */
-		declare CMlLabel Label = (Entry.GetFirstChild("LabelCampaignEntry") as CMlLabel)/* Null is not expected */; /* [662,13] */
-		declare Text Name = Private_CampaignName(I); /* [663,13] */
-		Button.DataAttributeSet("Campaign", I ^ ""); /* [664,13] */
-		Button.StyleSelected = I == G_CampaignIndex || I == G_SidebarFocus; /* [665,13] */
-		declare Boolean HasArt = I < G_CampaignNames.count; /* [666,13] */
-		ArtFrame.Visible = HasArt; /* [667,13] */
-		if (HasArt && Art.ImageUrl == "") /* [668,13] */ {
-			Art.ChangeImageUrl("file://Media/" ^ Name ^ "Button.jpg"); /* [670,17] */
+		declare CMlQuad Button = (Entry.GetFirstChild("QuadCampaignButton") as CMlQuad)/* Null is not expected */; /* [713,13] */
+		declare CMlFrame ArtFrame = (Entry.GetFirstChild("FrameCampaignArt") as CMlFrame)/* Null is not expected */; /* [714,13] */
+		declare CMlQuad Art = (ArtFrame.GetFirstChild("QuadCampaignArt") as CMlQuad)/* Null is not expected */; /* [715,13] */
+		declare CMlLabel Label = (Entry.GetFirstChild("LabelCampaignEntry") as CMlLabel)/* Null is not expected */; /* [716,13] */
+		declare CMlLabel Skillpoints = (Entry.GetFirstChild("LabelCampaignSkillpoints") as CMlLabel)/* Null is not expected */; /* [717,13] */
+		declare CMlLabel ActivityPoints = (Entry.GetFirstChild("LabelCampaignActivityPoints") as CMlLabel)/* Null is not expected */; /* [718,13] */
+		declare Text Name = Private_CampaignName(I); /* [719,13] */
+		Button.DataAttributeSet("Campaign", I ^ ""); /* [720,13] */
+		Button.StyleSelected = I == G_CampaignIndex || I == G_SidebarFocus; /* [721,13] */
+		declare Boolean HasArt = I < G_CampaignNames.count; /* [722,13] */
+		ArtFrame.Visible = HasArt; /* [723,13] */
+		if (HasArt && Art.ImageUrl == "") /* [724,13] */ {
+			Art.ChangeImageUrl("file://Media/" ^ Name ^ "Button.jpg"); /* [726,17] */
 		}
-		Art.Opacity = 0.45; /* [672,13] */
-		if (I == G_CampaignIndex) /* [673,13] */ {
-			Art.Opacity = 0.85; /* [675,17] */
+		Art.Opacity = 0.45; /* [728,13] */
+		if (I == G_CampaignIndex) /* [729,13] */ {
+			Art.Opacity = 0.85; /* [731,17] */
 		}
-		Label.SetText(Name); /* [677,13] */
+		Label.SetText(Name); /* [733,13] */
+		Skillpoints.Visible = G_ReceivedSkillpointBreakdown; /* [736,13] */
+		Skillpoints.SetText("0"); /* [737,13] */
+		if (G_CampaignSkillpoints.existskey(Name)) /* [738,13] */ {
+			Skillpoints.SetText(Private_FormatNumberSpace(G_CampaignSkillpoints[Name])); /* [740,17] */
+		}
+		ActivityPoints.Visible = G_ReceivedActivityPointBreakdown; /* [743,13] */
+		ActivityPoints.SetText("0"); /* [744,13] */
+		if (G_CampaignActivityPoints.existskey(Name)) /* [745,13] */ {
+			ActivityPoints.SetText(Private_FormatNumberSpace(G_CampaignActivityPoints[Name])); /* [747,17] */
+		}
 	}
-	QuadQuickplay.StyleSelected = G_SidebarFocus == G_CampaignCount; /* [679,9] */
+	QuadQuickplay.StyleSelected = G_SidebarFocus == G_CampaignCount; /* [750,9] */
 }
 
 Text Private_LeaderboardKey(CMapInfo _Map, Text _Car, Text _Zone) {
-	return _Map.MapUid ^ "@" ^ _Zone ^ "@" ^ _Car; /* [684,9] */
+	return _Map.MapUid ^ "@" ^ _Zone ^ "@" ^ _Car; /* [755,9] */
 }
 
 Void Private_ClearGhostSelection() {
-	if (!(G_GhostSelection == Null)) /* [689,9] */ {
-		if (G_GhostSelection.ControlId == "LabelPersonalBest") /* [691,13] */ {
-			declare CMlLabel Label = (G_GhostSelection as CMlLabel)/* Null is not expected */; /* [693,17] */
-			Label.TextColor = <1., 1., 1.>; /* [694,17] */
+	if (!(G_GhostSelection == Null)) /* [760,9] */ {
+		if (G_GhostSelection.ControlId == "LabelPersonalBest") /* [762,13] */ {
+			declare CMlLabel Label = (G_GhostSelection as CMlLabel)/* Null is not expected */; /* [764,17] */
+			Label.TextColor = <1., 1., 1.>; /* [765,17] */
 		}
 		else {
-			G_GhostSelection.Parent.Controls[1].Hide(); /* [698,17] */
+			G_GhostSelection.Parent.Controls[1].Hide(); /* [769,17] */
 		}
-		G_GhostSelection = Null; /* [700,13] */
+		G_GhostSelection = Null; /* [771,13] */
 	}
 }
 
 Void Private_SetValidation(CMlLabel _Validation, Text _Text, Text _DrivenAt, Text _Login) {
-	_Validation.SetText(_Text); /* [707,9] */
-	_Validation.DataAttributeSet("DrivenAt", _DrivenAt); /* [708,9] */
-	_Validation.DataAttributeSet("Login", _Login); /* [709,9] */
-	_Validation.Size.X = MathLib::Min(_Validation.ComputeWidth(_Text), 44.); /* [711,9] */
+	_Validation.SetText(_Text); /* [778,9] */
+	_Validation.DataAttributeSet("DrivenAt", _DrivenAt); /* [779,9] */
+	_Validation.DataAttributeSet("Login", _Login); /* [780,9] */
+	_Validation.Size.X = MathLib::Min(_Validation.ComputeWidth(_Text), 44.); /* [782,9] */
 }
 
 Void Private_DrawCarStats(CMapInfo _Map, CMlFrame _Board, Integer _Column) {
-	declare Text Car = Private_CarAtColumn(_Column); /* [716,9] */
-	declare CMlLabel Heading = (FrameCars.Controls[_Column] as CMlLabel)/* Null is not expected */; /* [717,9] */
-	declare CMlLabel Validation = (FrameValidations.Controls[_Column] as CMlLabel)/* Null is not expected */; /* [718,9] */
-	declare CMlLabel Rank = (FrameRanks.Controls[_Column] as CMlLabel)/* Null is not expected */; /* [719,9] */
-	declare CMlLabel Pb = (_Board.GetFirstChild("LabelPersonalBest") as CMlLabel)/* Null is not expected */; /* [720,9] */
-	declare Boolean HasMap = !(_Map == Null); /* [721,9] */
-	declare Boolean Available = HasMap && Private_IsCarAvailable(_Map/* Null is not expected */, Car); /* [722,9] */
-	Heading.SetText(Car); /* [723,9] */
-	Heading.TextColor = <1., 1., 1.>; /* [724,9] */
-	Validation.Visible = HasMap; /* [725,9] */
-	Rank.Visible = !HasMap || Available; /* [726,9] */
-	Pb.Parent.Visible = !HasMap || Available; /* [727,9] */
-	Pb.DataAttributeSet("Car", Car); /* [728,9] */
-	Pb.DataAttributeSet("Time", "-1"); /* [729,9] */
-	Pb.SetText("--:--.---"); /* [730,9] */
-	Rank.SetText("-/-"); /* [731,9] */
-	if (_Map == Null) /* [733,9] */ {
-		return; /* [735,13] */
+	declare Text Car = Private_CarAtColumn(_Column); /* [787,9] */
+	declare CMlLabel Heading = (FrameCars.Controls[_Column] as CMlLabel)/* Null is not expected */; /* [788,9] */
+	declare CMlLabel Validation = (FrameValidations.Controls[_Column] as CMlLabel)/* Null is not expected */; /* [789,9] */
+	declare CMlLabel Rank = (FrameRanks.Controls[_Column] as CMlLabel)/* Null is not expected */; /* [790,9] */
+	declare CMlLabel Pb = (_Board.GetFirstChild("LabelPersonalBest") as CMlLabel)/* Null is not expected */; /* [791,9] */
+	declare Boolean HasMap = !(_Map == Null); /* [792,9] */
+	declare Boolean Available = HasMap && Private_IsCarAvailable(_Map/* Null is not expected */, Car); /* [793,9] */
+	Heading.SetText(Car); /* [794,9] */
+	Heading.TextColor = <1., 1., 1.>; /* [795,9] */
+	Validation.Visible = HasMap; /* [796,9] */
+	Rank.Visible = !HasMap || Available; /* [797,9] */
+	Pb.Parent.Visible = !HasMap || Available; /* [798,9] */
+	Pb.DataAttributeSet("Car", Car); /* [799,9] */
+	Pb.DataAttributeSet("Time", "-1"); /* [800,9] */
+	Pb.SetText("--:--.---"); /* [801,9] */
+	Rank.SetText("-/-"); /* [802,9] */
+	if (_Map == Null) /* [804,9] */ {
+		return; /* [806,13] */
 	}
-	if (!Available) /* [737,9] */ {
-		Heading.TextColor = <0.65, 0.65, 0.65>; /* [739,13] */
-		Private_SetValidation(Validation, "$888default car disabled", "", ""); /* [740,13] */
-		return; /* [741,13] */
+	if (!Available) /* [808,9] */ {
+		Heading.TextColor = <0.65, 0.65, 0.65>; /* [810,13] */
+		Private_SetValidation(Validation, "$888default car disabled", "", ""); /* [811,13] */
+		return; /* [812,13] */
 	}
-	declare Integer Time = ScoreMgr.Map_GetRecord(NullId, _Map.MapUid, Private_ScoreContext(Car)); /* [744,9] */
-	Pb.DataAttributeSet("Time", Time ^ ""); /* [745,9] */
-	if (Time > 0) /* [746,9] */ {
-		Pb.SetText(Private_FormatTime(Time)); /* [748,13] */
+	declare Integer Time = ScoreMgr.Map_GetRecord(NullId, _Map.MapUid, Private_ScoreContext(Car)); /* [815,9] */
+	Pb.DataAttributeSet("Time", Time ^ ""); /* [816,9] */
+	if (Time > 0) /* [817,9] */ {
+		Pb.SetText(Private_FormatTime(Time)); /* [819,13] */
 	}
-	declare Text CombinationKey = Car ^ "_0"; /* [751,9] */
-	if (!G_TitleCombinations.existskey(_Map.MapUid) || !G_TitleCombinations[_Map.MapUid].existskey(CombinationKey)) /* [752,9] */ {
-		if (G_TitleCombinations.count == 0) /* [754,13] */ {
-			Private_SetValidation(Validation, "$888unknown validator", "", ""); /* [756,17] */
+	declare Text CombinationKey = Car ^ "_0"; /* [822,9] */
+	if (!G_TitleCombinations.existskey(_Map.MapUid) || !G_TitleCombinations[_Map.MapUid].existskey(CombinationKey)) /* [823,9] */ {
+		if (G_TitleCombinations.count == 0) /* [825,13] */ {
+			Private_SetValidation(Validation, "$888unknown validator", "", ""); /* [827,17] */
 		}
 		else {
-			Private_SetValidation(Validation, "$888you can validate this!", "", ""); /* [760,17] */
+			Private_SetValidation(Validation, "$888you can validate this!", "", ""); /* [831,17] */
 		}
-		Rank.SetText("-/0"); /* [762,13] */
-		return; /* [763,13] */
+		Rank.SetText("-/0"); /* [833,13] */
+		return; /* [834,13] */
 	}
-	declare SCombinationStat Combination = G_TitleCombinations[_Map.MapUid][CombinationKey]; /* [766,9] */
-	declare Text Validator = Combination.VL; /* [767,9] */
-	if (G_SoloUserInfos.existskey(Validator)) /* [768,9] */ {
-		Validator = G_SoloUserInfos[Validator].N; /* [770,13] */
+	declare SCombinationStat Combination = G_TitleCombinations[_Map.MapUid][CombinationKey]; /* [837,9] */
+	declare Text Validator = Combination.VL; /* [838,9] */
+	if (G_SoloUserInfos.existskey(Validator)) /* [839,9] */ {
+		Validator = G_SoloUserInfos[Validator].N; /* [841,13] */
 	}
-	if (Validator == "") /* [772,9] */ {
-		Private_SetValidation(Validation, "$888unknown validator", "", ""); /* [774,13] */
+	if (Validator == "") /* [843,9] */ {
+		Private_SetValidation(Validation, "$888unknown validator", "", ""); /* [845,13] */
 	}
 	else {
-		Private_SetValidation(Validation, "validated by " ^ Validator, Combination.VD, Combination.VL); /* [778,13] */
+		Private_SetValidation(Validation, "validated by " ^ Validator, Combination.VD, Combination.VL); /* [849,13] */
 	}
-	declare Integer PlayerRank = 1; /* [781,9] */
-	declare Integer Total = 0; /* [782,9] */
-	declare Integer I = 0; /* [783,9] */
-	while (I + 1 < Combination.S.count) /* [784,9] */ {
-		declare Integer Count = Combination.S[I + 1]; /* [786,13] */
-		Total += Count; /* [787,13] */
-		if (Combination.S[I] < Time) /* [788,13] */ {
-			PlayerRank += Count; /* [790,17] */
+	declare Integer PlayerRank = 1; /* [852,9] */
+	declare Integer Total = 0; /* [853,9] */
+	declare Integer I = 0; /* [854,9] */
+	while (I + 1 < Combination.S.count) /* [855,9] */ {
+		declare Integer Count = Combination.S[I + 1]; /* [857,13] */
+		Total += Count; /* [858,13] */
+		if (Combination.S[I] < Time) /* [859,13] */ {
+			PlayerRank += Count; /* [861,17] */
 		}
-		I += 2; /* [792,13] */
+		I += 2; /* [863,13] */
 	}
-	if (Time > 0) /* [794,9] */ {
-		Rank.SetText(PlayerRank ^ "/" ^ Total); /* [796,13] */
+	if (Time > 0) /* [865,9] */ {
+		Rank.SetText(PlayerRank ^ "/" ^ Total); /* [867,13] */
 	}
 	else {
-		Rank.SetText("-/" ^ Total); /* [800,13] */
+		Rank.SetText("-/" ^ Total); /* [871,13] */
 	}
 }
 
 Void Private_DrawRatings(CMapInfo _Map) {
-	for (I, 0, G_Cars.count - 1) /* [806,9] */ {
-		declare Text Car = G_Cars[I]; /* [808,13] */
-		declare CMlGauge Difficulty = (FrameDifficultyRatings.Controls[I] as CMlGauge)/* Null is not expected */; /* [809,13] */
-		declare CMlGauge Quality = (FrameQualityRatings.Controls[I] as CMlGauge)/* Null is not expected */; /* [810,13] */
-		declare CMlLabel Label = (FrameRatingsCars.Controls[I] as CMlLabel)/* Null is not expected */; /* [811,13] */
-		declare CMlControl Star = FrameStars.Controls[I]; /* [812,13] */
-		declare Text CombinationKey = Car ^ "_0"; /* [813,13] */
-		declare Text StarKey = Car ^ "_0_Time"; /* [814,13] */
-		declare Vec3 Color = <1., 1., 1.>; /* [815,13] */
-		Difficulty.Ratio = 0.0; /* [816,13] */
-		Quality.Ratio = 0.0; /* [817,13] */
-		Star.Hide(); /* [818,13] */
-		if (!(_Map == Null)) /* [819,13] */ {
-			if (!Private_IsCarAvailable(_Map, Car)) /* [821,17] */ {
-				Color = <0.55, 0.55, 0.55>; /* [823,21] */
+	for (I, 0, G_Cars.count - 1) /* [877,9] */ {
+		declare Text Car = G_Cars[I]; /* [879,13] */
+		declare CMlGauge Difficulty = (FrameDifficultyRatings.Controls[I] as CMlGauge)/* Null is not expected */; /* [880,13] */
+		declare CMlGauge Quality = (FrameQualityRatings.Controls[I] as CMlGauge)/* Null is not expected */; /* [881,13] */
+		declare CMlLabel Label = (FrameRatingsCars.Controls[I] as CMlLabel)/* Null is not expected */; /* [882,13] */
+		declare CMlControl Star = FrameStars.Controls[I]; /* [883,13] */
+		declare Text CombinationKey = Car ^ "_0"; /* [884,13] */
+		declare Text StarKey = Car ^ "_0_Time"; /* [885,13] */
+		declare Vec3 Color = <1., 1., 1.>; /* [886,13] */
+		Difficulty.Ratio = 0.0; /* [887,13] */
+		Quality.Ratio = 0.0; /* [888,13] */
+		Star.Hide(); /* [889,13] */
+		if (!(_Map == Null)) /* [890,13] */ {
+			if (!Private_IsCarAvailable(_Map, Car)) /* [892,17] */ {
+				Color = <0.55, 0.55, 0.55>; /* [894,21] */
 			}
 			else {
-				if (G_TitleCombinations.existskey(_Map.MapUid) && G_TitleCombinations[_Map.MapUid].existskey(CombinationKey)) /* [827,21] */ {
-					declare SCombinationStat Combination = G_TitleCombinations[_Map.MapUid][CombinationKey]; /* [829,25] */
-					Difficulty.Ratio = MathLib::Max(0., Combination.D); /* [830,25] */
-					Quality.Ratio = MathLib::Max(0., Combination.Q); /* [831,25] */
+				if (G_TitleCombinations.existskey(_Map.MapUid) && G_TitleCombinations[_Map.MapUid].existskey(CombinationKey)) /* [898,21] */ {
+					declare SCombinationStat Combination = G_TitleCombinations[_Map.MapUid][CombinationKey]; /* [900,25] */
+					Difficulty.Ratio = MathLib::Max(0., Combination.D); /* [901,25] */
+					Quality.Ratio = MathLib::Max(0., Combination.Q); /* [902,25] */
 				}
-				else if (G_TitleCombinations.count > 0) /* [833,26] */ {
-					Color = <1., 0., 0.>; /* [835,25] */
+				else if (G_TitleCombinations.count > 0) /* [904,26] */ {
+					Color = <1., 0., 0.>; /* [906,25] */
 				}
-				if (G_TitleStars.existskey(_Map.MapUid) && G_TitleStars[_Map.MapUid].existskey(StarKey)) /* [837,21] */ {
-					Star.DataAttributeSet("Login", G_TitleStars[_Map.MapUid][StarKey]); /* [839,25] */
-					Star.Show(); /* [840,25] */
+				if (G_TitleStars.existskey(_Map.MapUid) && G_TitleStars[_Map.MapUid].existskey(StarKey)) /* [908,21] */ {
+					Star.DataAttributeSet("Login", G_TitleStars[_Map.MapUid][StarKey]); /* [910,25] */
+					Star.Show(); /* [911,25] */
 				}
 			}
 		}
-		Difficulty.Color = Color; /* [845,13] */
-		Quality.Color = Color; /* [846,13] */
-		Label.TextColor = Color; /* [847,13] */
+		Difficulty.Color = Color; /* [916,13] */
+		Quality.Color = Color; /* [917,13] */
+		Label.TextColor = Color; /* [918,13] */
 	}
 }
 
 Void Private_DrawLeaderboard(CMlFrame _Board, Text _Car) {
-	declare CMlFrame Viewport = (_Board.GetFirstChild("FrameScrollRecords") as CMlFrame)/* Null is not expected */; /* [853,9] */
-	declare CMlFrame Records = (_Board.GetFirstChild("FrameRecords") as CMlFrame)/* Null is not expected */; /* [854,9] */
-	declare CMlLabel Status = (_Board.GetFirstChild("LabelStatus") as CMlLabel)/* Null is not expected */; /* [855,9] */
-	declare CMlControl Loader = _Board.GetFirstChild("QuadLoadingLeaderboard"); /* [856,9] */
-	declare CMapInfo Map = G_SelectedMap; /* [857,9] */
-	declare Boolean Unavailable = !(Map == Null) && !Private_IsCarAvailable(Map, _Car); /* [858,9] */
-	declare Text Key = ""; /* [859,9] */
-	if (!(Map == Null) && !Unavailable && G_MapConfirmedAt != -1) /* [860,9] */ {
-		Key = Private_LeaderboardKey(Map, _Car, G_LeaderboardZone); /* [862,13] */
+	declare CMlFrame Viewport = (_Board.GetFirstChild("FrameScrollRecords") as CMlFrame)/* Null is not expected */; /* [924,9] */
+	declare CMlFrame Records = (_Board.GetFirstChild("FrameRecords") as CMlFrame)/* Null is not expected */; /* [925,9] */
+	declare CMlLabel Status = (_Board.GetFirstChild("LabelStatus") as CMlLabel)/* Null is not expected */; /* [926,9] */
+	declare CMlControl Loader = _Board.GetFirstChild("QuadLoadingLeaderboard"); /* [927,9] */
+	declare CMapInfo Map = G_SelectedMap; /* [928,9] */
+	declare Boolean Unavailable = !(Map == Null) && !Private_IsCarAvailable(Map, _Car); /* [929,9] */
+	declare Text Key = ""; /* [930,9] */
+	if (!(Map == Null) && !Unavailable && G_MapConfirmedAt != -1) /* [931,9] */ {
+		Key = Private_LeaderboardKey(Map, _Car, G_LeaderboardZone); /* [933,13] */
 	}
-	declare Boolean HasRecords = Key != "" && G_Leaderboards.existskey(Key); /* [865,9] */
-	declare Boolean HasError = Key != "" && G_LeaderboardErrors.existskey(Key); /* [866,9] */
-	declare Boolean IsLoading = Key != "" && !HasRecords && !HasError; /* [867,9] */
-	Viewport.Visible = HasRecords; /* [868,9] */
-	Loader.Visible = IsLoading; /* [869,9] */
-	Status.Visible = !HasRecords && !IsLoading; /* [870,9] */
-	if (!HasRecords) /* [871,9] */ {
-		Viewport.ScrollMax.Y = 0.0; /* [873,13] */
-		Viewport.ScrollOffset.Y = 0.0; /* [874,13] */
-		if (Unavailable) /* [875,13] */ {
-			Status.SetText(""); /* [877,17] */
+	declare Boolean HasRecords = Key != "" && G_Leaderboards.existskey(Key); /* [936,9] */
+	declare Boolean HasError = Key != "" && G_LeaderboardErrors.existskey(Key); /* [937,9] */
+	declare Boolean IsLoading = Key != "" && !HasRecords && !HasError; /* [938,9] */
+	Viewport.Visible = HasRecords; /* [939,9] */
+	Loader.Visible = IsLoading; /* [940,9] */
+	Status.Visible = !HasRecords && !IsLoading; /* [941,9] */
+	if (!HasRecords) /* [942,9] */ {
+		Viewport.ScrollMax.Y = 0.0; /* [944,13] */
+		Viewport.ScrollOffset.Y = 0.0; /* [945,13] */
+		if (Unavailable) /* [946,13] */ {
+			Status.SetText(""); /* [948,17] */
 		}
-		else if (Map == Null || G_MapConfirmedAt == -1) /* [879,18] */ {
-			Status.SetText("...confirm map to load..."); /* [881,17] */
+		else if (Map == Null || G_MapConfirmedAt == -1) /* [950,18] */ {
+			Status.SetText("...confirm map to load..."); /* [952,17] */
 		}
-		else if (HasError) /* [883,18] */ {
-			declare Integer Error = G_LeaderboardErrors[Key]; /* [885,17] */
-			if (Error == 10006) /* [886,17] */ {
-				Status.SetText("offline mode"); /* [888,21] */
+		else if (HasError) /* [954,18] */ {
+			declare Integer Error = G_LeaderboardErrors[Key]; /* [956,17] */
+			if (Error == 10006) /* [957,17] */ {
+				Status.SetText("offline mode"); /* [959,21] */
 			}
 			else {
-				Status.SetText("error " ^ Error); /* [892,21] */
+				Status.SetText("error " ^ Error); /* [963,21] */
 			}
 		}
-		return; /* [895,13] */
+		return; /* [966,13] */
 	}
-	declare SEnvimaniaRecord[] Entries = G_Leaderboards[Key].Records; /* [898,9] */
-	Viewport.ScrollMax.Y = MathLib::Max(0., (Entries.count - Records.Controls.count) * 5.); /* [899,9] */
-	declare Real Offset = MathLib::Clamp(Viewport.ScrollOffset.Y, 0., Viewport.ScrollMax.Y); /* [900,9] */
-	G_LeaderboardScrollOffsets[Viewport] = Offset; /* [901,9] */
-	Records.RelativePosition_V3.Y = -Offset; /* [902,9] */
-	Viewport.GetFirstChild("QuadRecordsScrollArea").RelativePosition_V3.Y = 2 - Offset; /* [903,9] */
-	declare Integer Index = MathLib::NearestInteger(Offset / 5); /* [905,9] */
-	declare Integer Rank = Index + 1; /* [906,9] */
-	declare Integer Previous = Index; /* [907,9] */
-	while (Previous > 0 && Previous < Entries.count && Entries[Previous].Time == Entries[Previous - 1].Time) /* [908,9] */ {
-		Rank -= 1; /* [910,13] */
-		Previous -= 1; /* [911,13] */
+	declare SEnvimaniaRecord[] Entries = G_Leaderboards[Key].Records; /* [969,9] */
+	Viewport.ScrollMax.Y = MathLib::Max(0., (Entries.count - Records.Controls.count) * 5.); /* [970,9] */
+	declare Real Offset = MathLib::Clamp(Viewport.ScrollOffset.Y, 0., Viewport.ScrollMax.Y); /* [971,9] */
+	G_LeaderboardScrollOffsets[Viewport] = Offset; /* [972,9] */
+	Records.RelativePosition_V3.Y = -Offset; /* [973,9] */
+	Viewport.GetFirstChild("QuadRecordsScrollArea").RelativePosition_V3.Y = 2 - Offset; /* [974,9] */
+	declare Integer Index = MathLib::NearestInteger(Offset / 5); /* [976,9] */
+	declare Integer Rank = Index + 1; /* [977,9] */
+	declare Integer Previous = Index; /* [978,9] */
+	while (Previous > 0 && Previous < Entries.count && Entries[Previous].Time == Entries[Previous - 1].Time) /* [979,9] */ {
+		Rank -= 1; /* [981,13] */
+		Previous -= 1; /* [982,13] */
 	}
-	foreach (Control in Records.Controls) /* [914,9] */ {
-		declare CMlFrame RecordFrame = (Control as CMlFrame)/* Null is not expected */; /* [916,13] */
-		declare CMlLabel Label = (RecordFrame.Controls[0] as CMlLabel)/* Null is not expected */; /* [917,13] */
-		RecordFrame.Controls[1].Hide(); /* [918,13] */
-		RecordFrame.Visible = Index < Entries.count || (Entries.count == 0 && Index == 0); /* [919,13] */
-		Label.Visible = RecordFrame.Visible; /* [920,13] */
-		if (Index < Entries.count) /* [921,13] */ {
-			declare SEnvimaniaRecord Entry = Entries[Index]; /* [923,17] */
-			if (Index > 0 && Entry.Time != Entries[Index - 1].Time) /* [924,17] */ {
-				Rank = Index + 1; /* [926,21] */
+	foreach (Control in Records.Controls) /* [985,9] */ {
+		declare CMlFrame RecordFrame = (Control as CMlFrame)/* Null is not expected */; /* [987,13] */
+		declare CMlLabel Label = (RecordFrame.Controls[0] as CMlLabel)/* Null is not expected */; /* [988,13] */
+		RecordFrame.Controls[1].Hide(); /* [989,13] */
+		RecordFrame.Visible = Index < Entries.count || (Entries.count == 0 && Index == 0); /* [990,13] */
+		Label.Visible = RecordFrame.Visible; /* [991,13] */
+		if (Index < Entries.count) /* [992,13] */ {
+			declare SEnvimaniaRecord Entry = Entries[Index]; /* [994,17] */
+			if (Index > 0 && Entry.Time != Entries[Index - 1].Time) /* [995,17] */ {
+				Rank = Index + 1; /* [997,21] */
 			}
-			Label.SetText(TextLib::FormatInteger(Rank, 2) ^ " " ^ Private_FormatTime(Entry.Time) ^ "  " ^ Entry.User.Nickname); /* [928,17] */
-			Label.DataAttributeSet("Car", _Car); /* [929,17] */
-			Label.DataAttributeSet("GhostUrl", Entry.GhostUrl); /* [930,17] */
-			Label.Opacity = 1.0; /* [931,17] */
-			if (Entry.Removed) /* [932,17] */ {
-				Label.Opacity = 0.5; /* [934,21] */
+			Label.SetText(TextLib::FormatInteger(Rank, 2) ^ " " ^ Private_FormatTime(Entry.Time) ^ "  " ^ Entry.User.Nickname); /* [999,17] */
+			Label.DataAttributeSet("Car", _Car); /* [1000,17] */
+			Label.DataAttributeSet("GhostUrl", Entry.GhostUrl); /* [1001,17] */
+			Label.DataAttributeSet("Login", Entry.User.Login); /* [1002,17] */
+			Label.Opacity = 1.0; /* [1003,17] */
+			if (Entry.Removed) /* [1004,17] */ {
+				Label.Opacity = 0.5; /* [1006,21] */
 			}
-			RecordFrame.Controls[1].Visible = G_GhostSelection == Label; /* [936,17] */
+			RecordFrame.Controls[1].Visible = G_GhostSelection == Label; /* [1008,17] */
 		}
-		else if (RecordFrame.Visible) /* [938,18] */ {
-			Label.SetText("01 -:--.---  $i$888you could be here!"); /* [940,17] */
-			Label.DataAttributeSet("GhostUrl", ""); /* [941,17] */
-			Label.Opacity = 1.0; /* [942,17] */
+		else if (RecordFrame.Visible) /* [1010,18] */ {
+			Label.SetText("01 -:--.---  $i$888you could be here!"); /* [1012,17] */
+			Label.DataAttributeSet("GhostUrl", ""); /* [1013,17] */
+			Label.DataAttributeSet("Login", ""); /* [1014,17] */
+			Label.Opacity = 1.0; /* [1015,17] */
 		}
-		Index += 1; /* [945,13] */
+		Index += 1; /* [1018,13] */
 	}
 }
 
 Void Private_UpdateMapOverview(Boolean _ResetScroll) {
-	declare CMapInfo Map = G_SelectedMap; /* [951,9] */
-	if (Map == Null) /* [952,9] */ {
-		LabelSelectedMapName.SetText("..."); /* [954,13] */
-		LabelSelectedMapName.TextSizeReal = 9.0; /* [955,13] */
-		LabelSelectedMapName.RelativePosition_V3.Y = 0.0; /* [956,13] */
+	declare CMapInfo Map = G_SelectedMap; /* [1024,9] */
+	if (Map == Null) /* [1025,9] */ {
+		LabelSelectedMapName.SetText("..."); /* [1027,13] */
+		LabelSelectedMapName.TextSizeReal = 9.0; /* [1028,13] */
+		LabelSelectedMapName.RelativePosition_V3.Y = 0.0; /* [1029,13] */
 	}
 	else {
-		LabelSelectedMapName.SetText(Map.Name); /* [960,13] */
-		LabelSelectedMapName.TextSizeReal = 9.0; /* [961,13] */
-		Private_ShrinkLabelText(LabelSelectedMapName, Map.Name, "$o", QuadPlay.Size.X - 4.); /* [963,13] */
-		LabelSelectedMapName.RelativePosition_V3.Y = -(9. - LabelSelectedMapName.TextSizeReal) / 2.; /* [966,13] */
+		LabelSelectedMapName.SetText(Map.Name); /* [1033,13] */
+		LabelSelectedMapName.TextSizeReal = 9.0; /* [1034,13] */
+		Private_ShrinkLabelText(LabelSelectedMapName, Map.Name, "$o", QuadPlay.Size.X - 4.); /* [1036,13] */
+		LabelSelectedMapName.RelativePosition_V3.Y = -(9. - LabelSelectedMapName.TextSizeReal) / 2.; /* [1039,13] */
 	}
-	QuadPlay.Visible = !(Map == Null); /* [968,9] */
-	QuadExplore.Visible = !(Map == Null); /* [969,9] */
-	QuadTM2Cars.StyleSelected = !G_IsTMUF; /* [970,9] */
-	QuadTMUFCars.StyleSelected = G_IsTMUF; /* [971,9] */
-	Private_DrawRatings(Map); /* [972,9] */
-	for (I, 0, FrameLeaderboards.Controls.count - 1) /* [974,9] */ {
-		declare CMlFrame Board = (FrameLeaderboards.Controls[I] as CMlFrame)/* Null is not expected */; /* [976,13] */
-		declare Boolean Visible = G_IsTMUF || I < 5; /* [977,13] */
-		declare Boolean IsFunnyCar = !G_IsTMUF && I == 5; /* [978,13] */
-		Board.Visible = Visible; /* [979,13] */
-		FrameCars.Controls[I].Visible = Visible || IsFunnyCar; /* [980,13] */
-		FrameValidations.Controls[I].Visible = Visible || IsFunnyCar; /* [981,13] */
-		FrameRanks.Controls[I].Visible = Visible; /* [982,13] */
-		if (IsFunnyCar) /* [983,13] */ {
-			declare CMlLabel Heading = (FrameCars.Controls[I] as CMlLabel)/* Null is not expected */; /* [985,17] */
-			Heading.SetText(G_FunnyCar); /* [986,17] */
-			Heading.TextColor = <1., 1., 1.>; /* [987,17] */
-			Private_SetValidation((FrameValidations.Controls[I] as CMlLabel)/* Null is not expected */, "$888...send us suggestions!", "", ""); /* [988,17] */
+	QuadPlay.Visible = !(Map == Null); /* [1041,9] */
+	QuadExplore.Visible = !(Map == Null); /* [1042,9] */
+	QuadTM2Cars.StyleSelected = !G_IsTMUF; /* [1043,9] */
+	QuadTMUFCars.StyleSelected = G_IsTMUF; /* [1044,9] */
+	Private_DrawRatings(Map); /* [1045,9] */
+	for (I, 0, FrameLeaderboards.Controls.count - 1) /* [1047,9] */ {
+		declare CMlFrame Board = (FrameLeaderboards.Controls[I] as CMlFrame)/* Null is not expected */; /* [1049,13] */
+		declare Boolean Visible = G_IsTMUF || I < 5; /* [1050,13] */
+		declare Boolean IsFunnyCar = !G_IsTMUF && I == 5; /* [1051,13] */
+		Board.Visible = Visible; /* [1052,13] */
+		FrameCars.Controls[I].Visible = Visible || IsFunnyCar; /* [1053,13] */
+		FrameValidations.Controls[I].Visible = Visible || IsFunnyCar; /* [1054,13] */
+		FrameRanks.Controls[I].Visible = Visible; /* [1055,13] */
+		if (IsFunnyCar) /* [1056,13] */ {
+			declare CMlLabel Heading = (FrameCars.Controls[I] as CMlLabel)/* Null is not expected */; /* [1058,17] */
+			Heading.SetText(G_FunnyCar); /* [1059,17] */
+			Heading.TextColor = <1., 1., 1.>; /* [1060,17] */
+			Private_SetValidation((FrameValidations.Controls[I] as CMlLabel)/* Null is not expected */, "$888...send us suggestions!", "", ""); /* [1061,17] */
 		}
-		if (!Visible) /* [990,13] */ {
-			continue; /* [992,17] */
+		if (!Visible) /* [1063,13] */ {
+			continue; /* [1065,17] */
 		}
-		if (_ResetScroll) /* [995,13] */ {
-			declare CMlFrame Viewport = (Board.GetFirstChild("FrameScrollRecords") as CMlFrame)/* Null is not expected */; /* [997,17] */
-			Viewport.ScrollOffset.Y = 0.0; /* [998,17] */
+		if (_ResetScroll) /* [1068,13] */ {
+			declare CMlFrame Viewport = (Board.GetFirstChild("FrameScrollRecords") as CMlFrame)/* Null is not expected */; /* [1070,17] */
+			Viewport.ScrollOffset.Y = 0.0; /* [1071,17] */
 		}
-		Private_DrawCarStats(Map, Board, I); /* [1000,13] */
-		Private_DrawLeaderboard(Board, Private_CarAtColumn(I)); /* [1001,13] */
+		Private_DrawCarStats(Map, Board, I); /* [1073,13] */
+		Private_DrawLeaderboard(Board, Private_CarAtColumn(I)); /* [1074,13] */
 	}
 }
 
 Void Private_LoadLeaderboards() {
-	if (G_SelectedMap == Null || G_MapConfirmedAt == -1) /* [1007,9] */ {
-		return; /* [1009,13] */
+	if (G_SelectedMap == Null || G_MapConfirmedAt == -1) /* [1080,9] */ {
+		return; /* [1082,13] */
 	}
-	declare Text[] CarsToRequest = []; /* [1012,9] */
-	declare CMapInfo Map = G_SelectedMap; /* [1013,9] */
-	declare Integer ColumnCount = Private_VisibleCarColumns(); /* [1014,9] */
-	for (Column, 0, ColumnCount - 1) /* [1015,9] */ {
-		declare Text Car = Private_CarAtColumn(Column); /* [1017,13] */
-		if (!Private_IsCarAvailable(Map, Car)) /* [1018,13] */ {
-			continue; /* [1020,17] */
+	declare Text[] CarsToRequest = []; /* [1085,9] */
+	declare CMapInfo Map = G_SelectedMap; /* [1086,9] */
+	declare Integer ColumnCount = Private_VisibleCarColumns(); /* [1087,9] */
+	for (Column, 0, ColumnCount - 1) /* [1088,9] */ {
+		declare Text Car = Private_CarAtColumn(Column); /* [1090,13] */
+		if (!Private_IsCarAvailable(Map, Car)) /* [1091,13] */ {
+			continue; /* [1093,17] */
 		}
-		declare Text Key = Private_LeaderboardKey(Map, Car, G_LeaderboardZone); /* [1023,13] */
-		if (!G_LeaderboardRequestedAt.existskey(Key) || Now - G_LeaderboardRequestedAt[Key] >= 60000) /* [1024,13] */ {
-			G_LeaderboardRequestedAt[Key] = Now; /* [1026,17] */
-			G_LeaderboardErrors.removekey(Key); /* [1027,17] */
-			CarsToRequest.add(Car); /* [1028,17] */
+		declare Text Key = Private_LeaderboardKey(Map, Car, G_LeaderboardZone); /* [1096,13] */
+		if (!G_LeaderboardRequestedAt.existskey(Key) || Now - G_LeaderboardRequestedAt[Key] >= 60000) /* [1097,13] */ {
+			G_LeaderboardRequestedAt[Key] = Now; /* [1099,17] */
+			G_LeaderboardErrors.removekey(Key); /* [1100,17] */
+			CarsToRequest.add(Car); /* [1101,17] */
 		}
 	}
-	if (CarsToRequest.count > 0) /* [1032,9] */ {
-		SendCustomEvent("LoadLeaderboards", [Map.MapUid, Private_GetLaps(Map) ^ "", CarsToRequest.tojson(), G_LeaderboardZone]); /* [1034,13] */
+	if (CarsToRequest.count > 0) /* [1105,9] */ {
+		SendCustomEvent("LoadLeaderboards", [Map.MapUid, Private_GetLaps(Map) ^ "", CarsToRequest.tojson(), G_LeaderboardZone]); /* [1107,13] */
 	}
 }
 
 Void Private_ProcessLeaderboard(Text _Type, Text[] _Data) {
-	if (_Data.count < 4) /* [1040,9] */ {
-		return; /* [1042,13] */
+	if (_Data.count < 4) /* [1113,9] */ {
+		return; /* [1115,13] */
 	}
-	declare Text MapUid = _Data[0]; /* [1044,9] */
-	declare Text Car = _Data[1]; /* [1045,9] */
-	declare Text Zone = _Data[3]; /* [1046,9] */
-	declare Text Key = MapUid ^ "@" ^ Zone ^ "@" ^ Car; /* [1048,9] */
-	if (_Type == "LeaderboardData") /* [1049,9] */ {
-		declare SEnvimaniaRecordsResponse Response; /* [1051,13] */
-		if (Response.fromjson(_Data[2])) /* [1052,13] */ {
-			G_Leaderboards[Key] = Response; /* [1054,17] */
-			G_LeaderboardErrors.removekey(Key); /* [1055,17] */
+	declare Text MapUid = _Data[0]; /* [1117,9] */
+	declare Text Car = _Data[1]; /* [1118,9] */
+	declare Text Zone = _Data[3]; /* [1119,9] */
+	declare Text Key = MapUid ^ "@" ^ Zone ^ "@" ^ Car; /* [1121,9] */
+	if (_Type == "LeaderboardData") /* [1122,9] */ {
+		declare SEnvimaniaRecordsResponse Response; /* [1124,13] */
+		if (Response.fromjson(_Data[2])) /* [1125,13] */ {
+			G_Leaderboards[Key] = Response; /* [1127,17] */
+			G_LeaderboardErrors.removekey(Key); /* [1128,17] */
 		}
 		else {
-			G_LeaderboardErrors[Key] = 500; /* [1059,17] */
+			G_LeaderboardErrors[Key] = 500; /* [1132,17] */
 		}
 	}
 	else {
-		G_LeaderboardErrors[Key] = TextLib::ToInteger(_Data[2]); /* [1064,13] */
+		G_LeaderboardErrors[Key] = TextLib::ToInteger(_Data[2]); /* [1137,13] */
 	}
-	if (G_MapConfirmedAt == -1 || G_SelectedMap == Null || G_SelectedMap.MapUid != MapUid || G_LeaderboardZone != Zone) /* [1067,9] */ {
-		return; /* [1069,13] */
+	if (G_MapConfirmedAt == -1 || G_SelectedMap == Null || G_SelectedMap.MapUid != MapUid || G_LeaderboardZone != Zone) /* [1140,9] */ {
+		return; /* [1142,13] */
 	}
-	declare Integer ColumnCount = Private_VisibleCarColumns(); /* [1071,9] */
-	for (I, 0, ColumnCount - 1) /* [1072,9] */ {
-		if (Private_CarAtColumn(I) == Car) /* [1074,13] */ {
-			declare CMlFrame Board = (FrameLeaderboards.Controls[I] as CMlFrame)/* Null is not expected */; /* [1076,17] */
-			if (!(G_GhostSelection == Null) && G_GhostSelection.ControlId != "LabelPersonalBest" && G_GhostSelection.DataAttributeGet("Car") == Car) /* [1077,17] */ {
-				Private_ClearGhostSelection(); /* [1079,21] */
+	declare Integer ColumnCount = Private_VisibleCarColumns(); /* [1144,9] */
+	for (I, 0, ColumnCount - 1) /* [1145,9] */ {
+		if (Private_CarAtColumn(I) == Car) /* [1147,13] */ {
+			declare CMlFrame Board = (FrameLeaderboards.Controls[I] as CMlFrame)/* Null is not expected */; /* [1149,17] */
+			if (!(G_GhostSelection == Null) && G_GhostSelection.ControlId != "LabelPersonalBest" && G_GhostSelection.DataAttributeGet("Car") == Car) /* [1150,17] */ {
+				Private_ClearGhostSelection(); /* [1152,21] */
 			}
-			Private_DrawLeaderboard(Board, Car); /* [1081,17] */
-			break; /* [1082,17] */
+			Private_DrawLeaderboard(Board, Car); /* [1154,17] */
+			break; /* [1155,17] */
 		}
 	}
 }
 
 Void Private_SwitchCars(Boolean _IsTMUF) {
-	Private_ClearGhostSelection(); /* [1089,9] */
-	G_IsTMUF = _IsTMUF; /* [1090,9] */
-	if (!_IsTMUF) /* [1091,9] */ {
-		Private_PickFunnyCar(); /* [1093,13] */
+	Private_ClearGhostSelection(); /* [1162,9] */
+	G_IsTMUF = _IsTMUF; /* [1163,9] */
+	if (!_IsTMUF) /* [1164,9] */ {
+		Private_PickFunnyCar(); /* [1166,13] */
 	}
-	Private_LoadLeaderboards(); /* [1095,9] */
-	Private_UpdateMapOverview(True); /* [1096,9] */
+	Private_LoadLeaderboards(); /* [1168,9] */
+	Private_UpdateMapOverview(True); /* [1169,9] */
 }
 
 Text Private_GetZonePath(Text[] _Zones) {
-	declare Text Path = _Zones[0]; /* [1101,9] */
-	declare Integer I = 1; /* [1102,9] */
-	while (I <= G_LeaderboardZoneIndex) /* [1103,9] */ {
-		Path = Path ^ "|" ^ _Zones[I]; /* [1105,13] */
-		I += 1; /* [1106,13] */
+	declare Text Path = _Zones[0]; /* [1174,9] */
+	declare Integer I = 1; /* [1175,9] */
+	while (I <= G_LeaderboardZoneIndex) /* [1176,9] */ {
+		Path = Path ^ "|" ^ _Zones[I]; /* [1178,13] */
+		I += 1; /* [1179,13] */
 	}
-	return Path; /* [1108,9] */
+	return Path; /* [1181,9] */
 }
 
 Void Private_UpdateLeaderboardZone() {
-	Private_ClearGhostSelection(); /* [1113,9] */
-	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [1114,9] */
-	G_LeaderboardZoneIndex += 1; /* [1115,9] */
-	if (G_LeaderboardZoneIndex >= Zones.count) /* [1116,9] */ {
-		G_LeaderboardZoneIndex = 0; /* [1118,13] */
+	Private_ClearGhostSelection(); /* [1186,9] */
+	declare Text[] Zones = TextLib::Split("|", LocalUser.ZonePath); /* [1187,9] */
+	G_LeaderboardZoneIndex += 1; /* [1188,9] */
+	if (G_LeaderboardZoneIndex >= Zones.count) /* [1189,9] */ {
+		G_LeaderboardZoneIndex = 0; /* [1191,13] */
 	}
-	G_LeaderboardZone = "World"; /* [1121,9] */
-	declare Text ZoneName = "World"; /* [1122,9] */
-	if (Zones.count > 0 && Zones[G_LeaderboardZoneIndex] != "") /* [1123,9] */ {
-		ZoneName = Zones[G_LeaderboardZoneIndex]; /* [1125,13] */
-		G_LeaderboardZone = Private_GetZonePath(Zones); /* [1126,13] */
+	G_LeaderboardZone = "World"; /* [1194,9] */
+	declare Text ZoneName = "World"; /* [1195,9] */
+	if (Zones.count > 0 && Zones[G_LeaderboardZoneIndex] != "") /* [1196,9] */ {
+		ZoneName = Zones[G_LeaderboardZoneIndex]; /* [1198,13] */
+		G_LeaderboardZone = Private_GetZonePath(Zones); /* [1199,13] */
 	}
-	Private_FitLabelText(LabelLeaderboardZone, ZoneName, 2.0); /* [1128,9] */
-	Private_LoadLeaderboards(); /* [1129,9] */
-	Private_UpdateMapOverview(True); /* [1130,9] */
+	Private_FitLabelText(LabelLeaderboardZone, ZoneName, 2.0); /* [1201,9] */
+	Private_LoadLeaderboards(); /* [1202,9] */
+	Private_UpdateMapOverview(True); /* [1203,9] */
 }
 
 Void Private_SelectCampaign(Integer _Index) {
-	if (_Index < 0 || _Index >= G_CampaignCount) /* [1135,9] */ {
-		return; /* [1137,13] */
+	if (_Index < 0 || _Index >= G_CampaignCount) /* [1208,9] */ {
+		return; /* [1210,13] */
 	}
-	declare Integer SoloCampaignIndex for Page; /* [1140,9] */
-	SoloCampaignIndex = _Index * C_CampaignSetSize; /* [1141,9] */
-	G_CampaignIndex = _Index; /* [1142,9] */
-	G_Campaign = DataFileMgr.Campaigns[_Index * C_CampaignSetSize]; /* [1143,9] */
-	G_SelectedMap = Null; /* [1144,9] */
-	G_SelectedRow = -1; /* [1145,9] */
-	G_MapConfirmedAt = -1; /* [1146,9] */
-	G_MapPreviewByKeyboard = False; /* [1147,9] */
-	Private_ClearGhostSelection(); /* [1148,9] */
-	Private_UpdateCampaignList(); /* [1149,9] */
-	Private_BuildGrid(); /* [1150,9] */
-	Private_UpdateMapOverview(True); /* [1151,9] */
+	declare Integer SoloCampaignIndex for Page; /* [1213,9] */
+	SoloCampaignIndex = _Index * C_CampaignSetSize; /* [1214,9] */
+	G_CampaignIndex = _Index; /* [1215,9] */
+	G_Campaign = DataFileMgr.Campaigns[_Index * C_CampaignSetSize]; /* [1216,9] */
+	G_SelectedMap = Null; /* [1217,9] */
+	G_SelectedRow = -1; /* [1218,9] */
+	G_MapConfirmedAt = -1; /* [1219,9] */
+	G_MapPreviewByKeyboard = False; /* [1220,9] */
+	Private_ClearGhostSelection(); /* [1221,9] */
+	Private_UpdateCampaignList(); /* [1222,9] */
+	Private_BuildGrid(); /* [1223,9] */
+	Private_UpdateMapOverview(True); /* [1224,9] */
 }
 
 Void Private_SendMapAction(Text _Type) {
-	if (G_SelectedMap == Null) /* [1156,9] */ {
-		return; /* [1158,13] */
+	if (G_SelectedMap == Null) /* [1229,9] */ {
+		return; /* [1231,13] */
 	}
-	declare SGridRow Row = G_Rows[G_SelectedRow]; /* [1161,9] */
-	SendCustomEvent(_Type, [Row.GroupIndex ^ "", (Row.FirstMapIndex + G_SelectedColumn) ^ ""]); /* [1162,9] */
+	declare SGridRow Row = G_Rows[G_SelectedRow]; /* [1234,9] */
+	SendCustomEvent(_Type, [Row.GroupIndex ^ "", (Row.FirstMapIndex + G_SelectedColumn) ^ ""]); /* [1235,9] */
 }
 
 Void Private_SelectMap(Integer _RowIndex, Integer _Column, Boolean _Confirm, Boolean _Keyboard) {
-	if (G_Campaign == Null || _RowIndex < 0 || _RowIndex >= G_Rows.count) /* [1167,9] */ {
-		return; /* [1169,13] */
+	if (G_Campaign == Null || _RowIndex < 0 || _RowIndex >= G_Rows.count) /* [1240,9] */ {
+		return; /* [1242,13] */
 	}
-	declare SGridRow Row = G_Rows[_RowIndex]; /* [1172,9] */
-	declare CMapGroup Group = G_Campaign.MapGroups[Row.GroupIndex]; /* [1173,9] */
-	declare Integer MapIndex = Row.FirstMapIndex + _Column; /* [1174,9] */
-	if (Row.FirstMapIndex < 0 || _Column < 0 || MapIndex >= Group.MapInfos.count) /* [1175,9] */ {
-		return; /* [1177,13] */
+	declare SGridRow Row = G_Rows[_RowIndex]; /* [1245,9] */
+	declare CMapGroup Group = G_Campaign.MapGroups[Row.GroupIndex]; /* [1246,9] */
+	declare Integer MapIndex = Row.FirstMapIndex + _Column; /* [1247,9] */
+	if (Row.FirstMapIndex < 0 || _Column < 0 || MapIndex >= Group.MapInfos.count) /* [1248,9] */ {
+		return; /* [1250,13] */
 	}
-	declare Boolean RedrawGrid = _Confirm || _Keyboard || G_MapConfirmedAt != -1 || G_MapPreviewByKeyboard; /* [1180,9] */
-	G_MapConfirmedAt = -1; /* [1181,9] */
-	if (_Confirm) /* [1182,9] */ {
-		G_MapConfirmedAt = Now; /* [1184,13] */
+	declare Boolean RedrawGrid = _Confirm || _Keyboard || G_MapConfirmedAt != -1 || G_MapPreviewByKeyboard; /* [1253,9] */
+	G_MapConfirmedAt = -1; /* [1254,9] */
+	if (_Confirm) /* [1255,9] */ {
+		G_MapConfirmedAt = Now; /* [1257,13] */
 	}
-	G_MapPreviewByKeyboard = _Keyboard && !_Confirm; /* [1186,9] */
-	G_SelectedRow = _RowIndex; /* [1187,9] */
-	G_SelectedColumn = _Column; /* [1188,9] */
-	G_SelectedMap = Group.MapInfos[MapIndex]; /* [1189,9] */
-	Private_ClearGhostSelection(); /* [1190,9] */
-	if (_Keyboard) /* [1191,9] */ {
-		declare Real Offset = FrameCampaignViewport.ScrollOffset.Y; /* [1193,13] */
-		declare Real Min = MathLib::Max(0., Row.Top + Row.Height - C_ViewportHeight); /* [1194,13] */
-		FrameCampaignViewport.ScrollOffset.Y = MathLib::Clamp(Offset, Min, Row.Top); /* [1195,13] */
+	G_MapPreviewByKeyboard = _Keyboard && !_Confirm; /* [1259,9] */
+	G_SelectedRow = _RowIndex; /* [1260,9] */
+	G_SelectedColumn = _Column; /* [1261,9] */
+	G_SelectedMap = Group.MapInfos[MapIndex]; /* [1262,9] */
+	Private_ClearGhostSelection(); /* [1263,9] */
+	if (_Keyboard) /* [1264,9] */ {
+		declare Real Offset = FrameCampaignViewport.ScrollOffset.Y; /* [1266,13] */
+		declare Real Min = MathLib::Max(0., Row.Top + Row.Height - C_ViewportHeight); /* [1267,13] */
+		FrameCampaignViewport.ScrollOffset.Y = MathLib::Clamp(Offset, Min, Row.Top); /* [1268,13] */
 	}
-	if (RedrawGrid) /* [1197,9] */ {
-		Private_DrawGrid(True); /* [1199,13] */
+	if (RedrawGrid) /* [1270,9] */ {
+		Private_DrawGrid(True); /* [1272,13] */
 	}
-	Private_LoadLeaderboards(); /* [1201,9] */
-	Private_UpdateMapOverview(True); /* [1202,9] */
+	Private_LoadLeaderboards(); /* [1274,9] */
+	Private_UpdateMapOverview(True); /* [1275,9] */
 }
 
 Void Private_ClickMap(CMlControl _Control) {
-	declare Integer Row = TextLib::ToInteger(_Control.DataAttributeGet("Row")); /* [1207,9] */
-	declare Integer Column = TextLib::ToInteger(_Control.DataAttributeGet("Column")); /* [1208,9] */
-	declare Boolean AlreadyConfirmed = G_MapConfirmedAt != -1 && Row == G_SelectedRow && Column == G_SelectedColumn; /* [1209,9] */
-	if (AlreadyConfirmed && Now - G_MapConfirmedAt < 500) /* [1210,9] */ {
-		Private_SendMapAction("PlayMap"); /* [1212,13] */
-		return; /* [1213,13] */
+	declare Integer Row = TextLib::ToInteger(_Control.DataAttributeGet("Row")); /* [1280,9] */
+	declare Integer Column = TextLib::ToInteger(_Control.DataAttributeGet("Column")); /* [1281,9] */
+	declare Boolean AlreadyConfirmed = G_MapConfirmedAt != -1 && Row == G_SelectedRow && Column == G_SelectedColumn; /* [1282,9] */
+	if (AlreadyConfirmed && Now - G_MapConfirmedAt < 500) /* [1283,9] */ {
+		Private_SendMapAction("PlayMap"); /* [1285,13] */
+		return; /* [1286,13] */
 	}
-	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1216,9] */
-	Private_SelectMap(Row, Column, !AlreadyConfirmed, False); /* [1217,9] */
+	Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [1289,9] */
+	Private_SelectMap(Row, Column, !AlreadyConfirmed, False); /* [1290,9] */
 }
 
 Void Private_Quickplay() {
-	if (G_Rows.count > 0) /* [1222,9] */ {
-		Private_PlayClickSound(); /* [1224,13] */
-		SendCustomEvent("Quickplay", ["[]"]); /* [1225,13] */
+	if (G_Rows.count > 0) /* [1295,9] */ {
+		Private_PlayClickSound(); /* [1297,13] */
+		SendCustomEvent("Quickplay", ["[]"]); /* [1298,13] */
 	}
 }
 
 Void Private_HandleNavigation(CMlScriptEvent::EMenuNavAction _Action) {
-	if (_Action == CMlScriptEvent::EMenuNavAction::Cancel) /* [1231,9] */ {
-		SendCustomEvent("MainMenu", [""]); /* [1233,13] */
-		return; /* [1234,13] */
+	if (_Action == CMlScriptEvent::EMenuNavAction::Cancel) /* [1304,9] */ {
+		SendCustomEvent("MainMenu", [""]); /* [1306,13] */
+		return; /* [1307,13] */
 	}
-	if (G_SidebarFocus != -1) /* [1237,9] */ {
+	if (G_SidebarFocus != -1) /* [1310,9] */ {
 		switch (_Action) {
 			case CMlScriptEvent::EMenuNavAction::Left: {
-				G_SidebarFocus = -1; /* [1242,21] */
+				G_SidebarFocus = -1; /* [1315,21] */
 			}
 			case CMlScriptEvent::EMenuNavAction::Up: {
-				G_SidebarFocus = MathLib::Max(0, G_SidebarFocus - 1); /* [1245,21] */
+				G_SidebarFocus = MathLib::Max(0, G_SidebarFocus - 1); /* [1318,21] */
 			}
 			case CMlScriptEvent::EMenuNavAction::Down: {
-				G_SidebarFocus = MathLib::Min(G_CampaignCount, G_SidebarFocus + 1); /* [1248,21] */
+				G_SidebarFocus = MathLib::Min(G_CampaignCount, G_SidebarFocus + 1); /* [1321,21] */
 			}
 			case CMlScriptEvent::EMenuNavAction::Select: {
-				if (G_SidebarFocus == G_CampaignCount) /* [1251,21] */ {
-					Private_Quickplay(); /* [1253,25] */
+				if (G_SidebarFocus == G_CampaignCount) /* [1324,21] */ {
+					Private_Quickplay(); /* [1326,25] */
 				}
-				else if (G_SidebarFocus != G_CampaignIndex) /* [1255,26] */ {
-					Private_SelectCampaign(G_SidebarFocus); /* [1257,25] */
+				else if (G_SidebarFocus != G_CampaignIndex) /* [1328,26] */ {
+					Private_SelectCampaign(G_SidebarFocus); /* [1330,25] */
 				}
 			}
 		}
-		Private_UpdateCampaignList(); /* [1261,13] */
-		return; /* [1262,13] */
+		Private_UpdateCampaignList(); /* [1334,13] */
+		return; /* [1335,13] */
 	}
-	if (G_Campaign == Null || G_Rows.count == 0) /* [1265,9] */ {
-		G_SidebarFocus = G_CampaignIndex; /* [1267,13] */
-		Private_UpdateCampaignList(); /* [1268,13] */
-		return; /* [1269,13] */
+	if (G_Campaign == Null || G_Rows.count == 0) /* [1338,9] */ {
+		G_SidebarFocus = G_CampaignIndex; /* [1340,13] */
+		Private_UpdateCampaignList(); /* [1341,13] */
+		return; /* [1342,13] */
 	}
-	if (G_SelectedRow == -1) /* [1271,9] */ {
-		Private_SelectMap(1, 0, _Action == CMlScriptEvent::EMenuNavAction::Select, True); /* [1273,13] */
-		return; /* [1274,13] */
+	if (G_SelectedRow == -1) /* [1344,9] */ {
+		Private_SelectMap(1, 0, _Action == CMlScriptEvent::EMenuNavAction::Select, True); /* [1346,13] */
+		return; /* [1347,13] */
 	}
-	declare Integer RowIndex = G_SelectedRow; /* [1277,9] */
-	declare Integer Column = G_SelectedColumn; /* [1278,9] */
+	declare Integer RowIndex = G_SelectedRow; /* [1350,9] */
+	declare Integer Column = G_SelectedColumn; /* [1351,9] */
 	switch (_Action) {
 		case CMlScriptEvent::EMenuNavAction::Select: {
-			if (G_MapConfirmedAt == -1) /* [1282,17] */ {
-				Private_SelectMap(RowIndex, Column, True, True); /* [1284,21] */
+			if (G_MapConfirmedAt == -1) /* [1355,17] */ {
+				Private_SelectMap(RowIndex, Column, True, True); /* [1357,21] */
 			}
 			else {
-				Private_SendMapAction("PlayMap"); /* [1288,21] */
+				Private_SendMapAction("PlayMap"); /* [1361,21] */
 			}
-			return; /* [1290,17] */
+			return; /* [1363,17] */
 		}
 		case CMlScriptEvent::EMenuNavAction::Left: {
-			Column = MathLib::Max(0, Column - 1); /* [1292,17] */
+			Column = MathLib::Max(0, Column - 1); /* [1365,17] */
 		}
 		case CMlScriptEvent::EMenuNavAction::Right: {
-			declare SGridRow Row = G_Rows[RowIndex]; /* [1295,17] */
-			declare Integer RowEnd = MathLib::Min(C_Columns, G_Campaign.MapGroups[Row.GroupIndex].MapInfos.count - Row.FirstMapIndex); /* [1296,17] */
-			if (Column + 1 == RowEnd) /* [1297,17] */ {
-				G_SidebarFocus = G_CampaignIndex; /* [1299,21] */
-				Private_UpdateCampaignList(); /* [1300,21] */
-				return; /* [1301,21] */
+			declare SGridRow Row = G_Rows[RowIndex]; /* [1368,17] */
+			declare Integer RowEnd = MathLib::Min(C_Columns, G_Campaign.MapGroups[Row.GroupIndex].MapInfos.count - Row.FirstMapIndex); /* [1369,17] */
+			if (Column + 1 == RowEnd) /* [1370,17] */ {
+				G_SidebarFocus = G_CampaignIndex; /* [1372,21] */
+				Private_UpdateCampaignList(); /* [1373,21] */
+				return; /* [1374,21] */
 			}
-			Column += 1; /* [1303,17] */
+			Column += 1; /* [1376,17] */
 		}
 		case CMlScriptEvent::EMenuNavAction::Up: {
-			RowIndex -= 1; /* [1306,17] */
-			if (RowIndex >= 0 && G_Rows[RowIndex].FirstMapIndex == -1) /* [1307,17] */ {
-				RowIndex -= 1; /* [1309,21] */
+			RowIndex -= 1; /* [1379,17] */
+			if (RowIndex >= 0 && G_Rows[RowIndex].FirstMapIndex == -1) /* [1380,17] */ {
+				RowIndex -= 1; /* [1382,21] */
 			}
 		}
 		case CMlScriptEvent::EMenuNavAction::Down: {
-			RowIndex += 1; /* [1313,17] */
-			if (RowIndex < G_Rows.count && G_Rows[RowIndex].FirstMapIndex == -1) /* [1314,17] */ {
-				RowIndex += 1; /* [1316,21] */
+			RowIndex += 1; /* [1386,17] */
+			if (RowIndex < G_Rows.count && G_Rows[RowIndex].FirstMapIndex == -1) /* [1387,17] */ {
+				RowIndex += 1; /* [1389,21] */
 			}
 		}
 	}
-	if (RowIndex >= 0 && RowIndex < G_Rows.count && (RowIndex != G_SelectedRow || Column != G_SelectedColumn)) /* [1321,9] */ {
-		declare SGridRow Row = G_Rows[RowIndex]; /* [1323,13] */
-		Column = MathLib::Min(Column, G_Campaign.MapGroups[Row.GroupIndex].MapInfos.count - Row.FirstMapIndex - 1); /* [1324,13] */
-		Private_SelectMap(RowIndex, Column, False, True); /* [1325,13] */
+	if (RowIndex >= 0 && RowIndex < G_Rows.count && (RowIndex != G_SelectedRow || Column != G_SelectedColumn)) /* [1394,9] */ {
+		declare SGridRow Row = G_Rows[RowIndex]; /* [1396,13] */
+		Column = MathLib::Min(Column, G_Campaign.MapGroups[Row.GroupIndex].MapInfos.count - Row.FirstMapIndex - 1); /* [1397,13] */
+		Private_SelectMap(RowIndex, Column, False, True); /* [1398,13] */
 	}
 }
 
 Void Private_HandleGhostClick(CMlControl _Control) {
-	if (G_SelectedMap == Null) /* [1331,9] */ {
-		return; /* [1333,13] */
+	if (G_SelectedMap == Null) /* [1404,9] */ {
+		return; /* [1406,13] */
 	}
-	declare Text Car = _Control.DataAttributeGet("Car"); /* [1336,9] */
-	declare Text GhostUrl = _Control.DataAttributeGet("GhostUrl"); /* [1337,9] */
-	declare Boolean PersonalBest = _Control.ControlId == "LabelPersonalBest"; /* [1338,9] */
-	if (Car == "" || !Private_IsCarAvailable(G_SelectedMap, Car) || (PersonalBest && _Control.DataAttributeGet("Time") == "-1") || (!PersonalBest && GhostUrl == "")) /* [1339,9] */ {
-		return; /* [1343,13] */
+	declare Text Car = _Control.DataAttributeGet("Car"); /* [1409,9] */
+	declare Text GhostUrl = _Control.DataAttributeGet("GhostUrl"); /* [1410,9] */
+	declare Boolean PersonalBest = _Control.ControlId == "LabelPersonalBest"; /* [1411,9] */
+	if (Car == "" || !Private_IsCarAvailable(G_SelectedMap, Car) || (PersonalBest && _Control.DataAttributeGet("Time") == "-1") || (!PersonalBest && GhostUrl == "")) /* [1412,9] */ {
+		return; /* [1416,13] */
 	}
-	if (G_GhostSelection == _Control) /* [1346,9] */ {
-		Private_ClearGhostSelection(); /* [1348,13] */
-		declare SGridRow Row = G_Rows[G_SelectedRow]; /* [1349,13] */
-		SendCustomEvent("ViewGhost", [Row.GroupIndex ^ "", (Row.FirstMapIndex + G_SelectedColumn) ^ "", Car, GhostUrl]); /* [1350,13] */
-		return; /* [1351,13] */
+	if (G_GhostSelection == _Control) /* [1419,9] */ {
+		Private_ClearGhostSelection(); /* [1421,13] */
+		declare SGridRow Row = G_Rows[G_SelectedRow]; /* [1422,13] */
+		SendCustomEvent("ViewGhost", [Row.GroupIndex ^ "", (Row.FirstMapIndex + G_SelectedColumn) ^ "", Car, GhostUrl]); /* [1423,13] */
+		return; /* [1424,13] */
 	}
-	Private_ClearGhostSelection(); /* [1354,9] */
-	G_GhostSelection = _Control; /* [1355,9] */
-	if (PersonalBest) /* [1356,9] */ {
-		declare CMlLabel Label = (_Control as CMlLabel)/* Null is not expected */; /* [1358,13] */
-		Label.TextColor = <0.5, 0.8, 1.>; /* [1359,13] */
+	Private_ClearGhostSelection(); /* [1427,9] */
+	G_GhostSelection = _Control; /* [1428,9] */
+	if (PersonalBest) /* [1429,9] */ {
+		declare CMlLabel Label = (_Control as CMlLabel)/* Null is not expected */; /* [1431,13] */
+		Label.TextColor = <0.5, 0.8, 1.>; /* [1432,13] */
 	}
 	else {
-		_Control.Parent.Controls[1].Show(); /* [1363,13] */
+		_Control.Parent.Controls[1].Show(); /* [1436,13] */
 	}
 }
 
 Void Private_AnimateMapHover(CMlControl _Button, Text _Scale) {
-	declare Text Animation = "<frame scale=\"" ^ _Scale ^ "\"/>"; /* [1369,9] */
-	AnimMgr.Add(_Button.Parent, Animation, 120, CAnimManager::EAnimManagerEasing::QuadOut); /* [1370,9] */
-	if (G_MapTileArtwork.existskey(_Button)) /* [1371,9] */ {
-		AnimMgr.Add(G_MapTileArtwork[_Button], Animation, 120, CAnimManager::EAnimManagerEasing::QuadOut); /* [1373,13] */
+	declare Text Animation = "<frame scale=\"" ^ _Scale ^ "\"/>"; /* [1442,9] */
+	AnimMgr.Add(_Button.Parent, Animation, 120, CAnimManager::EAnimManagerEasing::QuadOut); /* [1443,9] */
+	if (G_MapTileArtwork.existskey(_Button)) /* [1444,9] */ {
+		AnimMgr.Add(G_MapTileArtwork[_Button], Animation, 120, CAnimManager::EAnimManagerEasing::QuadOut); /* [1446,13] */
 	}
 }
 
 Void Private_ShowCampaignOverviewFrame() {
-	FrameCampaignOverview.RelativePosition_V3.Y = -50.0; /* [1379,9] */
-	AnimMgr.Add(FrameCampaignOverview, "<frame pos=\"0 80\"/>", 600, CAnimManager::EAnimManagerEasing::QuadOut); /* [1380,9] */
+	FrameCampaignOverview.RelativePosition_V3.Y = -50.0; /* [1452,9] */
+	AnimMgr.Add(FrameCampaignOverview, "<frame pos=\"0 80\"/>", 600, CAnimManager::EAnimManagerEasing::QuadOut); /* [1453,9] */
 }
 
 Void Private_HideCampaignOverviewFrame() {
-	AnimMgr.Add(FrameCampaignOverview, "<frame pos=\"0 -50\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1385,9] */
+	AnimMgr.Add(FrameCampaignOverview, "<frame pos=\"0 -50\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1458,9] */
 }
 
 Void Private_ShowMapOverviewFrame() {
-	FrameMapOverview.RelativePosition_V3.Y = 10.0; /* [1390,9] */
-	AnimMgr.Add(FrameMapOverview, "<frame pos=\"-155 -41\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1391,9] */
+	FrameMapOverview.RelativePosition_V3.Y = 10.0; /* [1463,9] */
+	AnimMgr.Add(FrameMapOverview, "<frame pos=\"-155 -41\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [1464,9] */
 }
 
 Void Private_HideMapOverviewFrame() {
-	AnimMgr.Add(FrameMapOverview, "<frame pos=\"-155 10\"/>", 600, CAnimManager::EAnimManagerEasing::QuadOut); /* [1396,9] */
+	AnimMgr.Add(FrameMapOverview, "<frame pos=\"-155 10\"/>", 600, CAnimManager::EAnimManagerEasing::QuadOut); /* [1469,9] */
 }
 
 main() {
@@ -1450,24 +1505,24 @@ main() {
 	QuadBack = (Page.GetFirstChild("QuadBack") as CMlQuad);
 	FrameTooltip = (Page.GetFirstChild("FrameTooltip") as CMlFrame);
 
-	G_Cars = ["CanyonCar", "StadiumCar", "ValleyCar", "LagoonCar", "TrafficCar", "DesertCar", "SnowCar", "RallyCar", "IslandCar", "BayCar", "CoastCar"]; /* [1594,9] */
-	G_FunnyCars = ["HighlandCar", "DumpsterCar", "ToasterCar", "FunnyCar"]; /* [1595,9] */
-	Private_PickFunnyCar(); /* [1596,9] */
-	G_CampaignNames = ["Canyon", "Stadium", "Valley", "Lagoon", "Platform"]; /* [1597,9] */
-	G_GroupNames = ["White", "Green", "Blue", "Red", "Black"]; /* [1598,9] */
-	G_GroupColors = [<0.88, 0.9, 0.93>, <0.4, 0.78, 0.48>, <0.38, 0.65, 0.95>, <0.88, 0.4, 0.4>, <0.47, 0.45, 0.55>]; /* [1599,9] */
-	FrameCampaignOverview.RelativePosition_V3.Y = -50.0; /* [1608,9] */
-	FrameMapOverview.RelativePosition_V3.Y = 10.0; /* [1609,9] */
-	G_AudioClick = Audio.CreateSound("file://Media/Sounds/Click.wav"); /* [1610,9] */
-	Page.GetClassChildren("LOADING", Page.MainFrame, True); /* [1611,9] */
-	G_CampaignCount = MathLib::Min(FrameCampaignList.Controls.count, (DataFileMgr.Campaigns.count + C_CampaignSetSize - 1) / C_CampaignSetSize); /* [1612,9] */
-	if (G_CampaignCount > 0) /* [1613,9] */ {
-		Private_SelectCampaign(0); /* [1615,13] */
+	G_Cars = ["CanyonCar", "StadiumCar", "ValleyCar", "LagoonCar", "TrafficCar", "DesertCar", "SnowCar", "RallyCar", "IslandCar", "BayCar", "CoastCar"]; /* [1695,9] */
+	G_FunnyCars = ["HighlandCar", "DumpsterCar", "ToasterCar", "FunnyCar"]; /* [1696,9] */
+	Private_PickFunnyCar(); /* [1697,9] */
+	G_CampaignNames = ["Canyon", "Stadium", "Valley", "Lagoon", "Platform"]; /* [1698,9] */
+	G_GroupNames = ["White", "Green", "Blue", "Red", "Black"]; /* [1699,9] */
+	G_GroupColors = [<0.88, 0.9, 0.93>, <0.4, 0.78, 0.48>, <0.38, 0.65, 0.95>, <0.88, 0.4, 0.4>, <0.47, 0.45, 0.55>]; /* [1700,9] */
+	FrameCampaignOverview.RelativePosition_V3.Y = -50.0; /* [1709,9] */
+	FrameMapOverview.RelativePosition_V3.Y = 10.0; /* [1710,9] */
+	G_AudioClick = Audio.CreateSound("file://Media/Sounds/Click.wav"); /* [1711,9] */
+	Page.GetClassChildren("LOADING", Page.MainFrame, True); /* [1712,9] */
+	G_CampaignCount = MathLib::Min(FrameCampaignList.Controls.count, (DataFileMgr.Campaigns.count + C_CampaignSetSize - 1) / C_CampaignSetSize); /* [1713,9] */
+	if (G_CampaignCount > 0) /* [1714,9] */ {
+		Private_SelectCampaign(0); /* [1716,13] */
 	}
 	else {
-		Private_UpdateCampaignList(); /* [1619,13] */
-		Private_BuildGrid(); /* [1620,13] */
-		Private_UpdateMapOverview(True); /* [1621,13] */
+		Private_UpdateCampaignList(); /* [1720,13] */
+		Private_BuildGrid(); /* [1721,13] */
+		Private_UpdateMapOverview(True); /* [1722,13] */
 	}
 	while (True) {
 		yield;
@@ -1477,80 +1532,80 @@ main() {
 					switch (Event.Control) {
 						case QuadBack: {
 							// Start of anonymous function
-							Private_PlayClickSound(); /* [1403,13] */
-							SendCustomEvent("MainMenu", [""]); /* [1404,13] */
+							Private_PlayClickSound(); /* [1476,13] */
+							SendCustomEvent("MainMenu", [""]); /* [1477,13] */
 							// End of anonymous function
 						}
 						case QuadPlay: {
 							// Start of anonymous function
-							Private_PlayClickSound(); /* [1408,13] */
-							Private_SendMapAction("PlayMap"); /* [1409,13] */
+							Private_PlayClickSound(); /* [1481,13] */
+							Private_SendMapAction("PlayMap"); /* [1482,13] */
 							// End of anonymous function
 						}
 						case QuadExplore: {
 							// Start of anonymous function
-							Private_PlayClickSound(); /* [1413,13] */
-							Private_SendMapAction("ExploreMap"); /* [1414,13] */
+							Private_PlayClickSound(); /* [1486,13] */
+							Private_SendMapAction("ExploreMap"); /* [1487,13] */
 							// End of anonymous function
 						}
 						case QuadQuickplay: {
 							// Start of anonymous function
-							Private_Quickplay(); /* [1416,45] */
+							Private_Quickplay(); /* [1489,45] */
 							// End of anonymous function
 						}
 						case QuadTM2Cars: {
 							// Start of anonymous function
-							Private_SwitchCars(False); /* [1417,43] */
+							Private_SwitchCars(False); /* [1490,43] */
 							// End of anonymous function
 						}
 						case QuadTMUFCars: {
 							// Start of anonymous function
-							Private_SwitchCars(True); /* [1418,44] */
+							Private_SwitchCars(True); /* [1491,44] */
 							// End of anonymous function
 						}
 						case QuadLeaderboardZone: {
 							// Start of anonymous function
-							Private_UpdateLeaderboardZone(); /* [1419,51] */
+							Private_UpdateLeaderboardZone(); /* [1492,51] */
 							// End of anonymous function
 						}
 						case QuadScrollbar: {
 							// Start of anonymous function
-							G_DraggingScrollbar = True; /* [1422,13] */
-							G_ScrollbarGrabOffset = QuadScrollbar.AbsolutePosition_V3.Y - MouseY; /* [1423,13] */
+							G_DraggingScrollbar = True; /* [1495,13] */
+							G_ScrollbarGrabOffset = QuadScrollbar.AbsolutePosition_V3.Y - MouseY; /* [1496,13] */
 							// End of anonymous function
 						}
 						case QuadScrollbarTrack: {
 							// Start of anonymous function
-							AnimMgr.Add(QuadScrollbar, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1443,13] */
-							G_ScrollbarMouseOut = True; /* [1444,13] */
-							G_DraggingScrollbar = True; /* [1445,13] */
-							G_ScrollbarGrabOffset = QuadScrollbar.Size.Y / 2; /* [1446,13] */
-							Private_UpdateGridScroll(); /* [1447,13] */
+							AnimMgr.Add(QuadScrollbar, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1516,13] */
+							G_ScrollbarMouseOut = True; /* [1517,13] */
+							G_DraggingScrollbar = True; /* [1518,13] */
+							G_ScrollbarGrabOffset = QuadScrollbar.Size.Y / 2; /* [1519,13] */
+							Private_UpdateGridScroll(); /* [1520,13] */
 							// End of anonymous function
 						}
 					}
 					// Start of anonymous function
 					declare Control = Event.Control;
 					declare Id = Event.ControlId;
-					if (Id == "QuadCampaignButton") /* [1452,13] */ {
-						G_SidebarFocus = -1; /* [1454,17] */
-						declare Integer Index = TextLib::ToInteger(Control.DataAttributeGet("Campaign")); /* [1455,17] */
-						if (Index != G_CampaignIndex) /* [1456,17] */ {
-							Private_PlayClickSound(); /* [1458,21] */
-							Private_SelectCampaign(Index); /* [1459,21] */
+					if (Id == "QuadCampaignButton") /* [1525,13] */ {
+						G_SidebarFocus = -1; /* [1527,17] */
+						declare Integer Index = TextLib::ToInteger(Control.DataAttributeGet("Campaign")); /* [1528,17] */
+						if (Index != G_CampaignIndex) /* [1529,17] */ {
+							Private_PlayClickSound(); /* [1531,21] */
+							Private_SelectCampaign(Index); /* [1532,21] */
 						}
-						Private_UpdateCampaignList(); /* [1461,17] */
+						Private_UpdateCampaignList(); /* [1534,17] */
 					}
-					else if (Id == "QuadMapButton") /* [1463,18] */ {
-						G_SidebarFocus = -1; /* [1465,17] */
-						Private_UpdateCampaignList(); /* [1466,17] */
-						Private_ClickMap(Control); /* [1467,17] */
+					else if (Id == "QuadMapButton") /* [1536,18] */ {
+						G_SidebarFocus = -1; /* [1538,17] */
+						Private_UpdateCampaignList(); /* [1539,17] */
+						Private_ClickMap(Control); /* [1540,17] */
 					}
-					else if (Control == LabelSelectedMapName && !(G_SelectedMap == Null)) /* [1469,18] */ {
-						OpenLink("https://envimix.gbx.tools/maps/" ^ G_SelectedMap.MapUid, CMlScript::LinkType::ExternalBrowser); /* [1471,17] */
+					else if (Control == LabelSelectedMapName && !(G_SelectedMap == Null)) /* [1542,18] */ {
+						OpenLink("https://envimix.gbx.tools/maps/" ^ G_SelectedMap.MapUid, CMlScript::LinkType::ExternalBrowser); /* [1544,17] */
 					}
-					else if (Id == "LabelPersonalBest" || Id == "LabelGhostRecord") /* [1473,18] */ {
-						Private_HandleGhostClick(Control); /* [1475,17] */
+					else if (Id == "LabelPersonalBest" || Id == "LabelGhostRecord") /* [1546,18] */ {
+						Private_HandleGhostClick(Control); /* [1548,17] */
 					}
 					// End of anonymous function
 				}
@@ -1558,37 +1613,43 @@ main() {
 					switch (Event.Control) {
 						case QuadScrollbar: {
 							// Start of anonymous function
-							AnimMgr.Add(QuadScrollbar, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1427,13] */
+							AnimMgr.Add(QuadScrollbar, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1500,13] */
 							// End of anonymous function
 						}
 					}
 					// Start of anonymous function
 					declare Control = Event.Control;
 					declare Id = Event.ControlId;
-					if (Id == "QuadMapButton") /* [1481,13] */ {
-						if (G_MapConfirmedAt == -1) /* [1483,17] */ {
-							declare Integer Row = TextLib::ToInteger(Control.DataAttributeGet("Row")); /* [1485,21] */
-							declare Integer Column = TextLib::ToInteger(Control.DataAttributeGet("Column")); /* [1486,21] */
-							if (Row != G_SelectedRow || Column != G_SelectedColumn || G_MapPreviewByKeyboard) /* [1487,21] */ {
-								Private_SelectMap(Row, Column, False, False); /* [1489,25] */
+					if (Id == "QuadMapButton") /* [1554,13] */ {
+						if (G_MapConfirmedAt == -1) /* [1556,17] */ {
+							declare Integer Row = TextLib::ToInteger(Control.DataAttributeGet("Row")); /* [1558,21] */
+							declare Integer Column = TextLib::ToInteger(Control.DataAttributeGet("Column")); /* [1559,21] */
+							if (Row != G_SelectedRow || Column != G_SelectedColumn || G_MapPreviewByKeyboard) /* [1560,21] */ {
+								Private_SelectMap(Row, Column, False, False); /* [1562,25] */
 							}
 						}
-						Private_AnimateMapHover(Control, "1.04"); /* [1492,17] */
-						Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [1493,17] */
+						Private_AnimateMapHover(Control, "1.04"); /* [1565,17] */
+						Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 1, 1.0); /* [1566,17] */
 					}
-					else if (Control.Parent == FrameStars) /* [1495,18] */ {
-						AnimMgr.Add(Control, "<quad scale=\"1.2\"/>", 150, CAnimManager::EAnimManagerEasing::QuadOut); /* [1497,17] */
-						declare Text Login = Control.DataAttributeGet("Login"); /* [1498,17] */
-						declare Text Name = Login; /* [1499,17] */
-						if (G_SoloUserInfos.existskey(Login)) /* [1500,17] */ {
-							Name = G_SoloUserInfos[Login].N; /* [1502,21] */
+					else if (Control.Parent == FrameStars) /* [1568,18] */ {
+						AnimMgr.Add(Control, "<quad scale=\"1.2\"/>", 150, CAnimManager::EAnimManagerEasing::QuadOut); /* [1570,17] */
+						declare Text Login = Control.DataAttributeGet("Login"); /* [1571,17] */
+						declare Text Name = Login; /* [1572,17] */
+						if (G_SoloUserInfos.existskey(Login)) /* [1573,17] */ {
+							Name = G_SoloUserInfos[Login].N; /* [1575,21] */
 						}
-						Private_ShowTooltip(Name); /* [1504,17] */
+						Private_ShowTooltip(Name); /* [1577,17] */
 					}
-					else if (Control.Parent == FrameValidations) /* [1506,18] */ {
-						declare Text DrivenAt = Control.DataAttributeGet("DrivenAt"); /* [1508,17] */
-						if (DrivenAt != "") /* [1509,17] */ {
-							Private_ShowTooltip("Validated on " ^ TimeLib::FormatDate(DrivenAt, TimeLib::EDateFormats::Full) ^ " (login: " ^ Control.DataAttributeGet("Login") ^ ")"); /* [1511,21] */
+					else if (Control.Parent == FrameValidations) /* [1579,18] */ {
+						declare Text DrivenAt = Control.DataAttributeGet("DrivenAt"); /* [1581,17] */
+						if (DrivenAt != "") /* [1582,17] */ {
+							Private_ShowTooltip("Validated on " ^ TimeLib::FormatDate(DrivenAt, TimeLib::EDateFormats::Full) ^ " (login: " ^ Control.DataAttributeGet("Login") ^ ")"); /* [1584,21] */
+						}
+					}
+					else if (Id == "LabelGhostRecord") /* [1587,18] */ {
+						declare Text Login = Control.DataAttributeGet("Login"); /* [1589,17] */
+						if (Login != "") /* [1590,17] */ {
+							Private_ShowTooltip(Login); /* [1592,21] */
 						}
 					}
 					// End of anonymous function
@@ -1597,11 +1658,11 @@ main() {
 					switch (Event.Control) {
 						case QuadScrollbar: {
 							// Start of anonymous function
-							if (G_DraggingScrollbar) /* [1431,13] */ {
-								G_ScrollbarMouseOut = True; /* [1433,17] */
+							if (G_DraggingScrollbar) /* [1504,13] */ {
+								G_ScrollbarMouseOut = True; /* [1506,17] */
 							}
 							else {
-								AnimMgr.Add(QuadScrollbar, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1437,17] */
+								AnimMgr.Add(QuadScrollbar, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [1510,17] */
 							}
 							// End of anonymous function
 						}
@@ -1609,22 +1670,22 @@ main() {
 					// Start of anonymous function
 					declare Control = Event.Control;
 					declare Id = Event.ControlId;
-					if (Id == "QuadMapButton") /* [1518,13] */ {
-						Private_AnimateMapHover(Control, "1"); /* [1520,17] */
+					if (Id == "QuadMapButton") /* [1599,13] */ {
+						Private_AnimateMapHover(Control, "1"); /* [1601,17] */
 					}
-					else if (Control.Parent == FrameStars) /* [1522,18] */ {
-						AnimMgr.Add(Control, "<quad scale=\"1\"/>", 150, CAnimManager::EAnimManagerEasing::QuadOut); /* [1524,17] */
-						FrameTooltip.Hide(); /* [1525,17] */
+					else if (Control.Parent == FrameStars) /* [1603,18] */ {
+						AnimMgr.Add(Control, "<quad scale=\"1\"/>", 150, CAnimManager::EAnimManagerEasing::QuadOut); /* [1605,17] */
+						FrameTooltip.Hide(); /* [1606,17] */
 					}
-					else if (Control.Parent == FrameValidations) /* [1527,18] */ {
-						FrameTooltip.Hide(); /* [1529,17] */
+					else if (Control.Parent == FrameValidations || Id == "LabelGhostRecord") /* [1608,18] */ {
+						FrameTooltip.Hide(); /* [1610,17] */
 					}
 					// End of anonymous function
 				}
 				case CMlScriptEvent::Type::MenuNavigation: {
 					// Start of anonymous function
 					declare Action = Event.MenuNavAction;
-					Private_HandleNavigation(Action); /* [1533,41] */
+					Private_HandleNavigation(Action); /* [1614,41] */
 					// End of anonymous function
 				}
 				case CMlScriptEvent::Type::PluginCustomEvent: {
@@ -1636,84 +1697,105 @@ main() {
 					}
 					switch (Type) {
 						case "AnimateOpen": {
-							EnableMenuNavigationInputs = True; /* [1540,21] */
-							Private_UpdateCompletion(); /* [1541,21] */
-							Private_DrawGrid(True); /* [1542,21] */
-							Private_LoadLeaderboards(); /* [1543,21] */
-							Private_UpdateMapOverview(False); /* [1544,21] */
-							Private_ShowCampaignOverviewFrame(); /* [1545,21] */
-							Private_ShowMapOverviewFrame(); /* [1546,21] */
+							EnableMenuNavigationInputs = True; /* [1621,21] */
+							Private_UpdateCompletion(); /* [1622,21] */
+							Private_DrawGrid(True); /* [1623,21] */
+							Private_LoadLeaderboards(); /* [1624,21] */
+							Private_UpdateMapOverview(False); /* [1625,21] */
+							Private_ShowCampaignOverviewFrame(); /* [1626,21] */
+							Private_ShowMapOverviewFrame(); /* [1627,21] */
 						}
 						case "AnimateClose": {
-							EnableMenuNavigationInputs = False; /* [1549,21] */
-							Private_ReleaseScrollbar(); /* [1550,21] */
-							FrameTooltip.Hide(); /* [1551,21] */
-							Private_HideCampaignOverviewFrame(); /* [1552,21] */
-							Private_HideMapOverviewFrame(); /* [1553,21] */
+							EnableMenuNavigationInputs = False; /* [1630,21] */
+							Private_ReleaseScrollbar(); /* [1631,21] */
+							FrameTooltip.Hide(); /* [1632,21] */
+							Private_HideCampaignOverviewFrame(); /* [1633,21] */
+							Private_HideMapOverviewFrame(); /* [1634,21] */
 						}
 						case "GeneralStats": {
-							declare Text[Text][Text] TitleStars for Page; /* [1556,21] */
-							declare SCombinationStat[Text][Text] TitleCombinations for Page; /* [1557,21] */
-							declare STitleUserInfo[Text] SoloUserInfos for Page; /* [1558,21] */
-							G_TitleStars = TitleStars; /* [1559,21] */
-							G_TitleCombinations = TitleCombinations; /* [1560,21] */
-							G_SoloUserInfos = SoloUserInfos; /* [1561,21] */
-							Private_UpdateMapOverview(False); /* [1562,21] */
+							declare Text[Text][Text] TitleStars for Page; /* [1637,21] */
+							declare SCombinationStat[Text][Text] TitleCombinations for Page; /* [1638,21] */
+							declare STitleUserInfo[Text] SoloUserInfos for Page; /* [1639,21] */
+							G_TitleStars = TitleStars; /* [1640,21] */
+							G_TitleCombinations = TitleCombinations; /* [1641,21] */
+							G_SoloUserInfos = SoloUserInfos; /* [1642,21] */
+							Private_DrawGrid(True); /* [1644,21] */
+							Private_UpdateMapOverview(False); /* [1645,21] */
 						}
 						case "Skillpoints": {
-							G_ReceivedSkillpoints = True; /* [1565,21] */
-							Private_SetSkillpoints(TextLib::ToInteger(Data[0])); /* [1566,21] */
+							G_ReceivedSkillpoints = True; /* [1648,21] */
+							Private_SetSkillpoints(TextLib::ToInteger(Data[0])); /* [1649,21] */
 						}
 						case "ActivityPoints": {
-							G_ReceivedActivityPoints = True; /* [1569,21] */
-							Private_SetActivityPoints(TextLib::ToInteger(Data[0])); /* [1570,21] */
+							G_ReceivedActivityPoints = True; /* [1652,21] */
+							Private_SetActivityPoints(TextLib::ToInteger(Data[0])); /* [1653,21] */
 						}
 						case "SetPoints": {
-							if (!G_ReceivedSkillpoints) /* [1573,21] */ {
-								Private_SetSkillpoints(TextLib::ToInteger(Data[0])); /* [1575,25] */
+							if (!G_ReceivedSkillpoints) /* [1656,21] */ {
+								Private_SetSkillpoints(TextLib::ToInteger(Data[0])); /* [1658,25] */
 							}
-							if (!G_ReceivedActivityPoints) /* [1577,21] */ {
-								Private_SetActivityPoints(TextLib::ToInteger(Data[1])); /* [1579,25] */
+							if (!G_ReceivedActivityPoints) /* [1660,21] */ {
+								Private_SetActivityPoints(TextLib::ToInteger(Data[1])); /* [1662,25] */
 							}
+						}
+						case "SkillpointBreakdown": {
+							declare Integer[Text] CampaignSkillpoints for Page; /* [1666,21] */
+							declare Integer[Text] MapSkillpoints for Page; /* [1667,21] */
+							G_CampaignSkillpoints = CampaignSkillpoints; /* [1668,21] */
+							G_MapSkillpoints = MapSkillpoints; /* [1669,21] */
+							G_ReceivedSkillpointBreakdown = True; /* [1670,21] */
+							Private_UpdateCampaignList(); /* [1671,21] */
+							Private_DrawGrid(True); /* [1672,21] */
+						}
+						case "ActivityPointBreakdown": {
+							declare Integer[Text] CampaignActivityPoints for Page; /* [1675,21] */
+							declare Integer[Text] MapActivityPoints for Page; /* [1676,21] */
+							G_CampaignActivityPoints = CampaignActivityPoints; /* [1677,21] */
+							G_MapActivityPoints = MapActivityPoints; /* [1678,21] */
+							G_ReceivedActivityPointBreakdown = True; /* [1679,21] */
+							Private_UpdateCampaignList(); /* [1680,21] */
+							Private_DrawGrid(True); /* [1681,21] */
 						}
 						case "LeaderboardData": {
-							Private_ProcessLeaderboard(Type, Data); /* [1583,21] */
+							Private_ProcessLeaderboard(Type, Data); /* [1684,21] */
 						}
 						case "LeaderboardError": {
-							Private_ProcessLeaderboard(Type, Data); /* [1586,21] */
+							Private_ProcessLeaderboard(Type, Data); /* [1687,21] */
 						}
 					}
 					// End of anonymous function
 				}
 			}
 		}
-		Private_AnimateStats(); /* [1627,9] */
-		if (!EnableMenuNavigationInputs) /* [1629,9] */ {
-			continue; /* [1631,13] */
+		Private_AnimateStats(); /* [1728,9] */
+		if (G_StatsRequestedAt == -1 || Now - G_StatsRequestedAt >= 60000) /* [1731,9] */ {
+			log("Updating stats..."); /* [1733,13] */
+			G_StatsRequestedAt = Now; /* [1734,13] */
+			Private_UpdateCompletion(); /* [1735,13] */
+			Private_LoadLeaderboards(); /* [1736,13] */
+			SendCustomEvent("Stats", [""]); /* [1737,13] */
 		}
-		Private_UpdateGridScroll(); /* [1634,9] */
-		foreach (Control in Page.GetClassChildren_Result) /* [1635,9] */ {
-			if (Control.Visible) /* [1637,13] */ {
-				Control.RelativeRotation += Period * 0.2; /* [1639,17] */
+		if (!EnableMenuNavigationInputs) /* [1740,9] */ {
+			continue; /* [1742,13] */
+		}
+		Private_UpdateGridScroll(); /* [1745,9] */
+		foreach (Control in Page.GetClassChildren_Result) /* [1746,9] */ {
+			if (Control.Visible) /* [1748,13] */ {
+				Control.RelativeRotation += Period * 0.2; /* [1750,17] */
 			}
 		}
-		if (FrameTooltip.Visible) /* [1642,9] */ {
-			Private_PlaceTooltip(); /* [1644,13] */
+		if (FrameTooltip.Visible) /* [1753,9] */ {
+			Private_PlaceTooltip(); /* [1755,13] */
 		}
-		if (G_StatsRequestedAt == -1 || Now - G_StatsRequestedAt >= 60000) /* [1647,9] */ {
-			G_StatsRequestedAt = Now; /* [1649,13] */
-			SendCustomEvent("Stats", [""]); /* [1650,13] */
-			Private_LoadLeaderboards(); /* [1651,13] */
-		}
-		declare Integer ColumnCount = Private_VisibleCarColumns(); /* [1654,9] */
-		for (I, 0, ColumnCount - 1) /* [1655,9] */ {
-			declare CMlFrame Board = (FrameLeaderboards.Controls[I] as CMlFrame)/* Null is not expected */; /* [1657,13] */
-			declare CMlFrame Viewport = (Board.GetFirstChild("FrameScrollRecords") as CMlFrame)/* Null is not expected */; /* [1658,13] */
-			if (Viewport.Visible && G_LeaderboardScrollOffsets.existskey(Viewport) && Viewport.ScrollOffset.Y != G_LeaderboardScrollOffsets[Viewport]) /* [1659,13] */ {
-				if (!(G_GhostSelection == Null) && G_GhostSelection.ControlId != "LabelPersonalBest" && G_GhostSelection.DataAttributeGet("Car") == Private_CarAtColumn(I)) /* [1661,17] */ {
-					Private_ClearGhostSelection(); /* [1663,21] */
+		declare Integer ColumnCount = Private_VisibleCarColumns(); /* [1758,9] */
+		for (I, 0, ColumnCount - 1) /* [1759,9] */ {
+			declare CMlFrame Board = (FrameLeaderboards.Controls[I] as CMlFrame)/* Null is not expected */; /* [1761,13] */
+			declare CMlFrame Viewport = (Board.GetFirstChild("FrameScrollRecords") as CMlFrame)/* Null is not expected */; /* [1762,13] */
+			if (Viewport.Visible && G_LeaderboardScrollOffsets.existskey(Viewport) && Viewport.ScrollOffset.Y != G_LeaderboardScrollOffsets[Viewport]) /* [1763,13] */ {
+				if (!(G_GhostSelection == Null) && G_GhostSelection.ControlId != "LabelPersonalBest" && G_GhostSelection.DataAttributeGet("Car") == Private_CarAtColumn(I)) /* [1765,17] */ {
+					Private_ClearGhostSelection(); /* [1767,21] */
 				}
-				Private_DrawLeaderboard(Board, Private_CarAtColumn(I)); /* [1665,17] */
+				Private_DrawLeaderboard(Board, Private_CarAtColumn(I)); /* [1769,17] */
 			}
 		}
 	}

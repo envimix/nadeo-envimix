@@ -111,32 +111,37 @@ Text GetLoadingManialink(CMapInfo _MapInfo, Text _CurrentLocalDateText) {
 	return LoadingManialink; /* [159,9] */
 }
 
+Boolean Private_IsMysteriousMap(Text _MapUid) {
+	declare Text[] MysteriousMapUids = ["qlLsZ8gthEsvOcfugdadY4DqWU8", "MS7s5nIP1Fe82E7zvAoPpzTDWp6", "s_eH814Hvo0TUxB3OZ5pubdB_Ng", "b83Up7PF3FonQNjuKUT2ywTRBM7", "7hpHIyKTVYqYsZB33AzY4tsNYi8", "4FummMsXwZr21pLe6BKh1jKqpp"]; /* [165,9] */
+	return MysteriousMapUids.exists(_MapUid); /* [174,9] */
+}
+
 Text GetLoadingManialink(Text _MapUid, Text _CurrentLocalDateText) {
-	declare Real[] Opacities = Private_GetTimeOpacities(_CurrentLocalDateText); /* [164,9] */
-	declare Text LoadingManialink = "<manialink version=\"3\" name=\"Loading\">"; /* [166,9] */
-	LoadingManialink = LoadingManialink ^ "<frame z-index=\"0\">"; /* [167,9] */
-	LoadingManialink = LoadingManialink ^ "    <quad pos=\"0 0\" z-index=\"-2\" size=\"320 180\" bgcolor=\"111E\" halign=\"center\" valign=\"center\"/>"; /* [168,9] */
-	LoadingManialink = LoadingManialink ^ "    <frame pos=\"60\">"; /* [169,9] */
-	LoadingManialink = LoadingManialink ^ "        <frame pos=\"0 5\">"; /* [170,9] */
-	LoadingManialink = LoadingManialink ^ "            <quad pos=\"0 0\" z-index=\"0\" size=\"88 12.675\" image=\"file://Media/Images/EnvimixSmall.png\" halign=\"center\" valign=\"center\"/>"; /* [171,9] */
-	LoadingManialink = LoadingManialink ^ "            <quad pos=\"0.5 -0.5\" z-index=\"0\" size=\"88 12.675\" image=\"file://Media/Images/EnvimixSmall.png\" halign=\"center\" modulatecolor=\"222\" valign=\"center\"/>"; /* [172,9] */
-	LoadingManialink = LoadingManialink ^ "        </frame>"; /* [173,9] */
-	LoadingManialink = LoadingManialink ^ "        <label pos=\"25 -5\" z-index=\"0\" size=\"30 5\" text=\"LOADING...\" halign=\"center\" textemboss=\"1\" textfont=\"BiryaniDemiBold\"/>"; /* [174,9] */
-	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [175,9] */
-	LoadingManialink = LoadingManialink ^ "    <frame>"; /* [176,9] */
-	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"-1\" size=\"55 55\" halign=\"center\" valign=\"center\" style=\"Bgs1\" substyle=\"BgButtonGlow\" opacity=\".5\"/>"; /* [177,9] */
-	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"0\" size=\"50 50\" bgcolor=\"000\" halign=\"center\" valign=\"center\" image=\"file://Thumbnails/MapUid/" ^ _MapUid ^ "\"/>"; /* [178,9] */
-	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"1\" size=\"51 51\" halign=\"center\" valign=\"center\" style=\"Bgs1\" substyle=\"BgColorContour\"/>"; /* [179,9] */
-	if (_MapUid == "qlLsZ8gthEsvOcfugdadY4DqWU8") /* [181,9] */ {
-		LoadingManialink = LoadingManialink ^ "        <label pos=\"-50 20\" z-index=\"0\" size=\"60 5\" textprefix=\"$t\" text=\"Heading over to...\" textemboss=\"1\" textfont=\"BiryaniDemiBold\" textsize=\"2\"/>"; /* [183,13] */
-		LoadingManialink = LoadingManialink ^ "        <frame pos=\"-50 15\" clip=\"True\" clipsizen=\"60 6\" clipposn=\"30 -3\">"; /* [184,13] */
-		LoadingManialink = LoadingManialink ^ "            <label z-index=\"0\" size=\"200 6\" text=\"...a mysterious place...\" textemboss=\"1\" textfont=\"Oswald\" textsize=\"5\"/>"; /* [185,13] */
-		LoadingManialink = LoadingManialink ^ "        </frame>"; /* [186,13] */
+	declare Real[] Opacities = Private_GetTimeOpacities(_CurrentLocalDateText); /* [179,9] */
+	declare Text LoadingManialink = "<manialink version=\"3\" name=\"Loading\">"; /* [181,9] */
+	LoadingManialink = LoadingManialink ^ "<frame z-index=\"0\">"; /* [182,9] */
+	LoadingManialink = LoadingManialink ^ "    <quad pos=\"0 0\" z-index=\"-2\" size=\"320 180\" bgcolor=\"111E\" halign=\"center\" valign=\"center\"/>"; /* [183,9] */
+	LoadingManialink = LoadingManialink ^ "    <frame pos=\"60\">"; /* [184,9] */
+	LoadingManialink = LoadingManialink ^ "        <frame pos=\"0 5\">"; /* [185,9] */
+	LoadingManialink = LoadingManialink ^ "            <quad pos=\"0 0\" z-index=\"0\" size=\"88 12.675\" image=\"file://Media/Images/EnvimixSmall.png\" halign=\"center\" valign=\"center\"/>"; /* [186,9] */
+	LoadingManialink = LoadingManialink ^ "            <quad pos=\"0.5 -0.5\" z-index=\"0\" size=\"88 12.675\" image=\"file://Media/Images/EnvimixSmall.png\" halign=\"center\" modulatecolor=\"222\" valign=\"center\"/>"; /* [187,9] */
+	LoadingManialink = LoadingManialink ^ "        </frame>"; /* [188,9] */
+	LoadingManialink = LoadingManialink ^ "        <label pos=\"25 -5\" z-index=\"0\" size=\"30 5\" text=\"LOADING...\" halign=\"center\" textemboss=\"1\" textfont=\"BiryaniDemiBold\"/>"; /* [189,9] */
+	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [190,9] */
+	LoadingManialink = LoadingManialink ^ "    <frame>"; /* [191,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"-1\" size=\"55 55\" halign=\"center\" valign=\"center\" style=\"Bgs1\" substyle=\"BgButtonGlow\" opacity=\".5\"/>"; /* [192,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"0\" size=\"50 50\" bgcolor=\"000\" halign=\"center\" valign=\"center\" image=\"file://Thumbnails/MapUid/" ^ _MapUid ^ "\"/>"; /* [193,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"-80 0\" z-index=\"1\" size=\"51 51\" halign=\"center\" valign=\"center\" style=\"Bgs1\" substyle=\"BgColorContour\"/>"; /* [194,9] */
+	if (Private_IsMysteriousMap(_MapUid)) /* [196,9] */ {
+		LoadingManialink = LoadingManialink ^ "        <label pos=\"-50 20\" z-index=\"0\" size=\"60 5\" textprefix=\"$t\" text=\"Heading over to...\" textemboss=\"1\" textfont=\"BiryaniDemiBold\" textsize=\"2\"/>"; /* [198,13] */
+		LoadingManialink = LoadingManialink ^ "        <frame pos=\"-50 15\" clip=\"True\" clipsizen=\"60 6\" clipposn=\"30 -3\">"; /* [199,13] */
+		LoadingManialink = LoadingManialink ^ "            <label z-index=\"0\" size=\"200 6\" text=\"...a mysterious place...\" textemboss=\"1\" textfont=\"Oswald\" textsize=\"5\"/>"; /* [200,13] */
+		LoadingManialink = LoadingManialink ^ "        </frame>"; /* [201,13] */
 	}
-	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [189,9] */
-	LoadingManialink = LoadingManialink ^ "    <label pos=\"0 -50\" z-index=\"0\" size=\"210 20\" text=\"" ^ GetTip() ^ "\" halign=\"center\" autonewline=\"1\" textsize=\"2\" textfont=\"BiryaniDemiBold\"/>"; /* [190,9] */
-	LoadingManialink = LoadingManialink ^ "</frame>"; /* [191,9] */
-	LoadingManialink = LoadingManialink ^ "</manialink>"; /* [192,9] */
-	return LoadingManialink; /* [194,9] */
+	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [204,9] */
+	LoadingManialink = LoadingManialink ^ "    <label pos=\"0 -50\" z-index=\"0\" size=\"210 20\" text=\"" ^ GetTip() ^ "\" halign=\"center\" autonewline=\"1\" textsize=\"2\" textfont=\"BiryaniDemiBold\"/>"; /* [205,9] */
+	LoadingManialink = LoadingManialink ^ "</frame>"; /* [206,9] */
+	LoadingManialink = LoadingManialink ^ "</manialink>"; /* [207,9] */
+	return LoadingManialink; /* [209,9] */
 }
 

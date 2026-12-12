@@ -107,6 +107,11 @@
                     <quad id="QuadLegacyMenu" halign="center" size="40 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" pos="0 -0.125" colorize="258" />
                     <label pos="0 -5.3" z-index="1" size="90 5" text="LEGACY MENU" textfont="RajdhaniMono" valign="center2" halign="center" />
                 </frame>
+                <frame id="FrameSelectAllReplays" pos="-37 5">
+                    <quad size="36 10" style="Bgs1" substyle="BgCardList" modulatecolor="258" opacity=".9" halign="center" />
+                    <quad id="QuadSelectAllReplays" halign="center" size="36 9.75" style="Bgs1" substyle="BgCardInventoryItem" scriptevents="1" opacity=".75" pos="0 -0.125" colorize="258" />
+                    <label pos="0 -5.3" z-index="1" size="34 5" text="SELECT ALL" textfont="RajdhaniMono" valign="center2" halign="center" />
+                </frame>
                 <quad pos="-9 0" size="14 14" style="UIConstruction_Buttons" substyle="Reload" halign="center" valign="center" scriptevents="1" id="QuadRefresh" />
             </frame>
         </frame>
@@ -157,6 +162,8 @@ declare CMlQuad QuadLegacyMenu; // Bound to "QuadLegacyMenu"
 declare CMlFrame FramePanelMap; // Bound to "FramePanelMap"
 declare CMlLabel LabelPanelCost; // Bound to "LabelPanelCost"
 declare CMlQuad QuadRefresh; // Bound to "QuadRefresh"
+declare CMlFrame FrameSelectAllReplays; // Bound to "FrameSelectAllReplays"
+declare CMlQuad QuadSelectAllReplays; // Bound to "QuadSelectAllReplays"
 declare CMlQuad QuadScroller; // Bound to "QuadScroller"
 declare CMlQuad QuadInterfaceDesigner; // Bound to "QuadInterfaceDesigner"
 declare CMlQuad QuadLoadMap; // Bound to "QuadLoadMap"
@@ -170,326 +177,339 @@ declare CMlQuad QuadValley; // Bound to "QuadValley"
 declare CMlQuad QuadLagoon; // Bound to "QuadLagoon"
 
 Void Private_AudioPlayClick() {
-	G_AudioClick.Stop(); /* [313,9] */
-	G_AudioClick.Play(); /* [314,9] */
+	G_AudioClick.Stop(); /* [355,9] */
+	G_AudioClick.Play(); /* [356,9] */
 }
 
 Void Private_LoadReplayList(Text _FolderPath) {
-	G_ReplayListTask = DataFileMgr.Replay_GetGameList(_FolderPath, False); /* [394,9] */
-	G_ReplayListLoaded = False; /* [395,9] */
+	G_ReplayListTask = DataFileMgr.Replay_GetGameList(_FolderPath, False); /* [436,9] */
+	G_ReplayListLoaded = False; /* [437,9] */
+}
+
+Boolean Private_AreAllReplaysSelected() {
+	if (G_ReplayListTask == Null || G_ReplayListTask.ReplayInfos.count == 0) /* [443,9] */ {
+		return False; /* [445,13] */
+	}
+	foreach (ReplayInfo in G_ReplayListTask.ReplayInfos) /* [448,9] */ {
+		if (!G_ReplaySelectedFilePaths.exists(ReplayInfo.FileName)) /* [450,13] */ {
+			return False; /* [452,17] */
+		}
+	}
+	return True; /* [456,9] */
 }
 
 Void Private_UpdateReplayList() {
-	declare Integer TotalCount = 0; /* [400,9] */
-	declare Boolean HasParentEntry = False; /* [401,9] */
-	if (!(G_ReplayListTask == Null)) /* [402,9] */ {
-		HasParentEntry = G_ReplayListTask.Path != ""; /* [404,13] */
-		TotalCount = G_ReplayListTask.SubFolders.count + G_ReplayListTask.ReplayInfos.count; /* [405,13] */
-		if (HasParentEntry) /* [406,13] */ {
-			TotalCount += 1; /* [408,17] */
+	QuadSelectAllReplays.StyleSelected = Private_AreAllReplaysSelected(); /* [461,9] */
+	declare Integer TotalCount = 0; /* [463,9] */
+	declare Boolean HasParentEntry = False; /* [464,9] */
+	if (!(G_ReplayListTask == Null)) /* [465,9] */ {
+		HasParentEntry = G_ReplayListTask.Path != ""; /* [467,13] */
+		TotalCount = G_ReplayListTask.SubFolders.count + G_ReplayListTask.ReplayInfos.count; /* [468,13] */
+		if (HasParentEntry) /* [469,13] */ {
+			TotalCount += 1; /* [471,17] */
 		}
 	}
-	if (TotalCount > 13) /* [412,9] */ {
-		QuadScroller.Show(); /* [414,13] */
-		QuadScroller.Size.Y = 13. / TotalCount * 130; /* [415,13] */
+	if (TotalCount > 13) /* [475,9] */ {
+		QuadScroller.Show(); /* [477,13] */
+		QuadScroller.Size.Y = 13. / TotalCount * 130; /* [478,13] */
 	}
 	else {
-		QuadScroller.Hide(); /* [419,13] */
+		QuadScroller.Hide(); /* [482,13] */
 	}
-	FrameMapListScrollable.ScrollMax.Y = MathLib::Max(0, TotalCount - 13) * 10.; /* [422,9] */
-	declare Integer ScrollOffset = MathLib::NearestInteger(FrameMapListScrollable.ScrollOffset.Y / 10); /* [423,9] */
-	if (FrameMapListScrollable.ScrollMax.Y != 0) /* [425,9] */ {
-		QuadScroller.RelativePosition_V3.Y = -FrameMapListScrollable.ScrollOffset.Y / FrameMapListScrollable.ScrollMax.Y * (130 - QuadScroller.Size.Y); /* [427,13] */
+	FrameMapListScrollable.ScrollMax.Y = MathLib::Max(0, TotalCount - 13) * 10.; /* [485,9] */
+	declare Integer ScrollOffset = MathLib::NearestInteger(FrameMapListScrollable.ScrollOffset.Y / 10); /* [486,9] */
+	if (FrameMapListScrollable.ScrollMax.Y != 0) /* [488,9] */ {
+		QuadScroller.RelativePosition_V3.Y = -FrameMapListScrollable.ScrollOffset.Y / FrameMapListScrollable.ScrollMax.Y * (130 - QuadScroller.Size.Y); /* [490,13] */
 	}
-	declare Integer I = 0; /* [430,9] */
-	foreach (Control in FrameMapList.Controls) /* [431,9] */ {
-		if (!(Control is CMlFrame)) /* [433,13] */ {
-			continue; /* [435,17] */
+	declare Integer I = 0; /* [493,9] */
+	foreach (Control in FrameMapList.Controls) /* [494,9] */ {
+		if (!(Control is CMlFrame)) /* [496,13] */ {
+			continue; /* [498,17] */
 		}
 		declare Frame = (Control as CMlFrame);
-		if (G_ReplayListTask == Null) /* [438,13] */ {
-			Frame.Visible = False; /* [440,17] */
-			continue; /* [441,17] */
+		if (G_ReplayListTask == Null) /* [501,13] */ {
+			Frame.Visible = False; /* [503,17] */
+			continue; /* [504,17] */
 		}
-		declare CMlLabel LabelMapName = (Frame.GetFirstChild("LabelMapName") as CMlLabel)/* Null is not expected */; /* [444,13] */
-		declare CMlQuad QuadIcon = (Frame.GetFirstChild("QuadIcon") as CMlQuad)/* Null is not expected */; /* [445,13] */
-		declare CMlQuad QuadEnv = (Frame.GetFirstChild("QuadEnvironment") as CMlQuad)/* Null is not expected */; /* [446,13] */
-		declare CMlQuad QuadItem = (Frame.GetFirstChild("QuadItem") as CMlQuad)/* Null is not expected */; /* [447,13] */
-		declare Integer AdjustedIndex; /* [449,13] */
-		if (HasParentEntry) /* [450,13] */ {
-			AdjustedIndex = I - 1 + ScrollOffset; /* [452,17] */
+		declare CMlLabel LabelMapName = (Frame.GetFirstChild("LabelMapName") as CMlLabel)/* Null is not expected */; /* [507,13] */
+		declare CMlQuad QuadIcon = (Frame.GetFirstChild("QuadIcon") as CMlQuad)/* Null is not expected */; /* [508,13] */
+		declare CMlQuad QuadEnv = (Frame.GetFirstChild("QuadEnvironment") as CMlQuad)/* Null is not expected */; /* [509,13] */
+		declare CMlQuad QuadItem = (Frame.GetFirstChild("QuadItem") as CMlQuad)/* Null is not expected */; /* [510,13] */
+		declare Integer AdjustedIndex; /* [512,13] */
+		if (HasParentEntry) /* [513,13] */ {
+			AdjustedIndex = I - 1 + ScrollOffset; /* [515,17] */
 		}
 		else {
-			AdjustedIndex = I + ScrollOffset; /* [456,17] */
+			AdjustedIndex = I + ScrollOffset; /* [519,17] */
 		}
-		if (HasParentEntry && I + ScrollOffset == 0) /* [459,13] */ {
-			LabelMapName.Value = ".."; /* [461,17] */
-			QuadIcon.Style = "UIConstruction_Buttons"; /* [462,17] */
-			QuadIcon.Substyle = "Directory"; /* [463,17] */
-			QuadIcon.ChangeImageUrl(""); /* [464,17] */
-			QuadEnv.ChangeImageUrl(""); /* [465,17] */
-			if (G_ReplayListTask.ParentPath == "") /* [466,17] */ {
-				QuadItem.DataAttributeSet("folder", "/"); /* [468,21] */
+		if (HasParentEntry && I + ScrollOffset == 0) /* [522,13] */ {
+			LabelMapName.Value = ".."; /* [524,17] */
+			QuadIcon.Style = "UIConstruction_Buttons"; /* [525,17] */
+			QuadIcon.Substyle = "Directory"; /* [526,17] */
+			QuadIcon.ChangeImageUrl(""); /* [527,17] */
+			QuadEnv.ChangeImageUrl(""); /* [528,17] */
+			if (G_ReplayListTask.ParentPath == "") /* [529,17] */ {
+				QuadItem.DataAttributeSet("folder", "/"); /* [531,21] */
 			}
 			else {
-				QuadItem.DataAttributeSet("folder", G_ReplayListTask.ParentPath); /* [472,21] */
+				QuadItem.DataAttributeSet("folder", G_ReplayListTask.ParentPath); /* [535,21] */
 			}
-			QuadItem.DataAttributeSet("file", ""); /* [474,17] */
-			QuadItem.StyleSelected = G_ReplaySelectedFolderPath != "" && G_ReplaySelectedFolderPath == G_ReplayListTask.ParentPath; /* [475,17] */
-			Frame.Visible = True; /* [476,17] */
-			I += 1; /* [477,17] */
-			continue; /* [478,17] */
+			QuadItem.DataAttributeSet("file", ""); /* [537,17] */
+			QuadItem.StyleSelected = G_ReplaySelectedFolderPath != "" && G_ReplaySelectedFolderPath == G_ReplayListTask.ParentPath; /* [538,17] */
+			Frame.Visible = True; /* [539,17] */
+			I += 1; /* [540,17] */
+			continue; /* [541,17] */
 		}
-		if (AdjustedIndex < G_ReplayListTask.SubFolders.count) /* [481,13] */ {
-			declare Text SubFolder = G_ReplayListTask.SubFolders[AdjustedIndex]; /* [483,17] */
-			declare Text FolderName = ""; /* [485,17] */
-			foreach (FolderPath in TextLib::Split("\\", SubFolder)) /* [486,17] */ {
-				FolderName = FolderPath; /* [488,21] */
+		if (AdjustedIndex < G_ReplayListTask.SubFolders.count) /* [544,13] */ {
+			declare Text SubFolder = G_ReplayListTask.SubFolders[AdjustedIndex]; /* [546,17] */
+			declare Text FolderName = ""; /* [548,17] */
+			foreach (FolderPath in TextLib::Split("\\", SubFolder)) /* [549,17] */ {
+				FolderName = FolderPath; /* [551,21] */
 			}
-			LabelMapName.Value = FolderName; /* [491,17] */
-			QuadIcon.Style = "UIConstruction_Buttons"; /* [492,17] */
-			QuadIcon.Substyle = "Directory"; /* [493,17] */
-			QuadIcon.ChangeImageUrl(""); /* [494,17] */
-			QuadEnv.ChangeImageUrl(""); /* [495,17] */
-			QuadItem.DataAttributeSet("folder", SubFolder); /* [496,17] */
-			QuadItem.DataAttributeSet("file", ""); /* [497,17] */
-			QuadItem.StyleSelected = G_ReplaySelectedFolderPath == SubFolder; /* [498,17] */
-			Frame.Visible = True; /* [500,17] */
+			LabelMapName.Value = FolderName; /* [554,17] */
+			QuadIcon.Style = "UIConstruction_Buttons"; /* [555,17] */
+			QuadIcon.Substyle = "Directory"; /* [556,17] */
+			QuadIcon.ChangeImageUrl(""); /* [557,17] */
+			QuadEnv.ChangeImageUrl(""); /* [558,17] */
+			QuadItem.DataAttributeSet("folder", SubFolder); /* [559,17] */
+			QuadItem.DataAttributeSet("file", ""); /* [560,17] */
+			QuadItem.StyleSelected = G_ReplaySelectedFolderPath == SubFolder; /* [561,17] */
+			Frame.Visible = True; /* [563,17] */
 		}
-		else if (AdjustedIndex - G_ReplayListTask.SubFolders.count < G_ReplayListTask.ReplayInfos.count) /* [502,18] */ {
-			declare Integer ItemIndex = AdjustedIndex - G_ReplayListTask.SubFolders.count; /* [504,17] */
-			declare Text MapName = G_ReplayListTask.ReplayInfos[ItemIndex].Name; /* [505,17] */
-			declare Text MapUid = G_ReplayListTask.ReplayInfos[ItemIndex].MapUid; /* [506,17] */
-			declare Text FilePath = G_ReplayListTask.ReplayInfos[ItemIndex].FileName; /* [507,17] */
-			LabelMapName.Value = MapName; /* [509,17] */
-			QuadIcon.Style = ""; /* [510,17] */
-			QuadIcon.Substyle = ""; /* [511,17] */
-			QuadIcon.ChangeImageUrl("file://Thumbnails/MapUid/" ^ MapUid); /* [512,17] */
-			QuadEnv.ChangeImageUrl(""); /* [513,17] */
-			QuadItem.DataAttributeSet("folder", ""); /* [514,17] */
-			QuadItem.DataAttributeSet("file", FilePath); /* [515,17] */
-			QuadItem.StyleSelected = G_ReplaySelectedFilePaths.exists(FilePath); /* [516,17] */
-			Frame.Visible = True; /* [518,17] */
+		else if (AdjustedIndex - G_ReplayListTask.SubFolders.count < G_ReplayListTask.ReplayInfos.count) /* [565,18] */ {
+			declare Integer ItemIndex = AdjustedIndex - G_ReplayListTask.SubFolders.count; /* [567,17] */
+			declare Text MapName = G_ReplayListTask.ReplayInfos[ItemIndex].Name; /* [568,17] */
+			declare Text MapUid = G_ReplayListTask.ReplayInfos[ItemIndex].MapUid; /* [569,17] */
+			declare Text FilePath = G_ReplayListTask.ReplayInfos[ItemIndex].FileName; /* [570,17] */
+			LabelMapName.Value = MapName; /* [572,17] */
+			QuadIcon.Style = ""; /* [573,17] */
+			QuadIcon.Substyle = ""; /* [574,17] */
+			QuadIcon.ChangeImageUrl("file://Thumbnails/MapUid/" ^ MapUid); /* [575,17] */
+			QuadEnv.ChangeImageUrl(""); /* [576,17] */
+			QuadItem.DataAttributeSet("folder", ""); /* [577,17] */
+			QuadItem.DataAttributeSet("file", FilePath); /* [578,17] */
+			QuadItem.StyleSelected = G_ReplaySelectedFilePaths.exists(FilePath); /* [579,17] */
+			Frame.Visible = True; /* [581,17] */
 		}
 		else {
-			Frame.Visible = False; /* [522,17] */
+			Frame.Visible = False; /* [585,17] */
 		}
-		I += 1; /* [525,13] */
+		I += 1; /* [588,13] */
 	}
 }
 
 Void Private_LoadMapList(Text _FolderPath) {
-	G_MapListTask = DataFileMgr.Map_GetFilteredGameList(7, _FolderPath, False); /* [531,9] */
-	G_MapListLoaded = False; /* [532,9] */
+	G_MapListTask = DataFileMgr.Map_GetFilteredGameList(7, _FolderPath, False); /* [594,9] */
+	G_MapListLoaded = False; /* [595,9] */
 }
 
 Void Private_UpdateMapList() {
-	declare Integer TotalCount = 0; /* [537,9] */
-	declare Boolean HasParentEntry = False; /* [538,9] */
-	declare CMapInfo[] PlayableMaps = []; /* [539,9] */
-	if (!(G_MapListTask == Null)) /* [540,9] */ {
-		foreach (MapInfo in G_MapListTask.MapInfos) /* [542,13] */ {
-			if (MapInfo.IsPlayable) /* [544,17] */ {
-				PlayableMaps.add(MapInfo); /* [546,21] */
+	declare Integer TotalCount = 0; /* [600,9] */
+	declare Boolean HasParentEntry = False; /* [601,9] */
+	declare CMapInfo[] PlayableMaps = []; /* [602,9] */
+	if (!(G_MapListTask == Null)) /* [603,9] */ {
+		foreach (MapInfo in G_MapListTask.MapInfos) /* [605,13] */ {
+			if (MapInfo.IsPlayable) /* [607,17] */ {
+				PlayableMaps.add(MapInfo); /* [609,21] */
 			}
 		}
-		HasParentEntry = G_MapListTask.Path != ""; /* [549,13] */
-		TotalCount = G_MapListTask.SubFolders.count + PlayableMaps.count; /* [550,13] */
-		if (HasParentEntry) /* [551,13] */ {
-			TotalCount += 1; /* [553,17] */
+		HasParentEntry = G_MapListTask.Path != ""; /* [612,13] */
+		TotalCount = G_MapListTask.SubFolders.count + PlayableMaps.count; /* [613,13] */
+		if (HasParentEntry) /* [614,13] */ {
+			TotalCount += 1; /* [616,17] */
 		}
 	}
-	if (TotalCount > 13) /* [557,9] */ {
-		QuadScroller.Show(); /* [559,13] */
-		QuadScroller.Size.Y = 13. / TotalCount * 130; /* [560,13] */
+	if (TotalCount > 13) /* [620,9] */ {
+		QuadScroller.Show(); /* [622,13] */
+		QuadScroller.Size.Y = 13. / TotalCount * 130; /* [623,13] */
 	}
 	else {
-		QuadScroller.Hide(); /* [564,13] */
+		QuadScroller.Hide(); /* [627,13] */
 	}
-	FrameMapListScrollable.ScrollMax.Y = MathLib::Max(0, TotalCount - 13) * 10.; /* [567,9] */
-	declare Integer ScrollOffset = MathLib::NearestInteger(FrameMapListScrollable.ScrollOffset.Y / 10); /* [568,9] */
-	if (FrameMapListScrollable.ScrollMax.Y != 0) /* [570,9] */ {
-		QuadScroller.RelativePosition_V3.Y = -FrameMapListScrollable.ScrollOffset.Y / FrameMapListScrollable.ScrollMax.Y * (130 - QuadScroller.Size.Y); /* [572,13] */
+	FrameMapListScrollable.ScrollMax.Y = MathLib::Max(0, TotalCount - 13) * 10.; /* [630,9] */
+	declare Integer ScrollOffset = MathLib::NearestInteger(FrameMapListScrollable.ScrollOffset.Y / 10); /* [631,9] */
+	if (FrameMapListScrollable.ScrollMax.Y != 0) /* [633,9] */ {
+		QuadScroller.RelativePosition_V3.Y = -FrameMapListScrollable.ScrollOffset.Y / FrameMapListScrollable.ScrollMax.Y * (130 - QuadScroller.Size.Y); /* [635,13] */
 	}
-	declare Integer I = 0; /* [575,9] */
-	foreach (Control in FrameMapList.Controls) /* [576,9] */ {
-		if (!(Control is CMlFrame)) /* [578,13] */ {
-			continue; /* [580,17] */
+	declare Integer I = 0; /* [638,9] */
+	foreach (Control in FrameMapList.Controls) /* [639,9] */ {
+		if (!(Control is CMlFrame)) /* [641,13] */ {
+			continue; /* [643,17] */
 		}
 		declare Frame = (Control as CMlFrame);
-		if (G_MapListTask == Null) /* [583,13] */ {
-			Frame.Visible = False; /* [585,17] */
-			continue; /* [586,17] */
+		if (G_MapListTask == Null) /* [646,13] */ {
+			Frame.Visible = False; /* [648,17] */
+			continue; /* [649,17] */
 		}
-		declare CMlLabel LabelMapName = (Frame.GetFirstChild("LabelMapName") as CMlLabel)/* Null is not expected */; /* [589,13] */
-		declare CMlQuad QuadIcon = (Frame.GetFirstChild("QuadIcon") as CMlQuad)/* Null is not expected */; /* [590,13] */
-		declare CMlQuad QuadEnv = (Frame.GetFirstChild("QuadEnvironment") as CMlQuad)/* Null is not expected */; /* [591,13] */
-		declare CMlQuad QuadItem = (Frame.GetFirstChild("QuadItem") as CMlQuad)/* Null is not expected */; /* [592,13] */
-		declare Integer AdjustedIndex; /* [594,13] */
-		if (HasParentEntry) /* [595,13] */ {
-			AdjustedIndex = I - 1 + ScrollOffset; /* [597,17] */
+		declare CMlLabel LabelMapName = (Frame.GetFirstChild("LabelMapName") as CMlLabel)/* Null is not expected */; /* [652,13] */
+		declare CMlQuad QuadIcon = (Frame.GetFirstChild("QuadIcon") as CMlQuad)/* Null is not expected */; /* [653,13] */
+		declare CMlQuad QuadEnv = (Frame.GetFirstChild("QuadEnvironment") as CMlQuad)/* Null is not expected */; /* [654,13] */
+		declare CMlQuad QuadItem = (Frame.GetFirstChild("QuadItem") as CMlQuad)/* Null is not expected */; /* [655,13] */
+		declare Integer AdjustedIndex; /* [657,13] */
+		if (HasParentEntry) /* [658,13] */ {
+			AdjustedIndex = I - 1 + ScrollOffset; /* [660,17] */
 		}
 		else {
-			AdjustedIndex = I + ScrollOffset; /* [601,17] */
+			AdjustedIndex = I + ScrollOffset; /* [664,17] */
 		}
-		if (HasParentEntry && I + ScrollOffset == 0) /* [604,13] */ {
-			LabelMapName.Value = ".."; /* [606,17] */
-			QuadIcon.Style = "UIConstruction_Buttons"; /* [607,17] */
-			QuadIcon.Substyle = "Directory"; /* [608,17] */
-			QuadIcon.ChangeImageUrl(""); /* [609,17] */
-			QuadEnv.ChangeImageUrl(""); /* [610,17] */
-			if (G_MapListTask.ParentPath == "") /* [611,17] */ {
-				QuadItem.DataAttributeSet("folder", "/"); /* [613,21] */
+		if (HasParentEntry && I + ScrollOffset == 0) /* [667,13] */ {
+			LabelMapName.Value = ".."; /* [669,17] */
+			QuadIcon.Style = "UIConstruction_Buttons"; /* [670,17] */
+			QuadIcon.Substyle = "Directory"; /* [671,17] */
+			QuadIcon.ChangeImageUrl(""); /* [672,17] */
+			QuadEnv.ChangeImageUrl(""); /* [673,17] */
+			if (G_MapListTask.ParentPath == "") /* [674,17] */ {
+				QuadItem.DataAttributeSet("folder", "/"); /* [676,21] */
 			}
 			else {
-				QuadItem.DataAttributeSet("folder", G_MapListTask.ParentPath); /* [617,21] */
+				QuadItem.DataAttributeSet("folder", G_MapListTask.ParentPath); /* [680,21] */
 			}
-			QuadItem.DataAttributeSet("file", ""); /* [619,17] */
-			QuadItem.StyleSelected = G_MapSelectedFolderPath != "" && G_MapSelectedFolderPath == G_MapListTask.ParentPath; /* [620,17] */
-			Frame.Visible = True; /* [621,17] */
-			I += 1; /* [622,17] */
-			continue; /* [623,17] */
+			QuadItem.DataAttributeSet("file", ""); /* [682,17] */
+			QuadItem.StyleSelected = G_MapSelectedFolderPath != "" && G_MapSelectedFolderPath == G_MapListTask.ParentPath; /* [683,17] */
+			Frame.Visible = True; /* [684,17] */
+			I += 1; /* [685,17] */
+			continue; /* [686,17] */
 		}
-		if (AdjustedIndex < G_MapListTask.SubFolders.count) /* [626,13] */ {
-			declare Text SubFolder = G_MapListTask.SubFolders[AdjustedIndex]; /* [628,17] */
-			declare Text FolderName = ""; /* [630,17] */
-			foreach (FolderPath in TextLib::Split("\\", SubFolder)) /* [631,17] */ {
-				FolderName = FolderPath; /* [633,21] */
+		if (AdjustedIndex < G_MapListTask.SubFolders.count) /* [689,13] */ {
+			declare Text SubFolder = G_MapListTask.SubFolders[AdjustedIndex]; /* [691,17] */
+			declare Text FolderName = ""; /* [693,17] */
+			foreach (FolderPath in TextLib::Split("\\", SubFolder)) /* [694,17] */ {
+				FolderName = FolderPath; /* [696,21] */
 			}
-			LabelMapName.Value = FolderName; /* [636,17] */
-			QuadIcon.Style = "UIConstruction_Buttons"; /* [637,17] */
-			QuadIcon.Substyle = "Directory"; /* [638,17] */
-			QuadIcon.ChangeImageUrl(""); /* [639,17] */
-			QuadEnv.ChangeImageUrl(""); /* [640,17] */
-			QuadItem.DataAttributeSet("folder", SubFolder); /* [641,17] */
-			QuadItem.DataAttributeSet("file", ""); /* [642,17] */
-			QuadItem.StyleSelected = G_MapSelectedFolderPath == SubFolder; /* [643,17] */
-			Frame.Visible = True; /* [645,17] */
+			LabelMapName.Value = FolderName; /* [699,17] */
+			QuadIcon.Style = "UIConstruction_Buttons"; /* [700,17] */
+			QuadIcon.Substyle = "Directory"; /* [701,17] */
+			QuadIcon.ChangeImageUrl(""); /* [702,17] */
+			QuadEnv.ChangeImageUrl(""); /* [703,17] */
+			QuadItem.DataAttributeSet("folder", SubFolder); /* [704,17] */
+			QuadItem.DataAttributeSet("file", ""); /* [705,17] */
+			QuadItem.StyleSelected = G_MapSelectedFolderPath == SubFolder; /* [706,17] */
+			Frame.Visible = True; /* [708,17] */
 		}
-		else if (AdjustedIndex - G_MapListTask.SubFolders.count < PlayableMaps.count) /* [647,18] */ {
-			declare Integer ItemIndex = AdjustedIndex - G_MapListTask.SubFolders.count; /* [649,17] */
-			declare Text MapName = PlayableMaps[ItemIndex].Name; /* [650,17] */
-			declare Text MapUid = PlayableMaps[ItemIndex].MapUid; /* [651,17] */
-			declare Text Environment = PlayableMaps[ItemIndex].CollectionName; /* [652,17] */
-			declare Text FilePath = PlayableMaps[ItemIndex].FileName; /* [653,17] */
-			LabelMapName.Value = MapName; /* [655,17] */
-			QuadIcon.Style = ""; /* [656,17] */
-			QuadIcon.Substyle = ""; /* [657,17] */
-			QuadIcon.ChangeImageUrl("file://Thumbnails/MapUid/" ^ MapUid); /* [658,17] */
-			QuadEnv.ChangeImageUrl("file://Media/Images/Environments/" ^ Environment ^ G_EnvironmentImageVariant ^ ".png"); /* [659,17] */
-			QuadItem.DataAttributeSet("folder", ""); /* [660,17] */
-			QuadItem.DataAttributeSet("file", FilePath); /* [661,17] */
-			QuadItem.StyleSelected = G_MapSelectedFilePath == FilePath; /* [662,17] */
-			Frame.Visible = True; /* [664,17] */
+		else if (AdjustedIndex - G_MapListTask.SubFolders.count < PlayableMaps.count) /* [710,18] */ {
+			declare Integer ItemIndex = AdjustedIndex - G_MapListTask.SubFolders.count; /* [712,17] */
+			declare Text MapName = PlayableMaps[ItemIndex].Name; /* [713,17] */
+			declare Text MapUid = PlayableMaps[ItemIndex].MapUid; /* [714,17] */
+			declare Text Environment = PlayableMaps[ItemIndex].CollectionName; /* [715,17] */
+			declare Text FilePath = PlayableMaps[ItemIndex].FileName; /* [716,17] */
+			LabelMapName.Value = MapName; /* [718,17] */
+			QuadIcon.Style = ""; /* [719,17] */
+			QuadIcon.Substyle = ""; /* [720,17] */
+			QuadIcon.ChangeImageUrl("file://Thumbnails/MapUid/" ^ MapUid); /* [721,17] */
+			QuadEnv.ChangeImageUrl("file://Media/Images/Environments/" ^ Environment ^ G_EnvironmentImageVariant ^ ".png"); /* [722,17] */
+			QuadItem.DataAttributeSet("folder", ""); /* [723,17] */
+			QuadItem.DataAttributeSet("file", FilePath); /* [724,17] */
+			QuadItem.StyleSelected = G_MapSelectedFilePath == FilePath; /* [725,17] */
+			Frame.Visible = True; /* [727,17] */
 		}
 		else {
-			Frame.Visible = False; /* [668,17] */
+			Frame.Visible = False; /* [731,17] */
 		}
-		I += 1; /* [671,13] */
+		I += 1; /* [734,13] */
 	}
 }
 
 Text Private_TimeToTextWithMilli(Integer _Time) {
-	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [677,9] */
-	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [678,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [679,13] */
-	return Formatted; /* [680,9] */
+	declare Text Formatted = TextLib::TimeToText(_Time, True) ^ MathLib::Abs(_Time % 10); /* [740,9] */
+	if (TextLib::Length(TextLib::Split(".", Formatted)[1]) > 3) /* [741,9] */ 	return TextLib::SubString(Formatted, 0, TextLib::Length(Formatted) - 1); /* [742,13] */
+	return Formatted; /* [743,9] */
 }
 
 Text Private_GetDefaultCar(CMapInfo _MapInfo) {
-	declare Text[Text] MapDefaultCars for LocalUser; /* [685,9] */
-	if (MapDefaultCars.existskey(_MapInfo.MapUid)) /* [686,9] */ {
-		return MapDefaultCars[_MapInfo.MapUid]; /* [688,13] */
+	declare Text[Text] MapDefaultCars for LocalUser; /* [748,9] */
+	if (MapDefaultCars.existskey(_MapInfo.MapUid)) /* [749,9] */ {
+		return MapDefaultCars[_MapInfo.MapUid]; /* [751,13] */
 	}
-	return _MapInfo.CollectionName ^ "Car"; /* [692,9] */
+	return _MapInfo.CollectionName ^ "Car"; /* [755,9] */
 }
 
 Boolean Private_IsDefaultCar(CMapInfo _MapInfo, Text _Car) {
-	return _Car == Private_GetDefaultCar(_MapInfo); /* [697,9] */
+	return _Car == Private_GetDefaultCar(_MapInfo); /* [760,9] */
 }
 
 Text Private_GetScoreContext(CMapInfo _MapInfo, Text _Car) {
-	return G_ScoreContextPrefix ^ _Car ^ G_ScoreContextSuffix; /* [703,9] */
+	return G_ScoreContextPrefix ^ _Car ^ G_ScoreContextSuffix; /* [766,9] */
 }
 
 Void Private_SetTimeLabel(CMlLabel _Label, Text _Car, CMapInfo _MapInfo) {
-	declare Integer Time = ScoreMgr.Map_GetRecord(NullId, _MapInfo.MapUid, Private_GetScoreContext(_MapInfo, _Car)); /* [708,9] */
-	if (Time < 0) /* [710,9] */ {
-		_Label.Value = "-:--.---"; /* [712,13] */
+	declare Integer Time = ScoreMgr.Map_GetRecord(NullId, _MapInfo.MapUid, Private_GetScoreContext(_MapInfo, _Car)); /* [771,9] */
+	if (Time < 0) /* [773,9] */ {
+		_Label.Value = "-:--.---"; /* [775,13] */
 	}
 	else {
-		_Label.Value = Private_TimeToTextWithMilli(Time); /* [716,13] */
+		_Label.Value = Private_TimeToTextWithMilli(Time); /* [779,13] */
 	}
 }
 
 Void Private_UpdateReplayPanel() {
-	LabelAction.Value = "Edit Replay"; /* [722,9] */
-	LabelPanelAuthor.Hide(); /* [723,9] */
-	LabelPanelCost.Value = ""; /* [724,9] */
-	if (G_ReplaySelectedFilePaths.count == 0 || G_ReplayListTask == Null) /* [725,9] */ {
-		FramePanelMap.Hide(); /* [727,13] */
-		QuadPanelMapThumbnail.Hide(); /* [728,13] */
-		QuadActionBase.Colorize = <0.1, 0.1, 0.1>; /* [729,13] */
-		QuadAction.Hide(); /* [730,13] */
+	LabelAction.Value = "Edit Replay"; /* [785,9] */
+	LabelPanelAuthor.Hide(); /* [786,9] */
+	LabelPanelCost.Value = ""; /* [787,9] */
+	if (G_ReplaySelectedFilePaths.count == 0 || G_ReplayListTask == Null) /* [788,9] */ {
+		FramePanelMap.Hide(); /* [790,13] */
+		QuadPanelMapThumbnail.Hide(); /* [791,13] */
+		QuadActionBase.Colorize = <0.1, 0.1, 0.1>; /* [792,13] */
+		QuadAction.Hide(); /* [793,13] */
 	}
 	else {
-		if (G_ReplaySelectedFilePaths.count > 1) /* [734,13] */ {
-			QuadPanelMapThumbnail.ChangeImageUrl(""); /* [736,17] */
-			QuadPanelMapThumbnail.Show(); /* [737,17] */
-			QuadPanelMapEnvironment.ChangeImageUrl(""); /* [738,17] */
-			LabelPanelMapName.Value = G_ReplaySelectedFilePaths.count ^ " replays selected"; /* [739,17] */
-			QuadActionBase.Colorize = <0., 1., 0.>; /* [740,17] */
-			QuadAction.Show(); /* [741,17] */
-			FramePanelMap.Show(); /* [742,17] */
-			return; /* [743,17] */
+		if (G_ReplaySelectedFilePaths.count > 1) /* [797,13] */ {
+			QuadPanelMapThumbnail.ChangeImageUrl(""); /* [799,17] */
+			QuadPanelMapThumbnail.Show(); /* [800,17] */
+			QuadPanelMapEnvironment.ChangeImageUrl(""); /* [801,17] */
+			LabelPanelMapName.Value = G_ReplaySelectedFilePaths.count ^ " replays selected"; /* [802,17] */
+			QuadActionBase.Colorize = <0., 1., 0.>; /* [803,17] */
+			QuadAction.Show(); /* [804,17] */
+			FramePanelMap.Show(); /* [805,17] */
+			return; /* [806,17] */
 		}
-		foreach (ReplayInfo in G_ReplayListTask.ReplayInfos) /* [746,13] */ {
-			if (G_ReplaySelectedFilePaths.exists(ReplayInfo.FileName)) /* [748,17] */ {
-				QuadPanelMapThumbnail.ChangeImageUrl("file://Thumbnails/MapUid/" ^ ReplayInfo.MapUid); /* [750,21] */
-				QuadPanelMapThumbnail.Show(); /* [751,21] */
-				QuadPanelMapEnvironment.ChangeImageUrl(""); /* [752,21] */
-				LabelPanelMapName.Value = ReplayInfo.Name; /* [753,21] */
-				QuadActionBase.Colorize = <0., 1., 0.>; /* [754,21] */
-				QuadAction.Show(); /* [755,21] */
-				FramePanelMap.Show(); /* [756,21] */
-				return; /* [757,21] */
+		foreach (ReplayInfo in G_ReplayListTask.ReplayInfos) /* [809,13] */ {
+			if (G_ReplaySelectedFilePaths.exists(ReplayInfo.FileName)) /* [811,17] */ {
+				QuadPanelMapThumbnail.ChangeImageUrl("file://Thumbnails/MapUid/" ^ ReplayInfo.MapUid); /* [813,21] */
+				QuadPanelMapThumbnail.Show(); /* [814,21] */
+				QuadPanelMapEnvironment.ChangeImageUrl(""); /* [815,21] */
+				LabelPanelMapName.Value = ReplayInfo.Name; /* [816,21] */
+				QuadActionBase.Colorize = <0., 1., 0.>; /* [817,21] */
+				QuadAction.Show(); /* [818,21] */
+				FramePanelMap.Show(); /* [819,21] */
+				return; /* [820,21] */
 			}
 		}
 	}
 }
 
 Void Private_UpdateMapPanel() {
-	LabelAction.Value = "Edit Map"; /* [765,9] */
-	LabelPanelAuthor.Show(); /* [766,9] */
-	if (G_MapSelectedFilePath == "" || G_MapListTask == Null) /* [768,9] */ {
-		FramePanelMap.Hide(); /* [770,13] */
-		QuadPanelMapThumbnail.Hide(); /* [771,13] */
-		QuadActionBase.Colorize = <0.1, 0.1, 0.1>; /* [772,13] */
-		QuadAction.Hide(); /* [773,13] */
+	LabelAction.Value = "Edit Map"; /* [828,9] */
+	LabelPanelAuthor.Show(); /* [829,9] */
+	if (G_MapSelectedFilePath == "" || G_MapListTask == Null) /* [831,9] */ {
+		FramePanelMap.Hide(); /* [833,13] */
+		QuadPanelMapThumbnail.Hide(); /* [834,13] */
+		QuadActionBase.Colorize = <0.1, 0.1, 0.1>; /* [835,13] */
+		QuadAction.Hide(); /* [836,13] */
 	}
 	else {
-		foreach (MapInfo in G_MapListTask.MapInfos) /* [777,13] */ {
-			if (MapInfo.FileName == G_MapSelectedFilePath) /* [779,17] */ {
-				QuadPanelMapThumbnail.ChangeImageUrl("file://Thumbnails/MapUid/" ^ MapInfo.MapUid); /* [781,21] */
-				QuadPanelMapThumbnail.Show(); /* [782,21] */
-				QuadPanelMapEnvironment.ChangeImageUrl("file://Media/Images/Environments/" ^ MapInfo.CollectionName ^ G_EnvironmentImageVariant ^ ".png"); /* [783,21] */
-				LabelPanelMapName.Value = MapInfo.Name; /* [784,21] */
-				LabelPanelAuthor.Value = MapInfo.AuthorNickName; /* [785,21] */
-				LabelPanelCost.Value = MapInfo.CopperPrice ^ "cc"; /* [786,21] */
-				QuadActionBase.Colorize = <0., 1., 0.>; /* [787,21] */
-				QuadAction.Show(); /* [788,21] */
-				FramePanelMap.Show(); /* [789,21] */
-				return; /* [790,21] */
+		foreach (MapInfo in G_MapListTask.MapInfos) /* [840,13] */ {
+			if (MapInfo.FileName == G_MapSelectedFilePath) /* [842,17] */ {
+				QuadPanelMapThumbnail.ChangeImageUrl("file://Thumbnails/MapUid/" ^ MapInfo.MapUid); /* [844,21] */
+				QuadPanelMapThumbnail.Show(); /* [845,21] */
+				QuadPanelMapEnvironment.ChangeImageUrl("file://Media/Images/Environments/" ^ MapInfo.CollectionName ^ G_EnvironmentImageVariant ^ ".png"); /* [846,21] */
+				LabelPanelMapName.Value = MapInfo.Name; /* [847,21] */
+				LabelPanelAuthor.Value = MapInfo.AuthorNickName; /* [848,21] */
+				LabelPanelCost.Value = MapInfo.CopperPrice ^ "cc"; /* [849,21] */
+				QuadActionBase.Colorize = <0., 1., 0.>; /* [850,21] */
+				QuadAction.Show(); /* [851,21] */
+				FramePanelMap.Show(); /* [852,21] */
+				return; /* [853,21] */
 			}
 		}
 	}
 }
 
 Void Private_Show() {
-	AnimMgr.Add(FrameLocalPlayMenu, "<frame pos=\"0 0\"/>", 600, CAnimManager::EAnimManagerEasing::QuadOut); /* [798,9] */
+	AnimMgr.Add(FrameLocalPlayMenu, "<frame pos=\"0 0\"/>", 600, CAnimManager::EAnimManagerEasing::QuadOut); /* [861,9] */
 }
 
 Void Private_Hide() {
-	AnimMgr.Add(FrameLocalPlayMenu, "<frame pos=\"180 0\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [803,9] */
+	AnimMgr.Add(FrameLocalPlayMenu, "<frame pos=\"180 0\"/>", 400, CAnimManager::EAnimManagerEasing::QuadOut); /* [866,9] */
 }
 
 main() {
@@ -511,6 +531,8 @@ main() {
 	FramePanelMap = (Page.GetFirstChild("FramePanelMap") as CMlFrame);
 	LabelPanelCost = (Page.GetFirstChild("LabelPanelCost") as CMlLabel);
 	QuadRefresh = (Page.GetFirstChild("QuadRefresh") as CMlQuad);
+	FrameSelectAllReplays = (Page.GetFirstChild("FrameSelectAllReplays") as CMlFrame);
+	QuadSelectAllReplays = (Page.GetFirstChild("QuadSelectAllReplays") as CMlQuad);
 	QuadScroller = (Page.GetFirstChild("QuadScroller") as CMlQuad);
 	QuadInterfaceDesigner = (Page.GetFirstChild("QuadInterfaceDesigner") as CMlQuad);
 	QuadLoadMap = (Page.GetFirstChild("QuadLoadMap") as CMlQuad);
@@ -523,12 +545,12 @@ main() {
 	QuadValley = (Page.GetFirstChild("QuadValley") as CMlQuad);
 	QuadLagoon = (Page.GetFirstChild("QuadLagoon") as CMlQuad);
 
-	FrameLocalPlayMenu.RelativePosition_V3.X = 180.0; /* [319,9] */
-	G_SelectedMode = QuadEditReplay; /* [321,9] */
-	G_AudioClick = Audio.CreateSound("file://Media/Sounds/Click.wav"); /* [323,9] */
-	Private_LoadReplayList(""); /* [325,9] */
-	Private_UpdateReplayList(); /* [327,9] */
-	Private_UpdateReplayPanel(); /* [328,9] */
+	FrameLocalPlayMenu.RelativePosition_V3.X = 180.0; /* [361,9] */
+	G_SelectedMode = QuadEditReplay; /* [363,9] */
+	G_AudioClick = Audio.CreateSound("file://Media/Sounds/Click.wav"); /* [365,9] */
+	Private_LoadReplayList(""); /* [367,9] */
+	Private_UpdateReplayList(); /* [369,9] */
+	Private_UpdateReplayPanel(); /* [370,9] */
 	while (True) {
 		yield;
 		foreach (Event in PendingEvents) {
@@ -542,10 +564,10 @@ main() {
 					}
 					switch (Type) {
 						case "AnimateOpen": {
-							Private_Show(); /* [62,21] */
+							Private_Show(); /* [64,21] */
 						}
 						case "AnimateClose": {
-							Private_Hide(); /* [65,21] */
+							Private_Hide(); /* [67,21] */
 						}
 					}
 					// End of anonymous function
@@ -554,190 +576,214 @@ main() {
 					switch (Event.Control) {
 						case QuadLoadMap: {
 							// Start of anonymous function
-							if (G_SelectedMode != QuadLoadMap) /* [72,13] */ {
-								G_SelectedMode = QuadLoadMap; /* [74,17] */
-								Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [75,17] */
-								G_MapSelectedFilePath = ""; /* [76,17] */
-								G_MapSelectedFolderPath = ""; /* [77,17] */
-								G_ReplaySelectedFilePaths.clear(); /* [78,17] */
-								G_ReplaySelectedFolderPath = ""; /* [79,17] */
-								Private_UpdateMapList(); /* [80,17] */
-								Private_LoadMapList(G_MapSelectedFolderPath); /* [81,17] */
-								QuadEditReplay.StyleSelected = False; /* [82,17] */
-								QuadLoadMap.StyleSelected = True; /* [83,17] */
-								QuadNewMap.StyleSelected = False; /* [84,17] */
-								Private_UpdateMapPanel(); /* [85,17] */
-								FrameList.Show(); /* [86,17] */
-								FrameNewMap.Hide(); /* [87,17] */
-								LabelAction.Show(); /* [88,17] */
-								QuadRefresh.Show(); /* [89,17] */
+							if (G_SelectedMode != QuadLoadMap) /* [74,13] */ {
+								G_SelectedMode = QuadLoadMap; /* [76,17] */
+								Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [77,17] */
+								G_MapSelectedFilePath = ""; /* [78,17] */
+								G_MapSelectedFolderPath = ""; /* [79,17] */
+								G_ReplaySelectedFilePaths.clear(); /* [80,17] */
+								G_ReplaySelectedFolderPath = ""; /* [81,17] */
+								Private_UpdateMapList(); /* [82,17] */
+								Private_LoadMapList(G_MapSelectedFolderPath); /* [83,17] */
+								QuadEditReplay.StyleSelected = False; /* [84,17] */
+								QuadLoadMap.StyleSelected = True; /* [85,17] */
+								QuadNewMap.StyleSelected = False; /* [86,17] */
+								Private_UpdateMapPanel(); /* [87,17] */
+								FrameList.Show(); /* [88,17] */
+								FrameNewMap.Hide(); /* [89,17] */
+								LabelAction.Show(); /* [90,17] */
+								QuadRefresh.Show(); /* [91,17] */
+								FrameSelectAllReplays.Hide(); /* [92,17] */
 							}
 							// End of anonymous function
 						}
 						case QuadEditReplay: {
 							// Start of anonymous function
-							if (G_SelectedMode != QuadEditReplay) /* [95,13] */ {
-								G_SelectedMode = QuadEditReplay; /* [97,17] */
-								Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [98,17] */
-								G_MapSelectedFilePath = ""; /* [99,17] */
-								G_MapSelectedFolderPath = ""; /* [100,17] */
-								G_ReplaySelectedFilePaths.clear(); /* [101,17] */
-								G_ReplaySelectedFolderPath = ""; /* [102,17] */
-								Private_UpdateReplayList(); /* [103,17] */
-								Private_LoadReplayList(G_ReplaySelectedFolderPath); /* [104,17] */
-								QuadEditReplay.StyleSelected = True; /* [105,17] */
-								QuadLoadMap.StyleSelected = False; /* [106,17] */
-								QuadNewMap.StyleSelected = False; /* [107,17] */
-								Private_UpdateReplayPanel(); /* [108,17] */
-								FrameList.Show(); /* [109,17] */
-								FrameNewMap.Hide(); /* [110,17] */
-								LabelAction.Show(); /* [111,17] */
-								QuadRefresh.Show(); /* [112,17] */
+							if (G_SelectedMode != QuadEditReplay) /* [98,13] */ {
+								G_SelectedMode = QuadEditReplay; /* [100,17] */
+								Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [101,17] */
+								G_MapSelectedFilePath = ""; /* [102,17] */
+								G_MapSelectedFolderPath = ""; /* [103,17] */
+								G_ReplaySelectedFilePaths.clear(); /* [104,17] */
+								G_ReplaySelectedFolderPath = ""; /* [105,17] */
+								Private_UpdateReplayList(); /* [106,17] */
+								Private_LoadReplayList(G_ReplaySelectedFolderPath); /* [107,17] */
+								QuadEditReplay.StyleSelected = True; /* [108,17] */
+								QuadLoadMap.StyleSelected = False; /* [109,17] */
+								QuadNewMap.StyleSelected = False; /* [110,17] */
+								Private_UpdateReplayPanel(); /* [111,17] */
+								FrameList.Show(); /* [112,17] */
+								FrameNewMap.Hide(); /* [113,17] */
+								LabelAction.Show(); /* [114,17] */
+								QuadRefresh.Show(); /* [115,17] */
+								FrameSelectAllReplays.Show(); /* [116,17] */
 							}
 							// End of anonymous function
 						}
 						case QuadNewMap: {
 							// Start of anonymous function
-							G_SelectedMode = QuadNewMap; /* [118,13] */
-							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [119,13] */
-							G_MapSelectedFilePath = ""; /* [120,13] */
-							G_MapSelectedFolderPath = ""; /* [121,13] */
-							G_ReplaySelectedFilePaths.clear(); /* [122,13] */
-							G_ReplaySelectedFolderPath = ""; /* [123,13] */
-							QuadEditReplay.StyleSelected = False; /* [124,13] */
-							QuadLoadMap.StyleSelected = False; /* [125,13] */
-							QuadNewMap.StyleSelected = True; /* [126,13] */
-							Private_UpdateMapPanel(); /* [127,13] */
-							FrameList.Hide(); /* [128,13] */
-							FrameNewMap.Show(); /* [129,13] */
-							LabelAction.Hide(); /* [130,13] */
-							QuadRefresh.Hide(); /* [131,13] */
+							G_SelectedMode = QuadNewMap; /* [122,13] */
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [123,13] */
+							G_MapSelectedFilePath = ""; /* [124,13] */
+							G_MapSelectedFolderPath = ""; /* [125,13] */
+							G_ReplaySelectedFilePaths.clear(); /* [126,13] */
+							G_ReplaySelectedFolderPath = ""; /* [127,13] */
+							QuadEditReplay.StyleSelected = False; /* [128,13] */
+							QuadLoadMap.StyleSelected = False; /* [129,13] */
+							QuadNewMap.StyleSelected = True; /* [130,13] */
+							Private_UpdateMapPanel(); /* [131,13] */
+							FrameList.Hide(); /* [132,13] */
+							FrameNewMap.Show(); /* [133,13] */
+							LabelAction.Hide(); /* [134,13] */
+							QuadRefresh.Hide(); /* [135,13] */
+							FrameSelectAllReplays.Hide(); /* [136,13] */
 							// End of anonymous function
 						}
 						case QuadAction: {
 							// Start of anonymous function
-							if (G_SelectedMode == QuadEditReplay) /* [136,13] */ {
-								SendCustomEvent("EditReplay", G_ReplaySelectedFilePaths); /* [138,17] */
-								G_ReplaySelectedFilePaths.clear(); /* [139,17] */
-								Private_UpdateReplayList(); /* [140,17] */
-								Private_UpdateReplayPanel(); /* [141,17] */
+							if (G_SelectedMode == QuadEditReplay) /* [141,13] */ {
+								SendCustomEvent("EditReplay", [G_ReplaySelectedFilePaths.tojson()]); /* [144,17] */
+								G_ReplaySelectedFilePaths.clear(); /* [145,17] */
+								Private_UpdateReplayList(); /* [146,17] */
+								Private_UpdateReplayPanel(); /* [147,17] */
 							}
-							else if (G_SelectedMode == QuadLoadMap) /* [143,18] */ {
-								if (G_MapSelectedFilePath != "") /* [145,17] */ {
-									SendCustomEvent("EditMap", [G_MapSelectedFilePath]); /* [147,21] */
+							else if (G_SelectedMode == QuadLoadMap) /* [149,18] */ {
+								if (G_MapSelectedFilePath != "") /* [151,17] */ {
+									SendCustomEvent("EditMap", [G_MapSelectedFilePath]); /* [153,21] */
 								}
 							}
-							Private_AudioPlayClick(); /* [151,13] */
+							Private_AudioPlayClick(); /* [157,13] */
 							// End of anonymous function
 						}
 						case QuadInterfaceDesigner: {
 							// Start of anonymous function
-							SendCustomEvent("InterfaceDesigner", [""]); /* [156,13] */
+							SendCustomEvent("InterfaceDesigner", [""]); /* [162,13] */
 							// End of anonymous function
 						}
 						case QuadLegacyMenu: {
 							// Start of anonymous function
-							SendCustomEvent("MenuEditorLegacy", [""]); /* [161,13] */
+							SendCustomEvent("MenuEditorLegacy", [""]); /* [167,13] */
 							// End of anonymous function
 						}
 						case QuadRefresh: {
 							// Start of anonymous function
-							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [171,13] */
-							if (G_SelectedMode == QuadEditReplay) /* [173,13] */ {
-								declare Text FolderPath = G_ReplayListTask.Path; /* [175,17] */
-								DataFileMgr.Replay_RefreshFromDisk(); /* [176,17] */
-								DataFileMgr.TaskResult_Release(G_ReplayListTask.Id); /* [177,17] */
-								Private_LoadReplayList(FolderPath); /* [178,17] */
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [177,13] */
+							if (G_SelectedMode == QuadEditReplay) /* [179,13] */ {
+								declare Text FolderPath = G_ReplayListTask.Path; /* [181,17] */
+								DataFileMgr.Replay_RefreshFromDisk(); /* [182,17] */
+								DataFileMgr.TaskResult_Release(G_ReplayListTask.Id); /* [183,17] */
+								Private_LoadReplayList(FolderPath); /* [184,17] */
 							}
-							else if (G_SelectedMode == QuadLoadMap) /* [180,18] */ {
-								declare Text FolderPath = G_MapListTask.Path; /* [182,17] */
-								DataFileMgr.Map_RefreshFromDisk(); /* [183,17] */
-								DataFileMgr.TaskResult_Release(G_MapListTask.Id); /* [184,17] */
-								Private_LoadMapList(FolderPath); /* [185,17] */
+							else if (G_SelectedMode == QuadLoadMap) /* [186,18] */ {
+								declare Text FolderPath = G_MapListTask.Path; /* [188,17] */
+								DataFileMgr.Map_RefreshFromDisk(); /* [189,17] */
+								DataFileMgr.TaskResult_Release(G_MapListTask.Id); /* [190,17] */
+								Private_LoadMapList(FolderPath); /* [191,17] */
+							}
+							// End of anonymous function
+						}
+						case QuadSelectAllReplays: {
+							// Start of anonymous function
+							if (G_SelectedMode == QuadEditReplay && !(G_ReplayListTask == Null)) /* [198,13] */ {
+								Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [200,17] */
+								if (Private_AreAllReplaysSelected()) /* [203,17] */ {
+									foreach (ReplayInfo in G_ReplayListTask.ReplayInfos) /* [205,21] */ {
+										G_ReplaySelectedFilePaths.remove(ReplayInfo.FileName); /* [207,25] */
+									}
+								}
+								else {
+									foreach (ReplayInfo in G_ReplayListTask.ReplayInfos) /* [212,21] */ {
+										if (!G_ReplaySelectedFilePaths.exists(ReplayInfo.FileName)) /* [214,25] */ {
+											G_ReplaySelectedFilePaths.add(ReplayInfo.FileName); /* [216,29] */
+										}
+									}
+								}
+								Private_UpdateReplayList(); /* [221,17] */
+								Private_UpdateReplayPanel(); /* [222,17] */
 							}
 							// End of anonymous function
 						}
 						case QuadScroller: {
 							// Start of anonymous function
-							G_HoldScrollbar = True; /* [191,13] */
-							G_HoldScrollbarPos = MouseY - QuadScroller.RelativePosition_V3.Y; /* [192,13] */
+							G_HoldScrollbar = True; /* [233,13] */
+							G_HoldScrollbarPos = MouseY - QuadScroller.RelativePosition_V3.Y; /* [234,13] */
 							// End of anonymous function
 						}
 						case QuadCanyon: {
 							// Start of anonymous function
-							SendCustomEvent("NewMap", ["Canyon"]); /* [214,13] */
+							SendCustomEvent("NewMap", ["Canyon"]); /* [256,13] */
 							// End of anonymous function
 						}
 						case QuadStadium: {
 							// Start of anonymous function
-							SendCustomEvent("NewMap", ["Stadium"]); /* [219,13] */
+							SendCustomEvent("NewMap", ["Stadium"]); /* [261,13] */
 							// End of anonymous function
 						}
 						case QuadValley: {
 							// Start of anonymous function
-							SendCustomEvent("NewMap", ["Valley"]); /* [224,13] */
+							SendCustomEvent("NewMap", ["Valley"]); /* [266,13] */
 							// End of anonymous function
 						}
 						case QuadLagoon: {
 							// Start of anonymous function
-							SendCustomEvent("NewMap", ["Lagoon"]); /* [229,13] */
+							SendCustomEvent("NewMap", ["Lagoon"]); /* [271,13] */
 							// End of anonymous function
 						}
 					}
 					// Start of anonymous function
 					declare Control = Event.Control;
 					declare ControlId = Event.ControlId;
-					if (ControlId == "QuadItem") /* [234,13] */ {
-						declare CMlQuad Quad = (Control as CMlQuad)/* Null is not expected */; /* [236,17] */
-						declare Text Folder = Quad.DataAttributeGet("folder"); /* [238,17] */
-						declare Text File = Quad.DataAttributeGet("file"); /* [239,17] */
-						if (G_SelectedMode == QuadEditReplay) /* [241,17] */ {
-							if (File != "") /* [243,21] */ {
-								if (G_ReplaySelectedFilePaths.exists(File)) /* [245,25] */ {
-									G_ReplaySelectedFilePaths.remove(File); /* [247,29] */
+					if (ControlId == "QuadItem") /* [276,13] */ {
+						declare CMlQuad Quad = (Control as CMlQuad)/* Null is not expected */; /* [278,17] */
+						declare Text Folder = Quad.DataAttributeGet("folder"); /* [280,17] */
+						declare Text File = Quad.DataAttributeGet("file"); /* [281,17] */
+						if (G_SelectedMode == QuadEditReplay) /* [283,17] */ {
+							if (File != "") /* [285,21] */ {
+								if (G_ReplaySelectedFilePaths.exists(File)) /* [287,25] */ {
+									G_ReplaySelectedFilePaths.remove(File); /* [289,29] */
 								}
 								else {
-									G_ReplaySelectedFilePaths.add(File); /* [251,29] */
+									G_ReplaySelectedFilePaths.add(File); /* [293,29] */
 								}
 							}
 							else {
-								if (G_ReplaySelectedFolderPath == Folder) /* [256,25] */ {
-									DataFileMgr.TaskResult_Release(G_ReplayListTask.Id); /* [258,29] */
-									Private_LoadReplayList(G_ReplaySelectedFolderPath); /* [259,29] */
-									G_ReplaySelectedFolderPath = ""; /* [260,29] */
+								if (G_ReplaySelectedFolderPath == Folder) /* [298,25] */ {
+									DataFileMgr.TaskResult_Release(G_ReplayListTask.Id); /* [300,29] */
+									Private_LoadReplayList(G_ReplaySelectedFolderPath); /* [301,29] */
+									G_ReplaySelectedFolderPath = ""; /* [302,29] */
 								}
 								else {
-									G_ReplaySelectedFolderPath = Folder; /* [264,29] */
+									G_ReplaySelectedFolderPath = Folder; /* [306,29] */
 								}
 							}
-							Private_UpdateReplayList(); /* [268,21] */
-							Private_UpdateReplayPanel(); /* [269,21] */
+							Private_UpdateReplayList(); /* [310,21] */
+							Private_UpdateReplayPanel(); /* [311,21] */
 						}
-						else if (G_SelectedMode == QuadLoadMap) /* [271,22] */ {
-							if (File != "") /* [273,21] */ {
-								if (G_MapSelectedFilePath == File) /* [275,25] */ {
-									SendCustomEvent("EditMap", [G_MapSelectedFilePath]); /* [277,29] */
+						else if (G_SelectedMode == QuadLoadMap) /* [313,22] */ {
+							if (File != "") /* [315,21] */ {
+								if (G_MapSelectedFilePath == File) /* [317,25] */ {
+									SendCustomEvent("EditMap", [G_MapSelectedFilePath]); /* [319,29] */
 								}
 								else {
-									G_MapSelectedFilePath = File; /* [281,29] */
+									G_MapSelectedFilePath = File; /* [323,29] */
 								}
-								G_MapSelectedFolderPath = ""; /* [284,25] */
+								G_MapSelectedFolderPath = ""; /* [326,25] */
 							}
 							else {
-								if (G_MapSelectedFolderPath == Folder) /* [288,25] */ {
-									DataFileMgr.TaskResult_Release(G_MapListTask.Id); /* [290,29] */
-									Private_LoadMapList(G_MapSelectedFolderPath); /* [291,29] */
-									G_MapSelectedFolderPath = ""; /* [292,29] */
+								if (G_MapSelectedFolderPath == Folder) /* [330,25] */ {
+									DataFileMgr.TaskResult_Release(G_MapListTask.Id); /* [332,29] */
+									Private_LoadMapList(G_MapSelectedFolderPath); /* [333,29] */
+									G_MapSelectedFolderPath = ""; /* [334,29] */
 								}
 								else {
-									G_MapSelectedFolderPath = Folder; /* [296,29] */
+									G_MapSelectedFolderPath = Folder; /* [338,29] */
 								}
-								G_MapSelectedFilePath = ""; /* [299,25] */
+								G_MapSelectedFilePath = ""; /* [341,25] */
 							}
-							Private_UpdateMapList(); /* [302,21] */
-							Private_UpdateMapPanel(); /* [303,21] */
+							Private_UpdateMapList(); /* [344,21] */
+							Private_UpdateMapPanel(); /* [345,21] */
 						}
-						Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [306,17] */
+						Audio.PlaySoundEvent(CAudioManager::ELibSound::Valid, 0, 1.0); /* [348,17] */
 					}
 					// End of anonymous function
 				}
@@ -745,12 +791,17 @@ main() {
 					switch (Event.Control) {
 						case QuadLegacyMenu: {
 							// Start of anonymous function
-							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [166,13] */
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [172,13] */
+							// End of anonymous function
+						}
+						case QuadSelectAllReplays: {
+							// Start of anonymous function
+							Audio.PlaySoundEvent(CAudioManager::ELibSound::Focus, 2, 1.0); /* [228,13] */
 							// End of anonymous function
 						}
 						case QuadScroller: {
 							// Start of anonymous function
-							AnimMgr.Add(QuadScroller, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [197,13] */
+							AnimMgr.Add(QuadScroller, "<quad opacity=\"1\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [239,13] */
 							// End of anonymous function
 						}
 					}
@@ -759,11 +810,11 @@ main() {
 					switch (Event.Control) {
 						case QuadScroller: {
 							// Start of anonymous function
-							if (G_HoldScrollbar) /* [202,13] */ {
-								G_ScrollbarMouseOut = True; /* [204,17] */
+							if (G_HoldScrollbar) /* [244,13] */ {
+								G_ScrollbarMouseOut = True; /* [246,17] */
 							}
 							else {
-								AnimMgr.Add(QuadScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [208,17] */
+								AnimMgr.Add(QuadScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [250,17] */
 							}
 							// End of anonymous function
 						}
@@ -771,42 +822,42 @@ main() {
 				}
 			}
 		}
-		if (G_SelectedMode == QuadEditReplay && !G_ReplayListLoaded && !(G_ReplayListTask == Null) && G_ReplayListTask.HasSucceeded) /* [335,9] */ {
-			Private_UpdateReplayPanel(); /* [337,13] */
-			Private_UpdateReplayList(); /* [338,13] */
-			G_ReplayListLoaded = True; /* [339,13] */
+		if (G_SelectedMode == QuadEditReplay && !G_ReplayListLoaded && !(G_ReplayListTask == Null) && G_ReplayListTask.HasSucceeded) /* [377,9] */ {
+			Private_UpdateReplayPanel(); /* [379,13] */
+			Private_UpdateReplayList(); /* [380,13] */
+			G_ReplayListLoaded = True; /* [381,13] */
 		}
-		if (G_SelectedMode == QuadLoadMap && !G_MapListLoaded && !(G_MapListTask == Null) && G_MapListTask.HasSucceeded) /* [342,9] */ {
-			Private_UpdateMapPanel(); /* [344,13] */
-			Private_UpdateMapList(); /* [345,13] */
-			G_MapListLoaded = True; /* [346,13] */
+		if (G_SelectedMode == QuadLoadMap && !G_MapListLoaded && !(G_MapListTask == Null) && G_MapListTask.HasSucceeded) /* [384,9] */ {
+			Private_UpdateMapPanel(); /* [386,13] */
+			Private_UpdateMapList(); /* [387,13] */
+			G_MapListLoaded = True; /* [388,13] */
 		}
-		if (G_HoldScrollbar && MouseLeftButton) /* [349,9] */ {
-			declare Real NewY = MathLib::Clamp(MouseY - G_HoldScrollbarPos, QuadScroller.Size.Y - 130, 0.0); /* [351,13] */
-			declare Real TargetScrollOffset = NewY / (QuadScroller.Size.Y - 130) * FrameMapListScrollable.ScrollMax.Y; /* [353,13] */
-			declare Integer StepIndex = MathLib::NearestInteger(TargetScrollOffset / 10.); /* [354,13] */
-			declare Real SteppedScrollOffset = StepIndex * 10.; /* [355,13] */
-			SteppedScrollOffset = MathLib::Clamp(SteppedScrollOffset, 0., FrameMapListScrollable.ScrollMax.Y); /* [357,13] */
-			if (FrameMapListScrollable.ScrollMax.Y > 0) /* [359,13] */ {
-				QuadScroller.RelativePosition_V3.Y = -(SteppedScrollOffset / FrameMapListScrollable.ScrollMax.Y) * (130 - QuadScroller.Size.Y); /* [361,17] */
+		if (G_HoldScrollbar && MouseLeftButton) /* [391,9] */ {
+			declare Real NewY = MathLib::Clamp(MouseY - G_HoldScrollbarPos, QuadScroller.Size.Y - 130, 0.0); /* [393,13] */
+			declare Real TargetScrollOffset = NewY / (QuadScroller.Size.Y - 130) * FrameMapListScrollable.ScrollMax.Y; /* [395,13] */
+			declare Integer StepIndex = MathLib::NearestInteger(TargetScrollOffset / 10.); /* [396,13] */
+			declare Real SteppedScrollOffset = StepIndex * 10.; /* [397,13] */
+			SteppedScrollOffset = MathLib::Clamp(SteppedScrollOffset, 0., FrameMapListScrollable.ScrollMax.Y); /* [399,13] */
+			if (FrameMapListScrollable.ScrollMax.Y > 0) /* [401,13] */ {
+				QuadScroller.RelativePosition_V3.Y = -(SteppedScrollOffset / FrameMapListScrollable.ScrollMax.Y) * (130 - QuadScroller.Size.Y); /* [403,17] */
 			}
-			FrameMapListScrollable.ScrollOffset.Y = SteppedScrollOffset; /* [364,13] */
+			FrameMapListScrollable.ScrollOffset.Y = SteppedScrollOffset; /* [406,13] */
 		}
-		else if (G_HoldScrollbar) /* [366,14] */ {
-			if (G_ScrollbarMouseOut) /* [368,13] */ {
-				AnimMgr.Add(QuadScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [370,17] */
-				G_ScrollbarMouseOut = False; /* [371,17] */
+		else if (G_HoldScrollbar) /* [408,14] */ {
+			if (G_ScrollbarMouseOut) /* [410,13] */ {
+				AnimMgr.Add(QuadScroller, "<quad opacity=\"0.8\"/>", 100, CAnimManager::EAnimManagerEasing::QuadOut); /* [412,17] */
+				G_ScrollbarMouseOut = False; /* [413,17] */
 			}
-			G_HoldScrollbar = False; /* [373,13] */
+			G_HoldScrollbar = False; /* [415,13] */
 		}
-		if (FrameMapListScrollable.ScrollOffset.Y != G_PrevScrollY) /* [376,9] */ {
-			G_PrevScrollY = FrameMapListScrollable.ScrollOffset.Y; /* [378,13] */
-			FrameMapList.RelativePosition_V3.Y = -G_PrevScrollY; /* [379,13] */
-			if (G_SelectedMode == QuadEditReplay) /* [381,13] */ {
-				Private_UpdateReplayList(); /* [383,17] */
+		if (FrameMapListScrollable.ScrollOffset.Y != G_PrevScrollY) /* [418,9] */ {
+			G_PrevScrollY = FrameMapListScrollable.ScrollOffset.Y; /* [420,13] */
+			FrameMapList.RelativePosition_V3.Y = -G_PrevScrollY; /* [421,13] */
+			if (G_SelectedMode == QuadEditReplay) /* [423,13] */ {
+				Private_UpdateReplayList(); /* [425,17] */
 			}
-			else if (G_SelectedMode == QuadLoadMap) /* [385,18] */ {
-				Private_UpdateMapList(); /* [387,17] */
+			else if (G_SelectedMode == QuadLoadMap) /* [427,18] */ {
+				Private_UpdateMapList(); /* [429,17] */
 			}
 		}
 	}
