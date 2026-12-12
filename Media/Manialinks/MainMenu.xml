@@ -129,41 +129,41 @@ Void SetEnvimixOpenMapUid(Text _Value) {
 }
 
 Void Private_SetNextAt() {
-	if (G_TotdInfo.NextAt == "") /* [360,9] */ {
-		LabelTotdNextAt.Value = ""; /* [362,13] */
+	if (G_TotdInfo.NextAt == "") /* [368,9] */ {
+		LabelTotdNextAt.Value = ""; /* [370,13] */
 	}
 	else {
-		LabelTotdNextAt.Value = "$AAAends in " ^ TimeLib::FormatDelta(TimeLib::GetCurrent(), G_TotdInfo.NextAt, TimeLib::EDurationFormats::Full); /* [366,13] */
+		LabelTotdNextAt.Value = "$AAAends in " ^ TimeLib::FormatDelta(TimeLib::GetCurrent(), G_TotdInfo.NextAt, TimeLib::EDurationFormats::Full); /* [374,13] */
 	}
 }
 
 Void Private_SetPlayMenuSelection(Text _Menu) {
-	QuadLocal.StyleSelected = False; /* [372,9] */
-	QuadInternet.StyleSelected = False; /* [373,9] */
-	QuadEditor.StyleSelected = False; /* [374,9] */
-	if (_Menu == "Local") /* [376,9] */ 	QuadLocal.StyleSelected = True; /* [377,13] */
-	else if (_Menu == "Online") /* [378,14] */ 	QuadInternet.StyleSelected = True; /* [379,13] */
-	else if (_Menu == "Editors") /* [380,14] */ 	QuadEditor.StyleSelected = True; /* [381,13] */
+	QuadLocal.StyleSelected = False; /* [380,9] */
+	QuadInternet.StyleSelected = False; /* [381,9] */
+	QuadEditor.StyleSelected = False; /* [382,9] */
+	if (_Menu == "Local") /* [384,9] */ 	QuadLocal.StyleSelected = True; /* [385,13] */
+	else if (_Menu == "Online") /* [386,14] */ 	QuadInternet.StyleSelected = True; /* [387,13] */
+	else if (_Menu == "Editors") /* [388,14] */ 	QuadEditor.StyleSelected = True; /* [389,13] */
 }
 
 Void Private_SetTotd(Text _Json) {
-	G_TotdInfo.fromjson(_Json); /* [386,9] */
-	QuadTotdThumbnail.ChangeImageUrl("file://Thumbnails/MapUid/" ^ G_TotdInfo.Map.Uid); /* [388,9] */
-	LabelTotdName.SetText(G_TotdInfo.Map.Name); /* [389,9] */
-	declare Text Environment = G_TotdInfo.Map.Collection; /* [391,9] */
-	LabelTotdEnv.SetText(Environment); /* [417,9] */
-	Private_SetNextAt(); /* [419,9] */
-	LabelTotdNotAvailable.Hide(); /* [421,9] */
-	QuadTotdLoading.Hide(); /* [422,9] */
-	FrameTotd.Show(); /* [423,9] */
+	G_TotdInfo.fromjson(_Json); /* [394,9] */
+	QuadTotdThumbnail.ChangeImageUrl("file://Thumbnails/MapUid/" ^ G_TotdInfo.Map.Uid); /* [396,9] */
+	LabelTotdName.SetText(G_TotdInfo.Map.Name); /* [397,9] */
+	declare Text Environment = G_TotdInfo.Map.Collection; /* [399,9] */
+	LabelTotdEnv.SetText(Environment); /* [425,9] */
+	Private_SetNextAt(); /* [427,9] */
+	LabelTotdNotAvailable.Hide(); /* [429,9] */
+	QuadTotdLoading.Hide(); /* [430,9] */
+	FrameTotd.Show(); /* [431,9] */
 }
 
 Void Private_ShowMenuFrame() {
-	AnimMgr.Add(FrameMainMenu, "<frame pos=\"90 75\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [428,9] */
+	AnimMgr.Add(FrameMainMenu, "<frame pos=\"90 75\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [436,9] */
 }
 
 Void Private_HideMenuFrame() {
-	AnimMgr.Add(FrameMainMenu, "<frame pos=\"210 75\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [433,9] */
+	AnimMgr.Add(FrameMainMenu, "<frame pos=\"210 75\"/>", 500, CAnimManager::EAnimManagerEasing::QuadOut); /* [441,9] */
 }
 
 main() {
@@ -459,7 +459,13 @@ main() {
 			SendCustomEvent("Totd", [""]); /* [351,13] */
 		}
 		declare Text EnvimixTurboUserBanReason for LocalUser; /* [354,9] */
-		LabelBanReason.Value = EnvimixTurboUserBanReason; /* [355,9] */
+		declare Text EnvimixTurboUserTokenError for LocalUser; /* [355,9] */
+		if (EnvimixTurboUserBanReason != "") /* [356,9] */ {
+			LabelBanReason.Value = EnvimixTurboUserBanReason; /* [358,13] */
+		}
+		else {
+			LabelBanReason.Value = EnvimixTurboUserTokenError; /* [362,13] */
+		}
 	}
 }
 ]]></script>

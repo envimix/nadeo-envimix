@@ -90,6 +90,7 @@ declare Integer G_GhostUploadRetries;
 declare Text G_GhostFinishTimestamp;
 declare CTaskResult G_NewRecordTask;
 declare Text G_MapInfoFailedAt;
+declare Boolean G_OfflineMode;
 declare Text G_PersonalRatingUpdatedAt;
 declare CTaskResult G_SaveReplayTask;
 declare CHttpRequest G_LeaderboardRequest;
@@ -283,39 +284,39 @@ Void SetLockedWorldMaps(Text[Text] _Value) {
 
 ***OnServerInit***
 ***
-ClientManiaAppUrl = "file://Media/ManiaApps/EnvimixSingleplayerClient.Script.txt"; /* [141,9] */
-UIManager.UIAll.ScoreTableVisibility = CUIConfig::EVisibility::ForcedHidden; /* [143,9] */
-UIManager.UIAll.ScoreTableOnlyManialink = True; /* [144,9] */
-UIManager.UIAll.OverlayHideSpectatorControllers = True; /* [145,9] */
-SetOutro(False); /* [147,9] */
-G_OutroGhostMaxFinishLength = 1500; /* [148,9] */
-SetRatingOpen(False); /* [149,9] */
-SetReplaySaved(False); /* [150,9] */
-SetEndscreenRecordsResponseErrorCode(0); /* [151,9] */
+ClientManiaAppUrl = "file://Media/ManiaApps/EnvimixSingleplayerClient.Script.txt"; /* [143,9] */
+UIManager.UIAll.ScoreTableVisibility = CUIConfig::EVisibility::ForcedHidden; /* [145,9] */
+UIManager.UIAll.ScoreTableOnlyManialink = True; /* [146,9] */
+UIManager.UIAll.OverlayHideSpectatorControllers = True; /* [147,9] */
+SetOutro(False); /* [149,9] */
+G_OutroGhostMaxFinishLength = 1500; /* [150,9] */
+SetRatingOpen(False); /* [151,9] */
+SetReplaySaved(False); /* [152,9] */
+SetEndscreenRecordsResponseErrorCode(0); /* [153,9] */
 ***
 
 ***OnMapLoad***
 ***
-wait(Players.count > 0); /* [156,9] */
-RaceGhost_RemoveAll(); /* [158,9] */
-Private_UpdateTargetGhosts(); /* [161,9] */
-PrespawnEnvimixPlayers(); /* [163,9] */
-Private_RequestPersonalGhosts(); /* [165,9] */
+wait(Players.count > 0); /* [158,9] */
+RaceGhost_RemoveAll(); /* [160,9] */
+Private_UpdateTargetGhosts(); /* [163,9] */
+PrespawnEnvimixPlayers(); /* [165,9] */
+Private_RequestPersonalGhosts(); /* [167,9] */
 ***
 
 ***OnGameStart***
 ***
-SetCanListenToUIEvents(True); /* [170,9] */
+SetCanListenToUIEvents(True); /* [172,9] */
 ***
 
 ***OnMapStart***
 ***
-if (!S_ExploreMode && GetLockedWorldMaps().existskey(Map.MapInfo.MapUid)) /* [177,9] */ {
-	Log("EnvimixSolo", "Forcing quit as the map is locked: " ^ GetLockedWorldMaps()[Map.MapInfo.MapUid] ^ "."); /* [179,13] */
-	SetForceQuit(True); /* [181,13] */
+if (!S_ExploreMode && GetLockedWorldMaps().existskey(Map.MapInfo.MapUid)) /* [179,9] */ {
+	Log("EnvimixSolo", "Forcing quit as the map is locked: " ^ GetLockedWorldMaps()[Map.MapInfo.MapUid] ^ "."); /* [181,13] */
+	SetForceQuit(True); /* [183,13] */
 }
-else if (!S_ExploreMode) /* [183,14] */ {
-	Private_RequestMapVisit(); /* [185,13] */
+else if (!S_ExploreMode) /* [185,14] */ {
+	Private_RequestMapVisit(); /* [187,13] */
 }
 ***
 
@@ -323,411 +324,418 @@ else if (!S_ExploreMode) /* [183,14] */ {
 ***
 switch (_E.Type) {
 	case CUIConfigEvent::EType::OnLayerCustomEvent: {
-		ProcessGeneralEnvimixEvents(_E); /* [194,17] */
-		ProcessUpdateSkinEvent(_E); /* [195,17] */
-		Private_ProcessUpdateCarEvent(_E); /* [196,17] */
-		Private_ProcessReplayEvent(_E); /* [197,17] */
-		Private_ProcessEndscreenEvent(_E); /* [198,17] */
-		Private_ProcessStarEvent(_E); /* [199,17] */
+		ProcessGeneralEnvimixEvents(_E); /* [196,17] */
+		ProcessUpdateSkinEvent(_E); /* [197,17] */
+		Private_ProcessUpdateCarEvent(_E); /* [198,17] */
+		Private_ProcessReplayEvent(_E); /* [199,17] */
+		Private_ProcessEndscreenEvent(_E); /* [200,17] */
+		Private_ProcessStarEvent(_E); /* [201,17] */
 	}
 }
 ***
 
 ***OnPlayerAdded***
 ***
-PrespawnPlayer(_E.Player); /* [207,9] */
+PrespawnPlayer(_E.Player); /* [209,9] */
 ***
 
 ***OnPlayerGiveUp***
 ***
-if (GetFinishedAt() != -1) /* [212,9] */ {
-	Discard(_E); /* [214,13] */
+if (GetFinishedAt() != -1) /* [214,9] */ {
+	Discard(_E); /* [216,13] */
 }
 ***
 
 ***OnPlayerFinish***
 ***
-SetFinishedAt(Now); /* [220,9] */
-UIManager.GetUI(_E.Player).UISequence = CUIConfig::EUISequence::Outro; /* [221,9] */
-G_OutroGhost = ScoreMgr.Playground_GetPlayerGhost(_E.Player); /* [222,9] */
-G_GhostFinishTimestamp = TimeLib::GetCurrent(); /* [223,9] */
+SetFinishedAt(Now); /* [222,9] */
+UIManager.GetUI(_E.Player).UISequence = CUIConfig::EUISequence::Outro; /* [223,9] */
+G_OutroGhost = ScoreMgr.Playground_GetPlayerGhost(_E.Player); /* [224,9] */
+G_GhostFinishTimestamp = TimeLib::GetCurrent(); /* [225,9] */
 ***
 
 ***OnPlayerFirstFinishOrImprovement***
 ***
-G_NewPersonalBest = True; /* [228,9] */
+G_NewPersonalBest = True; /* [230,9] */
 ***
 
-Text Private_GetActivityPointsReleasedAt(Text _Car, Text _TitlePackReleasedAt) {
-	if (_Car == "TrafficCar") /* [234,9] */ {
-		return "1797008400"; /* [236,13] */
+Text Private_GetActivityPointsReleasedAt(Text _Car, Text _ReleasedAt) {
+	if (_Car == "TrafficCar") /* [236,9] */ {
+		return "1797008400"; /* [238,13] */
 	}
-	return _TitlePackReleasedAt; /* [238,9] */
+	return _ReleasedAt; /* [240,9] */
 }
 
 ***OnGameLoop***
 ***
-if (GetOutro()) /* [243,9] */ {
-	if (Now > G_OutroGhostEndTime) /* [245,13] */ {
-		declare CUIConfig Ui = UIManager.GetUI(Private_GetPlayer()); /* [247,17] */
-		Ui.UISequence = CUIConfig::EUISequence::PlayersPresentation; /* [248,17] */
-		sleep(100); /* [249,17] */
-		Ui.UISequence = CUIConfig::EUISequence::EndRound; /* [250,17] */
-		G_OutroGhostEndTime = Now + 3500 + G_OutroGhost/* Null is not expected */.Result.Time; /* [251,17] */
+if (GetOutro()) /* [245,9] */ {
+	if (Now > G_OutroGhostEndTime) /* [247,13] */ {
+		declare CUIConfig Ui = UIManager.GetUI(Private_GetPlayer()); /* [249,17] */
+		Ui.UISequence = CUIConfig::EUISequence::PlayersPresentation; /* [250,17] */
+		sleep(100); /* [251,17] */
+		Ui.UISequence = CUIConfig::EUISequence::EndRound; /* [252,17] */
+		G_OutroGhostEndTime = Now + 3500 + G_OutroGhost/* Null is not expected */.Result.Time; /* [253,17] */
 	}
 }
 else {
-	foreach (Player in PlayersWaiting) /* [256,13] */ {
-		if (IsWaitingDueToDisabledDefaultCar(Player)) /* [258,17] */ {
-			continue; /* [260,21] */
+	foreach (Player in PlayersWaiting) /* [258,13] */ {
+		if (IsWaitingDueToDisabledDefaultCar(Player)) /* [260,17] */ {
+			continue; /* [262,21] */
 		}
-		Private_TrySpawnEnvimixSoloPlayer(Player, False); /* [263,17] */
+		Private_TrySpawnEnvimixSoloPlayer(Player, False); /* [265,17] */
 	}
 }
-if (GetFinishedAt() != -1 && Now > GetFinishedAt() + G_OutroGhostMaxFinishLength && !G_OutroGhostReachedMaxFinishLength) /* [268,9] */ {
-	Log("EnvimixSolo", "Extending outro ghost to maximum length."); /* [270,13] */
-	G_OutroGhost = ScoreMgr.Playground_GetPlayerGhost(Private_GetPlayer()); /* [271,13] */
-	if (G_NewPersonalBest) /* [272,13] */ {
-		AcknowledgePersonalBest(Private_GetPlayer(), G_OutroGhost); /* [274,17] */
+if (GetFinishedAt() != -1 && Now > GetFinishedAt() + G_OutroGhostMaxFinishLength && !G_OutroGhostReachedMaxFinishLength) /* [270,9] */ {
+	Log("EnvimixSolo", "Extending outro ghost to maximum length."); /* [272,13] */
+	G_OutroGhost = ScoreMgr.Playground_GetPlayerGhost(Private_GetPlayer()); /* [273,13] */
+	if (G_NewPersonalBest) /* [274,13] */ {
+		AcknowledgePersonalBest(Private_GetPlayer(), G_OutroGhost); /* [276,17] */
 	}
 	else {
-		Private_RequestLeaderboard(); /* [279,17] */
+		Private_RequestLeaderboard(); /* [281,17] */
 	}
-	G_OutroGhostReachedMaxFinishLength = True; /* [281,13] */
+	G_OutroGhostReachedMaxFinishLength = True; /* [283,13] */
 }
-if (!(G_GhostUploadTask == Null) && !G_GhostUploadTask.IsProcessing) /* [284,9] */ {
-	if (G_GhostUploadTask.HasSucceeded) /* [286,13] */ {
-		Log("EnvimixSolo", "Ghost upload succeeded."); /* [288,17] */
-		DataFileMgr.TaskResult_Release(G_GhostUploadTask.Id); /* [289,17] */
-		G_GhostUploadTask = Null; /* [290,17] */
-		SetGhostToUpload(False); /* [291,17] */
-		G_GhostUploadFailedAt = ""; /* [292,17] */
-		G_GhostUploadRetries = 0; /* [293,17] */
-		Private_RequestLeaderboard(); /* [294,17] */
-		Private_RequestMapInfo(); /* [295,17] */
+if (!(G_GhostUploadTask == Null) && !G_GhostUploadTask.IsProcessing) /* [286,9] */ {
+	if (G_GhostUploadTask.HasSucceeded) /* [288,13] */ {
+		Log("EnvimixSolo", "Ghost upload succeeded."); /* [290,17] */
+		DataFileMgr.TaskResult_Release(G_GhostUploadTask.Id); /* [291,17] */
+		G_GhostUploadTask = Null; /* [292,17] */
+		SetGhostToUpload(False); /* [293,17] */
+		G_GhostUploadFailedAt = ""; /* [294,17] */
+		G_GhostUploadRetries = 0; /* [295,17] */
+		Private_RequestLeaderboard(); /* [296,17] */
+		Private_RequestMapInfo(); /* [297,17] */
 	}
 	else {
-		Log("EnvimixSolo", "Ghost upload failed - " ^ G_GhostUploadTask.ErrorType ^ " " ^ G_GhostUploadTask.ErrorCode ^ " " ^ G_GhostUploadTask.ErrorDescription ^ "."); /* [299,17] */
-		declare Boolean IsOfflineMode = G_GhostUploadTask.ErrorCode == "0x00002716"; /* [302,17] */
-		DataFileMgr.TaskResult_Release(G_GhostUploadTask.Id); /* [304,17] */
-		G_GhostUploadTask = Null; /* [305,17] */
-		if (IsOfflineMode) /* [307,17] */ {
-			Private_RequestLeaderboard(); /* [310,21] */
-			SetGhostToUpload(False); /* [311,21] */
+		Log("EnvimixSolo", "Ghost upload failed - " ^ G_GhostUploadTask.ErrorType ^ " " ^ G_GhostUploadTask.ErrorCode ^ " " ^ G_GhostUploadTask.ErrorDescription ^ "."); /* [301,17] */
+		declare Boolean IsOfflineMode = G_GhostUploadTask.ErrorCode == "0x00002716"; /* [304,17] */
+		DataFileMgr.TaskResult_Release(G_GhostUploadTask.Id); /* [306,17] */
+		G_GhostUploadTask = Null; /* [307,17] */
+		if (IsOfflineMode) /* [309,17] */ {
+			G_OfflineMode = True; /* [311,21] */
+			Private_RequestLeaderboard(); /* [313,21] */
+			SetGhostToUpload(False); /* [314,21] */
 		}
-		else if (G_GhostUploadRetries < 3) /* [313,22] */ {
-			G_GhostUploadFailedAt = TimeLib::GetCurrent(); /* [316,21] */
+		else if (G_GhostUploadRetries < 3) /* [316,22] */ {
+			G_GhostUploadFailedAt = TimeLib::GetCurrent(); /* [319,21] */
 		}
 		else {
-			G_GhostUploadRetries = 0; /* [320,21] */
-			SetGhostToUpload(False); /* [321,21] */
+			G_GhostUploadRetries = 0; /* [323,21] */
+			SetGhostToUpload(False); /* [324,21] */
 		}
 	}
 }
-if (G_GhostUploadRetries < 3 && G_GhostUploadFailedAt != "" && TimeLib::GetDelta(TimeLib::GetCurrent(), G_GhostUploadFailedAt) > 1) /* [326,9] */ {
-	G_GhostUploadRetries += 1; /* [328,13] */
-	G_GhostUploadFailedAt = ""; /* [329,13] */
-	Log("EnvimixSolo", "Retrying ghost upload... " ^ G_GhostUploadRetries ^ "/3"); /* [330,13] */
-	Private_UploadGhost(G_OutroGhost/* Null is not expected */); /* [331,13] */
+if (G_GhostUploadRetries < 3 && G_GhostUploadFailedAt != "" && TimeLib::GetDelta(TimeLib::GetCurrent(), G_GhostUploadFailedAt) > 1) /* [329,9] */ {
+	G_GhostUploadRetries += 1; /* [331,13] */
+	G_GhostUploadFailedAt = ""; /* [332,13] */
+	Log("EnvimixSolo", "Retrying ghost upload... " ^ G_GhostUploadRetries ^ "/3"); /* [333,13] */
+	Private_UploadGhost(G_OutroGhost/* Null is not expected */); /* [334,13] */
 }
-if (!(G_LeaderboardRequest == Null) && G_LeaderboardRequest.IsCompleted) /* [334,9] */ {
-	if (G_LeaderboardRequest.StatusCode == 200) /* [336,13] */ {
-		Log("EnvimixSolo", "Leaderboard data received from webapi."); /* [338,17] */
-		declare Envimania::SEnvimaniaRecordsResponse Response; /* [340,17] */
-		if (!Response.fromjson(G_LeaderboardRequest.Result)) /* [342,17] */ {
-			Log("EnvimixSolo", "Leaderboard has a JSON issue."); /* [344,21] */
-			Log("EnvimixSolo", G_LeaderboardRequest.Result); /* [345,21] */
+if (!(G_LeaderboardRequest == Null) && G_LeaderboardRequest.IsCompleted) /* [337,9] */ {
+	if (G_LeaderboardRequest.StatusCode == 200) /* [339,13] */ {
+		Log("EnvimixSolo", "Leaderboard data received from webapi."); /* [341,17] */
+		declare Envimania::SEnvimaniaRecordsResponse Response; /* [343,17] */
+		if (!Response.fromjson(G_LeaderboardRequest.Result)) /* [345,17] */ {
+			Log("EnvimixSolo", "Leaderboard has a JSON issue."); /* [347,21] */
+			Log("EnvimixSolo", G_LeaderboardRequest.Result); /* [348,21] */
 		}
-		SetEndscreenRecordsResponse(Response); /* [348,17] */
-		SetEndscreenRecordsResponseErrorCode(0); /* [349,17] */
+		SetEndscreenRecordsResponse(Response); /* [351,17] */
+		SetEndscreenRecordsResponseErrorCode(0); /* [352,17] */
 	}
 	else {
-		if (G_LeaderboardRequest.StatusCode == 10006) /* [353,17] */ {
-			Log("EnvimixSolo", "Failed to get leaderboard data from webapi (offline mode)"); /* [355,21] */
+		if (G_LeaderboardRequest.StatusCode == 10006) /* [356,17] */ {
+			G_OfflineMode = True; /* [358,21] */
+			Log("EnvimixSolo", "Failed to get leaderboard data from webapi (offline mode)"); /* [359,21] */
 		}
 		else {
-			Log("EnvimixSolo", "Failed to get leaderboard data from webapi (status code: " ^ G_LeaderboardRequest.StatusCode ^ ")"); /* [359,21] */
+			Log("EnvimixSolo", "Failed to get leaderboard data from webapi (status code: " ^ G_LeaderboardRequest.StatusCode ^ ")"); /* [363,21] */
 		}
-		SetEndscreenRecordsResponseErrorCode(G_LeaderboardRequest.StatusCode); /* [361,17] */
+		SetEndscreenRecordsResponseErrorCode(G_LeaderboardRequest.StatusCode); /* [365,17] */
 	}
-	SetEndscreenRecordsResponseReceivedAt(Now); /* [363,13] */
-	Http.Destroy(G_LeaderboardRequest); /* [364,13] */
-	G_LeaderboardRequest = Null; /* [365,13] */
+	SetEndscreenRecordsResponseReceivedAt(Now); /* [367,13] */
+	Http.Destroy(G_LeaderboardRequest); /* [368,13] */
+	G_LeaderboardRequest = Null; /* [369,13] */
 }
-if (!(G_NewRecordTask == Null) && !G_NewRecordTask.IsProcessing) /* [368,9] */ {
-	if (G_NewRecordTask.HasSucceeded) /* [370,13] */ {
-		Log("EnvimixSolo", "New record registered successfully."); /* [372,17] */
+if (!(G_NewRecordTask == Null) && !G_NewRecordTask.IsProcessing) /* [372,9] */ {
+	if (G_NewRecordTask.HasSucceeded) /* [374,13] */ {
+		Log("EnvimixSolo", "New record registered successfully."); /* [376,17] */
 	}
 	else {
-		Log("EnvimixSolo", "New record registration failed - " ^ G_NewRecordTask.ErrorType ^ " " ^ G_NewRecordTask.ErrorCode ^ " " ^ G_NewRecordTask.ErrorDescription ^ "."); /* [376,17] */
+		Log("EnvimixSolo", "New record registration failed - " ^ G_NewRecordTask.ErrorType ^ " " ^ G_NewRecordTask.ErrorCode ^ " " ^ G_NewRecordTask.ErrorDescription ^ "."); /* [380,17] */
 	}
-	DataFileMgr.TaskResult_Release(G_NewRecordTask.Id); /* [378,13] */
-	G_NewRecordTask = Null; /* [379,13] */
+	DataFileMgr.TaskResult_Release(G_NewRecordTask.Id); /* [382,13] */
+	G_NewRecordTask = Null; /* [383,13] */
 }
-if (!(G_MapInfoRequest == Null) && G_MapInfoRequest.IsCompleted) /* [382,9] */ {
-	declare Boolean ForceQuit = False; /* [384,13] */
-	if (G_MapInfoRequest.StatusCode == 200) /* [386,13] */ {
-		declare SMapInfoResponse MapInfoResponse; /* [388,17] */
-		if (!MapInfoResponse.fromjson(G_MapInfoRequest.Result)) /* [390,17] */ {
+if (!(G_MapInfoRequest == Null) && G_MapInfoRequest.IsCompleted) /* [386,9] */ {
+	declare Boolean ForceQuit = False; /* [388,13] */
+	if (G_MapInfoRequest.StatusCode == 200) /* [390,13] */ {
+		declare SMapInfoResponse MapInfoResponse; /* [392,17] */
+		if (!MapInfoResponse.fromjson(G_MapInfoRequest.Result)) /* [394,17] */ {
 		}
-		declare netwrite Envimania::SEnvimaniaRecord[Text] Net_Validations for Teams[0]; /* [395,17] */
-		foreach (Key => ValidationRec in MapInfoResponse.Validations/* Null is not expected */) /* [397,17] */ {
-			Net_Validations[Key] = ValidationRec; /* [399,21] */
+		declare netwrite Envimania::SEnvimaniaRecord[Text] Net_Validations for Teams[0]; /* [399,17] */
+		foreach (Key => ValidationRec in MapInfoResponse.Validations/* Null is not expected */) /* [401,17] */ {
+			Net_Validations[Key] = ValidationRec; /* [403,21] */
 		}
-		declare Envimania::SRating[Text] Ratings = []; /* [402,17] */
-		foreach (FilteredRating in MapInfoResponse.Ratings) /* [404,17] */ {
-			Ratings[ConstructRatingFilterKey(FilteredRating.Filter)] = FilteredRating.Rating; /* [406,21] */
+		declare Envimania::SRating[Text] Ratings = []; /* [406,17] */
+		foreach (FilteredRating in MapInfoResponse.Ratings) /* [408,17] */ {
+			Ratings[ConstructRatingFilterKey(FilteredRating.Filter)] = FilteredRating.Rating; /* [410,21] */
 		}
-		SetRatings(Ratings); /* [409,17] */
-		SetStars(MapInfoResponse.Stars/* Null is not expected */); /* [410,17] */
-		declare netwrite Integer[Text] Net_Skillpoints for Teams[0]; /* [412,17] */
-		declare netwrite Integer[Text] Net_ActivityPoints for Teams[0]; /* [413,17] */
-		foreach (Car in GetDisplayedCars()) /* [415,17] */ {
-			declare Text ScoreContext = Private_GetScoreContext(Car); /* [417,21] */
-			declare Boolean IsDefaultCar = GetMapPlayerModelName() == Car; /* [418,21] */
-			declare Text Key = Car ^ "_0_" ^ GetLaps(); /* [422,21] */
-			declare Integer PbTime = ScoreMgr.Map_GetRecord(NullId, Map.MapInfo.MapUid, ScoreContext); /* [423,21] */
-			if (!S_EnableDefaultCar && Private_IsDefaultCarUnlockable() && PbTime != -1 && GetMapPlayerModelName() != Car) /* [425,21] */ {
-				SetOverrideEnableDefaultCar(True); /* [427,25] */
+		SetRatings(Ratings); /* [413,17] */
+		SetStars(MapInfoResponse.Stars/* Null is not expected */); /* [414,17] */
+		declare netwrite Integer[Text] Net_Skillpoints for Teams[0]; /* [416,17] */
+		declare netwrite Integer[Text] Net_ActivityPoints for Teams[0]; /* [417,17] */
+		foreach (Car in GetDisplayedCars()) /* [419,17] */ {
+			declare Text ScoreContext = Private_GetScoreContext(Car); /* [421,21] */
+			declare Boolean IsDefaultCar = GetMapPlayerModelName() == Car; /* [422,21] */
+			declare Text Key = Car ^ "_0_" ^ GetLaps(); /* [426,21] */
+			declare Integer PbTime = ScoreMgr.Map_GetRecord(NullId, Map.MapInfo.MapUid, ScoreContext); /* [427,21] */
+			if (!S_EnableDefaultCar && Private_IsDefaultCarUnlockable() && PbTime != -1 && GetMapPlayerModelName() != Car) /* [429,21] */ {
+				SetOverrideEnableDefaultCar(True); /* [431,25] */
 			}
-			if (PbTime != -1 && MapInfoResponse.Skillpoints/* Null is not expected */.existskey(Key)) /* [430,21] */ {
-				declare Integer[] Times = MapInfoResponse.Skillpoints[Key]; /* [432,25] */
-				declare Boolean PbCounting = True; /* [434,25] */
-				declare Integer PbRankCounter = 0; /* [435,25] */
-				declare Integer PbSkillpointRankCounter = 0; /* [436,25] */
-				declare Integer TotalRecCount = 0; /* [437,25] */
-				for (I, 0, Times.count / 2 - 1) /* [439,25] */ {
-					declare Integer Time = Times[I * 2]; /* [441,29] */
-					declare Integer Count = Times[I * 2 + 1]; /* [442,29] */
-					TotalRecCount += Count; /* [444,29] */
-					if (PbCounting) /* [446,29] */ {
-						PbSkillpointRankCounter += Count; /* [448,33] */
+			if (PbTime != -1 && MapInfoResponse.Skillpoints/* Null is not expected */.existskey(Key)) /* [434,21] */ {
+				declare Integer[] Times = MapInfoResponse.Skillpoints[Key]; /* [436,25] */
+				declare Boolean PbCounting = True; /* [438,25] */
+				declare Integer PbRankCounter = 0; /* [439,25] */
+				declare Integer PbSkillpointRankCounter = 0; /* [440,25] */
+				declare Integer TotalRecCount = 0; /* [441,25] */
+				for (I, 0, Times.count / 2 - 1) /* [443,25] */ {
+					declare Integer Time = Times[I * 2]; /* [445,29] */
+					declare Integer Count = Times[I * 2 + 1]; /* [446,29] */
+					TotalRecCount += Count; /* [448,29] */
+					if (PbCounting) /* [450,29] */ {
+						PbSkillpointRankCounter += Count; /* [452,33] */
 					}
-					if (Time >= PbTime) /* [452,29] */ {
-						PbCounting = False; /* [454,33] */
-						continue; /* [455,33] */
+					if (Time >= PbTime) /* [456,29] */ {
+						PbCounting = False; /* [458,33] */
+						continue; /* [459,33] */
 					}
-					if (PbCounting) /* [458,29] */ {
-						PbRankCounter += Count; /* [460,33] */
+					if (PbCounting) /* [462,29] */ {
+						PbRankCounter += Count; /* [464,33] */
 					}
 				}
-				if (PbSkillpointRankCounter == 0) /* [464,25] */ {
-					PbSkillpointRankCounter = 1; /* [466,29] */
+				if (PbSkillpointRankCounter == 0) /* [468,25] */ {
+					PbSkillpointRankCounter = 1; /* [470,29] */
 				}
-				declare Real SkillpointsReal = (TotalRecCount - PbSkillpointRankCounter) * 100. / PbSkillpointRankCounter; /* [468,25] */
-				declare Integer CeilingSkillpoints; /* [470,25] */
-				if (SkillpointsReal == MathLib::TruncInteger(SkillpointsReal)) /* [471,25] */ {
-					CeilingSkillpoints = MathLib::TruncInteger(SkillpointsReal); /* [473,29] */
+				declare Real SkillpointsReal = (TotalRecCount - PbSkillpointRankCounter) * 100. / PbSkillpointRankCounter; /* [472,25] */
+				declare Integer CeilingSkillpoints; /* [474,25] */
+				if (SkillpointsReal == MathLib::TruncInteger(SkillpointsReal)) /* [475,25] */ {
+					CeilingSkillpoints = MathLib::TruncInteger(SkillpointsReal); /* [477,29] */
 				}
 				else {
-					CeilingSkillpoints = MathLib::CeilingInteger(SkillpointsReal); /* [477,29] */
+					CeilingSkillpoints = MathLib::CeilingInteger(SkillpointsReal); /* [481,29] */
 				}
-				Log("EnvimixSolo", "Skillpoints calculation: (" ^ TotalRecCount ^ " - " ^ PbSkillpointRankCounter ^ ") * 100 / " ^ PbSkillpointRankCounter ^ " = " ^ SkillpointsReal ^ " (ceiling: " ^ CeilingSkillpoints ^ ")"); /* [479,25] */
-				Net_Skillpoints[Key] = CeilingSkillpoints; /* [481,25] */
-				declare Integer Wr = PbTime; /* [483,25] */
-				if (Times.count > 0) /* [484,25] */ {
-					Wr = Times[0]; /* [486,29] */
+				Log("EnvimixSolo", "Skillpoints calculation: (" ^ TotalRecCount ^ " - " ^ PbSkillpointRankCounter ^ ") * 100 / " ^ PbSkillpointRankCounter ^ " = " ^ SkillpointsReal ^ " (ceiling: " ^ CeilingSkillpoints ^ ")"); /* [483,25] */
+				Net_Skillpoints[Key] = CeilingSkillpoints; /* [485,25] */
+				declare Integer Wr = PbTime; /* [487,25] */
+				if (Times.count > 0) /* [488,25] */ {
+					Wr = Times[0]; /* [490,29] */
 				}
-				declare Real WrPb = Wr * 1. / PbTime; /* [488,25] */
-				declare Real ActivityPointsReal = 1000 * MathLib::Exp(TotalRecCount * (WrPb - 1)); /* [489,25] */
-				declare Integer ActivityPointsInt = MathLib::NearestInteger(ActivityPointsReal); /* [490,25] */
-				Log("EnvimixSolo", "Activity points calculation for " ^ Car ^ ": 1000 * exp(" ^ TotalRecCount ^ " * (" ^ Wr ^ " / " ^ PbTime ^ " - 1)) = " ^ ActivityPointsReal ^ " (nearest: " ^ ActivityPointsInt ^ ")"); /* [492,25] */
-				if (!IsDefaultCar && MapInfoResponse.Validations.existskey(Key)) /* [494,25] */ {
-					declare Envimania::SEnvimaniaRecord Validation = MapInfoResponse.Validations[Key]; /* [496,29] */
-					declare Text ReleasedAt = MapInfoResponse.Campaign.ReleasedAt; /* [497,29] */
-					if (ReleasedAt == "") /* [498,29] */ {
-						ReleasedAt = Private_GetActivityPointsReleasedAt(Car, MapInfoResponse.TitlePack.ReleasedAt); /* [500,33] */
+				declare Real WrPb = Wr * 1. / PbTime; /* [492,25] */
+				declare Real ActivityPointsReal = 1000 * MathLib::Exp(TotalRecCount * (WrPb - 1)); /* [493,25] */
+				declare Integer ActivityPointsInt = MathLib::NearestInteger(ActivityPointsReal); /* [494,25] */
+				Log("EnvimixSolo", "Activity points calculation for " ^ Car ^ ": 1000 * exp(" ^ TotalRecCount ^ " * (" ^ Wr ^ " / " ^ PbTime ^ " - 1)) = " ^ ActivityPointsReal ^ " (nearest: " ^ ActivityPointsInt ^ ")"); /* [496,25] */
+				if (!IsDefaultCar && MapInfoResponse.Validations.existskey(Key)) /* [498,25] */ {
+					declare Envimania::SEnvimaniaRecord Validation = MapInfoResponse.Validations[Key]; /* [500,29] */
+					declare Text ReleasedAt = MapInfoResponse.Campaign.ReleasedAt; /* [501,29] */
+					if (ReleasedAt == "") /* [502,29] */ {
+						ReleasedAt = MapInfoResponse.TitlePack.ReleasedAt; /* [504,33] */
 					}
-					if (Validation.User.Login == Private_GetPlayer().User.Login && Validation.DrivenAt != "" && ReleasedAt != "") /* [503,29] */ {
-						declare Text ValidationTimestampInSeconds = Validation.DrivenAt; /* [505,33] */
-						declare Text CampaignReleaseTimestampInSeconds = ReleasedAt; /* [506,33] */
-						declare Integer ValidationAge = TimeLib::GetDelta(ValidationTimestampInSeconds, CampaignReleaseTimestampInSeconds); /* [507,33] */
-						declare Real ExtraActivityPointsReal = 100 + ValidationAge / 86400. * 10; /* [508,33] */
-						declare Integer ExtraActivityPointsInt = MathLib::NearestInteger(ExtraActivityPointsReal); /* [509,33] */
-						Log("EnvimixSolo", "Extra activity points calculation for " ^ Car ^ ": 100 + (" ^ ValidationTimestampInSeconds ^ " - " ^ CampaignReleaseTimestampInSeconds ^ ") / 86400 * 10 = " ^ ExtraActivityPointsReal ^ " (nearest: " ^ ExtraActivityPointsInt ^ ")"); /* [510,33] */
-						ActivityPointsInt += ExtraActivityPointsInt; /* [511,33] */
+					ReleasedAt = Private_GetActivityPointsReleasedAt(Car, ReleasedAt); /* [506,29] */
+					if (Validation.User.Login == Private_GetPlayer().User.Login && Validation.DrivenAt != "" && ReleasedAt != "") /* [508,29] */ {
+						declare Text ValidationTimestampInSeconds = Validation.DrivenAt; /* [510,33] */
+						declare Text CampaignReleaseTimestampInSeconds = ReleasedAt; /* [511,33] */
+						declare Integer ValidationAge = TimeLib::GetDelta(ValidationTimestampInSeconds, CampaignReleaseTimestampInSeconds); /* [512,33] */
+						declare Real ExtraActivityPointsReal = 100 + ValidationAge / 86400. * 10; /* [513,33] */
+						declare Integer ExtraActivityPointsInt = MathLib::NearestInteger(ExtraActivityPointsReal); /* [514,33] */
+						Log("EnvimixSolo", "Extra activity points calculation for " ^ Car ^ ": 100 + (" ^ ValidationTimestampInSeconds ^ " - " ^ CampaignReleaseTimestampInSeconds ^ ") / 86400 * 10 = " ^ ExtraActivityPointsReal ^ " (nearest: " ^ ExtraActivityPointsInt ^ ")"); /* [515,33] */
+						ActivityPointsInt += ExtraActivityPointsInt; /* [516,33] */
 					}
 				}
-				Net_ActivityPoints[Key] = ActivityPointsInt; /* [514,25] */
+				Net_ActivityPoints[Key] = ActivityPointsInt; /* [519,25] */
 			}
 			else {
-				Net_Skillpoints.removekey(Key); /* [518,25] */
-				Net_ActivityPoints.removekey(Key); /* [519,25] */
+				Net_Skillpoints.removekey(Key); /* [523,25] */
+				Net_ActivityPoints.removekey(Key); /* [524,25] */
 			}
 		}
-		declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(Private_GetPlayer()); /* [523,17] */
-		Net_MyRatings = MapInfoResponse.UserRatings/* Null is not expected */; /* [524,17] */
-		SetRatingEnabled(True); /* [526,17] */
-		SetRatingsUpdatedAt(TextLib::ToInteger(TimeLib::GetCurrent())); /* [529,17] */
-		SetValidationsUpdatedAt(Now); /* [531,17] */
-		Log("EnvimixSolo", "Map info for '" ^ MapInfoResponse.Name ^ "' (" ^ MapInfoResponse.Uid ^ ") received from webapi."); /* [533,17] */
+		declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(Private_GetPlayer()); /* [528,17] */
+		Net_MyRatings = MapInfoResponse.UserRatings/* Null is not expected */; /* [529,17] */
+		SetRatingEnabled(True); /* [531,17] */
+		SetRatingsUpdatedAt(TextLib::ToInteger(TimeLib::GetCurrent())); /* [534,17] */
+		SetValidationsUpdatedAt(Now); /* [536,17] */
+		Log("EnvimixSolo", "Map info for '" ^ MapInfoResponse.Name ^ "' (" ^ MapInfoResponse.Uid ^ ") received from webapi."); /* [538,17] */
 	}
 	else {
-		if (G_MapInfoRequest.StatusCode == 10006) /* [537,17] */ {
-			Log("EnvimixSolo", "Failed to get map info from webapi (offline mode)"); /* [539,21] */
+		if (G_MapInfoRequest.StatusCode == 10006) /* [542,17] */ {
+			G_OfflineMode = True; /* [544,21] */
+			Log("EnvimixSolo", "Failed to get map info from webapi (offline mode)"); /* [545,21] */
 		}
 		else {
-			Log("EnvimixSolo", "Failed to get map info from webapi (status code: " ^ G_MapInfoRequest.StatusCode ^ ")"); /* [543,21] */
+			Log("EnvimixSolo", "Failed to get map info from webapi (status code: " ^ G_MapInfoRequest.StatusCode ^ ")"); /* [549,21] */
 		}
-		SetRatingEnabled(False); /* [546,17] */
-		if (GetFinishedAt() == -1 && G_MapInfoRequest.StatusCode == 401 || G_MapInfoRequest.StatusCode == 403) /* [549,17] */ {
-			ForceQuit = True; /* [551,21] */
+		SetRatingEnabled(False); /* [552,17] */
+		if (GetFinishedAt() == -1 && G_MapInfoRequest.StatusCode == 401 || G_MapInfoRequest.StatusCode == 403) /* [555,17] */ {
+			ForceQuit = True; /* [557,21] */
 		}
-		if (G_MapInfoRequest.StatusCode != 10006) /* [555,17] */ {
-			G_MapInfoFailedAt = TimeLib::GetCurrent(); /* [557,21] */
+		if (G_MapInfoRequest.StatusCode != 10006) /* [561,17] */ {
+			G_MapInfoFailedAt = TimeLib::GetCurrent(); /* [563,21] */
 		}
 	}
-	Http.Destroy(G_MapInfoRequest); /* [560,13] */
-	G_MapInfoRequest = Null; /* [561,13] */
-	if (ForceQuit) /* [564,13] */ {
-		Log("EnvimixSolo", "Forcing quit due to authorization failure to ensure safe runs."); /* [566,17] */
-		SetForceQuit(True); /* [567,17] */
+	Http.Destroy(G_MapInfoRequest); /* [566,13] */
+	G_MapInfoRequest = Null; /* [567,13] */
+	if (ForceQuit) /* [570,13] */ {
+		Log("EnvimixSolo", "Forcing quit due to authorization failure to ensure safe runs."); /* [572,17] */
+		SetForceQuit(True); /* [573,17] */
 	}
 }
-if (G_MapInfoFailedAt != "" && TimeLib::GetDelta(TimeLib::GetCurrent(), G_MapInfoFailedAt) > 5) /* [571,9] */ {
-	Log("EnvimixSolo", "Retrying map info request..."); /* [573,13] */
-	Private_RequestMapVisit(); /* [574,13] */
-	G_MapInfoFailedAt = ""; /* [575,13] */
+if (G_MapInfoFailedAt != "" && TimeLib::GetDelta(TimeLib::GetCurrent(), G_MapInfoFailedAt) > 5) /* [577,9] */ {
+	Log("EnvimixSolo", "Retrying map info request..."); /* [579,13] */
+	Private_RequestMapVisit(); /* [580,13] */
+	G_MapInfoFailedAt = ""; /* [581,13] */
 }
-if (!(G_SaveReplayTask == Null) && !G_SaveReplayTask.IsProcessing) /* [578,9] */ {
-	if (G_SaveReplayTask.HasSucceeded) /* [580,13] */ {
-		SetReplaySaved(True); /* [582,17] */
-		Log("EnvimixSolo", "Outro replay saved successfully."); /* [583,17] */
+if (!(G_SaveReplayTask == Null) && !G_SaveReplayTask.IsProcessing) /* [584,9] */ {
+	if (G_SaveReplayTask.HasSucceeded) /* [586,13] */ {
+		SetReplaySaved(True); /* [588,17] */
+		Log("EnvimixSolo", "Outro replay saved successfully."); /* [589,17] */
 	}
 	else {
-		Log("EnvimixSolo", "Failed to save outro replay - " ^ G_SaveReplayTask.ErrorType ^ " " ^ G_SaveReplayTask.ErrorCode ^ " " ^ G_SaveReplayTask.ErrorDescription ^ "."); /* [587,17] */
+		Log("EnvimixSolo", "Failed to save outro replay - " ^ G_SaveReplayTask.ErrorType ^ " " ^ G_SaveReplayTask.ErrorCode ^ " " ^ G_SaveReplayTask.ErrorDescription ^ "."); /* [593,17] */
 	}
-	DataFileMgr.TaskResult_Release(G_SaveReplayTask.Id); /* [590,13] */
-	G_SaveReplayTask = Null; /* [591,13] */
+	DataFileMgr.TaskResult_Release(G_SaveReplayTask.Id); /* [596,13] */
+	G_SaveReplayTask = Null; /* [597,13] */
 }
-if (GetEnvimixTurboUserBanReason() != "") /* [594,9] */ {
-	Log("EnvimixSolo", "Forcing quit due to a ban."); /* [596,13] */
-	SetForceQuit(True); /* [597,13] */
+if (GetEnvimixTurboUserBanReason() != "") /* [600,9] */ {
+	Log("EnvimixSolo", "Forcing quit due to a ban."); /* [602,13] */
+	SetForceQuit(True); /* [603,13] */
 }
-if (G_EnqueuedRespawn && G_OnlineGhostsTasks.count == 0) /* [600,9] */ {
-	G_EnqueuedRespawn = False; /* [602,13] */
-	declare CTmPlayer Player = Private_GetPlayer(); /* [603,13] */
-	SetValidClientCar(Player, G_EnqueuedRespawnCar); /* [605,13] */
-	declare netwrite Text Net_Car for Player; /* [606,13] */
-	declare Boolean Frozen = False; /* [607,13] */
-	declare Boolean Spawned = SpawnEnvimixSoloPlayer(Player, Net_Car, Frozen); /* [608,13] */
+if (G_EnqueuedRespawn && G_OnlineGhostsTasks.count == 0) /* [606,9] */ {
+	G_EnqueuedRespawn = False; /* [608,13] */
+	declare CTmPlayer Player = Private_GetPlayer(); /* [609,13] */
+	SetValidClientCar(Player, G_EnqueuedRespawnCar); /* [611,13] */
+	declare netwrite Text Net_Car for Player; /* [612,13] */
+	declare Boolean Frozen = False; /* [613,13] */
+	declare Boolean Spawned = SpawnEnvimixSoloPlayer(Player, Net_Car, Frozen); /* [614,13] */
 }
-Private_CheckForPersonalGhosts(); /* [611,9] */
-Private_CheckForLocalGhosts(); /* [612,9] */
-Private_CheckForOnlineGhosts(); /* [613,9] */
-CheckPersonalRatings(); /* [614,9] */
+Private_CheckForPersonalGhosts(); /* [617,9] */
+Private_CheckForLocalGhosts(); /* [618,9] */
+Private_CheckForOnlineGhosts(); /* [619,9] */
+CheckPersonalRatings(); /* [620,9] */
 ***
 
 CTmPlayer Private_GetPlayer() {
-	return Players[0]; /* [619,9] */
+	return Players[0]; /* [625,9] */
 }
 
 Text Private_GetScoreContext(Text _Car) {
-	return C_ScoreContextPrefix ^ _Car ^ C_ScoreContextSuffix; /* [625,9] */
+	return C_ScoreContextPrefix ^ _Car ^ C_ScoreContextSuffix; /* [631,9] */
 }
 
 Void Private_RequestPersonalGhosts() {
-	foreach (Car in GetDisplayedCars()) /* [630,9] */ {
-		declare Text ScoreContext = Private_GetScoreContext(Car); /* [634,13] */
-		declare Text Key = ConstructFilterKey(Car); /* [636,13] */
-		declare CTaskResult_Ghost Task = ScoreMgr.Map_GetRecordGhost(NullId, Map.MapInfo.MapUid, ScoreContext); /* [637,13] */
-		if (Task == Null) /* [639,13] */ {
-			continue; /* [641,17] */
+	foreach (Car in GetDisplayedCars()) /* [636,9] */ {
+		declare Text ScoreContext = Private_GetScoreContext(Car); /* [640,13] */
+		declare Text Key = ConstructFilterKey(Car); /* [642,13] */
+		declare CTaskResult_Ghost Task = ScoreMgr.Map_GetRecordGhost(NullId, Map.MapInfo.MapUid, ScoreContext); /* [643,13] */
+		if (Task == Null) /* [645,13] */ {
+			continue; /* [647,17] */
 		}
-		G_PersonalGhostFilterKeys[Task.Id] = Key; /* [644,13] */
-		G_PersonalGhostTasks.add(Task); /* [645,13] */
+		G_PersonalGhostFilterKeys[Task.Id] = Key; /* [650,13] */
+		G_PersonalGhostTasks.add(Task); /* [651,13] */
 	}
 }
 
 Void Private_SpawnPersonalGhost(CTmPlayer _Player) {
-	foreach (Ghost => SpawnIdent in G_SpawnedPersonalGhosts) /* [651,9] */ {
-		RaceGhost_Remove(SpawnIdent); /* [653,13] */
+	foreach (Ghost => SpawnIdent in G_SpawnedPersonalGhosts) /* [657,9] */ {
+		RaceGhost_Remove(SpawnIdent); /* [659,13] */
 	}
-	G_SpawnedPersonalGhosts.clear(); /* [655,9] */
-	declare Text Key = ConstructFilterKey(_Player); /* [657,9] */
-	if (G_PersonalBestGhosts.existskey(Key)) /* [658,9] */ {
-		declare CGhost PbGhost = G_PersonalBestGhosts[Key]; /* [660,13] */
-		G_SpawnedPersonalGhosts[PbGhost] = RaceGhost_Add(PbGhost, True); /* [661,13] */
+	G_SpawnedPersonalGhosts.clear(); /* [661,9] */
+	declare Text Key = ConstructFilterKey(_Player); /* [663,9] */
+	if (G_PersonalBestGhosts.existskey(Key)) /* [664,9] */ {
+		declare CGhost PbGhost = G_PersonalBestGhosts[Key]; /* [666,13] */
+		G_SpawnedPersonalGhosts[PbGhost] = RaceGhost_Add(PbGhost, True); /* [667,13] */
 	}
 }
 
 Void Private_RequestMapInfo() {
-	declare Text EnvimixTurboUserToken for Private_GetPlayer().User; /* [667,9] */
-	G_MapInfoRequest = Http.CreateGet(S_EnvimixWebAPI ^ "/maps/" ^ Map.MapInfo.MapUid, False, "Authorization: Bearer " ^ EnvimixTurboUserToken); /* [668,9] */
+	if (G_OfflineMode) /* [673,9] */ {
+		return; /* [675,13] */
+	}
+	declare Text EnvimixTurboUserToken for Private_GetPlayer().User; /* [678,9] */
+	G_MapInfoRequest = Http.CreateGet(S_EnvimixWebAPI ^ "/maps/" ^ Map.MapInfo.MapUid, False, "Authorization: Bearer " ^ EnvimixTurboUserToken); /* [679,9] */
 }
 
 Void Private_RequestMapVisit() {
-	declare Text EnvimixTurboUserToken for Private_GetPlayer().User; /* [673,9] */
-	G_MapInfoRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/maps/" ^ Map.MapInfo.MapUid, CreateMapInfo().tojson(), "Authorization: Bearer " ^ EnvimixTurboUserToken ^ "\nContent-Type: application/json"); /* [674,9] */
+	declare Text EnvimixTurboUserToken for Private_GetPlayer().User; /* [684,9] */
+	G_MapInfoRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/maps/" ^ Map.MapInfo.MapUid, CreateMapInfo().tojson(), "Authorization: Bearer " ^ EnvimixTurboUserToken ^ "\nContent-Type: application/json"); /* [685,9] */
 }
 
 Void Private_RequestLeaderboard() {
-	declare netwrite Text Net_Car for Private_GetPlayer(); /* [679,9] */
-	declare netwrite Integer Net_Gravity for Private_GetPlayer(); /* [680,9] */
-	Log("EnvimixSolo", "Requesting endscreen leaderboard for car '" ^ Net_Car ^ "'..."); /* [682,9] */
-	declare Text EnvimixTurboUserToken for Private_GetPlayer().User; /* [684,9] */
-	G_LeaderboardRequest = Http.CreateGet(S_EnvimixWebAPI ^ "/envimania/records/" ^ Map.MapInfo.MapUid ^ "/" ^ Net_Car ^ "?gravity=" ^ Net_Gravity ^ "&laps=" ^ GetLaps(), False, "Authorization: Bearer " ^ EnvimixTurboUserToken); /* [685,9] */
+	declare netwrite Text Net_Car for Private_GetPlayer(); /* [690,9] */
+	declare netwrite Integer Net_Gravity for Private_GetPlayer(); /* [691,9] */
+	Log("EnvimixSolo", "Requesting endscreen leaderboard for car '" ^ Net_Car ^ "'..."); /* [693,9] */
+	declare Text EnvimixTurboUserToken for Private_GetPlayer().User; /* [695,9] */
+	G_LeaderboardRequest = Http.CreateGet(S_EnvimixWebAPI ^ "/envimania/records/" ^ Map.MapInfo.MapUid ^ "/" ^ Net_Car ^ "?gravity=" ^ Net_Gravity ^ "&laps=" ^ GetLaps(), False, "Authorization: Bearer " ^ EnvimixTurboUserToken); /* [696,9] */
 }
 
 Boolean Private_IsDefaultCarUnlockable() {
-	return False; /* [691,9] */
+	return False; /* [702,9] */
 }
 
 Text Private_GetDisabledCarMessage() {
-	if (Private_IsDefaultCarUnlockable()) /* [696,9] */ {
-		return C_DisabledCarMessage; /* [698,13] */
+	if (Private_IsDefaultCarUnlockable()) /* [707,9] */ {
+		return C_DisabledCarMessage; /* [709,13] */
 	}
-	return C_NonUnlockableCarMessage; /* [700,9] */
+	return C_NonUnlockableCarMessage; /* [711,9] */
 }
 
 Boolean Private_TrySpawnEnvimixSoloPlayer(CTmPlayer _Player, Boolean _Frozen) {
-	declare Boolean Spawned; /* [705,9] */
-	if (_Frozen) /* [707,9] */ {
-		Spawned = TrySpawnEnvimixPlayer(_Player, _Frozen, Private_GetDisabledCarMessage()); /* [709,13] */
+	declare Boolean Spawned; /* [716,9] */
+	if (_Frozen) /* [718,9] */ {
+		Spawned = TrySpawnEnvimixPlayer(_Player, _Frozen, Private_GetDisabledCarMessage()); /* [720,13] */
 	}
-	else if (S_CustomCountdown < 0) /* [711,14] */ {
-		Spawned = TrySpawnEnvimixPlayer(_Player, -1, Private_GetDisabledCarMessage()); /* [713,13] */
+	else if (S_CustomCountdown < 0) /* [722,14] */ {
+		Spawned = TrySpawnEnvimixPlayer(_Player, -1, Private_GetDisabledCarMessage()); /* [724,13] */
 	}
 	else {
-		Spawned = TrySpawnEnvimixPlayer(_Player, Now + S_CustomCountdown, Private_GetDisabledCarMessage()); /* [717,13] */
+		Spawned = TrySpawnEnvimixPlayer(_Player, Now + S_CustomCountdown, Private_GetDisabledCarMessage()); /* [728,13] */
 	}
-	Private_SpawnPersonalGhost(_Player); /* [720,9] */
-	return Spawned; /* [722,9] */
+	Private_SpawnPersonalGhost(_Player); /* [731,9] */
+	return Spawned; /* [733,9] */
 }
 
 Boolean SpawnEnvimixSoloPlayer(CTmPlayer _Player, Text _Car, Boolean _Frozen) {
-	declare Boolean Spawned; /* [727,9] */
-	if (_Frozen) /* [729,9] */ {
-		Spawned = SpawnEnvimixPlayer(_Player, _Car, _Frozen); /* [731,13] */
+	declare Boolean Spawned; /* [738,9] */
+	if (_Frozen) /* [740,9] */ {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, _Frozen); /* [742,13] */
 	}
-	else if (S_CustomCountdown < 0) /* [733,14] */ {
-		Spawned = SpawnEnvimixPlayer(_Player, _Car, -1); /* [735,13] */
+	else if (S_CustomCountdown < 0) /* [744,14] */ {
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, -1); /* [746,13] */
 	}
 	else {
-		Spawned = SpawnEnvimixPlayer(_Player, _Car, Now + S_CustomCountdown); /* [739,13] */
+		Spawned = SpawnEnvimixPlayer(_Player, _Car, Now + S_CustomCountdown); /* [750,13] */
 	}
-	UpdateDisabledCarNotice(_Player, Private_GetDisabledCarMessage()); /* [742,9] */
-	Private_SpawnPersonalGhost(_Player); /* [744,9] */
-	return Spawned; /* [746,9] */
+	UpdateDisabledCarNotice(_Player, Private_GetDisabledCarMessage()); /* [753,9] */
+	Private_SpawnPersonalGhost(_Player); /* [755,9] */
+	return Spawned; /* [757,9] */
 }
 
 Void Private_ProcessUpdateCarEvent(CUIConfigEvent _E) {
 	switch (_E.CustomEventType) {
 		case "Car": {
-			if (_E.CustomEventData.count > 0) /* [754,17] */ {
-				declare Text CarName = _E.CustomEventData[0]; /* [756,21] */
-				declare CTmPlayer Player = GetPlayer(_E.UI); /* [757,21] */
-				if (_E.CustomEventData.count > 1) /* [759,21] */ {
-					declare Boolean Respawn = True; /* [761,25] */
-					if (G_OnlineGhostsTasks.count > 0) /* [763,25] */ {
-						G_EnqueuedRespawnCar = CarName; /* [767,29] */
-						G_EnqueuedRespawn = True; /* [768,29] */
+			if (_E.CustomEventData.count > 0) /* [765,17] */ {
+				declare Text CarName = _E.CustomEventData[0]; /* [767,21] */
+				declare CTmPlayer Player = GetPlayer(_E.UI); /* [768,21] */
+				if (_E.CustomEventData.count > 1) /* [770,21] */ {
+					declare Boolean Respawn = True; /* [772,25] */
+					if (G_OnlineGhostsTasks.count > 0) /* [774,25] */ {
+						G_EnqueuedRespawnCar = CarName; /* [778,29] */
+						G_EnqueuedRespawn = True; /* [779,29] */
 					}
-					else if (Respawn) /* [770,30] */ {
-						SetValidClientCar(Player, CarName); /* [772,29] */
-						declare netwrite Text Net_Car for Player; /* [774,29] */
-						declare Boolean Frozen = _E.CustomEventData.count > 2 && _E.CustomEventData[2] == "True"; /* [775,29] */
-						declare Boolean Spawned = SpawnEnvimixSoloPlayer(Player, Net_Car, Frozen); /* [776,29] */
+					else if (Respawn) /* [781,30] */ {
+						SetValidClientCar(Player, CarName); /* [783,29] */
+						declare netwrite Text Net_Car for Player; /* [785,29] */
+						declare Boolean Frozen = _E.CustomEventData.count > 2 && _E.CustomEventData[2] == "True"; /* [786,29] */
+						declare Boolean Spawned = SpawnEnvimixSoloPlayer(Player, Net_Car, Frozen); /* [787,29] */
 					}
 				}
 			}
@@ -736,208 +744,208 @@ Void Private_ProcessUpdateCarEvent(CUIConfigEvent _E) {
 }
 
 Void Private_UpdateTargetGhosts() {
-	ClearTargetGhosts(); /* [786,9] */
-	foreach (Ghost => SpawnIdent in G_SpawnedGhosts) /* [788,9] */ {
-		declare Text AvatarUrl = ""; /* [790,13] */
-		if (G_GhostAvatarUrls.existskey(Ghost)) /* [792,13] */ {
-			AvatarUrl = G_GhostAvatarUrls[Ghost]; /* [794,17] */
+	ClearTargetGhosts(); /* [797,9] */
+	foreach (Ghost => SpawnIdent in G_SpawnedGhosts) /* [799,9] */ {
+		declare Text AvatarUrl = ""; /* [801,13] */
+		if (G_GhostAvatarUrls.existskey(Ghost)) /* [803,13] */ {
+			AvatarUrl = G_GhostAvatarUrls[Ghost]; /* [805,17] */
 		}
-		else if (Ghost.Nickname == Private_GetPlayer().User.Name) /* [796,18] */ {
-			AvatarUrl = Private_GetPlayer().User.AvatarUrl; /* [799,17] */
+		else if (Ghost.Nickname == Private_GetPlayer().User.Name) /* [807,18] */ {
+			AvatarUrl = Private_GetPlayer().User.AvatarUrl; /* [810,17] */
 		}
-		declare Text Car = ""; /* [802,13] */
-		if (G_GhostCars.existskey(Ghost)) /* [804,13] */ {
-			Car = G_GhostCars[Ghost]; /* [806,17] */
+		declare Text Car = ""; /* [813,13] */
+		if (G_GhostCars.existskey(Ghost)) /* [815,13] */ {
+			Car = G_GhostCars[Ghost]; /* [817,17] */
 		}
 		declare STargetGhost TargetGhost;
 		TargetGhost.Nickname = Ghost.Nickname;
 		TargetGhost.AvatarUrl = AvatarUrl;
 		TargetGhost.Car = Car;
-		TargetGhost.Time = Ghost.Result.Time; /* [809,13] */
-		foreach (Checkpoint in Ghost.Result.Checkpoints) /* [818,13] */ {
-			TargetGhost.Checkpoints.add(Checkpoint); /* [820,17] */
+		TargetGhost.Time = Ghost.Result.Time; /* [820,13] */
+		foreach (Checkpoint in Ghost.Result.Checkpoints) /* [829,13] */ {
+			TargetGhost.Checkpoints.add(Checkpoint); /* [831,17] */
 		}
-		AddToTargetGhosts(TargetGhost); /* [823,13] */
+		AddToTargetGhosts(TargetGhost); /* [834,13] */
 	}
 }
 
 Text Private_GetFileNameSafeText(Text _Text) {
-	declare Text SafeText = TextLib::StripFormatting(_Text); /* [830,9] */
-	foreach (InvalidChar in ["/", "\\", ":", "*", "?", "\"", "<", ">", "|"]) /* [831,9] */ {
-		SafeText = TextLib::Replace(SafeText, InvalidChar, "-"); /* [833,13] */
+	declare Text SafeText = TextLib::StripFormatting(_Text); /* [841,9] */
+	foreach (InvalidChar in ["/", "\\", ":", "*", "?", "\"", "<", ">", "|"]) /* [842,9] */ {
+		SafeText = TextLib::Replace(SafeText, InvalidChar, "-"); /* [844,13] */
 	}
-	return SafeText; /* [835,9] */
+	return SafeText; /* [846,9] */
 }
 
 Void Private_ProcessReplayEvent(CUIConfigEvent _E) {
 	switch (_E.CustomEventType) {
 		case "ResetReplays": {
-			ClearLocalGhostMetadata(); /* [843,17] */
+			ClearLocalGhostMetadata(); /* [854,17] */
 		}
 		case "Replay": {
-			declare Text FileName = _E.CustomEventData[0]; /* [846,17] */
-			declare CTaskResult_GhostList Task = DataFileMgr.Replay_Load(FileName); /* [847,17] */
-			G_LocalGhostsTaskFiles[Task.Id] = FileName; /* [848,17] */
-			G_LocalGhostsTasks.add(Task); /* [849,17] */
+			declare Text FileName = _E.CustomEventData[0]; /* [857,17] */
+			declare CTaskResult_GhostList Task = DataFileMgr.Replay_Load(FileName); /* [858,17] */
+			G_LocalGhostsTaskFiles[Task.Id] = FileName; /* [859,17] */
+			G_LocalGhostsTasks.add(Task); /* [860,17] */
 		}
 		case "AddGhost": {
-			declare Text ReplayFileNameAdd = _E.CustomEventData[0]; /* [852,17] */
-			declare Text GhostIndexAdd = _E.CustomEventData[1]; /* [853,17] */
-			declare CGhost GhostToAdd = G_LocalGhosts[ReplayFileNameAdd][TextLib::ToInteger(GhostIndexAdd)]; /* [854,17] */
-			G_SpawnedGhosts[GhostToAdd] = RaceGhost_Add(GhostToAdd, False); /* [855,17] */
-			if (_E.CustomEventData.count > 2) /* [857,17] */ {
-				G_GhostCars[GhostToAdd] = _E.CustomEventData[2]; /* [859,21] */
+			declare Text ReplayFileNameAdd = _E.CustomEventData[0]; /* [863,17] */
+			declare Text GhostIndexAdd = _E.CustomEventData[1]; /* [864,17] */
+			declare CGhost GhostToAdd = G_LocalGhosts[ReplayFileNameAdd][TextLib::ToInteger(GhostIndexAdd)]; /* [865,17] */
+			G_SpawnedGhosts[GhostToAdd] = RaceGhost_Add(GhostToAdd, False); /* [866,17] */
+			if (_E.CustomEventData.count > 2) /* [868,17] */ {
+				G_GhostCars[GhostToAdd] = _E.CustomEventData[2]; /* [870,21] */
 			}
-			Private_UpdateTargetGhosts(); /* [862,17] */
-			Log("EnvimixSolo", "Ghost '" ^ ReplayFileNameAdd ^ "' (#" ^ GhostIndexAdd ^ ") added."); /* [864,17] */
+			Private_UpdateTargetGhosts(); /* [873,17] */
+			Log("EnvimixSolo", "Ghost '" ^ ReplayFileNameAdd ^ "' (#" ^ GhostIndexAdd ^ ") added."); /* [875,17] */
 		}
 		case "RemoveGhost": {
-			declare Text ReplayFileNameRemove = _E.CustomEventData[0]; /* [868,17] */
-			declare Text GhostIndexRemove = _E.CustomEventData[1]; /* [869,17] */
-			declare CGhost GhostToRemove = G_LocalGhosts[ReplayFileNameRemove][TextLib::ToInteger(GhostIndexRemove)]; /* [870,17] */
-			if (G_SpawnedGhosts.existskey(GhostToRemove)) /* [872,17] */ {
-				RaceGhost_Remove(G_SpawnedGhosts[GhostToRemove]); /* [874,21] */
-				G_SpawnedGhosts.removekey(GhostToRemove); /* [875,21] */
-				Private_UpdateTargetGhosts(); /* [876,21] */
-				Log("EnvimixSolo", "Ghost '" ^ ReplayFileNameRemove ^ "' (#" ^ GhostIndexRemove ^ ") removed."); /* [878,21] */
+			declare Text ReplayFileNameRemove = _E.CustomEventData[0]; /* [879,17] */
+			declare Text GhostIndexRemove = _E.CustomEventData[1]; /* [880,17] */
+			declare CGhost GhostToRemove = G_LocalGhosts[ReplayFileNameRemove][TextLib::ToInteger(GhostIndexRemove)]; /* [881,17] */
+			if (G_SpawnedGhosts.existskey(GhostToRemove)) /* [883,17] */ {
+				RaceGhost_Remove(G_SpawnedGhosts[GhostToRemove]); /* [885,21] */
+				G_SpawnedGhosts.removekey(GhostToRemove); /* [886,21] */
+				Private_UpdateTargetGhosts(); /* [887,21] */
+				Log("EnvimixSolo", "Ghost '" ^ ReplayFileNameRemove ^ "' (#" ^ GhostIndexRemove ^ ") removed."); /* [889,21] */
 			}
 			else {
-				Log("EnvimixSolo", "Ghost '" ^ ReplayFileNameRemove ^ "' (#" ^ GhostIndexRemove ^ ") is missing but shouldn't be."); /* [882,21] */
+				Log("EnvimixSolo", "Ghost '" ^ ReplayFileNameRemove ^ "' (#" ^ GhostIndexRemove ^ ") is missing but shouldn't be."); /* [893,21] */
 			}
 		}
 		case "AddOnlineGhost": {
-			declare Text ReplayUrlAdd = _E.CustomEventData[0]; /* [887,17] */
-			if (_E.CustomEventData.count > 1) /* [889,17] */ {
-				G_OnlineGhostAvatarUrls[ReplayUrlAdd] = _E.CustomEventData[1]; /* [891,21] */
+			declare Text ReplayUrlAdd = _E.CustomEventData[0]; /* [898,17] */
+			if (_E.CustomEventData.count > 1) /* [900,17] */ {
+				G_OnlineGhostAvatarUrls[ReplayUrlAdd] = _E.CustomEventData[1]; /* [902,21] */
 			}
-			if (_E.CustomEventData.count > 2) /* [894,17] */ {
-				G_OnlineGhostCars[ReplayUrlAdd] = _E.CustomEventData[2]; /* [896,21] */
+			if (_E.CustomEventData.count > 2) /* [905,17] */ {
+				G_OnlineGhostCars[ReplayUrlAdd] = _E.CustomEventData[2]; /* [907,21] */
 			}
-			if (G_OnlineGhosts.existskey(ReplayUrlAdd)) /* [899,17] */ {
-				declare CGhost Ghost = G_OnlineGhosts[ReplayUrlAdd]; /* [901,21] */
-				G_SpawnedGhosts[Ghost] = RaceGhost_Add(Ghost, False); /* [902,21] */
-				Private_UpdateTargetGhosts(); /* [903,21] */
-				Log("EnvimixSolo", "Online ghost from '" ^ Ghost.Nickname ^ "' is already downloaded."); /* [904,21] */
+			if (G_OnlineGhosts.existskey(ReplayUrlAdd)) /* [910,17] */ {
+				declare CGhost Ghost = G_OnlineGhosts[ReplayUrlAdd]; /* [912,21] */
+				G_SpawnedGhosts[Ghost] = RaceGhost_Add(Ghost, False); /* [913,21] */
+				Private_UpdateTargetGhosts(); /* [914,21] */
+				Log("EnvimixSolo", "Online ghost from '" ^ Ghost.Nickname ^ "' is already downloaded."); /* [915,21] */
 			}
 			else {
-				Log("EnvimixSolo", "Downloading online ghost..."); /* [908,21] */
-				declare CTaskResult_Ghost OnlineGhostTask = DataFileMgr.Ghost_Download(ReplayUrlAdd, ReplayUrlAdd); /* [909,21] */
-				G_OnlineGhostsTasks[ReplayUrlAdd] = OnlineGhostTask; /* [910,21] */
-				G_OnlineGhostsTaskUrls[OnlineGhostTask.Id] = ReplayUrlAdd; /* [911,21] */
+				Log("EnvimixSolo", "Downloading online ghost..."); /* [919,21] */
+				declare CTaskResult_Ghost OnlineGhostTask = DataFileMgr.Ghost_Download(ReplayUrlAdd, ReplayUrlAdd); /* [920,21] */
+				G_OnlineGhostsTasks[ReplayUrlAdd] = OnlineGhostTask; /* [921,21] */
+				G_OnlineGhostsTaskUrls[OnlineGhostTask.Id] = ReplayUrlAdd; /* [922,21] */
 			}
 		}
 		case "RemoveOnlineGhost": {
-			declare Text ReplayUrlRemove = _E.CustomEventData[0]; /* [915,17] */
-			if (G_OnlineGhosts.existskey(ReplayUrlRemove)) /* [916,17] */ {
-				declare CGhost OnlineGhostToRemove = G_OnlineGhosts[ReplayUrlRemove]; /* [918,21] */
-				if (G_SpawnedGhosts.existskey(OnlineGhostToRemove)) /* [920,21] */ {
-					RaceGhost_Remove(G_SpawnedGhosts[OnlineGhostToRemove]); /* [922,25] */
-					G_SpawnedGhosts.removekey(OnlineGhostToRemove); /* [923,25] */
-					Private_UpdateTargetGhosts(); /* [924,25] */
-					Log("EnvimixSolo", "Online ghost from '" ^ OnlineGhostToRemove.Nickname ^ "' removed."); /* [925,25] */
+			declare Text ReplayUrlRemove = _E.CustomEventData[0]; /* [926,17] */
+			if (G_OnlineGhosts.existskey(ReplayUrlRemove)) /* [927,17] */ {
+				declare CGhost OnlineGhostToRemove = G_OnlineGhosts[ReplayUrlRemove]; /* [929,21] */
+				if (G_SpawnedGhosts.existskey(OnlineGhostToRemove)) /* [931,21] */ {
+					RaceGhost_Remove(G_SpawnedGhosts[OnlineGhostToRemove]); /* [933,25] */
+					G_SpawnedGhosts.removekey(OnlineGhostToRemove); /* [934,25] */
+					Private_UpdateTargetGhosts(); /* [935,25] */
+					Log("EnvimixSolo", "Online ghost from '" ^ OnlineGhostToRemove.Nickname ^ "' removed."); /* [936,25] */
 				}
 				else {
-					Log("EnvimixSolo", "Online ghost from '" ^ OnlineGhostToRemove.Nickname ^ "' is missing but shouldn't be."); /* [929,25] */
+					Log("EnvimixSolo", "Online ghost from '" ^ OnlineGhostToRemove.Nickname ^ "' is missing but shouldn't be."); /* [940,25] */
 				}
 			}
 			else {
-				if (G_OnlineGhostsTasks.existskey(ReplayUrlRemove)) /* [935,21] */ {
-					declare CTaskResult_Ghost OnlineGhostTaskToCancel = G_OnlineGhostsTasks[ReplayUrlRemove]; /* [937,25] */
-					G_OnlineGhostsTaskUrls.removekey(OnlineGhostTaskToCancel.Id); /* [938,25] */
-					DataFileMgr.TaskResult_Release(OnlineGhostTaskToCancel.Id); /* [939,25] */
-					G_OnlineGhostsTasks.removekey(ReplayUrlRemove); /* [940,25] */
-					Log("EnvimixSolo", "Online ghost download has been cancelled."); /* [941,25] */
+				if (G_OnlineGhostsTasks.existskey(ReplayUrlRemove)) /* [946,21] */ {
+					declare CTaskResult_Ghost OnlineGhostTaskToCancel = G_OnlineGhostsTasks[ReplayUrlRemove]; /* [948,25] */
+					G_OnlineGhostsTaskUrls.removekey(OnlineGhostTaskToCancel.Id); /* [949,25] */
+					DataFileMgr.TaskResult_Release(OnlineGhostTaskToCancel.Id); /* [950,25] */
+					G_OnlineGhostsTasks.removekey(ReplayUrlRemove); /* [951,25] */
+					Log("EnvimixSolo", "Online ghost download has been cancelled."); /* [952,25] */
 				}
 				else {
-					Log("EnvimixSolo", "Online ghost from '" ^ ReplayUrlRemove ^ "' is missing but shouldn't be."); /* [945,25] */
+					Log("EnvimixSolo", "Online ghost from '" ^ ReplayUrlRemove ^ "' is missing but shouldn't be."); /* [956,25] */
 				}
 			}
 		}
 		case "OpenRating": {
-			SetRatingOpen(True); /* [951,17] */
+			SetRatingOpen(True); /* [962,17] */
 		}
 		case "CloseRating": {
-			SetRatingOpen(False); /* [954,17] */
+			SetRatingOpen(False); /* [965,17] */
 		}
 		case "SaveOutroReplay": {
-			if (G_OutroGhost == Null) /* [957,17] */ {
-				Log("EnvimixSolo", "Cannot save outro replay - no outro ghost."); /* [959,21] */
+			if (G_OutroGhost == Null) /* [968,17] */ {
+				Log("EnvimixSolo", "Cannot save outro replay - no outro ghost."); /* [970,21] */
 			}
 			else {
-				declare netwrite Text Net_Car for Private_GetPlayer(); /* [963,21] */
-				declare Text FileNameSupportedTime = TextLib::Replace(TextLib::Replace(TimeToTextWithMilli(G_OutroGhost.Result.Time), ":", "'"), ".", "''"); /* [964,21] */
-				declare Text ReplayPath = Private_GetFileNameSafeText(Map.MapInfo.Name) ^ "_" ^ Net_Car ^ "_" ^ Private_GetFileNameSafeText(Private_GetPlayer().User.Name) ^ "_(" ^ FileNameSupportedTime ^ ")"; /* [965,21] */
-				declare Text FullReplayPath = "Replays/" ^ ReplayPath ^ ".Replay.Gbx"; /* [966,21] */
-				G_SaveReplayTask = DataFileMgr.Replay_Save(FullReplayPath, Map, G_OutroGhost); /* [967,21] */
-				declare netwrite Text Net_ReplaySavedAs for _E.UI; /* [968,21] */
-				Net_ReplaySavedAs = FullReplayPath; /* [969,21] */
+				declare netwrite Text Net_Car for Private_GetPlayer(); /* [974,21] */
+				declare Text FileNameSupportedTime = TextLib::Replace(TextLib::Replace(TimeToTextWithMilli(G_OutroGhost.Result.Time), ":", "'"), ".", "''"); /* [975,21] */
+				declare Text ReplayPath = Private_GetFileNameSafeText(Map.MapInfo.Name) ^ "_" ^ Net_Car ^ "_" ^ Private_GetFileNameSafeText(Private_GetPlayer().User.Name) ^ "_(" ^ FileNameSupportedTime ^ ")"; /* [976,21] */
+				declare Text FullReplayPath = "Replays/" ^ ReplayPath ^ ".Replay.Gbx"; /* [977,21] */
+				G_SaveReplayTask = DataFileMgr.Replay_Save(FullReplayPath, Map, G_OutroGhost); /* [978,21] */
+				declare netwrite Text Net_ReplaySavedAs for _E.UI; /* [979,21] */
+				Net_ReplaySavedAs = FullReplayPath; /* [980,21] */
 			}
 		}
 	}
 }
 
 Void Private_UploadGhost(CGhost _Ghost) {
-	SetGhostToUpload(True); /* [977,9] */
-	declare Text EnvimixTurboUserToken for Private_GetPlayer().User; /* [979,9] */
-	G_GhostUploadTask = DataFileMgr.Ghost_Upload(S_EnvimixWebAPI ^ "/envimania/record", _Ghost, "Authorization: Bearer " ^ EnvimixTurboUserToken ^ "\nX-Envimix-Timestamp: " ^ G_GhostFinishTimestamp); /* [980,9] */
+	SetGhostToUpload(True); /* [988,9] */
+	declare Text EnvimixTurboUserToken for Private_GetPlayer().User; /* [990,9] */
+	G_GhostUploadTask = DataFileMgr.Ghost_Upload(S_EnvimixWebAPI ^ "/envimania/record", _Ghost, "Authorization: Bearer " ^ EnvimixTurboUserToken ^ "\nX-Envimix-Timestamp: " ^ G_GhostFinishTimestamp); /* [991,9] */
 }
 
 Void AcknowledgePersonalBest(CPlayer _Player, CGhost _Ghost) {
-	G_PersonalBestGhosts[ConstructFilterKey(_Player)] = _Ghost; /* [985,9] */
-	Private_UploadGhost(_Ghost); /* [987,9] */
-	declare netwrite Text Net_Car for _Player; /* [989,9] */
-	declare Text ScoreContext = Private_GetScoreContext(Net_Car); /* [991,9] */
-	G_NewRecordTask = ScoreMgr.Map_SetNewRecord(NullId, Map.MapInfo.MapUid, ScoreContext, _Ghost); /* [993,9] */
-	G_NewPersonalBest = False; /* [995,9] */
+	G_PersonalBestGhosts[ConstructFilterKey(_Player)] = _Ghost; /* [996,9] */
+	Private_UploadGhost(_Ghost); /* [998,9] */
+	declare netwrite Text Net_Car for _Player; /* [1000,9] */
+	declare Text ScoreContext = Private_GetScoreContext(Net_Car); /* [1002,9] */
+	G_NewRecordTask = ScoreMgr.Map_SetNewRecord(NullId, Map.MapInfo.MapUid, ScoreContext, _Ghost); /* [1004,9] */
+	G_NewPersonalBest = False; /* [1006,9] */
 }
 
 Void Private_SwitchToOutro(CUIConfig _Ui) {
-	if (GetFinishedAt() == -1) /* [1000,9] */ {
-		return; /* [1002,13] */
+	if (GetFinishedAt() == -1) /* [1011,9] */ {
+		return; /* [1013,13] */
 	}
-	SetFinishedAt(-1); /* [1005,9] */
-	if (!G_OutroGhostReachedMaxFinishLength) /* [1007,9] */ {
-		Log("EnvimixSolo", "Extending outro ghost for outro switch..."); /* [1009,13] */
-		G_OutroGhost = ScoreMgr.Playground_GetPlayerGhost(Private_GetPlayer()); /* [1010,13] */
-		if (G_NewPersonalBest) /* [1012,13] */ {
-			AcknowledgePersonalBest(Private_GetPlayer(), G_OutroGhost); /* [1014,17] */
+	SetFinishedAt(-1); /* [1016,9] */
+	if (!G_OutroGhostReachedMaxFinishLength) /* [1018,9] */ {
+		Log("EnvimixSolo", "Extending outro ghost for outro switch..."); /* [1020,13] */
+		G_OutroGhost = ScoreMgr.Playground_GetPlayerGhost(Private_GetPlayer()); /* [1021,13] */
+		if (G_NewPersonalBest) /* [1023,13] */ {
+			AcknowledgePersonalBest(Private_GetPlayer(), G_OutroGhost); /* [1025,17] */
 		}
 		else {
-			Private_RequestLeaderboard(); /* [1019,17] */
+			Private_RequestLeaderboard(); /* [1030,17] */
 		}
 	}
-	G_OutroGhostReachedMaxFinishLength = False; /* [1023,9] */
-	_Ui.UISequence = CUIConfig::EUISequence::EndRound; /* [1026,9] */
-	UnspawnAllPlayers(); /* [1028,9] */
-	G_SpawnedPersonalGhosts.clear(); /* [1030,9] */
-	RaceGhost_RemoveAll(); /* [1031,9] */
-	G_OutroGhostViewInst = RaceGhost_Add(G_OutroGhost, False); /* [1033,9] */
-	G_OutroGhostEndTime = Now + 3500 + G_OutroGhost/* Null is not expected */.Result.Time; /* [1034,9] */
-	SetOutro(True); /* [1036,9] */
-	_Ui.SpectatorForcedTarget = G_OutroGhostViewInst; /* [1038,9] */
-	_Ui.SpectatorForceCameraType = 1; /* [1039,9] */
+	G_OutroGhostReachedMaxFinishLength = False; /* [1034,9] */
+	_Ui.UISequence = CUIConfig::EUISequence::EndRound; /* [1037,9] */
+	UnspawnAllPlayers(); /* [1039,9] */
+	G_SpawnedPersonalGhosts.clear(); /* [1041,9] */
+	RaceGhost_RemoveAll(); /* [1042,9] */
+	G_OutroGhostViewInst = RaceGhost_Add(G_OutroGhost, False); /* [1044,9] */
+	G_OutroGhostEndTime = Now + 3500 + G_OutroGhost/* Null is not expected */.Result.Time; /* [1045,9] */
+	SetOutro(True); /* [1047,9] */
+	_Ui.SpectatorForcedTarget = G_OutroGhostViewInst; /* [1049,9] */
+	_Ui.SpectatorForceCameraType = 1; /* [1050,9] */
 }
 
 Void Private_SwitchFromOutro(CUIConfig _Ui) {
-	if (!GetOutro()) /* [1044,9] */ {
-		return; /* [1046,13] */
+	if (!GetOutro()) /* [1055,9] */ {
+		return; /* [1057,13] */
 	}
-	SetOutro(False); /* [1049,9] */
-	SetReplaySaved(False); /* [1050,9] */
-	RaceGhost_RemoveAll(); /* [1051,9] */
-	foreach (Ghost => SpawnIdent in G_SpawnedGhosts) /* [1054,9] */ {
-		G_SpawnedGhosts[Ghost] = RaceGhost_Add(Ghost, False); /* [1056,13] */
+	SetOutro(False); /* [1060,9] */
+	SetReplaySaved(False); /* [1061,9] */
+	RaceGhost_RemoveAll(); /* [1062,9] */
+	foreach (Ghost => SpawnIdent in G_SpawnedGhosts) /* [1065,9] */ {
+		G_SpawnedGhosts[Ghost] = RaceGhost_Add(Ghost, False); /* [1067,13] */
 	}
-	_Ui.UISequence = CUIConfig::EUISequence::Playing; /* [1059,9] */
+	_Ui.UISequence = CUIConfig::EUISequence::Playing; /* [1070,9] */
 }
 
 Void Private_ProcessEndscreenEvent(CUIConfigEvent _E) {
 	switch (_E.CustomEventType) {
 		case "EndscreenContinue": {
-			Private_SwitchToOutro(_E.UI); /* [1067,17] */
+			Private_SwitchToOutro(_E.UI); /* [1078,17] */
 		}
 		case "OutroContinue": {
-			Private_SwitchFromOutro(_E.UI); /* [1070,17] */
+			Private_SwitchFromOutro(_E.UI); /* [1081,17] */
 		}
 	}
 }
@@ -945,139 +953,139 @@ Void Private_ProcessEndscreenEvent(CUIConfigEvent _E) {
 Void Private_ProcessStarEvent(CUIConfigEvent _E) {
 	switch (_E.CustomEventType) {
 		case "Star": {
-			Private_RequestMapInfo(); /* [1080,17] */
+			Private_RequestMapInfo(); /* [1091,17] */
 		}
 	}
 }
 
 Void Private_CheckForLocalGhosts() {
-	declare CTaskResult_GhostList[] CompletedGhostTasks = []; /* [1087,9] */
-	foreach (GhostTask in G_LocalGhostsTasks) /* [1089,9] */ {
-		if (GhostTask.IsProcessing) /* [1091,13] */ {
-			continue; /* [1093,17] */
+	declare CTaskResult_GhostList[] CompletedGhostTasks = []; /* [1098,9] */
+	foreach (GhostTask in G_LocalGhostsTasks) /* [1100,9] */ {
+		if (GhostTask.IsProcessing) /* [1102,13] */ {
+			continue; /* [1104,17] */
 		}
-		if (GhostTask.HasSucceeded && GhostTask.Ghosts.count > 0) /* [1096,13] */ {
-			declare CGhost[] Ghosts = []; /* [1098,17] */
-			for (I, 0, GhostTask.Ghosts.count - 1) /* [1100,17] */ {
-				declare CGhost Ghost = GhostTask.Ghosts[I]; /* [1102,21] */
-				Ghosts.add(Ghost); /* [1104,21] */
+		if (GhostTask.HasSucceeded && GhostTask.Ghosts.count > 0) /* [1107,13] */ {
+			declare CGhost[] Ghosts = []; /* [1109,17] */
+			for (I, 0, GhostTask.Ghosts.count - 1) /* [1111,17] */ {
+				declare CGhost Ghost = GhostTask.Ghosts[I]; /* [1113,21] */
+				Ghosts.add(Ghost); /* [1115,21] */
 				declare SGhostMetadata Metadata;
 				Metadata.FileName = G_LocalGhostsTaskFiles[GhostTask.Id];
 				Metadata.Index = I;
 				Metadata.Nickname = Ghost.Nickname;
-				Metadata.Time = Ghost.Result.Time; /* [1106,21] */
-				AddToLocalGhostMetadata(Metadata); /* [1114,21] */
+				Metadata.Time = Ghost.Result.Time; /* [1117,21] */
+				AddToLocalGhostMetadata(Metadata); /* [1125,21] */
 			}
-			G_LocalGhosts[G_LocalGhostsTaskFiles[GhostTask.Id]] = Ghosts; /* [1117,17] */
+			G_LocalGhosts[G_LocalGhostsTaskFiles[GhostTask.Id]] = Ghosts; /* [1128,17] */
 		}
-		CompletedGhostTasks.add(GhostTask); /* [1120,13] */
-		G_LocalGhostsTaskFiles.removekey(GhostTask.Id); /* [1122,13] */
-		SetLocalGhostMetadataUpdatedAt(Now); /* [1124,13] */
+		CompletedGhostTasks.add(GhostTask); /* [1131,13] */
+		G_LocalGhostsTaskFiles.removekey(GhostTask.Id); /* [1133,13] */
+		SetLocalGhostMetadataUpdatedAt(Now); /* [1135,13] */
 	}
-	foreach (GhostTask in CompletedGhostTasks) /* [1127,9] */ {
-		G_LocalGhostsTasks.remove(GhostTask); /* [1129,13] */
+	foreach (GhostTask in CompletedGhostTasks) /* [1138,9] */ {
+		G_LocalGhostsTasks.remove(GhostTask); /* [1140,13] */
 	}
-	if (CompletedGhostTasks.count > 0) /* [1132,9] */ {
-		CompletedGhostTasks.clear(); /* [1134,13] */
+	if (CompletedGhostTasks.count > 0) /* [1143,9] */ {
+		CompletedGhostTasks.clear(); /* [1145,13] */
 	}
 }
 
 Void Private_CheckForOnlineGhosts() {
-	declare Text[] CompletedGhostUrls = []; /* [1140,9] */
-	foreach (Url => GhostTask in G_OnlineGhostsTasks) /* [1142,9] */ {
-		if (GhostTask.IsProcessing) /* [1144,13] */ {
-			continue; /* [1146,17] */
+	declare Text[] CompletedGhostUrls = []; /* [1151,9] */
+	foreach (Url => GhostTask in G_OnlineGhostsTasks) /* [1153,9] */ {
+		if (GhostTask.IsProcessing) /* [1155,13] */ {
+			continue; /* [1157,17] */
 		}
-		if (GhostTask.HasSucceeded && !(GhostTask.Ghost == Null)) /* [1149,13] */ {
-			declare CGhost Ghost = GhostTask.Ghost; /* [1151,17] */
-			declare Text GhostUrl = G_OnlineGhostsTaskUrls[GhostTask.Id]; /* [1152,17] */
-			G_SpawnedGhosts[Ghost] = RaceGhost_Add(Ghost, False); /* [1153,17] */
-			G_OnlineGhosts[GhostUrl] = Ghost; /* [1154,17] */
-			if (G_OnlineGhostAvatarUrls.existskey(GhostUrl)) /* [1156,17] */ {
-				G_GhostAvatarUrls[Ghost] = G_OnlineGhostAvatarUrls[GhostUrl]; /* [1158,21] */
+		if (GhostTask.HasSucceeded && !(GhostTask.Ghost == Null)) /* [1160,13] */ {
+			declare CGhost Ghost = GhostTask.Ghost; /* [1162,17] */
+			declare Text GhostUrl = G_OnlineGhostsTaskUrls[GhostTask.Id]; /* [1163,17] */
+			G_SpawnedGhosts[Ghost] = RaceGhost_Add(Ghost, False); /* [1164,17] */
+			G_OnlineGhosts[GhostUrl] = Ghost; /* [1165,17] */
+			if (G_OnlineGhostAvatarUrls.existskey(GhostUrl)) /* [1167,17] */ {
+				G_GhostAvatarUrls[Ghost] = G_OnlineGhostAvatarUrls[GhostUrl]; /* [1169,21] */
 			}
-			if (G_OnlineGhostCars.existskey(GhostUrl)) /* [1161,17] */ {
-				G_GhostCars[Ghost] = G_OnlineGhostCars[GhostUrl]; /* [1163,21] */
+			if (G_OnlineGhostCars.existskey(GhostUrl)) /* [1172,17] */ {
+				G_GhostCars[Ghost] = G_OnlineGhostCars[GhostUrl]; /* [1174,21] */
 			}
-			Private_UpdateTargetGhosts(); /* [1166,17] */
-			Log("EnvimixSolo", "Online ghost from '" ^ Ghost.Nickname ^ "' downloaded and spawned."); /* [1168,17] */
+			Private_UpdateTargetGhosts(); /* [1177,17] */
+			Log("EnvimixSolo", "Online ghost from '" ^ Ghost.Nickname ^ "' downloaded and spawned."); /* [1179,17] */
 		}
-		CompletedGhostUrls.add(Url); /* [1171,13] */
-		G_OnlineGhostsTaskUrls.removekey(GhostTask.Id); /* [1172,13] */
+		CompletedGhostUrls.add(Url); /* [1182,13] */
+		G_OnlineGhostsTaskUrls.removekey(GhostTask.Id); /* [1183,13] */
 	}
-	foreach (GhostUrl in CompletedGhostUrls) /* [1175,9] */ {
-		G_OnlineGhostsTasks.removekey(GhostUrl); /* [1177,13] */
+	foreach (GhostUrl in CompletedGhostUrls) /* [1186,9] */ {
+		G_OnlineGhostsTasks.removekey(GhostUrl); /* [1188,13] */
 	}
 }
 
 Void Private_CheckForPersonalGhosts() {
-	declare CTaskResult_Ghost[] CompletedGhostTasks = []; /* [1183,9] */
-	foreach (GhostTask in G_PersonalGhostTasks) /* [1185,9] */ {
-		if (GhostTask.IsProcessing) /* [1187,13] */ {
-			continue; /* [1189,17] */
+	declare CTaskResult_Ghost[] CompletedGhostTasks = []; /* [1194,9] */
+	foreach (GhostTask in G_PersonalGhostTasks) /* [1196,9] */ {
+		if (GhostTask.IsProcessing) /* [1198,13] */ {
+			continue; /* [1200,17] */
 		}
-		declare Text Key = G_PersonalGhostFilterKeys[GhostTask.Id]; /* [1192,13] */
-		if (GhostTask.HasSucceeded) /* [1194,13] */ {
-			if (GhostTask.Ghost == Null) /* [1196,17] */ {
-				continue; /* [1198,21] */
+		declare Text Key = G_PersonalGhostFilterKeys[GhostTask.Id]; /* [1203,13] */
+		if (GhostTask.HasSucceeded) /* [1205,13] */ {
+			if (GhostTask.Ghost == Null) /* [1207,17] */ {
+				continue; /* [1209,21] */
 			}
-			declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Private_GetPlayer().Score; /* [1201,17] */
-			Net_EnvimixBestRace[Key] = Record::ToRecord(GhostTask.Ghost.Result, -1.0, Private_GetPlayer()); /* [1202,17] */
-			G_PersonalBestGhosts[Key] = GhostTask.Ghost; /* [1203,17] */
-			if (Key == ConstructFilterKey(Private_GetPlayer())) /* [1205,17] */ {
-				Private_GetPlayer().Score.BestRace = GhostTask.Ghost.Result; /* [1207,21] */
+			declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Private_GetPlayer().Score; /* [1212,17] */
+			Net_EnvimixBestRace[Key] = Record::ToRecord(GhostTask.Ghost.Result, -1.0, Private_GetPlayer()); /* [1213,17] */
+			G_PersonalBestGhosts[Key] = GhostTask.Ghost; /* [1214,17] */
+			if (Key == ConstructFilterKey(Private_GetPlayer())) /* [1216,17] */ {
+				Private_GetPlayer().Score.BestRace = GhostTask.Ghost.Result; /* [1218,21] */
 			}
 		}
 		else {
-			Log("EnvimixSolo", "Failed to get best ghost for " ^ Key ^ ": " ^ GhostTask.ErrorType ^ " " ^ GhostTask.ErrorCode ^ " " ^ GhostTask.ErrorDescription); /* [1212,17] */
+			Log("EnvimixSolo", "Failed to get best ghost for " ^ Key ^ ": " ^ GhostTask.ErrorType ^ " " ^ GhostTask.ErrorCode ^ " " ^ GhostTask.ErrorDescription); /* [1223,17] */
 		}
-		CompletedGhostTasks.add(GhostTask); /* [1215,13] */
-		G_PersonalGhostFilterKeys.removekey(GhostTask.Id); /* [1216,13] */
+		CompletedGhostTasks.add(GhostTask); /* [1226,13] */
+		G_PersonalGhostFilterKeys.removekey(GhostTask.Id); /* [1227,13] */
 	}
-	foreach (GhostTask in CompletedGhostTasks) /* [1219,9] */ {
-		G_PersonalGhostTasks.remove(GhostTask); /* [1221,13] */
+	foreach (GhostTask in CompletedGhostTasks) /* [1230,9] */ {
+		G_PersonalGhostTasks.remove(GhostTask); /* [1232,13] */
 	}
 }
 
 Void CheckPersonalRatings() {
-	if (G_UserRatingRequest == Null && G_UserRatingsToRequest.count > 0 && (G_PersonalRatingUpdatedAt == "" || TimeLib::GetDelta(TimeLib::GetCurrent(), G_PersonalRatingUpdatedAt) > 0)) /* [1227,9] */ {
-		declare SRatingClientRequest RatingReq; /* [1229,13] */
-		declare Envimania::SMapInfo MapInfo = CreateMapInfo(); /* [1230,13] */
-		foreach (Key => Req in G_UserRatingsToRequest) /* [1234,13] */ {
-			RatingReq.Map = MapInfo; /* [1236,17] */
-			RatingReq.Rating = Req.Rating; /* [1237,17] */
-			RatingReq.Car = Req.Car; /* [1238,17] */
-			RatingReq.Gravity = Req.Gravity; /* [1239,17] */
-			declare Real Difficulty = Req.Rating.Difficulty; /* [1241,17] */
-			declare Real Quality = Req.Rating.Quality; /* [1242,17] */
-			declare Boolean IsDifficultyDifferent = True; /* [1244,17] */
-			declare Boolean IsQualityDifferent = True; /* [1245,17] */
-			if (G_UserRatings.existskey(Key)) /* [1247,17] */ {
-				IsDifficultyDifferent = G_UserRatings[Key].Difficulty != Difficulty; /* [1249,21] */
-				IsQualityDifferent = G_UserRatings[Key].Quality != Quality; /* [1250,21] */
+	if (G_UserRatingRequest == Null && G_UserRatingsToRequest.count > 0 && (G_PersonalRatingUpdatedAt == "" || TimeLib::GetDelta(TimeLib::GetCurrent(), G_PersonalRatingUpdatedAt) > 0)) /* [1238,9] */ {
+		declare SRatingClientRequest RatingReq; /* [1240,13] */
+		declare Envimania::SMapInfo MapInfo = CreateMapInfo(); /* [1241,13] */
+		foreach (Key => Req in G_UserRatingsToRequest) /* [1245,13] */ {
+			RatingReq.Map = MapInfo; /* [1247,17] */
+			RatingReq.Rating = Req.Rating; /* [1248,17] */
+			RatingReq.Car = Req.Car; /* [1249,17] */
+			RatingReq.Gravity = Req.Gravity; /* [1250,17] */
+			declare Real Difficulty = Req.Rating.Difficulty; /* [1252,17] */
+			declare Real Quality = Req.Rating.Quality; /* [1253,17] */
+			declare Boolean IsDifficultyDifferent = True; /* [1255,17] */
+			declare Boolean IsQualityDifferent = True; /* [1256,17] */
+			if (G_UserRatings.existskey(Key)) /* [1258,17] */ {
+				IsDifficultyDifferent = G_UserRatings[Key].Difficulty != Difficulty; /* [1260,21] */
+				IsQualityDifferent = G_UserRatings[Key].Quality != Quality; /* [1261,21] */
 			}
-			G_UserRatings[Key] = Req.Rating; /* [1253,17] */
+			G_UserRatings[Key] = Req.Rating; /* [1264,17] */
 		}
-		Log("EnvimixSolo", "Submitting rating..."); /* [1256,13] */
-		G_UserRatingRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/rate", RatingReq.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [1258,13] */
-		G_UserRatingsToRequest.clear(); /* [1260,13] */
-		G_PersonalRatingUpdatedAt = TimeLib::GetCurrent(); /* [1262,13] */
+		Log("EnvimixSolo", "Submitting rating..."); /* [1267,13] */
+		G_UserRatingRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/rate", RatingReq.tojson(), "Authorization: Bearer " ^ GetEnvimixTurboUserToken() ^ "\nContent-Type: application/json"); /* [1269,13] */
+		G_UserRatingsToRequest.clear(); /* [1271,13] */
+		G_PersonalRatingUpdatedAt = TimeLib::GetCurrent(); /* [1273,13] */
 	}
-	if (!(G_UserRatingRequest == Null) && G_UserRatingRequest.IsCompleted) /* [1265,9] */ {
-		if (G_UserRatingRequest.StatusCode == 200) /* [1267,13] */ {
-			Log("Envimix", "Rating submitted (200)."); /* [1269,17] */
-			declare SRatingClientResponse Response; /* [1271,17] */
-			Response.fromjson(G_UserRatingRequest.Result); /* [1273,17] */
-			declare Envimania::SRating[Text] Ratings = GetRatings(); /* [1275,17] */
-			Ratings[ConstructRatingFilterKey(Response.Rating.Filter)] = Response.Rating.Rating; /* [1276,17] */
-			SetRatings(Ratings); /* [1278,17] */
-			SetRatingsUpdatedAt(TextLib::ToInteger(TimeLib::GetCurrent())); /* [1281,17] */
+	if (!(G_UserRatingRequest == Null) && G_UserRatingRequest.IsCompleted) /* [1276,9] */ {
+		if (G_UserRatingRequest.StatusCode == 200) /* [1278,13] */ {
+			Log("Envimix", "Rating submitted (200)."); /* [1280,17] */
+			declare SRatingClientResponse Response; /* [1282,17] */
+			Response.fromjson(G_UserRatingRequest.Result); /* [1284,17] */
+			declare Envimania::SRating[Text] Ratings = GetRatings(); /* [1286,17] */
+			Ratings[ConstructRatingFilterKey(Response.Rating.Filter)] = Response.Rating.Rating; /* [1287,17] */
+			SetRatings(Ratings); /* [1289,17] */
+			SetRatingsUpdatedAt(TextLib::ToInteger(TimeLib::GetCurrent())); /* [1292,17] */
 		}
 		else {
-			Log("Envimix", "Rating submission failed (" ^ G_UserRatingRequest.StatusCode ^ ")."); /* [1285,17] */
+			Log("Envimix", "Rating submission failed (" ^ G_UserRatingRequest.StatusCode ^ ")."); /* [1296,17] */
 		}
-		Http.Destroy(G_UserRatingRequest); /* [1288,13] */
-		G_UserRatingRequest = Null; /* [1289,13] */
+		Http.Destroy(G_UserRatingRequest); /* [1299,13] */
+		G_UserRatingRequest = Null; /* [1300,13] */
 	}
 }
 

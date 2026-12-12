@@ -572,11 +572,11 @@ Text Private_GetFullZone(Text[] _Zones, Integer _Index) {
 	return Zone; /* [762,9] */
 }
 
-Text Private_GetActivityPointsReleasedAt(Text _Car, Text _TitlePackReleasedAt) {
+Text Private_GetActivityPointsReleasedAt(Text _Car, Text _ReleasedAt) {
 	if (_Car == "TrafficCar") /* [768,9] */ {
 		return "1797008400"; /* [770,13] */
 	}
-	return _TitlePackReleasedAt; /* [772,9] */
+	return _ReleasedAt; /* [772,9] */
 }
 
 Void Private_UpdateLeaderboards(Boolean _UpdateResults) {
