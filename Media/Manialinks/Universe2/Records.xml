@@ -431,87 +431,99 @@ Void Private_AnimateRecordsIn() {
 	}
 }
 
+SEnvimaniaRecordsResponse Private_WithoutRemovedRecords(SEnvimaniaRecordsResponse _Response) {
+	declare SEnvimaniaRecord[] Records = []; /* [474,9] */
+	foreach (Record in _Response.Records) /* [475,9] */ {
+		if (!Record.Removed) /* [477,13] */ {
+			Records.add(Record); /* [479,17] */
+		}
+	}
+	declare SEnvimaniaRecordsResponse FilteredResponse = _Response; /* [483,9] */
+	FilteredResponse.Records = Records; /* [484,9] */
+	return FilteredResponse; /* [485,9] */
+}
+
 Void Private_UpdateRequest() {
-	declare netread Text Net_Car for GUIPlayer; /* [473,9] */
-	declare netread Integer Net_Gravity for GUIPlayer; /* [474,9] */
-	if (Net_Car == "" || GetEnvimixWebAPI() == "") /* [475,9] */ {
-		return; /* [477,13] */
+	declare netread Text Net_Car for GUIPlayer; /* [490,9] */
+	declare netread Integer Net_Gravity for GUIPlayer; /* [491,9] */
+	if (Net_Car == "" || GetEnvimixWebAPI() == "") /* [492,9] */ {
+		return; /* [494,13] */
 	}
-	declare Text Url = GetEnvimixWebAPI() ^ "/envimania/records/" ^ Map.MapInfo.MapUid ^ "/" ^ Net_Car ^ "?gravity=" ^ Net_Gravity ^ "&laps=" ^ Private_GetLaps() ^ "&zone=" ^ Private_GetFullZone(); /* [480,9] */
-	declare Boolean FilterChanged = Url != G_RequestedUrl; /* [481,9] */
-	declare Integer BestTime = Private_GetBestTime(); /* [482,9] */
-	if (!FilterChanged && BestTime != G_PreviousBestTime && BestTime > 0) /* [483,9] */ {
-		Private_CenterOnPlayerRecord(); /* [485,13] */
-		G_RefreshRequested = True; /* [486,13] */
+	declare Text Url = GetEnvimixWebAPI() ^ "/envimania/records/" ^ Map.MapInfo.MapUid ^ "/" ^ Net_Car ^ "?gravity=" ^ Net_Gravity ^ "&laps=" ^ Private_GetLaps() ^ "&zone=" ^ Private_GetFullZone(); /* [497,9] */
+	declare Boolean FilterChanged = Url != G_RequestedUrl; /* [498,9] */
+	declare Integer BestTime = Private_GetBestTime(); /* [499,9] */
+	if (!FilterChanged && BestTime != G_PreviousBestTime && BestTime > 0) /* [500,9] */ {
+		Private_CenterOnPlayerRecord(); /* [502,13] */
+		G_RefreshRequested = True; /* [503,13] */
 	}
-	G_PreviousBestTime = BestTime; /* [488,9] */
-	if (FilterChanged) /* [490,9] */ {
-		if (!(G_RecordsRequest == Null)) /* [492,13] */ {
-			Http.Destroy(G_RecordsRequest); /* [494,17] */
+	G_PreviousBestTime = BestTime; /* [505,9] */
+	if (FilterChanged) /* [507,9] */ {
+		if (!(G_RecordsRequest == Null)) /* [509,13] */ {
+			Http.Destroy(G_RecordsRequest); /* [511,17] */
 		}
-		G_RequestedUrl = Url; /* [496,13] */
-		G_Response.Records.clear(); /* [497,13] */
-		Private_SetRecords(""); /* [498,13] */
+		G_RequestedUrl = Url; /* [513,13] */
+		G_Response.Records.clear(); /* [514,13] */
+		Private_SetRecords(""); /* [515,13] */
 	}
-	if (FilterChanged || (G_RefreshRequested && G_RecordsRequest == Null)) /* [501,9] */ {
-		G_RefreshRequested = False; /* [503,13] */
-		G_RecordsRequest = Http.CreateGet(Url, False, "Authorization: Bearer " ^ GetEnvimixTurboUserToken()); /* [504,13] */
+	if (FilterChanged || (G_RefreshRequested && G_RecordsRequest == Null)) /* [518,9] */ {
+		G_RefreshRequested = False; /* [520,13] */
+		G_RecordsRequest = Http.CreateGet(Url, False, "Authorization: Bearer " ^ GetEnvimixTurboUserToken()); /* [521,13] */
 	}
-	if (!(G_RecordsRequest == Null) && G_RecordsRequest.IsCompleted) /* [507,9] */ {
-		declare Boolean WasEmpty = G_Response.Records.count == 0; /* [510,13] */
-		declare SEnvimaniaRecordsResponse Response; /* [511,13] */
-		if (G_RecordsRequest.StatusCode == 200 && Response.fromjson(G_RecordsRequest.Result)) /* [512,13] */ {
-			G_Response = Response; /* [514,17] */
-			declare Text Status = ""; /* [515,17] */
-			if (G_Response.Records.count == 0) /* [516,17] */ {
-				Status = "No records found"; /* [518,21] */
+	if (!(G_RecordsRequest == Null) && G_RecordsRequest.IsCompleted) /* [524,9] */ {
+		declare Boolean WasEmpty = G_Response.Records.count == 0; /* [527,13] */
+		declare SEnvimaniaRecordsResponse Response; /* [528,13] */
+		if (G_RecordsRequest.StatusCode == 200 && Response.fromjson(G_RecordsRequest.Result)) /* [529,13] */ {
+			G_Response = Private_WithoutRemovedRecords(Response); /* [531,17] */
+			declare Text Status = ""; /* [532,17] */
+			if (G_Response.Records.count == 0) /* [533,17] */ {
+				Status = "No records found"; /* [535,21] */
 			}
-			Private_SetRecords(Status); /* [520,17] */
+			Private_SetRecords(Status); /* [537,17] */
 		}
-		else if (WasEmpty) /* [522,18] */ {
-			Private_SetRecords("Could not load records"); /* [524,17] */
+		else if (WasEmpty) /* [539,18] */ {
+			Private_SetRecords("Could not load records"); /* [541,17] */
 		}
-		if (WasEmpty) /* [526,13] */ {
-			Private_AnimateRecordsIn(); /* [528,17] */
+		if (WasEmpty) /* [543,13] */ {
+			Private_AnimateRecordsIn(); /* [545,17] */
 		}
-		Http.Destroy(G_RecordsRequest); /* [530,13] */
-		G_RecordsRequest = Null; /* [531,13] */
+		Http.Destroy(G_RecordsRequest); /* [547,13] */
+		G_RecordsRequest = Null; /* [548,13] */
 	}
 }
 
 Void Private_FadeInToggle() {
-	foreach (Quad in [QuadToggleRecordsBackground, QuadToggleRecords]) /* [537,9] */ {
-		AnimMgr.Flush(Quad); /* [539,13] */
-		Quad.Opacity = 0.0; /* [540,13] */
+	foreach (Quad in [QuadToggleRecordsBackground, QuadToggleRecords]) /* [554,9] */ {
+		AnimMgr.Flush(Quad); /* [556,13] */
+		Quad.Opacity = 0.0; /* [557,13] */
 	}
-	QuadToggleRecords.RelativeRotation = Private_GetToggleRotation(); /* [544,9] */
-	foreach (Quad in [QuadToggleRecordsBackground, QuadToggleRecords]) /* [546,9] */ {
-		AnimMgr.Add(Quad, "<quad opacity=\"1\"/>", 250, CAnimManager::EAnimManagerEasing::QuadOut); /* [548,13] */
+	QuadToggleRecords.RelativeRotation = Private_GetToggleRotation(); /* [561,9] */
+	foreach (Quad in [QuadToggleRecordsBackground, QuadToggleRecords]) /* [563,9] */ {
+		AnimMgr.Add(Quad, "<quad opacity=\"1\"/>", 250, CAnimManager::EAnimManagerEasing::QuadOut); /* [565,13] */
 	}
 }
 
 Void Private_UpdatePanelVisibility(Boolean _ShowPanel) {
-	if (_ShowPanel) /* [554,9] */ {
-		if (!FrameRecordsPanel.Visible || G_FinishSlideStartedAt != -1) /* [556,13] */ {
-			AnimMgr.Flush(FrameRecordsPanel); /* [558,17] */
-			FrameRecordsPanel.RelativePosition_V3.X = -200.0; /* [559,17] */
-			Private_FadeInToggle(); /* [560,17] */
+	if (_ShowPanel) /* [571,9] */ {
+		if (!FrameRecordsPanel.Visible || G_FinishSlideStartedAt != -1) /* [573,13] */ {
+			AnimMgr.Flush(FrameRecordsPanel); /* [575,17] */
+			FrameRecordsPanel.RelativePosition_V3.X = -200.0; /* [576,17] */
+			Private_FadeInToggle(); /* [577,17] */
 		}
-		G_FinishSlideStartedAt = -1; /* [562,13] */
-		FrameRecordsPanel.Show(); /* [563,13] */
-		return; /* [564,13] */
+		G_FinishSlideStartedAt = -1; /* [579,13] */
+		FrameRecordsPanel.Show(); /* [580,13] */
+		return; /* [581,13] */
 	}
-	if (GetFinishedAt() != -1 && !GetOutro() && FrameRecordsPanel.Visible) /* [567,9] */ {
-		if (G_FinishSlideStartedAt == -1) /* [569,13] */ {
-			G_FinishSlideStartedAt = Now; /* [571,17] */
-			AnimMgr.Flush(FrameRecordsPanel); /* [572,17] */
-			AnimMgr.Add(FrameRecordsPanel, "<frame pos=\"-210 -10\"/>", C_FinishSlideDuration, CAnimManager::EAnimManagerEasing::QuadOut); /* [573,17] */
+	if (GetFinishedAt() != -1 && !GetOutro() && FrameRecordsPanel.Visible) /* [584,9] */ {
+		if (G_FinishSlideStartedAt == -1) /* [586,13] */ {
+			G_FinishSlideStartedAt = Now; /* [588,17] */
+			AnimMgr.Flush(FrameRecordsPanel); /* [589,17] */
+			AnimMgr.Add(FrameRecordsPanel, "<frame pos=\"-210 -10\"/>", C_FinishSlideDuration, CAnimManager::EAnimManagerEasing::QuadOut); /* [590,17] */
 		}
-		if (Now - G_FinishSlideStartedAt < C_FinishSlideDuration) /* [576,13] */ {
-			return; /* [578,17] */
+		if (Now - G_FinishSlideStartedAt < C_FinishSlideDuration) /* [593,13] */ {
+			return; /* [595,17] */
 		}
 	}
-	FrameRecordsPanel.Hide(); /* [582,9] */
+	FrameRecordsPanel.Hide(); /* [599,9] */
 }
 
 main() {
@@ -537,22 +549,22 @@ main() {
 	QuadRecordsLoading = (Page.GetFirstChild("QuadRecordsLoading") as CMlQuad);
 	LabelRecordsStatus = (Page.GetFirstChild("LabelRecordsStatus") as CMlLabel);
 
-	G_PendingScrollOffset = -1.; /* [587,9] */
-	declare persistent Boolean Persistent_RecordsPanelClosed for LocalUser; /* [588,9] */
-	G_PanelClosed = Persistent_RecordsPanelClosed; /* [589,9] */
-	if (G_PanelClosed) /* [590,9] */ {
-		FrameRecordsPanel.RelativePosition_V3.X = -200.0; /* [592,13] */
-		QuadToggleRecords.RelativeRotation = 180.0; /* [593,13] */
+	G_PendingScrollOffset = -1.; /* [604,9] */
+	declare persistent Boolean Persistent_RecordsPanelClosed for LocalUser; /* [605,9] */
+	G_PanelClosed = Persistent_RecordsPanelClosed; /* [606,9] */
+	if (G_PanelClosed) /* [607,9] */ {
+		FrameRecordsPanel.RelativePosition_V3.X = -200.0; /* [609,13] */
+		QuadToggleRecords.RelativeRotation = 180.0; /* [610,13] */
 	}
-	if (LocalUser.ZonePath == "") /* [596,9] */ {
-		G_Zones.add("World"); /* [598,13] */
+	if (LocalUser.ZonePath == "") /* [613,9] */ {
+		G_Zones.add("World"); /* [615,13] */
 	}
 	else {
-		G_Zones = TextLib::Split("|", LocalUser.ZonePath); /* [602,13] */
+		G_Zones = TextLib::Split("|", LocalUser.ZonePath); /* [619,13] */
 	}
-	QuadPreviousZone.Visible = G_Zones.count > 1; /* [604,9] */
-	QuadNextZone.Visible = G_Zones.count > 1; /* [605,9] */
-	Private_UpdateZoneLabel(); /* [606,9] */
+	QuadPreviousZone.Visible = G_Zones.count > 1; /* [621,9] */
+	QuadNextZone.Visible = G_Zones.count > 1; /* [622,9] */
+	Private_UpdateZoneLabel(); /* [623,9] */
 	while (True) {
 		yield;
 		foreach (Event in PendingEvents) {
@@ -616,29 +628,29 @@ main() {
 				}
 			}
 		}
-		if (G_PreviousGhostToUpload && !GetGhostToUpload()) /* [611,9] */ {
-			G_RefreshRequested = True; /* [613,13] */
+		if (G_PreviousGhostToUpload && !GetGhostToUpload()) /* [628,9] */ {
+			G_RefreshRequested = True; /* [630,13] */
 		}
-		G_PreviousGhostToUpload = GetGhostToUpload(); /* [615,9] */
-		declare Boolean ShowPanel = Private_IsVisible(); /* [617,9] */
-		Private_UpdatePanelVisibility(ShowPanel); /* [618,9] */
-		declare Boolean RecordsVisible = ShowPanel && !G_PanelClosed; /* [619,9] */
-		if (RecordsVisible) /* [620,9] */ {
-			Private_UpdateRequest(); /* [622,13] */
-			if (!G_PreviousRecordsVisible) /* [623,13] */ {
-				Private_CenterOnPlayerRecord(); /* [625,17] */
-				AnimMgr.Flush(FrameRecordsPanel); /* [626,17] */
-				AnimMgr.Add(FrameRecordsPanel, "<frame pos=\"-158 -10\"/>", 250, CAnimManager::EAnimManagerEasing::QuadOut); /* [627,17] */
+		G_PreviousGhostToUpload = GetGhostToUpload(); /* [632,9] */
+		declare Boolean ShowPanel = Private_IsVisible(); /* [634,9] */
+		Private_UpdatePanelVisibility(ShowPanel); /* [635,9] */
+		declare Boolean RecordsVisible = ShowPanel && !G_PanelClosed; /* [636,9] */
+		if (RecordsVisible) /* [637,9] */ {
+			Private_UpdateRequest(); /* [639,13] */
+			if (!G_PreviousRecordsVisible) /* [640,13] */ {
+				Private_CenterOnPlayerRecord(); /* [642,17] */
+				AnimMgr.Flush(FrameRecordsPanel); /* [643,17] */
+				AnimMgr.Add(FrameRecordsPanel, "<frame pos=\"-158 -10\"/>", 250, CAnimManager::EAnimManagerEasing::QuadOut); /* [644,17] */
 			}
-			Private_UpdateScroll(); /* [629,13] */
+			Private_UpdateScroll(); /* [646,13] */
 		}
 		else {
-			Private_EndScrollbarDrag(); /* [633,13] */
+			Private_EndScrollbarDrag(); /* [650,13] */
 		}
-		G_PreviousRecordsVisible = RecordsVisible; /* [635,9] */
-		QuadRecordsLoading.Visible = FrameRecordsPanel.Visible && !G_PanelClosed && !(G_RecordsRequest == Null) && G_Response.Records.count == 0; /* [637,9] */
-		if (QuadRecordsLoading.Visible) /* [638,9] */ {
-			QuadRecordsLoading.RelativeRotation += Period / 5.; /* [640,13] */
+		G_PreviousRecordsVisible = RecordsVisible; /* [652,9] */
+		QuadRecordsLoading.Visible = FrameRecordsPanel.Visible && !G_PanelClosed && !(G_RecordsRequest == Null) && G_Response.Records.count == 0; /* [654,9] */
+		if (QuadRecordsLoading.Visible) /* [655,9] */ {
+			QuadRecordsLoading.RelativeRotation += Period / 5.; /* [657,13] */
 		}
 	}
 }
