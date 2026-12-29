@@ -95,7 +95,7 @@
 #Setting S_EnableTrafficCarInStadium True as _("* Enable TrafficCar in Stadium")
 #Setting S_UseUnitedModels True as _("* Use United models")
 #Setting S_AlwaysUseVehicleItems False as _("* Always use vehicle items")
-#Setting S_VehicleFolder "Vehicles\\" as _("* Vehicle folder")
+#Setting S_VehicleFolder "CommonVehicles\\" as _("* Vehicle folder")
 #Setting S_VehicleFileFormat "%1.Item.Gbx" as _("* Vehicle file format")
 #Setting S_CarsFile "Cars.json" as "<hidden>"
 #Setting S_SkinsFile "Skins_NadeoEnvimix.json" as _("* Skins.json file")
@@ -306,6 +306,16 @@ Boolean GetOverrideEnableDefaultCar() {
 Void SetOverrideEnableDefaultCar(Boolean _Value) {
 	declare netwrite Boolean Net_OverrideEnableDefaultCar for Teams[0];
 	Net_OverrideEnableDefaultCar = _Value;
+}
+
+Boolean GetDisableDefaultCarOnMap() {
+	declare netwrite Boolean Net_DisableDefaultCarOnMap for Teams[0];
+	return Net_DisableDefaultCarOnMap;
+}
+
+Void SetDisableDefaultCarOnMap(Boolean _Value) {
+	declare netwrite Boolean Net_DisableDefaultCarOnMap for Teams[0];
+	Net_DisableDefaultCarOnMap = _Value;
 }
 
 Integer GetFinishedAt() {
@@ -601,309 +611,335 @@ if (S_UseScriptCallbacks != PreviousUseScriptCallbacks) {
 ***
 
 Void Private_AddBackwardsCompatibleItems() {
-	ItemList_Add("DesertCar"); /* [198,9] */
-	ItemList_Add("SnowCar"); /* [199,9] */
-	ItemList_Add("RallyCar"); /* [200,9] */
-	ItemList_Add("BayCar"); /* [201,9] */
-	ItemList_Add("IslandCar"); /* [202,9] */
-	ItemList_Add("CoastCar"); /* [203,9] */
-	ItemList_Add("CanyonVehicle.Item.Gbx"); /* [206,9] */
-	ItemList_Add("StadiumVehicle.Item.Gbx"); /* [207,9] */
-	ItemList_Add("ValleyVehicle.Item.Gbx"); /* [208,9] */
-	ItemList_Add("LagoonVehicle.Item.Gbx"); /* [209,9] */
-	ItemList_Add("DesertCarNew.Item.Gbx"); /* [211,9] */
-	ItemList_Add("SnowCarNew.Item.Gbx"); /* [212,9] */
-	ItemList_Add("RallyCarNew.Item.Gbx"); /* [213,9] */
-	ItemList_Add("BayCarNew.Item.Gbx"); /* [214,9] */
-	ItemList_Add("IslandCarNew.Item.Gbx"); /* [215,9] */
-	ItemList_Add("CoastCarNew.Item.Gbx"); /* [216,9] */
-	ItemList_Add("DesertCarOnStadium.Item.Gbx"); /* [218,9] */
-	ItemList_Add("SnowCarOnStadium.Item.Gbx"); /* [219,9] */
-	ItemList_Add("RallyCarOnStadium.Item.Gbx"); /* [220,9] */
-	ItemList_Add("BayCarOnStadium.Item.Gbx"); /* [221,9] */
-	ItemList_Add("IslandCarOnStadium.Item.Gbx"); /* [222,9] */
-	ItemList_Add("CoastCarOnStadium.Item.Gbx"); /* [223,9] */
+	ItemList_Add("DesertCar"); /* [200,9] */
+	ItemList_Add("SnowCar"); /* [201,9] */
+	ItemList_Add("RallyCar"); /* [202,9] */
+	ItemList_Add("BayCar"); /* [203,9] */
+	ItemList_Add("IslandCar"); /* [204,9] */
+	ItemList_Add("CoastCar"); /* [205,9] */
+	ItemList_Add("CanyonVehicle.Item.Gbx"); /* [208,9] */
+	ItemList_Add("StadiumVehicle.Item.Gbx"); /* [209,9] */
+	ItemList_Add("ValleyVehicle.Item.Gbx"); /* [210,9] */
+	ItemList_Add("LagoonVehicle.Item.Gbx"); /* [211,9] */
+	ItemList_Add("DesertCarNew.Item.Gbx"); /* [213,9] */
+	ItemList_Add("SnowCarNew.Item.Gbx"); /* [214,9] */
+	ItemList_Add("RallyCarNew.Item.Gbx"); /* [215,9] */
+	ItemList_Add("BayCarNew.Item.Gbx"); /* [216,9] */
+	ItemList_Add("IslandCarNew.Item.Gbx"); /* [217,9] */
+	ItemList_Add("CoastCarNew.Item.Gbx"); /* [218,9] */
+	ItemList_Add("DesertCarOnStadium.Item.Gbx"); /* [220,9] */
+	ItemList_Add("SnowCarOnStadium.Item.Gbx"); /* [221,9] */
+	ItemList_Add("RallyCarOnStadium.Item.Gbx"); /* [222,9] */
+	ItemList_Add("BayCarOnStadium.Item.Gbx"); /* [223,9] */
+	ItemList_Add("IslandCarOnStadium.Item.Gbx"); /* [224,9] */
+	ItemList_Add("CoastCarOnStadium.Item.Gbx"); /* [225,9] */
+}
+
+Void Private_AddPreviousVehicleItems() {
+	if (S_VehicleFolder == "CommonVehicles\\") /* [232,9] */ {
+		ItemList_Add("Vehicles/BayCar.Item.Gbx"); /* [234,13] */
+		ItemList_Add("Vehicles/CanyonCar.Item.Gbx"); /* [235,13] */
+		ItemList_Add("Vehicles/CoastCar.Item.Gbx"); /* [236,13] */
+		ItemList_Add("Vehicles/DesertCar.Item.Gbx"); /* [237,13] */
+		ItemList_Add("Vehicles/IslandCar.Item.Gbx"); /* [238,13] */
+		ItemList_Add("Vehicles/LagoonCar.Item.Gbx"); /* [239,13] */
+		ItemList_Add("Vehicles/RallyCar.Item.Gbx"); /* [240,13] */
+		ItemList_Add("Vehicles/SnowCar.Item.Gbx"); /* [241,13] */
+		ItemList_Add("Vehicles/StadiumCar.Item.Gbx"); /* [242,13] */
+		ItemList_Add("Vehicles/TrafficCar.Item.Gbx"); /* [243,13] */
+		ItemList_Add("Vehicles/ValleyCar.Item.Gbx"); /* [244,13] */
+	}
+}
+
+Boolean IsDefaultCarEnabled() {
+	return GetOverrideEnableDefaultCar() || (S_EnableDefaultCar && !GetDisableDefaultCarOnMap()); /* [250,9] */
 }
 
 ***OnServerInit***
 ***
-Log("Envimix", "Initializing server..."); /* [228,9] */
-G_EnvimaniaSessionRequestTimeout = -1; /* [230,9] */
-G_EnvimaniaSessionFirstRequestTimeout = -1; /* [231,9] */
-G_EnvimaniaSessionExtendRequestedAt = -1; /* [232,9] */
-UIManager.UIAll.OverlayHideChrono = True; /* [235,9] */
-UIManager.UIAll.OverlayHideBackground = True; /* [236,9] */
-UIManager.UIAll.OverlayHideCheckPointTime = True; /* [237,9] */
-UIManager.UIAll.OverlayHideChat = False; /* [238,9] */
-UIManager.UIAll.OverlayChatOffset = <0., 0.15>; /* [239,9] */
-UIManager.UIAll.OverlayChatLineCount = 8; /* [240,9] */
-UIManager.UIAll.OverlayChatHideAvatar = True; /* [241,9] */
-UIManager.UIAll.OverlayHideCountdown = True; /* [242,9] */
-UIManager.UIAll.OverlayHideSpeedAndDist = True; /* [243,9] */
-UIManager.UIAll.OverlayHidePosition = True; /* [244,9] */
-UIManager.UIAll.OverlayHideMapInfo = True; /* [245,9] */
-UIManager.UIAll.OverlayHideRoundScores = True; /* [246,9] */
-UIManager.UIAll.OverlayHidePersonnalBestAndRank = True; /* [247,9] */
-UIManager.UIAll.OverlayHideCheckPointList = True; /* [248,9] */
-UIManager.UIAll.OverlayHideEndMapLadderRecap = True; /* [249,9] */
-UIManager.UIAll.OverlayHideSpectatorInfos = True; /* [250,9] */
-UIManager.UIAll.OverlayHideGauges = True; /* [251,9] */
-UIManager.UIAll.ScoreTableOnlyManialink = True; /* [252,9] */
-UIManager.UIAll.SmallScoreTableVisibility = CUIConfig::EVisibility::ForcedHidden; /* [253,9] */
-declare Text[] Tm2CarNames = ["CanyonCar", "StadiumCar", "ValleyCar", "LagoonCar"]; /* [256,9] */
-if (S_EnableTrafficCar) /* [258,9] */ {
-	Tm2CarNames.add("TrafficCar"); /* [260,13] */
+Log("Envimix", "Initializing server..."); /* [255,9] */
+G_EnvimaniaSessionRequestTimeout = -1; /* [257,9] */
+G_EnvimaniaSessionFirstRequestTimeout = -1; /* [258,9] */
+G_EnvimaniaSessionExtendRequestedAt = -1; /* [259,9] */
+UIManager.UIAll.OverlayHideChrono = True; /* [262,9] */
+UIManager.UIAll.OverlayHideBackground = True; /* [263,9] */
+UIManager.UIAll.OverlayHideCheckPointTime = True; /* [264,9] */
+UIManager.UIAll.OverlayHideChat = False; /* [265,9] */
+UIManager.UIAll.OverlayChatOffset = <0., 0.15>; /* [266,9] */
+UIManager.UIAll.OverlayChatLineCount = 8; /* [267,9] */
+UIManager.UIAll.OverlayChatHideAvatar = True; /* [268,9] */
+UIManager.UIAll.OverlayHideCountdown = True; /* [269,9] */
+UIManager.UIAll.OverlayHideSpeedAndDist = True; /* [270,9] */
+UIManager.UIAll.OverlayHidePosition = True; /* [271,9] */
+UIManager.UIAll.OverlayHideMapInfo = True; /* [272,9] */
+UIManager.UIAll.OverlayHideRoundScores = True; /* [273,9] */
+UIManager.UIAll.OverlayHidePersonnalBestAndRank = True; /* [274,9] */
+UIManager.UIAll.OverlayHideCheckPointList = True; /* [275,9] */
+UIManager.UIAll.OverlayHideEndMapLadderRecap = True; /* [276,9] */
+UIManager.UIAll.OverlayHideSpectatorInfos = True; /* [277,9] */
+UIManager.UIAll.OverlayHideGauges = True; /* [278,9] */
+UIManager.UIAll.ScoreTableOnlyManialink = True; /* [279,9] */
+UIManager.UIAll.SmallScoreTableVisibility = CUIConfig::EVisibility::ForcedHidden; /* [280,9] */
+declare Text[] Tm2CarNames = ["CanyonCar", "StadiumCar", "ValleyCar", "LagoonCar"]; /* [283,9] */
+if (S_EnableTrafficCar) /* [285,9] */ {
+	Tm2CarNames.add("TrafficCar"); /* [287,13] */
 }
-declare Text[] UnitedCarNames = ["DesertCar", "SnowCar", "RallyCar", "IslandCar", "BayCar", "CoastCar"]; /* [263,9] */
-G_Cars.clear(); /* [265,9] */
-G_SpecialCars.clear(); /* [266,9] */
-G_UnitedCars.clear(); /* [267,9] */
-G_CustomCars.clear(); /* [268,9] */
-ClearDisplayedCars(); /* [269,9] */
-ClearItemCars(); /* [270,9] */
-declare netwrite SSkin[Text][Text] Net_Skins for Teams[0]; /* [272,9] */
-if (S_SkinsFile != "") /* [274,9] */ {
-	Log("Envimix", "Reading " ^ S_SkinsFile ^ "..."); /* [276,13] */
-	declare Text SkinContent = ReadFile(S_SkinsFile); /* [278,13] */
-	if (SkinContent == "") /* [280,13] */ {
-		Log("Envimix", "NOTE: " ^ S_SkinsFile ^ " is empty or nonexisting. Skin system is going to be disabled."); /* [282,17] */
+declare Text[] UnitedCarNames = ["DesertCar", "SnowCar", "RallyCar", "IslandCar", "BayCar", "CoastCar"]; /* [290,9] */
+G_Cars.clear(); /* [292,9] */
+G_SpecialCars.clear(); /* [293,9] */
+G_UnitedCars.clear(); /* [294,9] */
+G_CustomCars.clear(); /* [295,9] */
+ClearDisplayedCars(); /* [296,9] */
+ClearItemCars(); /* [297,9] */
+declare netwrite SSkin[Text][Text] Net_Skins for Teams[0]; /* [299,9] */
+if (S_SkinsFile != "") /* [301,9] */ {
+	Log("Envimix", "Reading " ^ S_SkinsFile ^ "..."); /* [303,13] */
+	declare Text SkinContent = ReadFile(S_SkinsFile); /* [305,13] */
+	if (SkinContent == "") /* [307,13] */ {
+		Log("Envimix", "NOTE: " ^ S_SkinsFile ^ " is empty or nonexisting. Skin system is going to be disabled."); /* [309,17] */
 	}
 	else {
-		Net_Skins.fromjson(SkinContent); /* [286,17] */
+		Net_Skins.fromjson(SkinContent); /* [313,17] */
 	}
 }
-ItemList_Begin(); /* [290,9] */
-declare Text[Text] ItemCars = []; /* [292,9] */
-if (S_EnableTM2Cars) /* [294,9] */ {
-	foreach (Car in Tm2CarNames) /* [296,13] */ {
-		declare Text ItemName = Car; /* [298,17] */
-		Log("Envimix", "Adding " ^ ItemName ^ "..."); /* [299,17] */
+ItemList_Begin(); /* [317,9] */
+declare Text[Text] ItemCars = []; /* [319,9] */
+if (S_EnableTM2Cars) /* [321,9] */ {
+	foreach (Car in Tm2CarNames) /* [323,13] */ {
+		declare Text ItemName = Car; /* [325,17] */
+		Log("Envimix", "Adding " ^ ItemName ^ "..."); /* [326,17] */
 		G_Cars[Car] = [];
-		G_Cars[Car][""] = ItemList_Add(ItemName); /* [301,17] */
-		if (Net_Skins.existskey(Car)) /* [306,17] */ {
-			foreach (Name => Skin in Net_Skins[Car]) /* [308,21] */ {
-				declare Text ItemNameForSkin = ItemName; /* [310,25] */
-				if (Skin.Model != "") /* [311,25] */ 				ItemNameForSkin = Skin.Model; /* [312,29] */
-				Log("Envimix", "Adding " ^ ItemNameForSkin ^ " with skin " ^ Skin.File ^ "..."); /* [313,25] */
-				G_Cars[Car][Name] = ItemList_AddWithSkin(ItemNameForSkin, "Skins/Models/" ^ Skin.File); /* [314,25] */
+		G_Cars[Car][""] = ItemList_Add(ItemName); /* [328,17] */
+		if (Net_Skins.existskey(Car)) /* [333,17] */ {
+			foreach (Name => Skin in Net_Skins[Car]) /* [335,21] */ {
+				declare Text ItemNameForSkin = ItemName; /* [337,25] */
+				if (Skin.Model != "") /* [338,25] */ 				ItemNameForSkin = Skin.Model; /* [339,29] */
+				Log("Envimix", "Adding " ^ ItemNameForSkin ^ " with skin " ^ Skin.File ^ "..."); /* [340,25] */
+				G_Cars[Car][Name] = ItemList_AddWithSkin(ItemNameForSkin, "Skins/Models/" ^ Skin.File); /* [341,25] */
 			}
 		}
-		ItemCars[Car] = ItemName; /* [318,17] */
-		if (S_AlwaysUseVehicleItems || (S_EnableStadiumEnvimix && Car != "StadiumCar" && Car != "TrafficCar") || (S_EnableTrafficCarInStadium && Car == "TrafficCar")) /* [320,17] */ {
-			ItemName = S_VehicleFolder ^ TextLib::Replace(S_VehicleFileFormat, "%1", Car); /* [322,21] */
-			G_SpecialCars[Car] = [];
-			G_SpecialCars[Car][""] = ItemList_Add(ItemName); /* [323,21] */
-			if (Net_Skins.existskey(Car)) /* [328,21] */ {
-				foreach (Name => Skin in Net_Skins[Car]) /* [330,25] */ {
-					declare Text ItemNameForSkin = ItemName; /* [332,29] */
-					if (Skin.Model != "") /* [333,29] */ 					ItemNameForSkin = Skin.Model; /* [334,33] */
-					Log("Envimix", "Adding " ^ ItemNameForSkin ^ " with skin " ^ Skin.File ^ "..."); /* [335,29] */
-					G_SpecialCars[Car][Name] = ItemList_AddWithSkin(ItemNameForSkin, "Skins/Models/" ^ Skin.File); /* [336,29] */
+		ItemCars[Car] = ItemName; /* [345,17] */
+		if (S_AlwaysUseVehicleItems || (S_EnableStadiumEnvimix && Car != "StadiumCar" && Car != "TrafficCar") || (S_EnableTrafficCarInStadium && Car == "TrafficCar")) /* [347,17] */ {
+			ItemName = S_VehicleFolder ^ TextLib::Replace(S_VehicleFileFormat, "%1", Car); /* [349,21] */
+			G_SpecialCars[Car] = []; /* [350,21] */
+			if (Car == "CanyonCar" || Car == "ValleyCar" || Car == "LagoonCar") /* [352,21] */ {
+				G_SpecialCars[Car][""] = ItemList_AddWithSkin(ItemName, "Profile"); /* [355,25] */
+			}
+			else {
+				G_SpecialCars[Car][""] = ItemList_Add(ItemName); /* [359,25] */
+			}
+			if (Net_Skins.existskey(Car)) /* [362,21] */ {
+				foreach (Name => Skin in Net_Skins[Car]) /* [364,25] */ {
+					declare Text ItemNameForSkin = ItemName; /* [366,29] */
+					if (Skin.Model != "") /* [367,29] */ 					ItemNameForSkin = Skin.Model; /* [368,33] */
+					Log("Envimix", "Adding " ^ ItemNameForSkin ^ " with skin " ^ Skin.File ^ "..."); /* [369,29] */
+					G_SpecialCars[Car][Name] = ItemList_AddWithSkin(ItemNameForSkin, "Skins/Models/" ^ Skin.File); /* [370,29] */
 				}
 			}
 		}
 	}
 }
-if (S_EnableUnitedCars) /* [344,9] */ {
-	foreach (Car in UnitedCarNames) /* [346,13] */ {
-		declare Text ItemName = Car; /* [348,17] */
-		if (S_UseUnitedModels) /* [350,17] */ {
-			ItemName = S_VehicleFolder ^ TextLib::Replace(S_VehicleFileFormat, "%1", Car); /* [352,21] */
+if (S_EnableUnitedCars) /* [378,9] */ {
+	foreach (Car in UnitedCarNames) /* [380,13] */ {
+		declare Text ItemName = Car; /* [382,17] */
+		if (S_UseUnitedModels) /* [384,17] */ {
+			ItemName = S_VehicleFolder ^ TextLib::Replace(S_VehicleFileFormat, "%1", Car); /* [386,21] */
 		}
-		Log("Envimix", "Adding " ^ ItemName ^ "..."); /* [355,17] */
+		Log("Envimix", "Adding " ^ ItemName ^ "..."); /* [389,17] */
 		G_UnitedCars[Car] = [];
-		G_UnitedCars[Car][""] = ItemList_Add(ItemName); /* [356,17] */
-		if (Net_Skins.existskey(Car)) /* [361,17] */ {
-			foreach (Name => Skin in Net_Skins[Car]) /* [363,21] */ {
-				Log("Envimix", "Adding " ^ ItemName ^ " with skin " ^ Skin.File ^ "..."); /* [365,25] */
-				G_UnitedCars[Car][Name] = ItemList_AddWithSkin(ItemName, "Skins/Models/" ^ Skin.File); /* [366,25] */
+		G_UnitedCars[Car][""] = ItemList_Add(ItemName); /* [390,17] */
+		if (Net_Skins.existskey(Car)) /* [395,17] */ {
+			foreach (Name => Skin in Net_Skins[Car]) /* [397,21] */ {
+				Log("Envimix", "Adding " ^ ItemName ^ " with skin " ^ Skin.File ^ "..."); /* [399,25] */
+				G_UnitedCars[Car][Name] = ItemList_AddWithSkin(ItemName, "Skins/Models/" ^ Skin.File); /* [400,25] */
 			}
 		}
-		ItemCars[Car] = ItemName; /* [370,17] */
+		ItemCars[Car] = ItemName; /* [404,17] */
 	}
 }
-SetItemCars(ItemCars); /* [374,9] */
-Private_AddBackwardsCompatibleItems(); /* [376,9] */
-ItemList_End(); /* [378,9] */
-Log("Envimix", "All items successfully added!"); /* [380,9] */
-foreach (Name => Car in G_Cars) /* [382,9] */ AddToDisplayedCars(Name); /* [382,43] */
-foreach (Name => Car in G_UnitedCars) /* [383,9] */ AddToDisplayedCars(Name); /* [383,49] */
-foreach (Name => Car in G_CustomCars) /* [384,9] */ AddToDisplayedCars(Name); /* [384,49] */
-SetEnvimaniaStatusMessage("Envimania not connected"); /* [386,9] */
-SetFinishedAt(-1); /* [388,9] */
+SetItemCars(ItemCars); /* [408,9] */
+Private_AddPreviousVehicleItems(); /* [410,9] */
+Private_AddBackwardsCompatibleItems(); /* [411,9] */
+ItemList_End(); /* [413,9] */
+Log("Envimix", "All items successfully added!"); /* [415,9] */
+foreach (Name => Car in G_Cars) /* [417,9] */ AddToDisplayedCars(Name); /* [417,43] */
+foreach (Name => Car in G_UnitedCars) /* [418,9] */ AddToDisplayedCars(Name); /* [418,49] */
+foreach (Name => Car in G_CustomCars) /* [419,9] */ AddToDisplayedCars(Name); /* [419,49] */
+SetEnvimaniaStatusMessage("Envimania not connected"); /* [421,9] */
+SetFinishedAt(-1); /* [423,9] */
 ***
 
 ***BeforeServerStart***
 ***
-foreach (Player in AllPlayers) /* [393,9] */ {
-	declare netwrite Integer Net_PrepareLoading for UIManager.GetUI(Player); /* [395,13] */
-	Net_PrepareLoading = -1; /* [396,13] */
+foreach (Player in AllPlayers) /* [428,9] */ {
+	declare netwrite Integer Net_PrepareLoading for UIManager.GetUI(Player); /* [430,13] */
+	Net_PrepareLoading = -1; /* [431,13] */
 }
 ***
 
 Void CreateLayer(Text _LayerName, CUILayer::EUILayerType _LayerType) {
-	Log("Envimix", "Creating layer " ^ _LayerName ^ "..."); /* [402,9] */
-	CreateLayer(_LayerName, _LayerType, ReadFile("Manialinks/Universe2/" ^ _LayerName ^ ".xml")); /* [403,9] */
+	Log("Envimix", "Creating layer " ^ _LayerName ^ "..."); /* [437,9] */
+	CreateLayer(_LayerName, _LayerType, ReadFile("Manialinks/Universe2/" ^ _LayerName ^ ".xml")); /* [438,9] */
 }
 
 Void CreateLayer(Text _LayerName, CUILayer::EUILayerType _LayerType, Text _ToReplace, Text _ReplaceWith) {
-	Log("Envimix", "Creating layer " ^ _LayerName ^ "..."); /* [408,9] */
-	CreateLayer(_LayerName, _LayerType, ReadFile("Manialinks/Universe2/" ^ _LayerName ^ ".xml"), _ToReplace, _ReplaceWith); /* [409,9] */
+	Log("Envimix", "Creating layer " ^ _LayerName ^ "..."); /* [443,9] */
+	CreateLayer(_LayerName, _LayerType, ReadFile("Manialinks/Universe2/" ^ _LayerName ^ ".xml"), _ToReplace, _ReplaceWith); /* [444,9] */
 }
 
 Void CreateServersideLayers() {
-	UIManager.UIAll.OverlayHide321Go = True; /* [414,9] */
-	Log("Envimix", "Creating manialinks..."); /* [416,9] */
-	CreateLayer("321Go", CUILayer::EUILayerType::Normal); /* [418,9] */
-	CreateLayer("Dashboard2", CUILayer::EUILayerType::Normal); /* [419,9] */
-	CreateLayer("PrePostLoading", CUILayer::EUILayerType::Normal); /* [420,9] */
-	CreateLayer("TimeLimit", CUILayer::EUILayerType::Normal); /* [421,9] */
-	CreateLayer("LiveRankingsCar2", CUILayer::EUILayerType::Normal); /* [422,9] */
-	CreateLayer("RankingsCar", CUILayer::EUILayerType::Normal); /* [423,9] */
-	CreateLayer("Score", CUILayer::EUILayerType::Normal); /* [424,9] */
-	CreateLayer("Rating", CUILayer::EUILayerType::Normal); /* [425,9] */
-	CreateLayer("Status2", CUILayer::EUILayerType::Normal); /* [426,9] */
-	CreateLayer("Envimania", CUILayer::EUILayerType::Normal); /* [427,9] */
-	CreateLayer("Map", CUILayer::EUILayerType::Normal); /* [428,9] */
-	CreateLayer("Checkpoint3", CUILayer::EUILayerType::Normal); /* [429,9] */
-	CreateLayer("Notice", CUILayer::EUILayerType::Normal); /* [430,9] */
-	CreateLayer("Stunt", CUILayer::EUILayerType::Normal); /* [431,9] */
-	CreateLayer("SpectatorCount", CUILayer::EUILayerType::Normal); /* [432,9] */
-	CreateLayer("SpectatorInfo", CUILayer::EUILayerType::Normal); /* [433,9] */
-	CreateLayer("SpectatorEffect", CUILayer::EUILayerType::Normal); /* [434,9] */
-	CreateLayer("MusicPlayer", CUILayer::EUILayerType::Normal); /* [435,9] */
-	CreateLayer("Multilap", CUILayer::EUILayerType::Normal); /* [436,9] */
-	declare Text VehicleManialink = "<quad z-index=\"-1\" pos=\"0 " ^ -GetDisplayedCars().count * 20 / 2 ^ "\" size=\"320 " ^ GetDisplayedCars().count * 20 + 160 ^ "\" halign=\"center\" valign=\"center\" style=\"Bgs1InRace\" substyle=\"BgEmpty\" scriptevents=\"1\"/>"; /* [438,9] */
-	VehicleManialink = VehicleManialink ^ "<frame id=\"FrameInnerVehicles\">"; /* [439,9] */
-	for (I, 0, GetDisplayedCars().count - 1) /* [441,9] */ {
-		declare Text Vehicle = GetDisplayedCars()[I]; /* [443,13] */
-		VehicleManialink = VehicleManialink ^ "    <frame pos=\"0 " ^ -I * 20 ^ "\" data-id=\"" ^ I ^ "\" data-car=\"" ^ Vehicle ^ "\">"; /* [444,13] */
-		VehicleManialink = VehicleManialink ^ "        <frame z-index=\"0\" id=\"FrameBackground\">"; /* [445,13] */
-		VehicleManialink = VehicleManialink ^ "            <quad z-index=\"0\" size=\"80 19\" valign=\"center\" halign=\"center\" style=\"Bgs1\" substyle=\"BgCardList\" opacity=\"1\"/>"; /* [446,13] */
-		VehicleManialink = VehicleManialink ^ "        </frame>"; /* [447,13] */
-		VehicleManialink = VehicleManialink ^ "        <quad z-index=\"1\" size=\"80 19\" id=\"QuadVehicle\" valign=\"center\" halign=\"center\" style=\"Bgs1\" substyle=\"BgCardInventoryItem\" scriptevents=\"1\" modulatecolor=\"258\" opacity=\".5\"/>"; /* [448,13] */
-		VehicleManialink = VehicleManialink ^ "        <quad id=\"QuadVehicleIcon\" pos=\"-34.5 5\" z-index=\"2\" size=\"7.5 7.5\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/Cars/" ^ Vehicle ^ ".png\"/>"; /* [449,13] */
-		VehicleManialink = VehicleManialink ^ "        <label pos=\"0 -0.5\" z-index=\"3\" size=\"70 10\" text=\"" ^ Vehicle ^ "\" halign=\"center\" valign=\"center2\" textsize=\"6\" textfont=\"RajdhaniMono\" id=\"LabelVehicle\"/>"; /* [450,13] */
-		VehicleManialink = VehicleManialink ^ "        <label pos=\"37.5 -8\" z-index=\"2\" size=\"75 5\" text=\"Default\" textprefix=\"$t\" halign=\"right\" valign=\"bottom\" textfont=\"Oswald\" textsize=\"2\" textcolor=\"FF0\" id=\"LabelDefault\" hidden=\"1\"/>"; /* [451,13] */
-		VehicleManialink = VehicleManialink ^ "        <quad pos=\"35 5\" z-index=\"3\" size=\"7.5 7.5\" halign=\"center\" valign=\"center\" style=\"BgRaceScore2\" substyle=\"Fame\" id=\"QuadStar\" hidden=\"1\"/>"; /* [452,13] */
-		VehicleManialink = VehicleManialink ^ "        <gauge id=\"GaugeDifficulty\" pos=\"-40 -5\" z-index=\"3\" size=\"11 6.5\" drawbg=\"0\" valign=\"center\" ratio=\"0\"/>"; /* [453,13] */
-		VehicleManialink = VehicleManialink ^ "        <gauge id=\"GaugeQuality\" pos=\"-40 -7\" z-index=\"3\" size=\"11 6.5\" drawbg=\"0\" valign=\"center\" ratio=\"0\"/>"; /* [454,13] */
-		VehicleManialink = VehicleManialink ^ "        <quad id=\"QuadFlash\" z-index=\"4\" size=\"80 19\" valign=\"center\" halign=\"center\" style=\"Bgs1\" substyle=\"BgWindow4\" opacity=\"0\"/>"; /* [455,13] */
-		VehicleManialink = VehicleManialink ^ "        <label id=\"LabelTotalTime\" size=\"32 5\" text=\"0s\" valign=\"center2\" z-index=\"3\" textfont=\"RajdhaniMono\" pos=\"-29 -7\" textsize=\"0.6\" textcolor=\"AAAA\" hidden=\"1\"/>"; /* [456,13] */
-		VehicleManialink = VehicleManialink ^ "     </frame>"; /* [457,13] */
+	UIManager.UIAll.OverlayHide321Go = True; /* [449,9] */
+	Log("Envimix", "Creating manialinks..."); /* [451,9] */
+	CreateLayer("321Go", CUILayer::EUILayerType::Normal); /* [453,9] */
+	CreateLayer("Dashboard2", CUILayer::EUILayerType::Normal); /* [454,9] */
+	CreateLayer("PrePostLoading", CUILayer::EUILayerType::Normal); /* [455,9] */
+	CreateLayer("TimeLimit", CUILayer::EUILayerType::Normal); /* [456,9] */
+	CreateLayer("LiveRankingsCar2", CUILayer::EUILayerType::Normal); /* [457,9] */
+	CreateLayer("RankingsCar", CUILayer::EUILayerType::Normal); /* [458,9] */
+	CreateLayer("Score", CUILayer::EUILayerType::Normal); /* [459,9] */
+	CreateLayer("Rating", CUILayer::EUILayerType::Normal); /* [460,9] */
+	CreateLayer("Status2", CUILayer::EUILayerType::Normal); /* [461,9] */
+	CreateLayer("Envimania", CUILayer::EUILayerType::Normal); /* [462,9] */
+	CreateLayer("Map", CUILayer::EUILayerType::Normal); /* [463,9] */
+	CreateLayer("Checkpoint3", CUILayer::EUILayerType::Normal); /* [464,9] */
+	CreateLayer("Notice", CUILayer::EUILayerType::Normal); /* [465,9] */
+	CreateLayer("Stunt", CUILayer::EUILayerType::Normal); /* [466,9] */
+	CreateLayer("SpectatorCount", CUILayer::EUILayerType::Normal); /* [467,9] */
+	CreateLayer("SpectatorInfo", CUILayer::EUILayerType::Normal); /* [468,9] */
+	CreateLayer("SpectatorEffect", CUILayer::EUILayerType::Normal); /* [469,9] */
+	CreateLayer("MusicPlayer", CUILayer::EUILayerType::Normal); /* [470,9] */
+	CreateLayer("Multilap", CUILayer::EUILayerType::Normal); /* [471,9] */
+	declare Text VehicleManialink = "<quad z-index=\"-1\" pos=\"0 " ^ -GetDisplayedCars().count * 20 / 2 ^ "\" size=\"320 " ^ GetDisplayedCars().count * 20 + 160 ^ "\" halign=\"center\" valign=\"center\" style=\"Bgs1InRace\" substyle=\"BgEmpty\" scriptevents=\"1\"/>"; /* [473,9] */
+	VehicleManialink = VehicleManialink ^ "<frame id=\"FrameInnerVehicles\">"; /* [474,9] */
+	for (I, 0, GetDisplayedCars().count - 1) /* [476,9] */ {
+		declare Text Vehicle = GetDisplayedCars()[I]; /* [478,13] */
+		VehicleManialink = VehicleManialink ^ "    <frame pos=\"0 " ^ -I * 20 ^ "\" data-id=\"" ^ I ^ "\" data-car=\"" ^ Vehicle ^ "\">"; /* [479,13] */
+		VehicleManialink = VehicleManialink ^ "        <frame z-index=\"0\" id=\"FrameBackground\">"; /* [480,13] */
+		VehicleManialink = VehicleManialink ^ "            <quad z-index=\"0\" size=\"80 19\" valign=\"center\" halign=\"center\" style=\"Bgs1\" substyle=\"BgCardList\" opacity=\"1\"/>"; /* [481,13] */
+		VehicleManialink = VehicleManialink ^ "        </frame>"; /* [482,13] */
+		VehicleManialink = VehicleManialink ^ "        <quad z-index=\"1\" size=\"80 19\" id=\"QuadVehicle\" valign=\"center\" halign=\"center\" style=\"Bgs1\" substyle=\"BgCardInventoryItem\" scriptevents=\"1\" modulatecolor=\"258\" opacity=\".5\"/>"; /* [483,13] */
+		VehicleManialink = VehicleManialink ^ "        <quad id=\"QuadVehicleIcon\" pos=\"-34.5 5\" z-index=\"2\" size=\"7.5 7.5\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/Cars/" ^ Vehicle ^ ".png\"/>"; /* [484,13] */
+		VehicleManialink = VehicleManialink ^ "        <label pos=\"0 -0.5\" z-index=\"3\" size=\"70 10\" text=\"" ^ Vehicle ^ "\" halign=\"center\" valign=\"center2\" textsize=\"6\" textfont=\"RajdhaniMono\" id=\"LabelVehicle\"/>"; /* [485,13] */
+		VehicleManialink = VehicleManialink ^ "        <label pos=\"37.5 -8\" z-index=\"2\" size=\"75 5\" text=\"Default\" textprefix=\"$t\" halign=\"right\" valign=\"bottom\" textfont=\"Oswald\" textsize=\"2\" textcolor=\"FF0\" id=\"LabelDefault\" hidden=\"1\"/>"; /* [486,13] */
+		VehicleManialink = VehicleManialink ^ "        <quad pos=\"35 5\" z-index=\"3\" size=\"7.5 7.5\" halign=\"center\" valign=\"center\" style=\"BgRaceScore2\" substyle=\"Fame\" id=\"QuadStar\" hidden=\"1\"/>"; /* [487,13] */
+		VehicleManialink = VehicleManialink ^ "        <gauge id=\"GaugeDifficulty\" pos=\"-40 -5\" z-index=\"3\" size=\"11 6.5\" drawbg=\"0\" valign=\"center\" ratio=\"0\"/>"; /* [488,13] */
+		VehicleManialink = VehicleManialink ^ "        <gauge id=\"GaugeQuality\" pos=\"-40 -7\" z-index=\"3\" size=\"11 6.5\" drawbg=\"0\" valign=\"center\" ratio=\"0\"/>"; /* [489,13] */
+		VehicleManialink = VehicleManialink ^ "        <quad id=\"QuadFlash\" z-index=\"4\" size=\"80 19\" valign=\"center\" halign=\"center\" style=\"Bgs1\" substyle=\"BgWindow4\" opacity=\"0\"/>"; /* [490,13] */
+		VehicleManialink = VehicleManialink ^ "        <label id=\"LabelTotalTime\" size=\"32 5\" text=\"0s\" valign=\"center2\" z-index=\"3\" textfont=\"RajdhaniMono\" pos=\"-29 -7\" textsize=\"0.6\" textcolor=\"AAAA\" hidden=\"1\"/>"; /* [491,13] */
+		VehicleManialink = VehicleManialink ^ "     </frame>"; /* [492,13] */
 	}
-	VehicleManialink = VehicleManialink ^ "</frame>"; /* [460,9] */
-	CreateLayer("MultiplayerMenu", CUILayer::EUILayerType::InGameMenu, "<frame id=\"FrameInnerVehicles\" />", VehicleManialink); /* [462,9] */
-	declare Text LoadingManialink = "<?xml version=\"1.0\" encoding=\"utf-8\" ?>"; /* [464,9] */
-	LoadingManialink = LoadingManialink ^ "<manialink version=\"3\" xmlns=\"manialink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"manialink https://raw.githubusercontent.com/BigBang1112/manialink-xsd/main/manialink_v3_ns.xsd\">"; /* [465,9] */
-	LoadingManialink = LoadingManialink ^ "    <frame z-index=\"1000\">"; /* [466,9] */
-	LoadingManialink = LoadingManialink ^ "        <quad z-index=\"0\" size=\"320 180\" bgcolor=\"000\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/EnvimixTurbo.jpg\" />"; /* [467,9] */
-	LoadingManialink = LoadingManialink ^ "        <quad z-index=\"1\" size=\"320 180\" bgcolor=\"000C\" halign=\"center\" valign=\"center\"/>"; /* [468,9] */
-	LoadingManialink = LoadingManialink ^ "        <quad pos=\"0 -0.5\" size=\"180 26\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/Envimix.png\" z-index=\"2\"/>"; /* [469,9] */
-	LoadingManialink = LoadingManialink ^ "        <label z-index=\"2\" size=\"160 8\" text=\"CRAFTED BY $o$i$nBIGBANG1112\" halign=\"center\" pos=\"0 -74\" valign=\"center2\" textfont=\"RajdhaniMono\" textsize=\"4\" />"; /* [470,9] */
-	LoadingManialink = LoadingManialink ^ "        <label z-index=\"2\" size=\"160 8\" text=\"inspired by Poutrel's and MrLag's Nadeo Envimix challenge\" textprefix=\"$t\" halign=\"center\" pos=\"0 -80\" valign=\"center2\" textfont=\"RajdhaniMono\" textsize=\"1.5\" />"; /* [471,9] */
-	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [472,9] */
-	LoadingManialink = LoadingManialink ^ "</manialink>"; /* [473,9] */
-	CreateLayer("Loading", CUILayer::EUILayerType::LoadingScreen, LoadingManialink); /* [475,9] */
-	Log("Envimix", "All manialinks successfully created!"); /* [477,9] */
+	VehicleManialink = VehicleManialink ^ "</frame>"; /* [495,9] */
+	CreateLayer("MultiplayerMenu", CUILayer::EUILayerType::InGameMenu, "<frame id=\"FrameInnerVehicles\" />", VehicleManialink); /* [497,9] */
+	declare Text LoadingManialink = "<?xml version=\"1.0\" encoding=\"utf-8\" ?>"; /* [499,9] */
+	LoadingManialink = LoadingManialink ^ "<manialink version=\"3\" xmlns=\"manialink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"manialink https://raw.githubusercontent.com/BigBang1112/manialink-xsd/main/manialink_v3_ns.xsd\">"; /* [500,9] */
+	LoadingManialink = LoadingManialink ^ "    <frame z-index=\"1000\">"; /* [501,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad z-index=\"0\" size=\"320 180\" bgcolor=\"000\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/EnvimixTurbo.jpg\" />"; /* [502,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad z-index=\"1\" size=\"320 180\" bgcolor=\"000C\" halign=\"center\" valign=\"center\"/>"; /* [503,9] */
+	LoadingManialink = LoadingManialink ^ "        <quad pos=\"0 -0.5\" size=\"180 26\" halign=\"center\" valign=\"center\" image=\"file://Media/Images/Envimix.png\" z-index=\"2\"/>"; /* [504,9] */
+	LoadingManialink = LoadingManialink ^ "        <label z-index=\"2\" size=\"160 8\" text=\"CRAFTED BY $o$i$nBIGBANG1112\" halign=\"center\" pos=\"0 -74\" valign=\"center2\" textfont=\"RajdhaniMono\" textsize=\"4\" />"; /* [505,9] */
+	LoadingManialink = LoadingManialink ^ "        <label z-index=\"2\" size=\"160 8\" text=\"inspired by Poutrel's and MrLag's Nadeo Envimix challenge\" textprefix=\"$t\" halign=\"center\" pos=\"0 -80\" valign=\"center2\" textfont=\"RajdhaniMono\" textsize=\"1.5\" />"; /* [506,9] */
+	LoadingManialink = LoadingManialink ^ "    </frame>"; /* [507,9] */
+	LoadingManialink = LoadingManialink ^ "</manialink>"; /* [508,9] */
+	CreateLayer("Loading", CUILayer::EUILayerType::LoadingScreen, LoadingManialink); /* [510,9] */
+	Log("Envimix", "All manialinks successfully created!"); /* [512,9] */
 }
 
 ***OnServerStart***
 ***
-SetCutOffTimeLimit(-1); /* [482,9] */
-UiRounds = True; /* [484,9] */
-Scores_Sort(CTmMode::ETmScoreSortOrder::TotalPoints); /* [485,9] */
-if (!S_EnableStadiumEnvimix) /* [487,9] */ {
-	declare Integer AmountOfStadiumMaps = GetMapCountByEnvironment("Stadium"); /* [489,13] */
-	if (AmountOfStadiumMaps == MapList.count) /* [491,13] */ {
-		Log("Envimix", "PROBLEM: Current map list contains only Stadium maps. Make sure you have enabled S_EnableStadiumEnvimix or choose a different map list. Terminating the server..."); /* [493,17] */
-		sleep(5000); /* [494,17] */
-		G_Terminate = True; /* [495,17] */
+SetCutOffTimeLimit(-1); /* [517,9] */
+UiRounds = True; /* [519,9] */
+Scores_Sort(CTmMode::ETmScoreSortOrder::TotalPoints); /* [520,9] */
+if (!S_EnableStadiumEnvimix) /* [522,9] */ {
+	declare Integer AmountOfStadiumMaps = GetMapCountByEnvironment("Stadium"); /* [524,13] */
+	if (AmountOfStadiumMaps == MapList.count) /* [526,13] */ {
+		Log("Envimix", "PROBLEM: Current map list contains only Stadium maps. Make sure you have enabled S_EnableStadiumEnvimix or choose a different map list. Terminating the server..."); /* [528,17] */
+		sleep(5000); /* [529,17] */
+		G_Terminate = True; /* [530,17] */
 	}
-	else if (AmountOfStadiumMaps > 0) /* [497,18] */ {
-		Log("Envimix", "NOTE: Current map list contains one or more Stadium maps. They are going to be skipped. To allow Stadium envimix, enable setting S_EnableStadiumEnvimix and make sure you provide the cars in the Items/" ^ S_VehicleFolder ^ " folder."); /* [499,17] */
+	else if (AmountOfStadiumMaps > 0) /* [532,18] */ {
+		Log("Envimix", "NOTE: Current map list contains one or more Stadium maps. They are going to be skipped. To allow Stadium envimix, enable setting S_EnableStadiumEnvimix and make sure you provide the cars in the Items/" ^ S_VehicleFolder ^ " folder."); /* [534,17] */
 	}
 }
 ***
 
 ***OnMapInit***
 ***
-UIManager.HoldLoadingScreen = True; /* [506,9] */
+UIManager.HoldLoadingScreen = True; /* [541,9] */
 ***
 
 ***OnMapLoad***
 ***
-UIManager.HoldLoadingScreen = False; /* [511,9] */
-if (!S_EnableStadiumEnvimix && Map.MapInfo.CollectionName == "Stadium") /* [513,9] */ {
-	Log("Envimix", "PROBLEM: Stadium environment is not currently supported. You can enable Stadium envimix by setting S_EnableStadiumEnvimix to True. Make sure you provide the cars in the Items/" ^ S_VehicleFolder ^ " folder."); /* [515,13] */
-	MatchEndRequested = True; /* [516,13] */
+UIManager.HoldLoadingScreen = False; /* [546,9] */
+if (!S_EnableStadiumEnvimix && Map.MapInfo.CollectionName == "Stadium") /* [548,9] */ {
+	Log("Envimix", "PROBLEM: Stadium environment is not currently supported. You can enable Stadium envimix by setting S_EnableStadiumEnvimix to True. Make sure you provide the cars in the Items/" ^ S_VehicleFolder ^ " folder."); /* [550,13] */
+	MatchEndRequested = True; /* [551,13] */
 }
-Log("Envimix", "Default car: " ^ GetMapPlayerModelName()); /* [519,9] */
-foreach (Player in AllPlayers) /* [521,9] */ {
-	declare netwrite Integer Net_PrepareLoading for UIManager.GetUI(Player); /* [523,13] */
-	Net_PrepareLoading = -1; /* [524,13] */
-	declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(Player); /* [526,13] */
-	Net_MyRatings = []; /* [527,13] */
+Log("Envimix", "Default car: " ^ GetMapPlayerModelName()); /* [554,9] */
+foreach (Player in AllPlayers) /* [556,9] */ {
+	declare netwrite Integer Net_PrepareLoading for UIManager.GetUI(Player); /* [558,13] */
+	Net_PrepareLoading = -1; /* [559,13] */
+	declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(Player); /* [561,13] */
+	Net_MyRatings = []; /* [562,13] */
 }
 ***
 
 ***OnMapStart***
 ***
-Log("Envimix", "Starting map " ^ TextLib::StripFormatting(Map.MapInfo.Name) ^ "..."); /* [533,9] */
-declare netwrite Envimania::SEnvimaniaRecordsResponse[Text] Net_EnvimaniaRecords for Teams[0]; /* [536,9] */
-Net_EnvimaniaRecords.clear(); /* [537,9] */
-G_EnvimaniaFinishedRecordsRequests.clear(); /* [538,9] */
-ClearRatings(); /* [539,9] */
-ClearStars(); /* [540,9] */
-SetRatingEnabled(False); /* [541,9] */
-SetRatingsUpdatedAt(Now); /* [542,9] */
-ClearValidations(); /* [543,9] */
-SetValidationsUpdatedAt(0); /* [544,9] */
-declare Boolean Requested = RequestEnvimaniaSession(False); /* [546,9] */
-if (Requested) /* [548,9] */ {
-	SetEnvimaniaStatusMessage("Please wait..."); /* [550,13] */
+Log("Envimix", "Starting map " ^ TextLib::StripFormatting(Map.MapInfo.Name) ^ "..."); /* [568,9] */
+declare netwrite Envimania::SEnvimaniaRecordsResponse[Text] Net_EnvimaniaRecords for Teams[0]; /* [571,9] */
+Net_EnvimaniaRecords.clear(); /* [572,9] */
+G_EnvimaniaFinishedRecordsRequests.clear(); /* [573,9] */
+ClearRatings(); /* [574,9] */
+ClearStars(); /* [575,9] */
+SetRatingEnabled(False); /* [576,9] */
+SetRatingsUpdatedAt(Now); /* [577,9] */
+ClearValidations(); /* [578,9] */
+SetValidationsUpdatedAt(0); /* [579,9] */
+declare Boolean Requested = RequestEnvimaniaSession(False); /* [581,9] */
+if (Requested) /* [583,9] */ {
+	SetEnvimaniaStatusMessage("Please wait..."); /* [585,13] */
 }
 else {
-	SetEnvimaniaStatusMessage("Envimania not connected"); /* [554,13] */
+	SetEnvimaniaStatusMessage("Envimania not connected"); /* [589,13] */
 }
-SetEnvimaniaRecordsUpdatedAt(Now); /* [557,9] */
+SetEnvimaniaRecordsUpdatedAt(Now); /* [592,9] */
 ***
 
 ***OnMapEnd***
 ***
-Log("Envimix", "Ending map " ^ TextLib::StripFormatting(Map.MapInfo.Name) ^ "..."); /* [562,9] */
-foreach (Player in Players) /* [564,9] */ {
-	UnspawnPlayer(Player); /* [566,13] */
+Log("Envimix", "Ending map " ^ TextLib::StripFormatting(Map.MapInfo.Name) ^ "..."); /* [597,9] */
+foreach (Player in Players) /* [599,9] */ {
+	UnspawnPlayer(Player); /* [601,13] */
 }
-Private_QueueMapIndex(); /* [569,9] */
-CheckEnvimaniaSession(); /* [571,9] */
-CheckMapInfoUnauthorized(); /* [572,9] */
-CheckRatings(); /* [573,9] */
-CheckUserInfoRequests(); /* [574,9] */
+Private_QueueMapIndex(); /* [604,9] */
+CheckEnvimaniaSession(); /* [606,9] */
+CheckMapInfoUnauthorized(); /* [607,9] */
+CheckRatings(); /* [608,9] */
+CheckUserInfoRequests(); /* [609,9] */
 ***
 
 ***WhileMapIntro***
 ***
-CheckEnvimaniaSession(); /* [579,9] */
-CheckMapInfoUnauthorized(); /* [580,9] */
-CheckRatings(); /* [581,9] */
-CheckUserInfoRequests(); /* [582,9] */
+CheckEnvimaniaSession(); /* [614,9] */
+CheckMapInfoUnauthorized(); /* [615,9] */
+CheckRatings(); /* [616,9] */
+CheckUserInfoRequests(); /* [617,9] */
 ***
 
 ***WhileSynchro***
 ***
-CheckEnvimaniaSession(); /* [587,9] */
-CheckMapInfoUnauthorized(); /* [588,9] */
-CheckRatings(); /* [589,9] */
-CheckUserInfoRequests(); /* [590,9] */
+CheckEnvimaniaSession(); /* [622,9] */
+CheckMapInfoUnauthorized(); /* [623,9] */
+CheckRatings(); /* [624,9] */
+CheckUserInfoRequests(); /* [625,9] */
 ***
 
 ***OnLoop***
 ***
-CheckEnvimaniaSession(); /* [595,9] */
-CheckMapInfoUnauthorized(); /* [596,9] */
-CheckRatings(); /* [597,9] */
-CheckUserInfoRequests(); /* [598,9] */
+CheckEnvimaniaSession(); /* [630,9] */
+CheckMapInfoUnauthorized(); /* [631,9] */
+CheckRatings(); /* [632,9] */
+CheckUserInfoRequests(); /* [633,9] */
 ***
 
 Envimania::SUserInfo CreateUserInfo(CUser _User) {
@@ -917,64 +953,64 @@ Envimania::SUserInfo CreateUserInfo(CUser _User) {
 	UserInfo.Color = _User.Color;
 	UserInfo.SteamUserId = _User.SteamUserId;
 	UserInfo.FameStars = _User.FameStars;
-	UserInfo.LadderPoints = _User.LadderPoints; /* [603,9] */
-	return UserInfo; /* [617,9] */
+	UserInfo.LadderPoints = _User.LadderPoints; /* [638,9] */
+	return UserInfo; /* [652,9] */
 }
 
 Text Private_ConstructUserRatingFilterKey(CPlayer _Player) {
-	declare netwrite Text Net_Car for _Player; /* [622,9] */
-	declare netwrite Integer Net_Gravity for _Player; /* [623,9] */
-	return _Player.User.Login ^ "_" ^ Net_Car ^ "_" ^ Net_Gravity; /* [625,9] */
+	declare netwrite Text Net_Car for _Player; /* [657,9] */
+	declare netwrite Integer Net_Gravity for _Player; /* [658,9] */
+	return _Player.User.Login ^ "_" ^ Net_Car ^ "_" ^ Net_Gravity; /* [660,9] */
 }
 
 Text ConstructRatingFilterKey(Envimania::SRatingFilter _Filter) {
-	return _Filter.Car ^ "_" ^ _Filter.Gravity ^ "_" ^ _Filter.Type; /* [630,9] */
+	return _Filter.Car ^ "_" ^ _Filter.Gravity ^ "_" ^ _Filter.Type; /* [665,9] */
 }
 
 Envimania::SRating[Text] BuildRatingsDictionary(Envimania::SFilteredRating[] _FilteredRatings) {
-	declare Envimania::SRating[Text] Ratings = []; /* [635,9] */
-	foreach (FilteredRating in _FilteredRatings) /* [637,9] */ {
-		Ratings[ConstructRatingFilterKey(FilteredRating.Filter)] = FilteredRating.Rating; /* [639,13] */
+	declare Envimania::SRating[Text] Ratings = []; /* [670,9] */
+	foreach (FilteredRating in _FilteredRatings) /* [672,9] */ {
+		Ratings[ConstructRatingFilterKey(FilteredRating.Filter)] = FilteredRating.Rating; /* [674,13] */
 	}
-	return Ratings; /* [642,9] */
+	return Ratings; /* [677,9] */
 }
 
 Text ConstructFilterKey(CPlayer _Player) {
-	declare netwrite Text Net_Car for _Player; /* [647,9] */
-	declare netwrite Integer Net_Gravity for _Player; /* [648,9] */
-	return Net_Car ^ "_" ^ Net_Gravity ^ "_Time"; /* [650,9] */
+	declare netwrite Text Net_Car for _Player; /* [682,9] */
+	declare netwrite Integer Net_Gravity for _Player; /* [683,9] */
+	return Net_Car ^ "_" ^ Net_Gravity ^ "_Time"; /* [685,9] */
 }
 
 Text ConstructFilterKey(Text _Car) {
-	return _Car ^ "_0_Time"; /* [655,9] */
+	return _Car ^ "_0_Time"; /* [690,9] */
 }
 
 Text Private_FormatOrdinal(Integer _Number) {
-	if (_Number % 100 >= 11 && _Number % 100 <= 13) /* [660,9] */ {
-		return _Number ^ "th"; /* [662,13] */
+	if (_Number % 100 >= 11 && _Number % 100 <= 13) /* [695,9] */ {
+		return _Number ^ "th"; /* [697,13] */
 	}
-	if (_Number % 10 == 1) /* [665,9] */ {
-		return _Number ^ "st"; /* [667,13] */
+	if (_Number % 10 == 1) /* [700,9] */ {
+		return _Number ^ "st"; /* [702,13] */
 	}
-	if (_Number % 10 == 2) /* [670,9] */ {
-		return _Number ^ "nd"; /* [672,13] */
+	if (_Number % 10 == 2) /* [705,9] */ {
+		return _Number ^ "nd"; /* [707,13] */
 	}
-	if (_Number % 10 == 3) /* [675,9] */ {
-		return _Number ^ "rd"; /* [677,13] */
+	if (_Number % 10 == 3) /* [710,9] */ {
+		return _Number ^ "rd"; /* [712,13] */
 	}
-	return _Number ^ "th"; /* [680,9] */
+	return _Number ^ "th"; /* [715,9] */
 }
 
 Boolean Private_HasRemoteConnection() {
-	return (S_EnvimixXmlRpc && !(XmlRpc == Null)) || (!(S_EnvimixWebAPI == "") && !(ServerAdmin == Null)); /* [709,9] */
+	return (S_EnvimixXmlRpc && !(XmlRpc == Null)) || (!(S_EnvimixWebAPI == "") && !(ServerAdmin == Null)); /* [744,9] */
 }
 
 Text Private_GetDefaultCar() {
-	if (GetItemCars().exists(GetMapPlayerModelName())) /* [714,9] */ {
-		return GetItemCars().keyof(GetMapPlayerModelName()); /* [716,13] */
+	if (GetItemCars().exists(GetMapPlayerModelName())) /* [749,9] */ {
+		return GetItemCars().keyof(GetMapPlayerModelName()); /* [751,13] */
 	}
-	Log("Envimix", "PROBLEM: Default car (" ^ GetMapPlayerModelName() ^ ") not found in ItemCars " ^ GetItemCars() ^ ". This can cause issues."); /* [719,9] */
-	return GetMapPlayerModelName(); /* [720,9] */
+	Log("Envimix", "PROBLEM: Default car (" ^ GetMapPlayerModelName() ^ ") not found in ItemCars " ^ GetItemCars() ^ ". This can cause issues."); /* [754,9] */
+	return GetMapPlayerModelName(); /* [755,9] */
 }
 
 Envimania::SMapInfo CreateMapInfo() {
@@ -989,20 +1025,20 @@ Envimania::SMapInfo CreateMapInfo() {
 	MapInfo.GoldTime = Map.MapInfo.TMObjective_GoldTime;
 	MapInfo.SilverTime = Map.MapInfo.TMObjective_SilverTime;
 	MapInfo.BronzeTime = Map.MapInfo.TMObjective_BronzeTime;
-	MapInfo.Laps = 1; /* [725,9] */
-	if (Map.MapInfo.TMObjective_IsLapRace) /* [740,9] */ {
-		MapInfo.Laps = Map.MapInfo.TMObjective_NbLaps; /* [742,13] */
+	MapInfo.Laps = 1; /* [760,9] */
+	if (Map.MapInfo.TMObjective_IsLapRace) /* [775,9] */ {
+		MapInfo.Laps = Map.MapInfo.TMObjective_NbLaps; /* [777,13] */
 	}
-	return MapInfo; /* [745,9] */
+	return MapInfo; /* [780,9] */
 }
 
 Void Private_DirectlyRequestEnvimaniaSession() {
-	if (!S_EnableEnvimaniaSessions) /* [750,9] */ {
-		return; /* [752,13] */
+	if (!S_EnableEnvimaniaSessions) /* [785,9] */ {
+		return; /* [787,13] */
 	}
-	declare Envimania::SUserInfo[] UserInfos = []; /* [755,9] */
-	foreach (Player in AllPlayers) /* [757,9] */ {
-		UserInfos.add(CreateUserInfo(Player.User)); /* [759,13] */
+	declare Envimania::SUserInfo[] UserInfos = []; /* [790,9] */
+	foreach (Player in AllPlayers) /* [792,9] */ {
+		UserInfos.add(CreateUserInfo(Player.User)); /* [794,13] */
 	}
 	declare SEnvimaniaSessionRequest SessionRequest;
 	SessionRequest.ServerLogin = ServerLogin;
@@ -1012,84 +1048,84 @@ Void Private_DirectlyRequestEnvimaniaSession() {
 	SessionRequest.ServerToken = ServerAdmin.Authentication_Token;
 	SessionRequest.Map = CreateMapInfo();
 	SessionRequest.Players = UserInfos;
-	SessionRequest.Cars = GetDisplayedCars(); /* [762,9] */
-	Log("Envimix", "Requesting Envimania session (Envimania token)..."); /* [774,9] */
-	if (S_EnvimixXmlRpc) /* [776,9] */ {
-		XmlRpc.SendCallback("Envimix.Envimania.Session.New", SessionRequest.tojson()); /* [778,13] */
+	SessionRequest.Cars = GetDisplayedCars(); /* [797,9] */
+	Log("Envimix", "Requesting Envimania session (Envimania token)..."); /* [809,9] */
+	if (S_EnvimixXmlRpc) /* [811,9] */ {
+		XmlRpc.SendCallback("Envimix.Envimania.Session.New", SessionRequest.tojson()); /* [813,13] */
 	}
 	else {
-		G_EnvimaniaSessionRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session", SessionRequest.tojson(), "Content-Type: application/json"); /* [782,13] */
+		G_EnvimaniaSessionRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session", SessionRequest.tojson(), "Content-Type: application/json"); /* [817,13] */
 	}
 }
 
 Void RequestUnauthorizedMapInfo() {
-	G_MapInfoUnauthorizedRequest = Http.CreateGet(S_EnvimixWebAPI ^ "/maps/" ^ Map.MapInfo.MapUid, False); /* [788,9] */
+	G_MapInfoUnauthorizedRequest = Http.CreateGet(S_EnvimixWebAPI ^ "/maps/" ^ Map.MapInfo.MapUid, False); /* [823,9] */
 }
 
 Boolean RequestEnvimaniaSession(Boolean _PreserveCurrentToken) {
-	if (!S_EnableEnvimaniaSessions || !Private_HasRemoteConnection()) /* [793,9] */ {
-		return False; /* [795,13] */
+	if (!S_EnableEnvimaniaSessions || !Private_HasRemoteConnection()) /* [828,9] */ {
+		return False; /* [830,13] */
 	}
-	G_EnvimaniaSessionRequestTimeout = -1; /* [798,9] */
-	G_EnvimaniaSessionFirstRequestTimeout = -1; /* [799,9] */
-	G_EnvimaniaSessionRetryCount = 1; /* [800,9] */
-	if (!_PreserveCurrentToken) /* [802,9] */ {
-		G_EnvimaniaSessionToken = ""; /* [804,13] */
-		SetEnvimaniaSessionId(""); /* [805,13] */
-		G_EnvimaniaSessionTokenReceived = -1; /* [806,13] */
-		G_EnvimaniaStatusReceived = -1; /* [807,13] */
-		G_EnvimaniaSessionExtendRequestedAt = -1; /* [808,13] */
-		if (!(G_EnvimaniaSessionExtendRequest == Null)) /* [810,13] */ {
-			Http.Destroy(G_EnvimaniaSessionExtendRequest); /* [812,17] */
-			G_EnvimaniaSessionExtendRequest = Null; /* [813,17] */
+	G_EnvimaniaSessionRequestTimeout = -1; /* [833,9] */
+	G_EnvimaniaSessionFirstRequestTimeout = -1; /* [834,9] */
+	G_EnvimaniaSessionRetryCount = 1; /* [835,9] */
+	if (!_PreserveCurrentToken) /* [837,9] */ {
+		G_EnvimaniaSessionToken = ""; /* [839,13] */
+		SetEnvimaniaSessionId(""); /* [840,13] */
+		G_EnvimaniaSessionTokenReceived = -1; /* [841,13] */
+		G_EnvimaniaStatusReceived = -1; /* [842,13] */
+		G_EnvimaniaSessionExtendRequestedAt = -1; /* [843,13] */
+		if (!(G_EnvimaniaSessionExtendRequest == Null)) /* [845,13] */ {
+			Http.Destroy(G_EnvimaniaSessionExtendRequest); /* [847,17] */
+			G_EnvimaniaSessionExtendRequest = Null; /* [848,17] */
 		}
 	}
 	else {
-		G_EnvimaniaSessionTokenReceived = Now; /* [818,13] */
+		G_EnvimaniaSessionTokenReceived = Now; /* [853,13] */
 	}
-	G_EnvimaniaRecordsRequestsLastCheck = -1; /* [821,9] */
-	if (S_EnvimixXmlRpc) /* [823,9] */ {
-		Log("Envimix", "Requesting Envimania session (XML-RPC)..."); /* [825,13] */
-		Private_DirectlyRequestEnvimaniaSession(); /* [827,13] */
+	G_EnvimaniaRecordsRequestsLastCheck = -1; /* [856,9] */
+	if (S_EnvimixXmlRpc) /* [858,9] */ {
+		Log("Envimix", "Requesting Envimania session (XML-RPC)..."); /* [860,13] */
+		Private_DirectlyRequestEnvimaniaSession(); /* [862,13] */
 	}
 	else {
-		Log("Envimix", "Requesting Envimania session (ManiaPlanet token)..."); /* [831,13] */
-		G_ManiaPlanetAuthenticationRequested = True; /* [833,13] */
-		ServerAdmin.Authentication_GetToken(NullId, "Envimix"); /* [834,13] */
+		Log("Envimix", "Requesting Envimania session (ManiaPlanet token)..."); /* [866,13] */
+		G_ManiaPlanetAuthenticationRequested = True; /* [868,13] */
+		ServerAdmin.Authentication_GetToken(NullId, "Envimix"); /* [869,13] */
 	}
-	return True; /* [837,9] */
+	return True; /* [872,9] */
 }
 
 Void Private_UpdateEnvimaniaSessionAvailability() {
-	if (S_EnableEnvimaniaSessions) /* [842,9] */ {
-		RequestEnvimaniaSession(False); /* [844,13] */
+	if (S_EnableEnvimaniaSessions) /* [877,9] */ {
+		RequestEnvimaniaSession(False); /* [879,13] */
 	}
 }
 
 Text ConstructRecordsFilterKey(Envimania::SEnvimaniaRecordsFilter _Filter) {
-	return _Filter.Car ^ "_" ^ _Filter.Gravity ^ "_" ^ _Filter.Laps ^ "_" ^ _Filter.Type; /* [850,9] */
+	return _Filter.Car ^ "_" ^ _Filter.Gravity ^ "_" ^ _Filter.Laps ^ "_" ^ _Filter.Type; /* [885,9] */
 }
 
 Text ConstructValidationFilterKey(Envimania::SEnvimaniaRecordsFilter _Filter) {
-	return _Filter.Car ^ "_" ^ _Filter.Gravity ^ "_" ^ _Filter.Laps; /* [855,9] */
+	return _Filter.Car ^ "_" ^ _Filter.Gravity ^ "_" ^ _Filter.Laps; /* [890,9] */
 }
 
 Void Private_InitiateRatingsForAllPlayers(SEnvimaniaSessionResponse _SessionResponse) {
-	declare Envimania::SRating[Text] Ratings = []; /* [860,9] */
-	foreach (FilteredRating in _SessionResponse.Ratings) /* [862,9] */ {
-		Ratings[ConstructRatingFilterKey(FilteredRating.Filter)] = FilteredRating.Rating; /* [864,13] */
+	declare Envimania::SRating[Text] Ratings = []; /* [895,9] */
+	foreach (FilteredRating in _SessionResponse.Ratings) /* [897,9] */ {
+		Ratings[ConstructRatingFilterKey(FilteredRating.Filter)] = FilteredRating.Rating; /* [899,13] */
 	}
-	SetRatings(Ratings); /* [867,9] */
-	foreach (Player in AllPlayers) /* [869,9] */ {
-		if (!_SessionResponse.UserRatings.existskey(Player.User.Login) || UIManager.GetUI(Player) == Null) /* [871,13] */ {
-			continue; /* [873,17] */
+	SetRatings(Ratings); /* [902,9] */
+	foreach (Player in AllPlayers) /* [904,9] */ {
+		if (!_SessionResponse.UserRatings.existskey(Player.User.Login) || UIManager.GetUI(Player) == Null) /* [906,13] */ {
+			continue; /* [908,17] */
 		}
-		declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(Player); /* [876,13] */
-		Net_MyRatings = _SessionResponse.UserRatings[Player.User.Login]; /* [877,13] */
-		Log("Envimix", "Informed user " ^ Player.User.Login ^ " about their ratings."); /* [879,13] */
+		declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(Player); /* [911,13] */
+		Net_MyRatings = _SessionResponse.UserRatings[Player.User.Login]; /* [912,13] */
+		Log("Envimix", "Informed user " ^ Player.User.Login ^ " about their ratings."); /* [914,13] */
 	}
-	SetRatingsUpdatedAt(Now); /* [882,9] */
-	SetRatingEnabled(True); /* [883,9] */
+	SetRatingsUpdatedAt(Now); /* [917,9] */
+	SetRatingEnabled(True); /* [918,9] */
 }
 
 Boolean RequestEnvimaniaRecords(Text _CarName, Integer _Gravity, Integer _Laps) {
@@ -1097,427 +1133,427 @@ Boolean RequestEnvimaniaRecords(Text _CarName, Integer _Gravity, Integer _Laps) 
 	Filter.Car = _CarName;
 	Filter.Gravity = _Gravity;
 	Filter.Laps = _Laps;
-	Filter.Type = "Time"; /* [893,9] */
-	declare Text FilterKey = ConstructRecordsFilterKey(Filter); /* [901,9] */
-	if (G_EnvimaniaSessionToken == "") /* [903,9] */ {
-		G_EnvimaniaFinishedRecordsRequests[FilterKey] = Filter; /* [905,13] */
-		return False; /* [906,13] */
+	Filter.Type = "Time"; /* [928,9] */
+	declare Text FilterKey = ConstructRecordsFilterKey(Filter); /* [936,9] */
+	if (G_EnvimaniaSessionToken == "") /* [938,9] */ {
+		G_EnvimaniaFinishedRecordsRequests[FilterKey] = Filter; /* [940,13] */
+		return False; /* [941,13] */
 	}
-	if (G_EnvimaniaFinishedRecordsRequests.existskey(FilterKey) || G_EnvimaniaRecordsRequests.existskey(FilterKey)) /* [909,9] */ {
-		return False; /* [911,13] */
+	if (G_EnvimaniaFinishedRecordsRequests.existskey(FilterKey) || G_EnvimaniaRecordsRequests.existskey(FilterKey)) /* [944,9] */ {
+		return False; /* [946,13] */
 	}
-	Log("Envimix", "Requesting Envimania records... (" ^ _CarName ^ ", G: " ^ _Gravity ^ ", Type: Time)"); /* [914,9] */
-	G_EnvimaniaRecordsRequests[FilterKey] = Http.CreateGet(S_EnvimixWebAPI ^ "/envimania/session/records/" ^ _CarName ^ "?gravity=" ^ _Gravity ^ "&laps=" ^ GetLaps(), False, "Authorization: Bearer " ^ G_EnvimaniaSessionToken); /* [916,9] */
-	G_EnvimaniaUnfinishedRecordsRequests[FilterKey] = Filter; /* [917,9] */
-	if (G_EnvimaniaFinishedRecordsRequests.count == 0) /* [919,9] */ {
-		SetEnvimaniaStatusMessage("Loading records..."); /* [921,13] */
+	Log("Envimix", "Requesting Envimania records... (" ^ _CarName ^ ", G: " ^ _Gravity ^ ", Type: Time)"); /* [949,9] */
+	G_EnvimaniaRecordsRequests[FilterKey] = Http.CreateGet(S_EnvimixWebAPI ^ "/envimania/session/records/" ^ _CarName ^ "?gravity=" ^ _Gravity ^ "&laps=" ^ GetLaps(), False, "Authorization: Bearer " ^ G_EnvimaniaSessionToken); /* [951,9] */
+	G_EnvimaniaUnfinishedRecordsRequests[FilterKey] = Filter; /* [952,9] */
+	if (G_EnvimaniaFinishedRecordsRequests.count == 0) /* [954,9] */ {
+		SetEnvimaniaStatusMessage("Loading records..."); /* [956,13] */
 	}
-	SetEnvimaniaRecordsUpdatedAt(Now); /* [924,9] */
-	return True; /* [926,9] */
+	SetEnvimaniaRecordsUpdatedAt(Now); /* [959,9] */
+	return True; /* [961,9] */
 }
 
 Void Private_RequestFinishedEnvimaniaRecordsAgain() {
-	declare Text[] RecordsToRequestAgain = []; /* [931,9] */
-	foreach (FilterKey => Finished in G_EnvimaniaFinishedRecordsRequests) /* [933,9] */ {
-		if (!G_EnvimaniaUnfinishedRecordsRequests.existskey(FilterKey) && !G_EnvimaniaRecordsRequests.existskey(FilterKey)) /* [935,13] */ {
-			RecordsToRequestAgain.add(FilterKey); /* [937,17] */
+	declare Text[] RecordsToRequestAgain = []; /* [966,9] */
+	foreach (FilterKey => Finished in G_EnvimaniaFinishedRecordsRequests) /* [968,9] */ {
+		if (!G_EnvimaniaUnfinishedRecordsRequests.existskey(FilterKey) && !G_EnvimaniaRecordsRequests.existskey(FilterKey)) /* [970,13] */ {
+			RecordsToRequestAgain.add(FilterKey); /* [972,17] */
 		}
 	}
-	foreach (FilterKey in RecordsToRequestAgain) /* [941,9] */ {
-		declare Envimania::SEnvimaniaRecordsFilter Filter = G_EnvimaniaFinishedRecordsRequests[FilterKey]; /* [943,13] */
-		G_EnvimaniaFinishedRecordsRequests.removekey(FilterKey); /* [944,13] */
-		RequestEnvimaniaRecords(Filter.Car, Filter.Gravity, Filter.Laps); /* [945,13] */
+	foreach (FilterKey in RecordsToRequestAgain) /* [976,9] */ {
+		declare Envimania::SEnvimaniaRecordsFilter Filter = G_EnvimaniaFinishedRecordsRequests[FilterKey]; /* [978,13] */
+		G_EnvimaniaFinishedRecordsRequests.removekey(FilterKey); /* [979,13] */
+		RequestEnvimaniaRecords(Filter.Car, Filter.Gravity, Filter.Laps); /* [980,13] */
 	}
 }
 
 Void Private_RequestEnvimaniaSessionExtension() {
-	Log("Envimix", "Extending Envimania session..."); /* [951,9] */
-	G_EnvimaniaSessionExtendRequestedAt = Now; /* [952,9] */
-	if (S_EnvimixXmlRpc) /* [954,9] */ {
-		XmlRpc.SendCallback("Envimix.Envimania.Session.Extend", G_EnvimaniaSessionToken); /* [956,13] */
+	Log("Envimix", "Extending Envimania session..."); /* [986,9] */
+	G_EnvimaniaSessionExtendRequestedAt = Now; /* [987,9] */
+	if (S_EnvimixXmlRpc) /* [989,9] */ {
+		XmlRpc.SendCallback("Envimix.Envimania.Session.Extend", G_EnvimaniaSessionToken); /* [991,13] */
 	}
 	else {
-		G_EnvimaniaSessionExtendRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/extend", "", "Authorization: Bearer " ^ G_EnvimaniaSessionToken); /* [960,13] */
+		G_EnvimaniaSessionExtendRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/extend", "", "Authorization: Bearer " ^ G_EnvimaniaSessionToken); /* [995,13] */
 	}
 }
 
 Void Private_ApplyEnvimaniaSessionExtension(Text _Value, Text _Source) {
-	declare SEnvimaniaSessionTokenResponse Response; /* [966,9] */
-	Response.fromjson(_Value); /* [968,9] */
-	G_EnvimaniaSessionToken = Response.SessionToken/* Null is not expected */; /* [970,9] */
-	G_EnvimaniaSessionTokenReceived = Now; /* [971,9] */
-	G_EnvimaniaSessionExtendRequestedAt = -1; /* [972,9] */
-	Log("Envimix", "Envimania session extended (" ^ _Source ^ ", expires at " ^ Response.ExpiresAt ^ ")."); /* [973,9] */
+	declare SEnvimaniaSessionTokenResponse Response; /* [1001,9] */
+	Response.fromjson(_Value); /* [1003,9] */
+	G_EnvimaniaSessionToken = Response.SessionToken/* Null is not expected */; /* [1005,9] */
+	G_EnvimaniaSessionTokenReceived = Now; /* [1006,9] */
+	G_EnvimaniaSessionExtendRequestedAt = -1; /* [1007,9] */
+	Log("Envimix", "Envimania session extended (" ^ _Source ^ ", expires at " ^ Response.ExpiresAt ^ ")."); /* [1008,9] */
 }
 
 Void ProcessXmlRpcEvent(Text _Name, Text _Value) {
 	switch (_Name) {
 		case "Envimix.Envimania.Session.New": {
-			Log("Envimix", "Received Envimania session (XML-RPC)."); /* [981,17] */
-			declare SEnvimaniaSessionResponse SessionResponse; /* [983,17] */
-			SessionResponse.fromjson(_Value); /* [985,17] */
-			if (SessionResponse.ServerLogin != ServerLogin) /* [987,17] */ {
-				Log("Envimix", "Envimania session creation failed (server login mismatch)."); /* [989,21] */
+			Log("Envimix", "Received Envimania session (XML-RPC)."); /* [1016,17] */
+			declare SEnvimaniaSessionResponse SessionResponse; /* [1018,17] */
+			SessionResponse.fromjson(_Value); /* [1020,17] */
+			if (SessionResponse.ServerLogin != ServerLogin) /* [1022,17] */ {
+				Log("Envimix", "Envimania session creation failed (server login mismatch)."); /* [1024,21] */
 			}
 			else {
-				G_EnvimaniaSessionToken = SessionResponse.SessionToken/* Null is not expected */; /* [993,21] */
-				SetEnvimaniaSessionId(SessionResponse.SessionId/* Null is not expected */); /* [994,21] */
-				G_EnvimaniaSessionRetryCount = 1; /* [995,21] */
-				Private_InitiateRatingsForAllPlayers(SessionResponse); /* [997,21] */
-				Private_RequestFinishedEnvimaniaRecordsAgain(); /* [998,21] */
-				SetEnvimaniaStatusMessage(""); /* [999,21] */
+				G_EnvimaniaSessionToken = SessionResponse.SessionToken/* Null is not expected */; /* [1028,21] */
+				SetEnvimaniaSessionId(SessionResponse.SessionId/* Null is not expected */); /* [1029,21] */
+				G_EnvimaniaSessionRetryCount = 1; /* [1030,21] */
+				Private_InitiateRatingsForAllPlayers(SessionResponse); /* [1032,21] */
+				Private_RequestFinishedEnvimaniaRecordsAgain(); /* [1033,21] */
+				SetEnvimaniaStatusMessage(""); /* [1034,21] */
 			}
 		}
 		case "Envimix.Envimania.Session.Extend": {
-			Private_ApplyEnvimaniaSessionExtension(_Value, "XML-RPC"); /* [1004,17] */
+			Private_ApplyEnvimaniaSessionExtension(_Value, "XML-RPC"); /* [1039,17] */
 		}
 	}
 }
 
 Boolean CloseEnvimaniaSession() {
-	if (G_EnvimaniaSessionToken == "") /* [1011,9] */ {
-		Log("Envimix", "Cannot close Envimania session without a session token."); /* [1013,13] */
-		return False; /* [1014,13] */
+	if (G_EnvimaniaSessionToken == "") /* [1046,9] */ {
+		Log("Envimix", "Cannot close Envimania session without a session token."); /* [1048,13] */
+		return False; /* [1049,13] */
 	}
-	Log("Envimix", "Closing Envimania session..."); /* [1017,9] */
-	G_EnvimaniaCloseRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/close", "", "Authorization: Bearer " ^ G_EnvimaniaSessionToken); /* [1019,9] */
-	return True; /* [1021,9] */
+	Log("Envimix", "Closing Envimania session..."); /* [1052,9] */
+	G_EnvimaniaCloseRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/close", "", "Authorization: Bearer " ^ G_EnvimaniaSessionToken); /* [1054,9] */
+	return True; /* [1056,9] */
 }
 
 Void CheckEnvimaniaSession() {
-	if (!Private_HasRemoteConnection()) /* [1026,9] */ {
-		return; /* [1028,13] */
+	if (!Private_HasRemoteConnection()) /* [1061,9] */ {
+		return; /* [1063,13] */
 	}
-	if (G_ManiaPlanetAuthenticationRequested && ServerAdmin.Authentication_GetTokenResponseReceived) /* [1032,9] */ {
-		if (G_ManiaPlanetAuthenticationToken != ServerAdmin.Authentication_Token) /* [1034,13] */ {
-			Log("Envimix", "ManiaPlanet authentication token received."); /* [1036,17] */
-			G_ManiaPlanetAuthenticationToken = ServerAdmin.Authentication_Token; /* [1038,17] */
-			Private_DirectlyRequestEnvimaniaSession(); /* [1040,17] */
+	if (G_ManiaPlanetAuthenticationRequested && ServerAdmin.Authentication_GetTokenResponseReceived) /* [1067,9] */ {
+		if (G_ManiaPlanetAuthenticationToken != ServerAdmin.Authentication_Token) /* [1069,13] */ {
+			Log("Envimix", "ManiaPlanet authentication token received."); /* [1071,17] */
+			G_ManiaPlanetAuthenticationToken = ServerAdmin.Authentication_Token; /* [1073,17] */
+			Private_DirectlyRequestEnvimaniaSession(); /* [1075,17] */
 		}
-		else if (ServerAdmin.Authentication_ErrorCode != 0) /* [1042,18] */ {
-			Log("Envimix", "ManiaPlanet authentication token not received (error " ^ ServerAdmin.Authentication_ErrorCode ^ ")."); /* [1044,17] */
+		else if (ServerAdmin.Authentication_ErrorCode != 0) /* [1077,18] */ {
+			Log("Envimix", "ManiaPlanet authentication token not received (error " ^ ServerAdmin.Authentication_ErrorCode ^ ")."); /* [1079,17] */
 		}
-		G_ManiaPlanetAuthenticationRequested = False; /* [1047,13] */
+		G_ManiaPlanetAuthenticationRequested = False; /* [1082,13] */
 	}
-	if (G_EnvimaniaSessionRequestTimeout != -1 && Now - G_EnvimaniaSessionRequestTimeout >= 10000) /* [1051,9] */ {
-		if (G_EnvimaniaSessionRetryCount >= 5) /* [1054,13] */ {
-			if (Now - G_EnvimaniaSessionFirstRequestTimeout >= 1800000) /* [1056,17] */ {
-				RequestEnvimaniaSession(!(G_EnvimaniaSessionToken == "")); /* [1058,21] */
+	if (G_EnvimaniaSessionRequestTimeout != -1 && Now - G_EnvimaniaSessionRequestTimeout >= 10000) /* [1086,9] */ {
+		if (G_EnvimaniaSessionRetryCount >= 5) /* [1089,13] */ {
+			if (Now - G_EnvimaniaSessionFirstRequestTimeout >= 1800000) /* [1091,17] */ {
+				RequestEnvimaniaSession(!(G_EnvimaniaSessionToken == "")); /* [1093,21] */
 			}
-			return; /* [1061,17] */
+			return; /* [1096,17] */
 		}
-		G_EnvimaniaSessionRetryCount += 1; /* [1064,13] */
-		Private_DirectlyRequestEnvimaniaSession(); /* [1065,13] */
-		G_EnvimaniaSessionRequestTimeout = -1; /* [1066,13] */
+		G_EnvimaniaSessionRetryCount += 1; /* [1099,13] */
+		Private_DirectlyRequestEnvimaniaSession(); /* [1100,13] */
+		G_EnvimaniaSessionRequestTimeout = -1; /* [1101,13] */
 	}
-	if (!(G_EnvimaniaSessionRequest == Null) && G_EnvimaniaSessionRequest.IsCompleted) /* [1070,9] */ {
-		if (G_EnvimaniaSessionRequest.StatusCode != 200) /* [1072,13] */ {
-			Log("Envimix", "Envimania session creation failed (" ^ G_EnvimaniaSessionRequest.StatusCode ^ "). Retry in 10 seconds (attempt " ^ G_EnvimaniaSessionRetryCount ^ "/5)"); /* [1074,17] */
-			Http.Destroy(G_EnvimaniaSessionRequest); /* [1075,17] */
-			G_EnvimaniaSessionRequest = Null; /* [1076,17] */
-			G_EnvimaniaSessionRequestTimeout = Now; /* [1077,17] */
-			SetEnvimaniaStatusMessage("Envimania not connected"); /* [1078,17] */
-			if (G_EnvimaniaSessionFirstRequestTimeout == -1) /* [1080,17] */ {
-				G_EnvimaniaSessionFirstRequestTimeout = Now; /* [1082,21] */
+	if (!(G_EnvimaniaSessionRequest == Null) && G_EnvimaniaSessionRequest.IsCompleted) /* [1105,9] */ {
+		if (G_EnvimaniaSessionRequest.StatusCode != 200) /* [1107,13] */ {
+			Log("Envimix", "Envimania session creation failed (" ^ G_EnvimaniaSessionRequest.StatusCode ^ "). Retry in 10 seconds (attempt " ^ G_EnvimaniaSessionRetryCount ^ "/5)"); /* [1109,17] */
+			Http.Destroy(G_EnvimaniaSessionRequest); /* [1110,17] */
+			G_EnvimaniaSessionRequest = Null; /* [1111,17] */
+			G_EnvimaniaSessionRequestTimeout = Now; /* [1112,17] */
+			SetEnvimaniaStatusMessage("Envimania not connected"); /* [1113,17] */
+			if (G_EnvimaniaSessionFirstRequestTimeout == -1) /* [1115,17] */ {
+				G_EnvimaniaSessionFirstRequestTimeout = Now; /* [1117,21] */
 			}
-			if (G_EnvimaniaSessionRetryCount >= 5) /* [1085,17] */ {
-				SetEnvimaniaStatusMessage("Envimania connection failed"); /* [1087,21] */
-				Log("Envimix", "Envimania session creation failed after 5 retries. Retry in 30 minutes."); /* [1088,21] */
+			if (G_EnvimaniaSessionRetryCount >= 5) /* [1120,17] */ {
+				SetEnvimaniaStatusMessage("Envimania connection failed"); /* [1122,21] */
+				Log("Envimix", "Envimania session creation failed after 5 retries. Retry in 30 minutes."); /* [1123,21] */
 			}
-			G_ManiaPlanetAuthenticationRequested = True; /* [1091,17] */
-			return; /* [1092,17] */
+			G_ManiaPlanetAuthenticationRequested = True; /* [1126,17] */
+			return; /* [1127,17] */
 		}
-		declare Text LogMsg; /* [1095,13] */
-		if (G_EnvimaniaSessionToken == "") /* [1096,13] */ {
-			LogMsg = "Envimania session created (200)."; /* [1098,17] */
-		}
-		else {
-			LogMsg = "Envimania session refreshed (200)."; /* [1102,17] */
-		}
-		Log("Envimix", LogMsg); /* [1105,13] */
-		declare SEnvimaniaSessionResponse SessionResponse; /* [1107,13] */
-		SessionResponse.fromjson(G_EnvimaniaSessionRequest.Result); /* [1109,13] */
-		if (SessionResponse.ServerLogin != ServerLogin) /* [1111,13] */ {
-			Log("Envimix", "Envimania session creation failed (server login mismatch)."); /* [1113,17] */
+		declare Text LogMsg; /* [1130,13] */
+		if (G_EnvimaniaSessionToken == "") /* [1131,13] */ {
+			LogMsg = "Envimania session created (200)."; /* [1133,17] */
 		}
 		else {
-			G_EnvimaniaSessionToken = SessionResponse.SessionToken/* Null is not expected */; /* [1117,17] */
-			SetEnvimaniaSessionId(SessionResponse.SessionId/* Null is not expected */); /* [1118,17] */
-			G_EnvimaniaSessionRetryCount = 1; /* [1119,17] */
-			Private_InitiateRatingsForAllPlayers(SessionResponse); /* [1121,17] */
-			Private_RequestFinishedEnvimaniaRecordsAgain(); /* [1122,17] */
-			SetEnvimaniaStatusMessage(""); /* [1123,17] */
-			SetValidations(SessionResponse.Validations/* Null is not expected */); /* [1125,17] */
-			SetValidationsUpdatedAt(Now); /* [1126,17] */
-			Log("Envimix", GetValidations().count ^ " validations have been retrieved."); /* [1127,17] */
+			LogMsg = "Envimania session refreshed (200)."; /* [1137,17] */
 		}
-		Http.Destroy(G_EnvimaniaSessionRequest); /* [1130,13] */
-		G_EnvimaniaSessionRequest = Null; /* [1131,13] */
-	}
-	if (!(G_EnvimaniaSessionToken == "")) /* [1135,9] */ {
-		if (G_EnvimaniaSessionTokenReceived == -1) /* [1137,13] */ {
-			G_EnvimaniaSessionTokenReceived = Now; /* [1139,17] */
-		}
-		if (G_EnvimaniaStatusReceived == -1) /* [1142,13] */ {
-			G_EnvimaniaStatusReceived = Now; /* [1144,17] */
-		}
-		if (Now - G_EnvimaniaSessionTokenReceived >= 1080000 && (S_EnvimixXmlRpc || G_EnvimaniaSessionExtendRequest == Null) && (G_EnvimaniaSessionExtendRequestedAt == -1 || Now - G_EnvimaniaSessionExtendRequestedAt >= 10000)) /* [1148,13] */ {
-			Private_RequestEnvimaniaSessionExtension(); /* [1152,17] */
-		}
-		else if (Now - G_EnvimaniaStatusReceived >= 60000) /* [1155,18] */ {
-			G_EnvimaniaStatusReceived = -1; /* [1157,17] */
-			G_EnvimaniaStatusRequest = Http.CreateGet(S_EnvimixWebAPI ^ "/envimania/session/status", False, "Authorization: Bearer " ^ G_EnvimaniaSessionToken); /* [1158,17] */
-		}
-	}
-	if (!(G_EnvimaniaSessionExtendRequest == Null) && G_EnvimaniaSessionExtendRequest.IsCompleted) /* [1164,9] */ {
-		if (G_EnvimaniaSessionExtendRequest.StatusCode == 200) /* [1166,13] */ {
-			Private_ApplyEnvimaniaSessionExtension(G_EnvimaniaSessionExtendRequest.Result, "HTTP"); /* [1168,17] */
+		Log("Envimix", LogMsg); /* [1140,13] */
+		declare SEnvimaniaSessionResponse SessionResponse; /* [1142,13] */
+		SessionResponse.fromjson(G_EnvimaniaSessionRequest.Result); /* [1144,13] */
+		if (SessionResponse.ServerLogin != ServerLogin) /* [1146,13] */ {
+			Log("Envimix", "Envimania session creation failed (server login mismatch)."); /* [1148,17] */
 		}
 		else {
-			Log("Envimix", "Envimania session extension failed (" ^ G_EnvimaniaSessionExtendRequest.StatusCode ^ "). Retry in 10 seconds."); /* [1172,17] */
+			G_EnvimaniaSessionToken = SessionResponse.SessionToken/* Null is not expected */; /* [1152,17] */
+			SetEnvimaniaSessionId(SessionResponse.SessionId/* Null is not expected */); /* [1153,17] */
+			G_EnvimaniaSessionRetryCount = 1; /* [1154,17] */
+			Private_InitiateRatingsForAllPlayers(SessionResponse); /* [1156,17] */
+			Private_RequestFinishedEnvimaniaRecordsAgain(); /* [1157,17] */
+			SetEnvimaniaStatusMessage(""); /* [1158,17] */
+			SetValidations(SessionResponse.Validations/* Null is not expected */); /* [1160,17] */
+			SetValidationsUpdatedAt(Now); /* [1161,17] */
+			Log("Envimix", GetValidations().count ^ " validations have been retrieved."); /* [1162,17] */
 		}
-		Http.Destroy(G_EnvimaniaSessionExtendRequest); /* [1175,13] */
-		G_EnvimaniaSessionExtendRequest = Null; /* [1176,13] */
+		Http.Destroy(G_EnvimaniaSessionRequest); /* [1165,13] */
+		G_EnvimaniaSessionRequest = Null; /* [1166,13] */
 	}
-	if (!(G_EnvimaniaStatusRequest == Null) && G_EnvimaniaStatusRequest.IsCompleted) /* [1180,9] */ {
-		if (G_EnvimaniaStatusRequest.StatusCode == 200) /* [1182,13] */ {
-			Log("Envimix", "Envimania is available (200)."); /* [1184,17] */
+	if (!(G_EnvimaniaSessionToken == "")) /* [1170,9] */ {
+		if (G_EnvimaniaSessionTokenReceived == -1) /* [1172,13] */ {
+			G_EnvimaniaSessionTokenReceived = Now; /* [1174,17] */
+		}
+		if (G_EnvimaniaStatusReceived == -1) /* [1177,13] */ {
+			G_EnvimaniaStatusReceived = Now; /* [1179,17] */
+		}
+		if (Now - G_EnvimaniaSessionTokenReceived >= 1080000 && (S_EnvimixXmlRpc || G_EnvimaniaSessionExtendRequest == Null) && (G_EnvimaniaSessionExtendRequestedAt == -1 || Now - G_EnvimaniaSessionExtendRequestedAt >= 10000)) /* [1183,13] */ {
+			Private_RequestEnvimaniaSessionExtension(); /* [1187,17] */
+		}
+		else if (Now - G_EnvimaniaStatusReceived >= 60000) /* [1190,18] */ {
+			G_EnvimaniaStatusReceived = -1; /* [1192,17] */
+			G_EnvimaniaStatusRequest = Http.CreateGet(S_EnvimixWebAPI ^ "/envimania/session/status", False, "Authorization: Bearer " ^ G_EnvimaniaSessionToken); /* [1193,17] */
+		}
+	}
+	if (!(G_EnvimaniaSessionExtendRequest == Null) && G_EnvimaniaSessionExtendRequest.IsCompleted) /* [1199,9] */ {
+		if (G_EnvimaniaSessionExtendRequest.StatusCode == 200) /* [1201,13] */ {
+			Private_ApplyEnvimaniaSessionExtension(G_EnvimaniaSessionExtendRequest.Result, "HTTP"); /* [1203,17] */
 		}
 		else {
-			Log("Envimix", "Envimania is not available (" ^ G_EnvimaniaStatusRequest.StatusCode ^ ")."); /* [1188,17] */
+			Log("Envimix", "Envimania session extension failed (" ^ G_EnvimaniaSessionExtendRequest.StatusCode ^ "). Retry in 10 seconds."); /* [1207,17] */
 		}
-		Http.Destroy(G_EnvimaniaStatusRequest); /* [1191,13] */
-		G_EnvimaniaStatusRequest = Null; /* [1192,13] */
+		Http.Destroy(G_EnvimaniaSessionExtendRequest); /* [1210,13] */
+		G_EnvimaniaSessionExtendRequest = Null; /* [1211,13] */
 	}
-	if (!(G_EnvimaniaCloseRequest == Null) && G_EnvimaniaCloseRequest.IsCompleted) /* [1197,9] */ {
-		if (G_EnvimaniaCloseRequest.StatusCode == 200) /* [1199,13] */ {
-			G_EnvimaniaSessionToken = ""; /* [1201,17] */
-			SetEnvimaniaSessionId(""); /* [1202,17] */
-			G_EnvimaniaSessionTokenReceived = -1; /* [1203,17] */
-			G_EnvimaniaStatusReceived = -1; /* [1204,17] */
-			Log("Envimix", "Envimania session closed (200)."); /* [1206,17] */
+	if (!(G_EnvimaniaStatusRequest == Null) && G_EnvimaniaStatusRequest.IsCompleted) /* [1215,9] */ {
+		if (G_EnvimaniaStatusRequest.StatusCode == 200) /* [1217,13] */ {
+			Log("Envimix", "Envimania is available (200)."); /* [1219,17] */
 		}
 		else {
-			Log("Envimix", "Envimania session close failed (" ^ G_EnvimaniaCloseRequest.StatusCode ^ ")."); /* [1210,17] */
+			Log("Envimix", "Envimania is not available (" ^ G_EnvimaniaStatusRequest.StatusCode ^ ")."); /* [1223,17] */
 		}
-		Http.Destroy(G_EnvimaniaCloseRequest); /* [1213,13] */
-		G_EnvimaniaCloseRequest = Null; /* [1214,13] */
+		Http.Destroy(G_EnvimaniaStatusRequest); /* [1226,13] */
+		G_EnvimaniaStatusRequest = Null; /* [1227,13] */
 	}
-	if (!(G_EnvimaniaRecordsRequest == Null) && G_EnvimaniaRecordsRequest.IsCompleted) /* [1218,9] */ {
-		if (G_EnvimaniaRecordsRequest.StatusCode == 200) /* [1220,13] */ {
-			Log("Envimix", "Envimania session records sent (200)."); /* [1222,17] */
-			declare Integer RecordsToRemove = MathLib::Min(G_EnvimaniaRecordsRequestCount, G_EnvimaniaSessionRecordRequests.count); /* [1224,17] */
-			for (I, 0, RecordsToRemove - 1) /* [1226,17] */ {
-				G_EnvimaniaSessionRecordRequests.removekey(0); /* [1228,21] */
+	if (!(G_EnvimaniaCloseRequest == Null) && G_EnvimaniaCloseRequest.IsCompleted) /* [1232,9] */ {
+		if (G_EnvimaniaCloseRequest.StatusCode == 200) /* [1234,13] */ {
+			G_EnvimaniaSessionToken = ""; /* [1236,17] */
+			SetEnvimaniaSessionId(""); /* [1237,17] */
+			G_EnvimaniaSessionTokenReceived = -1; /* [1238,17] */
+			G_EnvimaniaStatusReceived = -1; /* [1239,17] */
+			Log("Envimix", "Envimania session closed (200)."); /* [1241,17] */
+		}
+		else {
+			Log("Envimix", "Envimania session close failed (" ^ G_EnvimaniaCloseRequest.StatusCode ^ ")."); /* [1245,17] */
+		}
+		Http.Destroy(G_EnvimaniaCloseRequest); /* [1248,13] */
+		G_EnvimaniaCloseRequest = Null; /* [1249,13] */
+	}
+	if (!(G_EnvimaniaRecordsRequest == Null) && G_EnvimaniaRecordsRequest.IsCompleted) /* [1253,9] */ {
+		if (G_EnvimaniaRecordsRequest.StatusCode == 200) /* [1255,13] */ {
+			Log("Envimix", "Envimania session records sent (200)."); /* [1257,17] */
+			declare Integer RecordsToRemove = MathLib::Min(G_EnvimaniaRecordsRequestCount, G_EnvimaniaSessionRecordRequests.count); /* [1259,17] */
+			for (I, 0, RecordsToRemove - 1) /* [1261,17] */ {
+				G_EnvimaniaSessionRecordRequests.removekey(0); /* [1263,21] */
 			}
-			declare SEnvimaniaSessionRecordResponse Response; /* [1231,17] */
-			Response.fromjson(G_EnvimaniaRecordsRequest.Result); /* [1233,17] */
-			foreach (UpdatedRecords in Response.UpdatedRecords) /* [1235,17] */ {
-				declare Text FilterKey = ConstructRecordsFilterKey(UpdatedRecords.Filter); /* [1237,21] */
-				declare netwrite Envimania::SEnvimaniaRecordsResponse[Text] Net_EnvimaniaRecords for Teams[0]; /* [1238,21] */
-				Net_EnvimaniaRecords[FilterKey] = UpdatedRecords; /* [1239,21] */
-				G_EnvimaniaFinishedRecordsRequests[FilterKey] = UpdatedRecords.Filter; /* [1240,21] */
-				SetEnvimaniaRecordsUpdatedAt(Now); /* [1241,21] */
+			declare SEnvimaniaSessionRecordResponse Response; /* [1266,17] */
+			Response.fromjson(G_EnvimaniaRecordsRequest.Result); /* [1268,17] */
+			foreach (UpdatedRecords in Response.UpdatedRecords) /* [1270,17] */ {
+				declare Text FilterKey = ConstructRecordsFilterKey(UpdatedRecords.Filter); /* [1272,21] */
+				declare netwrite Envimania::SEnvimaniaRecordsResponse[Text] Net_EnvimaniaRecords for Teams[0]; /* [1273,21] */
+				Net_EnvimaniaRecords[FilterKey] = UpdatedRecords; /* [1274,21] */
+				G_EnvimaniaFinishedRecordsRequests[FilterKey] = UpdatedRecords.Filter; /* [1275,21] */
+				SetEnvimaniaRecordsUpdatedAt(Now); /* [1276,21] */
 			}
-			SetEnvimaniaStatusMessage(""); /* [1244,17] */
+			SetEnvimaniaStatusMessage(""); /* [1279,17] */
 		}
 		else {
-			Log("Envimix", "Envimania session records failed (" ^ G_EnvimaniaRecordsRequest.StatusCode ^ ")."); /* [1252,17] */
+			Log("Envimix", "Envimania session records failed (" ^ G_EnvimaniaRecordsRequest.StatusCode ^ ")."); /* [1287,17] */
 		}
-		Http.Destroy(G_EnvimaniaRecordsRequest); /* [1255,13] */
-		G_EnvimaniaRecordsRequest = Null; /* [1256,13] */
-		G_EnvimaniaRecordsRequestCount = 0; /* [1257,13] */
+		Http.Destroy(G_EnvimaniaRecordsRequest); /* [1290,13] */
+		G_EnvimaniaRecordsRequest = Null; /* [1291,13] */
+		G_EnvimaniaRecordsRequestCount = 0; /* [1292,13] */
 	}
-	if ((G_EnvimaniaRecordsRequest == Null || G_EnvimaniaRecordsRequest.IsCompleted) && (G_EnvimaniaSessionRecordRequests.count > 0 && Now - G_EnvimaniaRecordsRequestsLastCheck >= 1000)) /* [1261,9] */ {
-		G_EnvimaniaRecordsRequestsLastCheck = Now; /* [1263,13] */
-		if (G_EnvimaniaSessionRecordRequests.count == 1) /* [1265,13] */ {
-			declare SEnvimaniaSessionRecordRequest RecRequest = G_EnvimaniaSessionRecordRequests[0]; /* [1269,17] */
-			G_EnvimaniaRecordsRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/record", RecRequest.tojson(), "Authorization: Bearer " ^ G_EnvimaniaSessionToken ^ "\nContent-Type: application/json"); /* [1271,17] */
-			G_EnvimaniaRecordsRequestCount = 1; /* [1272,17] */
+	if ((G_EnvimaniaRecordsRequest == Null || G_EnvimaniaRecordsRequest.IsCompleted) && (G_EnvimaniaSessionRecordRequests.count > 0 && Now - G_EnvimaniaRecordsRequestsLastCheck >= 1000)) /* [1296,9] */ {
+		G_EnvimaniaRecordsRequestsLastCheck = Now; /* [1298,13] */
+		if (G_EnvimaniaSessionRecordRequests.count == 1) /* [1300,13] */ {
+			declare SEnvimaniaSessionRecordRequest RecRequest = G_EnvimaniaSessionRecordRequests[0]; /* [1304,17] */
+			G_EnvimaniaRecordsRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/record", RecRequest.tojson(), "Authorization: Bearer " ^ G_EnvimaniaSessionToken ^ "\nContent-Type: application/json"); /* [1306,17] */
+			G_EnvimaniaRecordsRequestCount = 1; /* [1307,17] */
 		}
-		else if (G_EnvimaniaSessionRecordRequests.count > 1) /* [1274,18] */ {
-			declare SEnvimaniaSessionRecordBulkRequest BulkRequest; /* [1278,17] */
-			declare SEnvimaniaSessionRecordRequest[] PartialRequests = []; /* [1279,17] */
-			if (G_EnvimaniaSessionRecordRequests.count > 20) /* [1282,17] */ {
-				for (I, 0, 20 - 1) /* [1284,21] */ {
-					PartialRequests.add(G_EnvimaniaSessionRecordRequests[I]); /* [1286,25] */
+		else if (G_EnvimaniaSessionRecordRequests.count > 1) /* [1309,18] */ {
+			declare SEnvimaniaSessionRecordBulkRequest BulkRequest; /* [1313,17] */
+			declare SEnvimaniaSessionRecordRequest[] PartialRequests = []; /* [1314,17] */
+			if (G_EnvimaniaSessionRecordRequests.count > 20) /* [1317,17] */ {
+				for (I, 0, 20 - 1) /* [1319,21] */ {
+					PartialRequests.add(G_EnvimaniaSessionRecordRequests[I]); /* [1321,25] */
 				}
-				BulkRequest.Requests = PartialRequests; /* [1289,21] */
+				BulkRequest.Requests = PartialRequests; /* [1324,21] */
 			}
 			else {
-				BulkRequest.Requests = G_EnvimaniaSessionRecordRequests; /* [1293,21] */
+				BulkRequest.Requests = G_EnvimaniaSessionRecordRequests; /* [1328,21] */
 			}
-			G_EnvimaniaRecordsRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/records", BulkRequest.tojson(), "Authorization: Bearer " ^ G_EnvimaniaSessionToken ^ "\nContent-Type: application/json"); /* [1296,17] */
-			G_EnvimaniaRecordsRequestCount = BulkRequest.Requests.count; /* [1297,17] */
+			G_EnvimaniaRecordsRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/records", BulkRequest.tojson(), "Authorization: Bearer " ^ G_EnvimaniaSessionToken ^ "\nContent-Type: application/json"); /* [1331,17] */
+			G_EnvimaniaRecordsRequestCount = BulkRequest.Requests.count; /* [1332,17] */
 		}
 	}
-	declare Text[] RecsRequestsToRemove = []; /* [1301,9] */
-	foreach (FilterKey => RecsRequest in G_EnvimaniaRecordsRequests) /* [1303,9] */ {
-		if (RecsRequest == Null || !RecsRequest.IsCompleted) /* [1305,13] */ {
-			continue; /* [1307,17] */
+	declare Text[] RecsRequestsToRemove = []; /* [1336,9] */
+	foreach (FilterKey => RecsRequest in G_EnvimaniaRecordsRequests) /* [1338,9] */ {
+		if (RecsRequest == Null || !RecsRequest.IsCompleted) /* [1340,13] */ {
+			continue; /* [1342,17] */
 		}
-		declare Envimania::SEnvimaniaRecordsFilter Filter = G_EnvimaniaUnfinishedRecordsRequests[FilterKey]; /* [1310,13] */
-		G_EnvimaniaUnfinishedRecordsRequests.removekey(FilterKey); /* [1311,13] */
-		if (RecsRequest.StatusCode == 200) /* [1313,13] */ {
-			Log("Envimix", "Records retrieved (200, " ^ Filter.Car ^ ", G: " ^ Filter.Gravity ^ ", Type: Time)."); /* [1315,17] */
-			declare Envimania::SEnvimaniaRecordsResponse Response; /* [1317,17] */
-			Response.fromjson(RecsRequest.Result); /* [1319,17] */
-			declare netwrite Envimania::SEnvimaniaRecordsResponse[Text] Net_EnvimaniaRecords for Teams[0]; /* [1321,17] */
-			Net_EnvimaniaRecords[FilterKey] = Response; /* [1322,17] */
-			SetEnvimaniaStatusMessage(""); /* [1324,17] */
-			SetEnvimaniaRecordsUpdatedAt(Now); /* [1325,17] */
-			G_EnvimaniaFinishedRecordsRequests[FilterKey] = Filter; /* [1326,17] */
+		declare Envimania::SEnvimaniaRecordsFilter Filter = G_EnvimaniaUnfinishedRecordsRequests[FilterKey]; /* [1345,13] */
+		G_EnvimaniaUnfinishedRecordsRequests.removekey(FilterKey); /* [1346,13] */
+		if (RecsRequest.StatusCode == 200) /* [1348,13] */ {
+			Log("Envimix", "Records retrieved (200, " ^ Filter.Car ^ ", G: " ^ Filter.Gravity ^ ", Type: Time)."); /* [1350,17] */
+			declare Envimania::SEnvimaniaRecordsResponse Response; /* [1352,17] */
+			Response.fromjson(RecsRequest.Result); /* [1354,17] */
+			declare netwrite Envimania::SEnvimaniaRecordsResponse[Text] Net_EnvimaniaRecords for Teams[0]; /* [1356,17] */
+			Net_EnvimaniaRecords[FilterKey] = Response; /* [1357,17] */
+			SetEnvimaniaStatusMessage(""); /* [1359,17] */
+			SetEnvimaniaRecordsUpdatedAt(Now); /* [1360,17] */
+			G_EnvimaniaFinishedRecordsRequests[FilterKey] = Filter; /* [1361,17] */
 		}
 		else {
-			Log("Envimix", "Records retrieval failed (" ^ RecsRequest.StatusCode ^ ", " ^ Filter.Car ^ ", G: " ^ Filter.Gravity ^ ", Type: Time, Zone: [unknown])."); /* [1330,17] */
-			SetEnvimaniaStatusMessage("Records failed to load (HTTP " ^ RecsRequest.StatusCode ^ ")."); /* [1331,17] */
+			Log("Envimix", "Records retrieval failed (" ^ RecsRequest.StatusCode ^ ", " ^ Filter.Car ^ ", G: " ^ Filter.Gravity ^ ", Type: Time, Zone: [unknown])."); /* [1365,17] */
+			SetEnvimaniaStatusMessage("Records failed to load (HTTP " ^ RecsRequest.StatusCode ^ ")."); /* [1366,17] */
 		}
-		RecsRequestsToRemove.add(FilterKey); /* [1334,13] */
+		RecsRequestsToRemove.add(FilterKey); /* [1369,13] */
 	}
-	foreach (FilterKey in RecsRequestsToRemove) /* [1337,9] */ {
-		declare CHttpRequest Request = G_EnvimaniaRecordsRequests[FilterKey]; /* [1339,13] */
-		G_EnvimaniaRecordsRequests.removekey(FilterKey); /* [1340,13] */
-		Http.Destroy(Request); /* [1341,13] */
+	foreach (FilterKey in RecsRequestsToRemove) /* [1372,9] */ {
+		declare CHttpRequest Request = G_EnvimaniaRecordsRequests[FilterKey]; /* [1374,13] */
+		G_EnvimaniaRecordsRequests.removekey(FilterKey); /* [1375,13] */
+		Http.Destroy(Request); /* [1376,13] */
 	}
 }
 
 Void CheckMapInfoUnauthorized() {
-	if (G_MapInfoUnauthorizedRequest == Null || !G_MapInfoUnauthorizedRequest.IsCompleted) /* [1347,9] */ {
-		return; /* [1349,13] */
+	if (G_MapInfoUnauthorizedRequest == Null || !G_MapInfoUnauthorizedRequest.IsCompleted) /* [1382,9] */ {
+		return; /* [1384,13] */
 	}
-	if (G_MapInfoUnauthorizedRequest.StatusCode == 200 && G_EnvimaniaSessionToken == "") /* [1353,9] */ {
-		declare SMapInfoBriefResponse MapInfoResponse; /* [1355,13] */
-		MapInfoResponse.fromjson(G_MapInfoUnauthorizedRequest.Result); /* [1357,13] */
-		SetRatings(BuildRatingsDictionary(MapInfoResponse.Ratings)); /* [1359,13] */
-		SetRatingsUpdatedAt(Now); /* [1360,13] */
-		SetValidations(MapInfoResponse.Validations); /* [1361,13] */
-		SetValidationsUpdatedAt(Now); /* [1362,13] */
-		SetStars(MapInfoResponse.Stars); /* [1363,13] */
-		Log("Envimix", "Retrieved preliminary map info from webapi (" ^ GetValidations().count ^ " validations)."); /* [1365,13] */
+	if (G_MapInfoUnauthorizedRequest.StatusCode == 200 && G_EnvimaniaSessionToken == "") /* [1388,9] */ {
+		declare SMapInfoBriefResponse MapInfoResponse; /* [1390,13] */
+		MapInfoResponse.fromjson(G_MapInfoUnauthorizedRequest.Result); /* [1392,13] */
+		SetRatings(BuildRatingsDictionary(MapInfoResponse.Ratings)); /* [1394,13] */
+		SetRatingsUpdatedAt(Now); /* [1395,13] */
+		SetValidations(MapInfoResponse.Validations); /* [1396,13] */
+		SetValidationsUpdatedAt(Now); /* [1397,13] */
+		SetStars(MapInfoResponse.Stars); /* [1398,13] */
+		Log("Envimix", "Retrieved preliminary map info from webapi (" ^ GetValidations().count ^ " validations)."); /* [1400,13] */
 	}
-	else if (G_MapInfoUnauthorizedRequest.StatusCode == 404 && G_EnvimaniaSessionToken == "") /* [1367,14] */ {
-		SetValidations([]); /* [1369,13] */
-		SetValidationsUpdatedAt(Now); /* [1370,13] */
-		Log("Envimix", "Preliminary map info was not found - using empty validations."); /* [1372,13] */
+	else if (G_MapInfoUnauthorizedRequest.StatusCode == 404 && G_EnvimaniaSessionToken == "") /* [1402,14] */ {
+		SetValidations([]); /* [1404,13] */
+		SetValidationsUpdatedAt(Now); /* [1405,13] */
+		Log("Envimix", "Preliminary map info was not found - using empty validations."); /* [1407,13] */
 	}
-	else if (G_MapInfoUnauthorizedRequest.StatusCode != 200) /* [1374,14] */ {
-		Log("Envimix", "Failed to get preliminary map info from webapi (status code: " ^ G_MapInfoUnauthorizedRequest.StatusCode ^ ")"); /* [1376,13] */
+	else if (G_MapInfoUnauthorizedRequest.StatusCode != 200) /* [1409,14] */ {
+		Log("Envimix", "Failed to get preliminary map info from webapi (status code: " ^ G_MapInfoUnauthorizedRequest.StatusCode ^ ")"); /* [1411,13] */
 	}
-	Http.Destroy(G_MapInfoUnauthorizedRequest); /* [1379,9] */
-	G_MapInfoUnauthorizedRequest = Null; /* [1380,9] */
+	Http.Destroy(G_MapInfoUnauthorizedRequest); /* [1414,9] */
+	G_MapInfoUnauthorizedRequest = Null; /* [1415,9] */
 }
 
 ***OnXmlRpcEvent***
 ***
-if (_E.Type == CXmlRpcEvent::EType::Callback) /* [1385,9] */ {
-	ProcessXmlRpcEvent(_E.Param1, _E.Param2); /* [1387,13] */
+if (_E.Type == CXmlRpcEvent::EType::Callback) /* [1420,9] */ {
+	ProcessXmlRpcEvent(_E.Param1, _E.Param2); /* [1422,13] */
 }
 ***
 
 ***BeforeMapEnd***
 ***
-foreach (Player in AllPlayers) /* [1395,9] */ {
-	declare netwrite Integer Net_PrepareLoading for UIManager.GetUI(Player); /* [1397,13] */
-	Net_PrepareLoading = Now; /* [1398,13] */
+foreach (Player in AllPlayers) /* [1430,9] */ {
+	declare netwrite Integer Net_PrepareLoading for UIManager.GetUI(Player); /* [1432,13] */
+	Net_PrepareLoading = Now; /* [1433,13] */
 }
-CloseEnvimaniaSession(); /* [1401,9] */
-sleep(1500); /* [1403,9] */
-UIManager.HoldLoadingScreen = True; /* [1404,9] */
+CloseEnvimaniaSession(); /* [1436,9] */
+sleep(1500); /* [1438,9] */
+UIManager.HoldLoadingScreen = True; /* [1439,9] */
 ***
 
 ***OnPlayerLap***
 ***
-if (IndependantLaps) /* [1409,9] */ {
-	_E.Player.Score.PrevRace = _E.Player.Score.TempResult; /* [1411,13] */
+if (IndependantLaps) /* [1444,9] */ {
+	_E.Player.Score.PrevRace = _E.Player.Score.TempResult; /* [1446,13] */
 }
 ***
 
 Boolean Private_IsSameEnvimaniaRecordFilter(SEnvimaniaSessionRecordRequest _First, SEnvimaniaSessionRecordRequest _Second) {
-	return _First.User.Login == _Second.User.Login && _First.Car == _Second.Car && _First.Gravity == _Second.Gravity && _First.Laps == _Second.Laps; /* [1421,9] */
+	return _First.User.Login == _Second.User.Login && _First.Car == _Second.Car && _First.Gravity == _Second.Gravity && _First.Laps == _Second.Laps; /* [1456,9] */
 }
 
 Boolean Private_TryQueueEnvimaniaRecord(SEnvimaniaSessionRecordRequest _RecordRequest) {
-	declare Integer I = G_EnvimaniaRecordsRequestCount; /* [1429,9] */
-	while (I >= 0 && I < G_EnvimaniaSessionRecordRequests.count) /* [1431,9] */ {
-		declare SEnvimaniaSessionRecordRequest QueuedRequest = G_EnvimaniaSessionRecordRequests[I]; /* [1433,13] */
-		if (Private_IsSameEnvimaniaRecordFilter(QueuedRequest, _RecordRequest)) /* [1435,13] */ {
-			if (QueuedRequest.Record.Time <= _RecordRequest.Record.Time) /* [1437,17] */ {
-				return False; /* [1439,21] */
+	declare Integer I = G_EnvimaniaRecordsRequestCount; /* [1464,9] */
+	while (I >= 0 && I < G_EnvimaniaSessionRecordRequests.count) /* [1466,9] */ {
+		declare SEnvimaniaSessionRecordRequest QueuedRequest = G_EnvimaniaSessionRecordRequests[I]; /* [1468,13] */
+		if (Private_IsSameEnvimaniaRecordFilter(QueuedRequest, _RecordRequest)) /* [1470,13] */ {
+			if (QueuedRequest.Record.Time <= _RecordRequest.Record.Time) /* [1472,17] */ {
+				return False; /* [1474,21] */
 			}
 		}
-		I += 1; /* [1443,13] */
+		I += 1; /* [1478,13] */
 	}
-	I = G_EnvimaniaSessionRecordRequests.count - 1; /* [1446,9] */
-	while (I >= G_EnvimaniaRecordsRequestCount && I >= 0 && I < G_EnvimaniaSessionRecordRequests.count) /* [1448,9] */ {
-		declare SEnvimaniaSessionRecordRequest QueuedRequest = G_EnvimaniaSessionRecordRequests[I]; /* [1452,13] */
-		if (Private_IsSameEnvimaniaRecordFilter(QueuedRequest, _RecordRequest)) /* [1454,13] */ {
-			G_EnvimaniaSessionRecordRequests.removekey(I); /* [1456,17] */
+	I = G_EnvimaniaSessionRecordRequests.count - 1; /* [1481,9] */
+	while (I >= G_EnvimaniaRecordsRequestCount && I >= 0 && I < G_EnvimaniaSessionRecordRequests.count) /* [1483,9] */ {
+		declare SEnvimaniaSessionRecordRequest QueuedRequest = G_EnvimaniaSessionRecordRequests[I]; /* [1487,13] */
+		if (Private_IsSameEnvimaniaRecordFilter(QueuedRequest, _RecordRequest)) /* [1489,13] */ {
+			G_EnvimaniaSessionRecordRequests.removekey(I); /* [1491,17] */
 		}
-		I -= 1; /* [1459,13] */
+		I -= 1; /* [1494,13] */
 	}
-	G_EnvimaniaSessionRecordRequests.add(_RecordRequest); /* [1462,9] */
-	return True; /* [1463,9] */
+	G_EnvimaniaSessionRecordRequests.add(_RecordRequest); /* [1497,9] */
+	return True; /* [1498,9] */
 }
 
 ***OnPlayerFinish***
 ***
-declare netwrite Record::SRecord Net_TempRace for _E.Player.Score; /* [1468,9] */
-if (!Record::IsValid(Net_TempRace)) /* [1470,9] */ {
-	Record::ResetTempResult(_E); /* [1472,13] */
+declare netwrite Record::SRecord Net_TempRace for _E.Player.Score; /* [1503,9] */
+if (!Record::IsValid(Net_TempRace)) /* [1505,9] */ {
+	Record::ResetTempResult(_E); /* [1507,13] */
 }
 else {
-	declare netwrite Text Net_Car for _E.Player; /* [1476,13] */
-	declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for _E.Player.Score; /* [1477,13] */
-	declare netwrite Record::SRecord[Text] Net_EnvimixPrevRace for _E.Player.Score; /* [1478,13] */
-	declare netwrite Integer[Text] Net_EnvimixCarFinishCounts for _E.Player.Score; /* [1479,13] */
-	declare Text Key = ConstructFilterKey(_E.Player); /* [1481,13] */
-	if (Net_EnvimixCarFinishCounts.existskey(Net_Car)) /* [1483,13] */ {
-		Net_EnvimixCarFinishCounts[Net_Car] += 1; /* [1485,17] */
+	declare netwrite Text Net_Car for _E.Player; /* [1511,13] */
+	declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for _E.Player.Score; /* [1512,13] */
+	declare netwrite Record::SRecord[Text] Net_EnvimixPrevRace for _E.Player.Score; /* [1513,13] */
+	declare netwrite Integer[Text] Net_EnvimixCarFinishCounts for _E.Player.Score; /* [1514,13] */
+	declare Text Key = ConstructFilterKey(_E.Player); /* [1516,13] */
+	if (Net_EnvimixCarFinishCounts.existskey(Net_Car)) /* [1518,13] */ {
+		Net_EnvimixCarFinishCounts[Net_Car] += 1; /* [1520,17] */
 	}
 	else {
-		Net_EnvimixCarFinishCounts[Net_Car] = 1; /* [1489,17] */
+		Net_EnvimixCarFinishCounts[Net_Car] = 1; /* [1524,17] */
 	}
-	Net_EnvimixPrevRace[Key] = Net_TempRace; /* [1492,13] */
-	Record::ToResult(_E.Player.Score.PrevRace, Net_TempRace); /* [1493,13] */
-	declare Boolean FirstFinishOrImprovement = False; /* [1495,13] */
-	if (!Net_EnvimixBestRace.existskey(Key) || Net_EnvimixBestRace[Key].Time == -1) /* [1497,13] */ {
-		Net_EnvimixBestRace[Key] = Net_TempRace; /* [1499,17] */
-		_E.Player.Score.BestRace = _E.Player.CurRace; /* [1500,17] */
-		if (IsSolo()) /* [1501,17] */ {
-			Record::ToResult(_E.Player.Score.BestRace, Net_TempRace); /* [1503,21] */
+	Net_EnvimixPrevRace[Key] = Net_TempRace; /* [1527,13] */
+	Record::ToResult(_E.Player.Score.PrevRace, Net_TempRace); /* [1528,13] */
+	declare Boolean FirstFinishOrImprovement = False; /* [1530,13] */
+	if (!Net_EnvimixBestRace.existskey(Key) || Net_EnvimixBestRace[Key].Time == -1) /* [1532,13] */ {
+		Net_EnvimixBestRace[Key] = Net_TempRace; /* [1534,17] */
+		_E.Player.Score.BestRace = _E.Player.CurRace; /* [1535,17] */
+		if (IsSolo()) /* [1536,17] */ {
+			Record::ToResult(_E.Player.Score.BestRace, Net_TempRace); /* [1538,21] */
 		}
-		FirstFinishOrImprovement = True; /* [1506,17] */
+		FirstFinishOrImprovement = True; /* [1541,17] */
 	}
-	else if (Net_TempRace.Time < Net_EnvimixBestRace[Key].Time) /* [1508,18] */ {
-		Net_EnvimixBestRace[Key] = Net_TempRace; /* [1510,17] */
-		_E.Player.Score.BestRace = _E.Player.CurRace; /* [1511,17] */
-		if (IsSolo()) /* [1512,17] */ {
-			Record::ToResult(_E.Player.Score.BestRace, Net_TempRace); /* [1514,21] */
+	else if (Net_TempRace.Time < Net_EnvimixBestRace[Key].Time) /* [1543,18] */ {
+		Net_EnvimixBestRace[Key] = Net_TempRace; /* [1545,17] */
+		_E.Player.Score.BestRace = _E.Player.CurRace; /* [1546,17] */
+		if (IsSolo()) /* [1547,17] */ {
+			Record::ToResult(_E.Player.Score.BestRace, Net_TempRace); /* [1549,21] */
 		}
-		FirstFinishOrImprovement = True; /* [1517,17] */
+		FirstFinishOrImprovement = True; /* [1552,17] */
 	}
-	else if (Net_TempRace.Time == Net_EnvimixBestRace[Key].Time) /* [1519,18] */ {
+	else if (Net_TempRace.Time == Net_EnvimixBestRace[Key].Time) /* [1554,18] */ {
 	}
-	if (FirstFinishOrImprovement) /* [1524,13] */ {
-		declare netwrite Integer Net_EnvimixRecordUpdated for _E.Player.Score; /* [1526,17] */
-		Net_EnvimixRecordUpdated = Now; /* [1527,17] */
-		+++OnPlayerFirstFinishOrImprovement+++ /* [1529,17] */
-		SendXmlRpcCallbackArray("Envimix.PlayerRecord", [_E.Player.User.Login, Net_Car, Net_TempRace.Time ^ "", Net_TempRace.Score ^ "", Net_TempRace.Distance ^ "", Net_TempRace.Speed ^ "", Net_TempRace.NbRespawns ^ "", GetLaps() ^ ""]); /* [1530,17] */
-		if (!(G_EnvimaniaSessionToken == "")) /* [1543,17] */ {
-			declare Integer Gravity = 0; /* [1546,21] */
+	if (FirstFinishOrImprovement) /* [1559,13] */ {
+		declare netwrite Integer Net_EnvimixRecordUpdated for _E.Player.Score; /* [1561,17] */
+		Net_EnvimixRecordUpdated = Now; /* [1562,17] */
+		+++OnPlayerFirstFinishOrImprovement+++ /* [1564,17] */
+		SendXmlRpcCallbackArray("Envimix.PlayerRecord", [_E.Player.User.Login, Net_Car, Net_TempRace.Time ^ "", Net_TempRace.Score ^ "", Net_TempRace.Distance ^ "", Net_TempRace.Speed ^ "", Net_TempRace.NbRespawns ^ "", GetLaps() ^ ""]); /* [1565,17] */
+		if (!(G_EnvimaniaSessionToken == "")) /* [1578,17] */ {
+			declare Integer Gravity = 0; /* [1581,21] */
 			declare Envimania::SEnvimaniaRecordsFilter Filter;
 			Filter.Car = Net_Car;
 			Filter.Gravity = Gravity;
 			Filter.Laps = GetLaps();
-			Filter.Type = "Time"; /* [1550,21] */
-			declare netwrite Envimania::SEnvimaniaRecordsResponse[Text] Net_EnvimaniaRecords for Teams[0]; /* [1558,21] */
+			Filter.Type = "Time"; /* [1585,21] */
+			declare netwrite Envimania::SEnvimaniaRecordsResponse[Text] Net_EnvimaniaRecords for Teams[0]; /* [1593,21] */
 			declare Envimania::SEnvimaniaRecordsResponse RecResponse;
-			RecResponse.Filter = Filter; /* [1561,21] */
-			declare Text FilterKey = ConstructRecordsFilterKey(Filter); /* [1566,21] */
-			declare Boolean HasAuthoritativeRecords = G_EnvimaniaFinishedRecordsRequests.existskey(FilterKey) && Net_EnvimaniaRecords.existskey(FilterKey); /* [1567,21] */
-			if (Net_EnvimaniaRecords.existskey(FilterKey)) /* [1570,21] */ {
-				RecResponse = Net_EnvimaniaRecords[FilterKey]; /* [1572,25] */
-				if (RecResponse.Records.count == 0) /* [1574,25] */ {
+			RecResponse.Filter = Filter; /* [1596,21] */
+			declare Text FilterKey = ConstructRecordsFilterKey(Filter); /* [1601,21] */
+			declare Boolean HasAuthoritativeRecords = G_EnvimaniaFinishedRecordsRequests.existskey(FilterKey) && Net_EnvimaniaRecords.existskey(FilterKey); /* [1602,21] */
+			if (Net_EnvimaniaRecords.existskey(FilterKey)) /* [1605,21] */ {
+				RecResponse = Net_EnvimaniaRecords[FilterKey]; /* [1607,25] */
+				if (RecResponse.Records.count == 0) /* [1609,25] */ {
 					declare Envimania::SEnvimaniaRecord ValidationRec;
 					ValidationRec.User = CreateUserInfo(_E.Player.User);
 					ValidationRec.Distance = Net_TempRace.Distance;
@@ -1527,42 +1563,42 @@ else {
 					ValidationRec.Projected = True;
 					ValidationRec.Speed = Net_TempRace.Speed;
 					ValidationRec.Time = Net_TempRace.Time;
-					ValidationRec.Verified = False; /* [1576,29] */
-					declare netwrite Envimania::SEnvimaniaRecord[Text] Net_Validations for Teams[0]; /* [1589,29] */
-					Net_Validations[ConstructValidationFilterKey(Filter)] = ValidationRec; /* [1590,29] */
-					SetValidationsUpdatedAt(Now); /* [1591,29] */
+					ValidationRec.Verified = False; /* [1611,29] */
+					declare netwrite Envimania::SEnvimaniaRecord[Text] Net_Validations for Teams[0]; /* [1624,29] */
+					Net_Validations[ConstructValidationFilterKey(Filter)] = ValidationRec; /* [1625,29] */
+					SetValidationsUpdatedAt(Now); /* [1626,29] */
 				}
 			}
-			foreach (R in RecResponse.Records) /* [1595,21] */ {
-				if (R.User.Login == _E.Player.User.Login) /* [1597,25] */ {
-					if (R.Time < Net_TempRace.Time) /* [1599,29] */ {
-						FirstFinishOrImprovement = False; /* [1601,33] */
+			foreach (R in RecResponse.Records) /* [1630,21] */ {
+				if (R.User.Login == _E.Player.User.Login) /* [1632,25] */ {
+					if (R.Time < Net_TempRace.Time) /* [1634,29] */ {
+						FirstFinishOrImprovement = False; /* [1636,33] */
 					}
-					break; /* [1604,29] */
+					break; /* [1639,29] */
 				}
 			}
-			if (FirstFinishOrImprovement) /* [1608,21] */ {
+			if (FirstFinishOrImprovement) /* [1643,21] */ {
 				declare SEnvimaniaSessionRecordRequest RecordRequest;
 				RecordRequest.User = CreateUserInfo(_E.Player.User);
 				RecordRequest.Car = Net_Car;
 				RecordRequest.Gravity = Gravity;
 				RecordRequest.Laps = GetLaps();
 				RecordRequest.Record = Net_TempRace;
-				RecordRequest.PreferenceNumber = Now; /* [1610,25] */
-				if (Private_TryQueueEnvimaniaRecord(RecordRequest)) /* [1622,25] */ {
-					declare Boolean IsFirstEnvimaniaRecord = RecResponse.Records.count == 0; /* [1624,29] */
-					declare Integer InsertIndex = -1; /* [1625,29] */
-					for (I, 0, RecResponse.Records.count - 1) /* [1627,29] */ {
-						declare Envimania::SEnvimaniaRecord RecInResponse = RecResponse.Records[I]; /* [1629,33] */
-						if (RecInResponse.Time <= RecordRequest.Record.Time) /* [1632,33] */ {
-							continue; /* [1634,37] */
+				RecordRequest.PreferenceNumber = Now; /* [1645,25] */
+				if (Private_TryQueueEnvimaniaRecord(RecordRequest)) /* [1657,25] */ {
+					declare Boolean IsFirstEnvimaniaRecord = RecResponse.Records.count == 0; /* [1659,29] */
+					declare Integer InsertIndex = -1; /* [1660,29] */
+					for (I, 0, RecResponse.Records.count - 1) /* [1662,29] */ {
+						declare Envimania::SEnvimaniaRecord RecInResponse = RecResponse.Records[I]; /* [1664,33] */
+						if (RecInResponse.Time <= RecordRequest.Record.Time) /* [1667,33] */ {
+							continue; /* [1669,37] */
 						}
-						InsertIndex = I; /* [1637,33] */
-						break; /* [1639,33] */
+						InsertIndex = I; /* [1672,33] */
+						break; /* [1674,33] */
 					}
-					declare Integer ProjectedRank = InsertIndex + 1; /* [1642,29] */
-					if (InsertIndex == -1) /* [1644,29] */ {
-						ProjectedRank = RecResponse.Records.count + 1; /* [1646,33] */
+					declare Integer ProjectedRank = InsertIndex + 1; /* [1677,29] */
+					if (InsertIndex == -1) /* [1679,29] */ {
+						ProjectedRank = RecResponse.Records.count + 1; /* [1681,33] */
 					}
 					declare Envimania::SEnvimaniaRecord Rec;
 					Rec.User = RecordRequest.User;
@@ -1570,38 +1606,38 @@ else {
 					Rec.Score = RecordRequest.Record.Score;
 					Rec.Distance = RecordRequest.Record.Distance;
 					Rec.Speed = RecordRequest.Record.Speed;
-					Rec.NbRespawns = RecordRequest.Record.NbRespawns; /* [1649,29] */
-					if (InsertIndex == -1) /* [1659,29] */ {
-						RecResponse.Records.add(Rec); /* [1661,33] */
+					Rec.NbRespawns = RecordRequest.Record.NbRespawns; /* [1684,29] */
+					if (InsertIndex == -1) /* [1694,29] */ {
+						RecResponse.Records.add(Rec); /* [1696,33] */
 					}
 					else {
-						declare Envimania::SEnvimaniaRecord[] Recs = []; /* [1665,33] */
-						for (I, 0, RecResponse.Records.count - 1) /* [1667,33] */ {
-							if (I == InsertIndex) /* [1669,37] */ {
-								Recs.add(Rec); /* [1671,41] */
+						declare Envimania::SEnvimaniaRecord[] Recs = []; /* [1700,33] */
+						for (I, 0, RecResponse.Records.count - 1) /* [1702,33] */ {
+							if (I == InsertIndex) /* [1704,37] */ {
+								Recs.add(Rec); /* [1706,41] */
 							}
-							declare Envimania::SEnvimaniaRecord ExistingRec = RecResponse.Records[I]; /* [1674,37] */
-							if (Rec.User.Login != ExistingRec.User.Login) /* [1676,37] */ {
-								Recs.add(ExistingRec); /* [1678,41] */
+							declare Envimania::SEnvimaniaRecord ExistingRec = RecResponse.Records[I]; /* [1709,37] */
+							if (Rec.User.Login != ExistingRec.User.Login) /* [1711,37] */ {
+								Recs.add(ExistingRec); /* [1713,41] */
 							}
 						}
-						RecResponse.Records = Recs; /* [1682,33] */
+						RecResponse.Records = Recs; /* [1717,33] */
 					}
-					Net_EnvimaniaRecords[FilterKey] = RecResponse; /* [1685,29] */
-					SetEnvimaniaRecordsUpdatedAt(Now); /* [1686,29] */
-					if (HasAuthoritativeRecords && IsFirstEnvimaniaRecord && Net_Car != Private_GetDefaultCar()) /* [1688,29] */ {
-						UIManager.UIAll.SendChat("$<" ^ _E.Player.User.Name ^ "$> has validated the map with $<$ff8" ^ Net_Car ^ "$>!"); /* [1690,33] */
+					Net_EnvimaniaRecords[FilterKey] = RecResponse; /* [1720,29] */
+					SetEnvimaniaRecordsUpdatedAt(Now); /* [1721,29] */
+					if (HasAuthoritativeRecords && IsFirstEnvimaniaRecord && Net_Car != Private_GetDefaultCar()) /* [1723,29] */ {
+						UIManager.UIAll.SendChat("$<" ^ _E.Player.User.Name ^ "$> has validated the map with $<$ff8" ^ Net_Car ^ "$>!"); /* [1725,33] */
 					}
-					else if (HasAuthoritativeRecords && ProjectedRank <= 20) /* [1692,34] */ {
-						UIManager.UIAll.SendChat("$<" ^ _E.Player.User.Name ^ "$> has set the " ^ Private_FormatOrdinal(ProjectedRank) ^ " Envimania record with $<$ff8" ^ Net_Car ^ "$>: $<" ^ TimeToTextWithMilli(Net_TempRace.Time) ^ "$>!"); /* [1694,33] */
+					else if (HasAuthoritativeRecords && ProjectedRank <= 20) /* [1727,34] */ {
+						UIManager.UIAll.SendChat("$<" ^ _E.Player.User.Name ^ "$> has set the " ^ Private_FormatOrdinal(ProjectedRank) ^ " Envimania record with $<$ff8" ^ Net_Car ^ "$>: $<" ^ TimeToTextWithMilli(Net_TempRace.Time) ^ "$>!"); /* [1729,33] */
 					}
 				}
 			}
 		}
 	}
-	UpdateScores(); /* [1701,13] */
+	UpdateScores(); /* [1736,13] */
 }
-Record::ResetTempResult(_E); /* [1704,9] */
+Record::ResetTempResult(_E); /* [1739,9] */
 ***
 
 ***OnPlayerAdded***
@@ -1609,15 +1645,15 @@ Record::ResetTempResult(_E); /* [1704,9] */
 declare SChatMessage ChatMsg;
 ChatMsg.Login = _E.Player.User.Login;
 ChatMsg.Content = "$<" ^ _E.Player.User.Name ^ "$> has joined the server";
-ChatMsg.Timestamp = Now; /* [1709,9] */
-SendMessage(ChatMsg); /* [1716,9] */
-if (!(G_EnvimaniaSessionToken == "")) /* [1718,9] */ {
-	declare Envimania::SUserInfo UserInfo = CreateUserInfo(_E.Player.User); /* [1720,13] */
-	G_UserJoinAdditionalInfosToRequest[UserInfo.Login] = UserInfo; /* [1722,13] */
+ChatMsg.Timestamp = Now; /* [1744,9] */
+SendMessage(ChatMsg); /* [1751,9] */
+if (!(G_EnvimaniaSessionToken == "")) /* [1753,9] */ {
+	declare Envimania::SUserInfo UserInfo = CreateUserInfo(_E.Player.User); /* [1755,13] */
+	G_UserJoinAdditionalInfosToRequest[UserInfo.Login] = UserInfo; /* [1757,13] */
 }
-declare netwrite Text Net_Car for _E.Player; /* [1725,9] */
-if (Net_Car == "") /* [1726,9] */ {
-	Net_Car = GetItemCars().keyof(GetMapPlayerModelName()); /* [1728,13] */
+declare netwrite Text Net_Car for _E.Player; /* [1760,9] */
+if (Net_Car == "") /* [1761,9] */ {
+	Net_Car = GetItemCars().keyof(GetMapPlayerModelName()); /* [1763,13] */
 }
 ***
 
@@ -1626,768 +1662,768 @@ if (Net_Car == "") /* [1726,9] */ {
 declare SChatMessage ChatMsg;
 ChatMsg.Login = _E.User.Login;
 ChatMsg.Content = "$<" ^ _E.User.Name ^ "$> has left the server";
-ChatMsg.Timestamp = Now; /* [1734,9] */
-SendMessage(ChatMsg); /* [1741,9] */
+ChatMsg.Timestamp = Now; /* [1769,9] */
+SendMessage(ChatMsg); /* [1776,9] */
 ***
 
 Void SendMessage(SChatMessage _Message) {
-	Log("Envimix", _Message.Login ^ ": " ^ _Message.Content); /* [1752,9] */
-	UIManager.UIAll.SendChat(_Message.Content); /* [1753,9] */
+	Log("Envimix", _Message.Login ^ ": " ^ _Message.Content); /* [1787,9] */
+	UIManager.UIAll.SendChat(_Message.Content); /* [1788,9] */
 }
 
 Void Private_QueueMapIndex() {
-	if (G_Reload) /* [1758,9] */ {
-		return; /* [1760,13] */
+	if (G_Reload) /* [1793,9] */ {
+		return; /* [1795,13] */
 	}
-	if (G_MapQueue.count > 0) /* [1763,9] */ {
-		if (!S_EnableStadiumEnvimix && MapList[G_MapQueue[0]].CollectionName == "Stadium") /* [1765,13] */ {
-			Log("Envimix", "Skipping " ^ MapList[G_MapQueue[0]].Name ^ " from manual queue: Stadium environment"); /* [1767,17] */
+	if (G_MapQueue.count > 0) /* [1798,9] */ {
+		if (!S_EnableStadiumEnvimix && MapList[G_MapQueue[0]].CollectionName == "Stadium") /* [1800,13] */ {
+			Log("Envimix", "Skipping " ^ MapList[G_MapQueue[0]].Name ^ " from manual queue: Stadium environment"); /* [1802,17] */
 		}
 		else {
-			NextMapIndex = G_MapQueue[0]; /* [1771,17] */
+			NextMapIndex = G_MapQueue[0]; /* [1806,17] */
 		}
-		G_MapQueue.remove(0); /* [1774,13] */
+		G_MapQueue.remove(0); /* [1809,13] */
 	}
-	while (!S_EnableStadiumEnvimix) /* [1778,9] */ {
-		declare Text MapName = MapList[NextMapIndex].Name; /* [1780,13] */
-		if (MapList[NextMapIndex].CollectionName == "Stadium") /* [1782,13] */ {
-			NextMapIndex = (NextMapIndex + 1) % MapList.count; /* [1784,17] */
+	while (!S_EnableStadiumEnvimix) /* [1813,9] */ {
+		declare Text MapName = MapList[NextMapIndex].Name; /* [1815,13] */
+		if (MapList[NextMapIndex].CollectionName == "Stadium") /* [1817,13] */ {
+			NextMapIndex = (NextMapIndex + 1) % MapList.count; /* [1819,17] */
 		}
 		else {
-			break; /* [1788,17] */
+			break; /* [1823,17] */
 		}
-		Log("Envimix", "Skipping " ^ MapName ^ ": Stadium environment"); /* [1791,13] */
-		yield; /* [1792,13] */
+		Log("Envimix", "Skipping " ^ MapName ^ ": Stadium environment"); /* [1826,13] */
+		yield; /* [1827,13] */
 	}
 }
 
 Void NoticeMessage(CUIConfig[] _Uis, Text _Text) {
-	foreach (Ui in _Uis) /* [1798,9] */ {
-		declare netwrite Text Net_NoticeMessage for Ui; /* [1800,13] */
-		Net_NoticeMessage = _Text; /* [1801,13] */
+	foreach (Ui in _Uis) /* [1833,9] */ {
+		declare netwrite Text Net_NoticeMessage for Ui; /* [1835,13] */
+		Net_NoticeMessage = _Text; /* [1836,13] */
 	}
 }
 
 Void NoticeMessage(CUIConfig _Ui, Text _Text) {
-	declare netwrite Text Net_NoticeMessage for _Ui; /* [1807,9] */
-	Net_NoticeMessage = _Text; /* [1808,9] */
+	declare netwrite Text Net_NoticeMessage for _Ui; /* [1842,9] */
+	Net_NoticeMessage = _Text; /* [1843,9] */
 }
 
 Ident[Text][Text] GetAllCars() {
-	declare Ident[Text][Text] AllCars = []; /* [1813,9] */
-	if (S_AlwaysUseVehicleItems) /* [1815,9] */ {
-		foreach (Car => Model in G_SpecialCars) /* [1817,13] */ {
-			AllCars[Car] = Model; /* [1819,17] */
+	declare Ident[Text][Text] AllCars = []; /* [1848,9] */
+	if (S_AlwaysUseVehicleItems) /* [1850,9] */ {
+		foreach (Car => Model in G_SpecialCars) /* [1852,13] */ {
+			AllCars[Car] = Model; /* [1854,17] */
 		}
 	}
 	else {
-		foreach (Car => Model in G_Cars) /* [1824,13] */ {
-			AllCars[Car] = Model; /* [1826,17] */
+		foreach (Car => Model in G_Cars) /* [1859,13] */ {
+			AllCars[Car] = Model; /* [1861,17] */
 		}
-		if (S_EnableTrafficCarInStadium && G_SpecialCars.existskey("TrafficCar")) /* [1829,13] */ {
-			AllCars["TrafficCar"] = G_SpecialCars["TrafficCar"]; /* [1831,17] */
-		}
-	}
-	if (!(Map == Null) && Map.CollectionName == "Stadium") /* [1835,9] */ {
-		foreach (Car => Model in G_SpecialCars) /* [1837,13] */ {
-			AllCars[Car] = Model; /* [1839,17] */
+		if (S_EnableTrafficCarInStadium && G_SpecialCars.existskey("TrafficCar")) /* [1864,13] */ {
+			AllCars["TrafficCar"] = G_SpecialCars["TrafficCar"]; /* [1866,17] */
 		}
 	}
-	foreach (Car => Model in G_UnitedCars) /* [1843,9] */ {
-		AllCars[Car] = Model; /* [1845,13] */
+	if (!(Map == Null) && Map.CollectionName == "Stadium") /* [1870,9] */ {
+		foreach (Car => Model in G_SpecialCars) /* [1872,13] */ {
+			AllCars[Car] = Model; /* [1874,17] */
+		}
 	}
-	foreach (Car => Model in G_CustomCars) /* [1848,9] */ {
-		AllCars[Car] = Model; /* [1850,13] */
+	foreach (Car => Model in G_UnitedCars) /* [1878,9] */ {
+		AllCars[Car] = Model; /* [1880,13] */
 	}
-	return AllCars; /* [1853,9] */
+	foreach (Car => Model in G_CustomCars) /* [1883,9] */ {
+		AllCars[Car] = Model; /* [1885,13] */
+	}
+	return AllCars; /* [1888,9] */
 }
 
 Boolean SpawnEnvimixPlayer(CTmPlayer _Player, Text _CarName, Integer _RaceStartTime) {
-	declare Ident[Text][Text] AllCars = GetAllCars(); /* [1865,9] */
-	if (_Player == Null || !AllCars.existskey(_CarName)) /* [1867,9] */ {
-		return False; /* [1869,13] */
+	declare Ident[Text][Text] AllCars = GetAllCars(); /* [1900,9] */
+	if (_Player == Null || !AllCars.existskey(_CarName)) /* [1902,9] */ {
+		return False; /* [1904,13] */
 	}
-	declare netread Text[Text] Net_UserSkins for UIManager.GetUI(_Player); /* [1872,9] */
-	declare Text[Text] Skins = Net_UserSkins; /* [1873,9] */
-	declare Text Skin = ""; /* [1875,9] */
-	if (Skins.existskey(_CarName) && AllCars[_CarName].existskey(Skins[_CarName])) /* [1876,9] */ {
-		Skin = Skins[_CarName]; /* [1878,13] */
+	declare netread Text[Text] Net_UserSkins for UIManager.GetUI(_Player); /* [1907,9] */
+	declare Text[Text] Skins = Net_UserSkins; /* [1908,9] */
+	declare Text Skin = ""; /* [1910,9] */
+	if (Skins.existskey(_CarName) && AllCars[_CarName].existskey(Skins[_CarName])) /* [1911,9] */ {
+		Skin = Skins[_CarName]; /* [1913,13] */
 	}
-	_Player.ForceModelId = AllCars[_CarName][Skin]; /* [1881,9] */
-	declare netwrite Text Net_Car for _Player; /* [1883,9] */
-	Net_Car = _CarName; /* [1884,9] */
-	declare netwrite Integer Net_Gravity for _Player; /* [1887,9] */
-	if (IsSolo()) /* [1889,9] */ {
-		declare netread Integer Net_ClientGravity for UIManager.GetUI(_Player); /* [1891,13] */
-		Net_Gravity = MathLib::Clamp(Net_ClientGravity, -9, 0); /* [1892,13] */
+	_Player.ForceModelId = AllCars[_CarName][Skin]; /* [1916,9] */
+	declare netwrite Text Net_Car for _Player; /* [1918,9] */
+	Net_Car = _CarName; /* [1919,9] */
+	declare netwrite Integer Net_Gravity for _Player; /* [1922,9] */
+	if (IsSolo()) /* [1924,9] */ {
+		declare netread Integer Net_ClientGravity for UIManager.GetUI(_Player); /* [1926,13] */
+		Net_Gravity = MathLib::Clamp(Net_ClientGravity, -9, 0); /* [1927,13] */
 	}
-	_Player.GravityCoef = (Net_Gravity + 10) / 10.; /* [1895,9] */
-	declare Text Key = ConstructFilterKey(_Player); /* [1897,9] */
-	declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for _Player.Score; /* [1899,9] */
-	if (Net_EnvimixBestRace.existskey(Key)) /* [1901,9] */ {
-		Record::ToResult(_Player.Score.BestRace, Net_EnvimixBestRace[Key]); /* [1903,13] */
-	}
-	else {
-		_Player.Score.BestRace = Null; /* [1907,13] */
-	}
-	declare netwrite Record::SRecord[Text] Net_EnvimixPrevRace for _Player.Score; /* [1910,9] */
-	if (Net_EnvimixPrevRace.existskey(Key)) /* [1912,9] */ {
-		Record::ToResult(_Player.Score.PrevRace, Net_EnvimixPrevRace[Key]); /* [1914,13] */
+	_Player.GravityCoef = (Net_Gravity + 10) / 10.; /* [1930,9] */
+	declare Text Key = ConstructFilterKey(_Player); /* [1932,9] */
+	declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for _Player.Score; /* [1934,9] */
+	if (Net_EnvimixBestRace.existskey(Key)) /* [1936,9] */ {
+		Record::ToResult(_Player.Score.BestRace, Net_EnvimixBestRace[Key]); /* [1938,13] */
 	}
 	else {
-		_Player.Score.PrevRace = Null; /* [1918,13] */
+		_Player.Score.BestRace = Null; /* [1942,13] */
 	}
-	declare Boolean Spawned = True; /* [1921,9] */
-	declare Integer Rst = _RaceStartTime; /* [1923,9] */
-	if (Rst == -2) /* [1925,9] */ {
-		Rst = -1; /* [1927,13] */
+	declare netwrite Record::SRecord[Text] Net_EnvimixPrevRace for _Player.Score; /* [1945,9] */
+	if (Net_EnvimixPrevRace.existskey(Key)) /* [1947,9] */ {
+		Record::ToResult(_Player.Score.PrevRace, Net_EnvimixPrevRace[Key]); /* [1949,13] */
 	}
-	SpawnPlayer(_Player, _Player.CurrentClan, Rst); /* [1930,9] */
-	declare Boolean IsDisabledDefaultCar = (!S_EnableDefaultCar && !GetOverrideEnableDefaultCar()) && GetItemCars()[_CarName] == GetMapPlayerModelName(); /* [1933,9] */
-	if (_RaceStartTime == -2 || IsDisabledDefaultCar) /* [1935,9] */ {
-		if (GetCutOffTimeLimit() < 0) /* [1937,13] */ {
-			_Player.RaceStartTime = Now + 9999999 + GetDisplayedCars().keyof(_CarName) * 3000 + 3000; /* [1939,17] */
+	else {
+		_Player.Score.PrevRace = Null; /* [1953,13] */
+	}
+	declare Boolean Spawned = True; /* [1956,9] */
+	declare Integer Rst = _RaceStartTime; /* [1958,9] */
+	if (Rst == -2) /* [1960,9] */ {
+		Rst = -1; /* [1962,13] */
+	}
+	SpawnPlayer(_Player, _Player.CurrentClan, Rst); /* [1965,9] */
+	declare Boolean IsDisabledDefaultCar = !IsDefaultCarEnabled() && GetItemCars()[_CarName] == GetMapPlayerModelName(); /* [1968,9] */
+	if (_RaceStartTime == -2 || IsDisabledDefaultCar) /* [1970,9] */ {
+		if (GetCutOffTimeLimit() < 0) /* [1972,13] */ {
+			_Player.RaceStartTime = Now + 9999999 + GetDisplayedCars().keyof(_CarName) * 3000 + 3000; /* [1974,17] */
 		}
 		else {
-			_Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(_CarName) * 3000 + 3000; /* [1943,17] */
+			_Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(_CarName) * 3000 + 3000; /* [1978,17] */
 		}
-		Spawned = False; /* [1946,13] */
+		Spawned = False; /* [1981,13] */
 	}
-	Ladder_AddPlayer(_Player.Score); /* [1949,9] */
-	return Spawned; /* [1950,9] */
+	Ladder_AddPlayer(_Player.Score); /* [1984,9] */
+	return Spawned; /* [1985,9] */
 }
 
 Boolean SpawnEnvimixPlayer(CTmPlayer _Player, Text _Car, Boolean _Frozen) {
-	if (_Frozen) /* [1955,9] */ {
-		return SpawnEnvimixPlayer(_Player, _Car, -2); /* [1957,13] */
+	if (_Frozen) /* [1990,9] */ {
+		return SpawnEnvimixPlayer(_Player, _Car, -2); /* [1992,13] */
 	}
-	return SpawnEnvimixPlayer(_Player, _Car, -1); /* [1960,9] */
+	return SpawnEnvimixPlayer(_Player, _Car, -1); /* [1995,9] */
 }
 
 Void SpawnAllEnvimixPlayers(Text _CarName, Boolean _Frozen) {
-	foreach (Player in PlayersWaiting) /* [1965,9] */ {
-		declare Boolean Spawned = SpawnEnvimixPlayer(Player, _CarName, _Frozen); /* [1967,13] */
+	foreach (Player in PlayersWaiting) /* [2000,9] */ {
+		declare Boolean Spawned = SpawnEnvimixPlayer(Player, _CarName, _Frozen); /* [2002,13] */
 	}
 }
 
 Void SpawnAllEnvimixPlayers(Boolean _Frozen) {
-	foreach (Player in PlayersWaiting) /* [1973,9] */ {
-		declare netwrite Text Net_Car for Player; /* [1975,13] */
-		declare Boolean Spawned = SpawnEnvimixPlayer(Player, Net_Car, _Frozen); /* [1976,13] */
+	foreach (Player in PlayersWaiting) /* [2008,9] */ {
+		declare netwrite Text Net_Car for Player; /* [2010,13] */
+		declare Boolean Spawned = SpawnEnvimixPlayer(Player, Net_Car, _Frozen); /* [2011,13] */
 	}
 }
 
 Void SpawnAllEnvimixPlayers() {
-	SpawnAllEnvimixPlayers(False); /* [1982,9] */
+	SpawnAllEnvimixPlayers(False); /* [2017,9] */
 }
 
 Boolean IsValidCar(Text _CarName) {
-	if (!GetDisplayedCars().exists(_CarName)) /* [1987,9] */ {
-		return False; /* [1989,13] */
+	if (!GetDisplayedCars().exists(_CarName)) /* [2022,9] */ {
+		return False; /* [2024,13] */
 	}
-	if (Map.CollectionName == "Stadium" && !S_EnableTrafficCarInStadium && _CarName == "TrafficCar") /* [1992,9] */ {
-		return False; /* [1994,13] */
+	if (Map.CollectionName == "Stadium" && !S_EnableTrafficCarInStadium && _CarName == "TrafficCar") /* [2027,9] */ {
+		return False; /* [2029,13] */
 	}
-	return True; /* [1997,9] */
+	return True; /* [2032,9] */
 }
 
 Void SetValidClientCar(CPlayer _Player, Text _ClientCar) {
-	declare netwrite Text Net_Car for _Player; /* [2002,9] */
-	if (IsValidCar(_ClientCar)) /* [2005,9] */ {
-		Net_Car = _ClientCar; /* [2007,13] */
+	declare netwrite Text Net_Car for _Player; /* [2037,9] */
+	if (IsValidCar(_ClientCar)) /* [2040,9] */ {
+		Net_Car = _ClientCar; /* [2042,13] */
 	}
 }
 
 Void SetValidClientCar(CPlayer _Player) {
-	declare netread Text Net_ClientCar for UIManager.GetUI(_Player); /* [2013,9] */
-	SetValidClientCar(_Player, Net_ClientCar); /* [2014,9] */
+	declare netread Text Net_ClientCar for UIManager.GetUI(_Player); /* [2048,9] */
+	SetValidClientCar(_Player, Net_ClientCar); /* [2049,9] */
 }
 
 Void UpdateDisabledCarNotice(CTmPlayer _Player, Text _DisabledCarMessage) {
-	declare netwrite Text Net_Car for _Player; /* [2024,9] */
-	if ((!S_EnableDefaultCar && !GetOverrideEnableDefaultCar()) && GetItemCars()[Net_Car] == GetMapPlayerModelName()) /* [2026,9] */ {
-		NoticeMessage(UIManager.GetUI(_Player), _DisabledCarMessage ^ "\n$ff0Please select another car."); /* [2028,13] */
+	declare netwrite Text Net_Car for _Player; /* [2059,9] */
+	if (!IsDefaultCarEnabled() && GetItemCars()[Net_Car] == GetMapPlayerModelName()) /* [2061,9] */ {
+		NoticeMessage(UIManager.GetUI(_Player), _DisabledCarMessage ^ "\n$ff0Please select another car."); /* [2063,13] */
 	}
-	else if (GetCarSelectionMode()) /* [2030,14] */ {
-		NoticeMessage(UIManager.GetUI(_Player), "You have selected $ff0" ^ Net_Car ^ "$g!\nPlease wait before the game starts."); /* [2032,13] */
+	else if (GetCarSelectionMode()) /* [2065,14] */ {
+		NoticeMessage(UIManager.GetUI(_Player), "You have selected $ff0" ^ Net_Car ^ "$g!\nPlease wait before the game starts."); /* [2067,13] */
 	}
 	else {
-		NoticeMessage(UIManager.GetUI(_Player), ""); /* [2036,13] */
+		NoticeMessage(UIManager.GetUI(_Player), ""); /* [2071,13] */
 	}
 }
 
 Boolean TrySpawnEnvimixPlayer(CTmPlayer _Player, Integer _RaceStartTime, Text _DisabledCarMessage) {
-	if (_Player == Null) /* [2042,9] */ {
-		return False; /* [2044,13] */
+	if (_Player == Null) /* [2077,9] */ {
+		return False; /* [2079,13] */
 	}
-	SetValidClientCar(_Player); /* [2047,9] */
-	declare netwrite Text Net_Car for _Player; /* [2049,9] */
-	declare Boolean Spawned = SpawnEnvimixPlayer(_Player, Net_Car, _RaceStartTime); /* [2051,9] */
-	UpdateDisabledCarNotice(_Player, _DisabledCarMessage); /* [2058,9] */
-	return Spawned; /* [2060,9] */
+	SetValidClientCar(_Player); /* [2082,9] */
+	declare netwrite Text Net_Car for _Player; /* [2084,9] */
+	declare Boolean Spawned = SpawnEnvimixPlayer(_Player, Net_Car, _RaceStartTime); /* [2086,9] */
+	UpdateDisabledCarNotice(_Player, _DisabledCarMessage); /* [2093,9] */
+	return Spawned; /* [2095,9] */
 }
 
 Boolean TrySpawnEnvimixPlayer(CTmPlayer _Player, Integer _RaceStartTime) {
-	return TrySpawnEnvimixPlayer(_Player, _RaceStartTime, C_DefaultDisabledCarMessage); /* [2065,9] */
+	return TrySpawnEnvimixPlayer(_Player, _RaceStartTime, C_DefaultDisabledCarMessage); /* [2100,9] */
 }
 
 Boolean TrySpawnEnvimixPlayer(CTmPlayer _Player, Boolean _Frozen, Text _DisabledCarMessage) {
-	if (_Frozen) /* [2070,9] */ {
-		return TrySpawnEnvimixPlayer(_Player, -2, _DisabledCarMessage); /* [2072,13] */
+	if (_Frozen) /* [2105,9] */ {
+		return TrySpawnEnvimixPlayer(_Player, -2, _DisabledCarMessage); /* [2107,13] */
 	}
-	return TrySpawnEnvimixPlayer(_Player, -1, _DisabledCarMessage); /* [2075,9] */
+	return TrySpawnEnvimixPlayer(_Player, -1, _DisabledCarMessage); /* [2110,9] */
 }
 
 Boolean TrySpawnEnvimixPlayer(CTmPlayer _Player, Boolean _Frozen) {
-	if (_Frozen) /* [2080,9] */ {
-		return TrySpawnEnvimixPlayer(_Player, -2); /* [2082,13] */
+	if (_Frozen) /* [2115,9] */ {
+		return TrySpawnEnvimixPlayer(_Player, -2); /* [2117,13] */
 	}
-	return TrySpawnEnvimixPlayer(_Player, -1); /* [2085,9] */
+	return TrySpawnEnvimixPlayer(_Player, -1); /* [2120,9] */
 }
 
 Void UpdateSkin(CTmPlayer _Player, Text _Skin) {
-	declare netwrite Text Net_Car for _Player; /* [2090,9] */
-	declare netwrite SSkin[Text][Text] Net_Skins for Teams[0]; /* [2091,9] */
-	declare Ident[Text][Text] AllCars = GetAllCars(); /* [2093,9] */
-	declare Text[] SortedNames = []; /* [2095,9] */
-	if (Net_Skins.existskey(Net_Car)) /* [2096,9] */ {
-		foreach (Name => CarSkin in Net_Skins[Net_Car]) /* [2098,13] */ {
-			SortedNames.add(Name); /* [2100,17] */
+	declare netwrite Text Net_Car for _Player; /* [2125,9] */
+	declare netwrite SSkin[Text][Text] Net_Skins for Teams[0]; /* [2126,9] */
+	declare Ident[Text][Text] AllCars = GetAllCars(); /* [2128,9] */
+	declare Text[] SortedNames = []; /* [2130,9] */
+	if (Net_Skins.existskey(Net_Car)) /* [2131,9] */ {
+		foreach (Name => CarSkin in Net_Skins[Net_Car]) /* [2133,13] */ {
+			SortedNames.add(Name); /* [2135,17] */
 		}
-		SortedNames = SortedNames.sort(); /* [2103,13] */
+		SortedNames = SortedNames.sort(); /* [2138,13] */
 	}
-	declare Text ActualSkin = ""; /* [2106,9] */
-	if (AllCars[Net_Car].existskey(_Skin)) /* [2107,9] */ {
-		ActualSkin = _Skin; /* [2109,13] */
+	declare Text ActualSkin = ""; /* [2141,9] */
+	if (AllCars[Net_Car].existskey(_Skin)) /* [2142,9] */ {
+		ActualSkin = _Skin; /* [2144,13] */
 	}
-	_Player.ForceModelId = AllCars[Net_Car][ActualSkin]; /* [2112,9] */
-	if (_Skin == "") /* [2114,9] */ {
-		if (GetCutOffTimeLimit() < 0) /* [2116,13] */ {
-			_Player.RaceStartTime = Now + 9999999 + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2118,17] */
+	_Player.ForceModelId = AllCars[Net_Car][ActualSkin]; /* [2147,9] */
+	if (_Skin == "") /* [2149,9] */ {
+		if (GetCutOffTimeLimit() < 0) /* [2151,13] */ {
+			_Player.RaceStartTime = Now + 9999999 + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2153,17] */
 		}
 		else {
-			_Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2122,17] */
+			_Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2157,17] */
 		}
 	}
 	else {
-		if (GetCutOffTimeLimit() < 0) /* [2127,13] */ {
-			_Player.RaceStartTime = Now + 9999999 + GetDisplayedCars().keyof(Net_Car) * 3000 + (SortedNames.keyof(_Skin) + 1) * 3000 + 3000; /* [2129,17] */
+		if (GetCutOffTimeLimit() < 0) /* [2162,13] */ {
+			_Player.RaceStartTime = Now + 9999999 + GetDisplayedCars().keyof(Net_Car) * 3000 + (SortedNames.keyof(_Skin) + 1) * 3000 + 3000; /* [2164,17] */
 		}
 		else {
-			_Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(Net_Car) * 3000 + (SortedNames.keyof(_Skin) + 1) * 3000 + 3000; /* [2133,17] */
+			_Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(Net_Car) * 3000 + (SortedNames.keyof(_Skin) + 1) * 3000 + 3000; /* [2168,17] */
 		}
 	}
 }
 
 Void UpdateDisabledDefaultCarRaceStartTimes() {
-	foreach (Player in Players) /* [2140,9] */ {
-		declare netwrite Text Net_Car for Player; /* [2142,13] */
-		if ((!S_EnableDefaultCar && !GetOverrideEnableDefaultCar()) && GetItemCars().existskey(Net_Car) && GetItemCars()[Net_Car] == GetMapPlayerModelName()) /* [2144,13] */ {
-			Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2148,17] */
+	foreach (Player in Players) /* [2175,9] */ {
+		declare netwrite Text Net_Car for Player; /* [2177,13] */
+		if (!IsDefaultCarEnabled() && GetItemCars().existskey(Net_Car) && GetItemCars()[Net_Car] == GetMapPlayerModelName()) /* [2179,13] */ {
+			Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2183,17] */
 		}
 	}
 }
 
 Void ProcessExtendCommand(CTmModeEvent _E, Integer _MaxTimeLimitDuration) {
-	if (_E.Type != CTmModeEvent::EType::OnCommand || _E.CommandName != "Envimix.Extend" || G_IsWarmUp || GetCarSelectionMode() || GetCutOffTimeLimit() < 0 || _E.CommandValueInteger <= 0) /* [2155,9] */ {
-		return; /* [2162,13] */
+	if (_E.Type != CTmModeEvent::EType::OnCommand || _E.CommandName != "Envimix.Extend" || G_IsWarmUp || GetCarSelectionMode() || GetCutOffTimeLimit() < 0 || _E.CommandValueInteger <= 0) /* [2190,9] */ {
+		return; /* [2197,13] */
 	}
-	declare Integer ExtendDuration = _E.CommandValueInteger * 60 * 1000; /* [2165,9] */
-	if (_MaxTimeLimitDuration >= 0) /* [2166,9] */ {
-		ExtendDuration = MathLib::Min(ExtendDuration, _MaxTimeLimitDuration - (GetCutOffTimeLimit() - Now)); /* [2168,13] */
+	declare Integer ExtendDuration = _E.CommandValueInteger * 60 * 1000; /* [2200,9] */
+	if (_MaxTimeLimitDuration >= 0) /* [2201,9] */ {
+		ExtendDuration = MathLib::Min(ExtendDuration, _MaxTimeLimitDuration - (GetCutOffTimeLimit() - Now)); /* [2203,13] */
 	}
-	if (ExtendDuration <= 0) /* [2171,9] */ {
-		return; /* [2173,13] */
+	if (ExtendDuration <= 0) /* [2206,9] */ {
+		return; /* [2208,13] */
 	}
-	SetCutOffTimeLimit(GetCutOffTimeLimit() + ExtendDuration); /* [2176,9] */
-	UpdateDisabledDefaultCarRaceStartTimes(); /* [2177,9] */
-	UIManager.UIAll.SendChat("$<$ff8Map time extended by " ^ TextLib::TimeToText(ExtendDuration) ^ ".$>"); /* [2178,9] */
+	SetCutOffTimeLimit(GetCutOffTimeLimit() + ExtendDuration); /* [2211,9] */
+	UpdateDisabledDefaultCarRaceStartTimes(); /* [2212,9] */
+	UIManager.UIAll.SendChat("$<$ff8Map time extended by " ^ TextLib::TimeToText(ExtendDuration) ^ ".$>"); /* [2213,9] */
 }
 
 Void ProcessExtendCommand(CTmModeEvent _E) {
-	ProcessExtendCommand(_E, -1); /* [2183,9] */
+	ProcessExtendCommand(_E, -1); /* [2218,9] */
 }
 
 CTmResult[] GetRecords(Boolean _ReferenceCondition, Boolean _SimilarityCondition) {
-	return []; /* [2194,9] */
+	return []; /* [2229,9] */
 }
 
 Record::SRecord[] GetBestRecords(Text _Car) {
-	declare Record::SRecord[] Records = []; /* [2199,9] */
+	declare Record::SRecord[] Records = []; /* [2234,9] */
 	declare Record::SRecord Record;
-	Record.Time = -1; /* [2201,9] */
-	foreach (Score in Scores) /* [2206,9] */ {
-		declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Score; /* [2208,13] */
-		declare Text Key = ConstructFilterKey(_Car); /* [2210,13] */
-		if (Net_EnvimixBestRace.existskey(Key) && (Record.Time == -1 || Net_EnvimixBestRace[Key].Time < Record.Time)) /* [2212,13] */ {
-			Record = Net_EnvimixBestRace[Key]; /* [2214,17] */
+	Record.Time = -1; /* [2236,9] */
+	foreach (Score in Scores) /* [2241,9] */ {
+		declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Score; /* [2243,13] */
+		declare Text Key = ConstructFilterKey(_Car); /* [2245,13] */
+		if (Net_EnvimixBestRace.existskey(Key) && (Record.Time == -1 || Net_EnvimixBestRace[Key].Time < Record.Time)) /* [2247,13] */ {
+			Record = Net_EnvimixBestRace[Key]; /* [2249,17] */
 		}
 	}
-	if (Record.Time != -1) /* [2218,9] */ {
-		foreach (Score in Scores) /* [2220,13] */ {
-			declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Score; /* [2222,17] */
-			declare Text Key = ConstructFilterKey(_Car); /* [2224,17] */
-			if (Net_EnvimixBestRace.existskey(Key) && Net_EnvimixBestRace[Key].Time == Record.Time) /* [2226,17] */ {
-				Records.add(Net_EnvimixBestRace[Key]); /* [2228,21] */
+	if (Record.Time != -1) /* [2253,9] */ {
+		foreach (Score in Scores) /* [2255,13] */ {
+			declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Score; /* [2257,17] */
+			declare Text Key = ConstructFilterKey(_Car); /* [2259,17] */
+			if (Net_EnvimixBestRace.existskey(Key) && Net_EnvimixBestRace[Key].Time == Record.Time) /* [2261,17] */ {
+				Records.add(Net_EnvimixBestRace[Key]); /* [2263,21] */
 			}
 		}
 	}
-	return Records; /* [2233,9] */
+	return Records; /* [2268,9] */
 }
 
 Integer GetBestTime(Text _Car) {
-	declare Integer Time = -1; /* [2238,9] */
-	declare Record::SRecord[] Records = GetBestRecords(_Car); /* [2239,9] */
-	if (Records.count > 0) /* [2241,9] */ {
-		Time = Records[0].Time; /* [2243,13] */
+	declare Integer Time = -1; /* [2273,9] */
+	declare Record::SRecord[] Records = GetBestRecords(_Car); /* [2274,9] */
+	if (Records.count > 0) /* [2276,9] */ {
+		Time = Records[0].Time; /* [2278,13] */
 	}
-	return Time; /* [2246,9] */
+	return Time; /* [2281,9] */
 }
 
 Record::SRecord[] GetWorstRecords(Text _Car) {
-	return []; /* [2251,9] */
+	return []; /* [2286,9] */
 }
 
 Integer GetWorstTime(Text _Car) {
-	declare Integer Time = -1; /* [2256,9] */
-	declare Record::SRecord[] Records = GetWorstRecords(_Car); /* [2257,9] */
-	if (Records.count > 0) /* [2259,9] */ {
-		Time = Records[0].Time; /* [2261,13] */
+	declare Integer Time = -1; /* [2291,9] */
+	declare Record::SRecord[] Records = GetWorstRecords(_Car); /* [2292,9] */
+	if (Records.count > 0) /* [2294,9] */ {
+		Time = Records[0].Time; /* [2296,13] */
 	}
-	return Time; /* [2264,9] */
+	return Time; /* [2299,9] */
 }
 
 Record::SRecord[] GetRecords(Text _Car) {
-	declare Record::SRecord[] Records = []; /* [2269,9] */
-	foreach (Score in Scores) /* [2271,9] */ {
-		declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Score; /* [2273,13] */
-		declare Text Key = ConstructFilterKey(_Car); /* [2275,13] */
-		if (Net_EnvimixBestRace.existskey(Key) && Net_EnvimixBestRace[Key].Time != -1) /* [2277,13] */ {
-			Records.add(Net_EnvimixBestRace[Key]); /* [2279,17] */
+	declare Record::SRecord[] Records = []; /* [2304,9] */
+	foreach (Score in Scores) /* [2306,9] */ {
+		declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Score; /* [2308,13] */
+		declare Text Key = ConstructFilterKey(_Car); /* [2310,13] */
+		if (Net_EnvimixBestRace.existskey(Key) && Net_EnvimixBestRace[Key].Time != -1) /* [2312,13] */ {
+			Records.add(Net_EnvimixBestRace[Key]); /* [2314,17] */
 		}
 	}
-	return Records; /* [2283,9] */
+	return Records; /* [2318,9] */
 }
 
 Real[Text] GetPlayerWRPB(CScore _Score) {
-	declare Real[Text] WrPbs = []; /* [2288,9] */
-	foreach (Car => Model in GetAllCars()) /* [2290,9] */ {
-		declare Integer BestTime = GetBestTime(Car); /* [2292,13] */
-		declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for _Score; /* [2294,13] */
-		declare Text Key = ConstructFilterKey(Car); /* [2296,13] */
-		declare Real WrPb = 0.; /* [2298,13] */
-		if (Net_EnvimixBestRace.existskey(Key)) /* [2300,13] */ {
-			if (Net_EnvimixBestRace[Key].Time == 0) /* [2302,17] */ {
-				WrPb = 1.0; /* [2304,21] */
+	declare Real[Text] WrPbs = []; /* [2323,9] */
+	foreach (Car => Model in GetAllCars()) /* [2325,9] */ {
+		declare Integer BestTime = GetBestTime(Car); /* [2327,13] */
+		declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for _Score; /* [2329,13] */
+		declare Text Key = ConstructFilterKey(Car); /* [2331,13] */
+		declare Real WrPb = 0.; /* [2333,13] */
+		if (Net_EnvimixBestRace.existskey(Key)) /* [2335,13] */ {
+			if (Net_EnvimixBestRace[Key].Time == 0) /* [2337,17] */ {
+				WrPb = 1.0; /* [2339,21] */
 			}
-			else if (BestTime <= 0) /* [2306,22] */ {
-				WrPb = 1.0; /* [2308,21] */
+			else if (BestTime <= 0) /* [2341,22] */ {
+				WrPb = 1.0; /* [2343,21] */
 			}
 			else {
-				WrPb = BestTime / MathLib::ToReal(Net_EnvimixBestRace[Key].Time); /* [2312,21] */
+				WrPb = BestTime / MathLib::ToReal(Net_EnvimixBestRace[Key].Time); /* [2347,21] */
 			}
 		}
-		WrPbs[Car] = WrPb; /* [2316,13] */
+		WrPbs[Car] = WrPb; /* [2351,13] */
 	}
-	return WrPbs; /* [2319,9] */
+	return WrPbs; /* [2354,9] */
 }
 
 Integer[Text] GetPlayerActivityPoints(CScore _Score) {
-	declare Integer[Text] ActivityPoints = []; /* [2324,9] */
-	foreach (Car => WrPb in GetPlayerWRPB(_Score)) /* [2326,9] */ {
-		declare Record::SRecord[] Records = GetRecords(Car); /* [2328,13] */
-		if (Records.count > 0 && WrPb > 0) /* [2330,13] */ {
-			ActivityPoints[Car] = MathLib::NearestInteger(1000 * MathLib::Exp(GetRecords(Car).count * (WrPb - 1))); /* [2332,17] */
+	declare Integer[Text] ActivityPoints = []; /* [2359,9] */
+	foreach (Car => WrPb in GetPlayerWRPB(_Score)) /* [2361,9] */ {
+		declare Record::SRecord[] Records = GetRecords(Car); /* [2363,13] */
+		if (Records.count > 0 && WrPb > 0) /* [2365,13] */ {
+			ActivityPoints[Car] = MathLib::NearestInteger(1000 * MathLib::Exp(GetRecords(Car).count * (WrPb - 1))); /* [2367,17] */
 		}
 		else {
-			ActivityPoints[Car] = 0; /* [2336,17] */
+			ActivityPoints[Car] = 0; /* [2371,17] */
 		}
 	}
-	return ActivityPoints; /* [2340,9] */
+	return ActivityPoints; /* [2375,9] */
 }
 
 Integer[Text] GetPlayerSkillpoints(CScore _Score) {
-	return []; /* [2345,9] */
+	return []; /* [2380,9] */
 }
 
 Real GetPlayerWRPB(CTmScore _Score, Text _Car) {
-	return GetPlayerWRPB(_Score)[_Car]; /* [2350,9] */
+	return GetPlayerWRPB(_Score)[_Car]; /* [2385,9] */
 }
 
 Integer GetPlayerActivityPoints(CTmScore _Score, Text _Car) {
-	return GetPlayerActivityPoints(_Score)[_Car]; /* [2355,9] */
+	return GetPlayerActivityPoints(_Score)[_Car]; /* [2390,9] */
 }
 
 Integer GetPlayerSkillpoints(CTmScore _Score, Text _Car) {
-	return -1; /* [2360,9] */
+	return -1; /* [2395,9] */
 }
 
 Void UpdateScores() {
-	for (I, 0, ClanScores.count - 1) /* [2365,9] */ {
-		ClanScores[I] = 0; /* [2367,13] */
+	for (I, 0, ClanScores.count - 1) /* [2400,9] */ {
+		ClanScores[I] = 0; /* [2402,13] */
 	}
-	foreach (Score in Scores) /* [2370,9] */ {
-		declare netwrite Integer[Text] Net_EnvimixPoints for Score; /* [2372,13] */
-		Net_EnvimixPoints = GetPlayerActivityPoints(Score); /* [2373,13] */
-		Score.Points = 0; /* [2374,13] */
-		foreach (Car => Points in Net_EnvimixPoints) /* [2376,13] */ {
-			Score.Points += Points; /* [2378,17] */
+	foreach (Score in Scores) /* [2405,9] */ {
+		declare netwrite Integer[Text] Net_EnvimixPoints for Score; /* [2407,13] */
+		Net_EnvimixPoints = GetPlayerActivityPoints(Score); /* [2408,13] */
+		Score.Points = 0; /* [2409,13] */
+		foreach (Car => Points in Net_EnvimixPoints) /* [2411,13] */ {
+			Score.Points += Points; /* [2413,17] */
 		}
-		ClanScores[Score.TeamNum] += Score.Points; /* [2381,13] */
+		ClanScores[Score.TeamNum] += Score.Points; /* [2416,13] */
 	}
-	Scores_Sort(CTmMode::ETmScoreSortOrder::TotalPoints); /* [2384,9] */
+	Scores_Sort(CTmMode::ETmScoreSortOrder::TotalPoints); /* [2419,9] */
 }
 
 Void ClearScores() {
-	foreach (Score in Scores) /* [2389,9] */ {
-		declare netwrite Integer[Text] Net_EnvimixPoints for Score; /* [2391,13] */
-		declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Score; /* [2392,13] */
-		declare netwrite Record::SRecord[Text] Net_EnvimixBestLap for Score; /* [2393,13] */
-		declare netwrite Record::SRecord[Text] Net_EnvimixPrevRace for Score; /* [2394,13] */
-		declare netwrite Integer[Text] Net_EnvimixCarFinishCounts for Score; /* [2395,13] */
-		Net_EnvimixPoints.clear(); /* [2396,13] */
-		Net_EnvimixBestRace.clear(); /* [2397,13] */
-		Net_EnvimixBestLap.clear(); /* [2398,13] */
-		Net_EnvimixPrevRace.clear(); /* [2399,13] */
-		Net_EnvimixCarFinishCounts.clear(); /* [2400,13] */
+	foreach (Score in Scores) /* [2424,9] */ {
+		declare netwrite Integer[Text] Net_EnvimixPoints for Score; /* [2426,13] */
+		declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for Score; /* [2427,13] */
+		declare netwrite Record::SRecord[Text] Net_EnvimixBestLap for Score; /* [2428,13] */
+		declare netwrite Record::SRecord[Text] Net_EnvimixPrevRace for Score; /* [2429,13] */
+		declare netwrite Integer[Text] Net_EnvimixCarFinishCounts for Score; /* [2430,13] */
+		Net_EnvimixPoints.clear(); /* [2431,13] */
+		Net_EnvimixBestRace.clear(); /* [2432,13] */
+		Net_EnvimixBestLap.clear(); /* [2433,13] */
+		Net_EnvimixPrevRace.clear(); /* [2434,13] */
+		Net_EnvimixCarFinishCounts.clear(); /* [2435,13] */
 	}
-	Scores_Clear(); /* [2403,9] */
+	Scores_Clear(); /* [2438,9] */
 }
 
 Void PrespawnPlayer(CTmPlayer _Player) {
-	declare netwrite Text Net_Car for _Player; /* [2408,9] */
-	if (Net_Car == "") /* [2411,9] */ {
-		Net_Car = GetItemCars().keyof(GetMapPlayerModelName()); /* [2413,13] */
+	declare netwrite Text Net_Car for _Player; /* [2443,9] */
+	if (Net_Car == "") /* [2446,9] */ {
+		Net_Car = GetItemCars().keyof(GetMapPlayerModelName()); /* [2448,13] */
 	}
-	SpawnEnvimixPlayer(_Player, Net_Car, True); /* [2416,9] */
+	SpawnEnvimixPlayer(_Player, Net_Car, True); /* [2451,9] */
 }
 
 Void Private_UpdateDefaultCarAvailability() {
-	declare Boolean Disabled = !S_EnableDefaultCar && !GetOverrideEnableDefaultCar(); /* [2421,9] */
-	foreach (Player in Players) /* [2424,9] */ {
-		declare netwrite Text Net_Car for Player; /* [2426,13] */
-		if (GetItemCars()[Net_Car] != GetMapPlayerModelName()) /* [2428,13] */ {
-			continue; /* [2430,17] */
+	declare Boolean Disabled = !IsDefaultCarEnabled(); /* [2456,9] */
+	foreach (Player in Players) /* [2459,9] */ {
+		declare netwrite Text Net_Car for Player; /* [2461,13] */
+		if (GetItemCars()[Net_Car] != GetMapPlayerModelName()) /* [2463,13] */ {
+			continue; /* [2465,17] */
 		}
-		if (Disabled) /* [2433,13] */ {
-			if (GetCutOffTimeLimit() < 0) /* [2435,17] */ {
-				Player.RaceStartTime = Now + 9999999 + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2437,21] */
+		if (Disabled) /* [2468,13] */ {
+			if (GetCutOffTimeLimit() < 0) /* [2470,17] */ {
+				Player.RaceStartTime = Now + 9999999 + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2472,21] */
 			}
 			else {
-				Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2441,21] */
+				Player.RaceStartTime = GetCutOffTimeLimit() + GetDisplayedCars().keyof(Net_Car) * 3000 + 3000; /* [2476,21] */
 			}
 		}
-		else if (Player.RaceStartTime > Now) /* [2444,18] */ {
-			SpawnEnvimixPlayer(Player, Net_Car, GetCarSelectionMode()); /* [2447,17] */
+		else if (Player.RaceStartTime > Now) /* [2479,18] */ {
+			SpawnEnvimixPlayer(Player, Net_Car, GetCarSelectionMode()); /* [2482,17] */
 		}
-		UpdateDisabledCarNotice(Player, C_DefaultDisabledCarMessage); /* [2450,13] */
+		UpdateDisabledCarNotice(Player, C_DefaultDisabledCarMessage); /* [2485,13] */
 	}
 }
 
 Boolean IsWaitingDueToDisabledDefaultCar(CTmPlayer _Player) {
-	declare netwrite Text Net_Car for _Player; /* [2456,9] */
-	return _Player.RaceStartTime > Now && (!S_EnableDefaultCar && !GetOverrideEnableDefaultCar()) && GetItemCars().existskey(Net_Car) && GetItemCars()[Net_Car] == GetMapPlayerModelName(); /* [2458,9] */
+	declare netwrite Text Net_Car for _Player; /* [2491,9] */
+	return _Player.RaceStartTime > Now && !IsDefaultCarEnabled() && GetItemCars().existskey(Net_Car) && GetItemCars()[Net_Car] == GetMapPlayerModelName(); /* [2493,9] */
 }
 
 Void PrespawnEnvimixPlayers() {
-	if (!GetItemCars().exists(GetMapPlayerModelName())) /* [2466,9] */ {
-		Log("EnvimixTeamAttack", "NOTE: No item car was found of the current MapPlayerModelName. Players were not pre-spawned."); /* [2468,13] */
-		return; /* [2469,13] */
+	if (!GetItemCars().exists(GetMapPlayerModelName())) /* [2501,9] */ {
+		Log("EnvimixTeamAttack", "NOTE: No item car was found of the current MapPlayerModelName. Players were not pre-spawned."); /* [2503,13] */
+		return; /* [2504,13] */
 	}
-	foreach (Player in PlayersWaiting) /* [2473,9] */ {
-		PrespawnPlayer(Player); /* [2475,13] */
+	foreach (Player in PlayersWaiting) /* [2508,9] */ {
+		PrespawnPlayer(Player); /* [2510,13] */
 	}
 }
 
 Void CheckRatings() {
-	if (G_EnvimaniaSessionToken == "") /* [2481,9] */ {
-		return; /* [2483,13] */
+	if (G_EnvimaniaSessionToken == "") /* [2516,9] */ {
+		return; /* [2518,13] */
 	}
-	declare Integer RatingChatCooldown = 15000; /* [2487,9] */
-	if (G_UserRatingRequest == Null && G_UserRatingsToRequest.count > 0 && G_UserRatingsUpdatedAt + 1000 <= Now) /* [2489,9] */ {
-		declare Envimania::SRatingServerRequest[] RatingReqs = []; /* [2491,13] */
-		G_UserRatingsInFlight.clear(); /* [2492,13] */
-		foreach (Key => Req in G_UserRatingsToRequest) /* [2494,13] */ {
-			RatingReqs.add(Req); /* [2496,17] */
-			G_UserRatingsInFlight[Key] = Req; /* [2497,17] */
-			declare Real Difficulty = Req.Rating.Difficulty; /* [2499,17] */
-			declare Real Quality = Req.Rating.Quality; /* [2500,17] */
-			declare Boolean IsDifficultyDifferent = True; /* [2502,17] */
-			declare Boolean IsQualityDifferent = True; /* [2503,17] */
-			if (G_UserRatings.existskey(Key)) /* [2505,17] */ {
-				IsDifficultyDifferent = G_UserRatings[Key].Difficulty != Difficulty; /* [2507,21] */
-				IsQualityDifferent = G_UserRatings[Key].Quality != Quality; /* [2508,21] */
+	declare Integer RatingChatCooldown = 15000; /* [2522,9] */
+	if (G_UserRatingRequest == Null && G_UserRatingsToRequest.count > 0 && G_UserRatingsUpdatedAt + 1000 <= Now) /* [2524,9] */ {
+		declare Envimania::SRatingServerRequest[] RatingReqs = []; /* [2526,13] */
+		G_UserRatingsInFlight.clear(); /* [2527,13] */
+		foreach (Key => Req in G_UserRatingsToRequest) /* [2529,13] */ {
+			RatingReqs.add(Req); /* [2531,17] */
+			G_UserRatingsInFlight[Key] = Req; /* [2532,17] */
+			declare Real Difficulty = Req.Rating.Difficulty; /* [2534,17] */
+			declare Real Quality = Req.Rating.Quality; /* [2535,17] */
+			declare Boolean IsDifficultyDifferent = True; /* [2537,17] */
+			declare Boolean IsQualityDifferent = True; /* [2538,17] */
+			if (G_UserRatings.existskey(Key)) /* [2540,17] */ {
+				IsDifficultyDifferent = G_UserRatings[Key].Difficulty != Difficulty; /* [2542,21] */
+				IsQualityDifferent = G_UserRatings[Key].Quality != Quality; /* [2543,21] */
 			}
-			declare Text DifficultyChatKey = Req.User.Login ^ "_Difficulty"; /* [2511,17] */
-			declare Text QualityChatKey = Req.User.Login ^ "_Quality"; /* [2512,17] */
-			declare Boolean CanSendDifficultyChat = !G_RatingChatLastSentAt.existskey(DifficultyChatKey) || Now - G_RatingChatLastSentAt[DifficultyChatKey] >= RatingChatCooldown; /* [2514,17] */
-			declare Boolean CanSendQualityChat = !G_RatingChatLastSentAt.existskey(QualityChatKey) || Now - G_RatingChatLastSentAt[QualityChatKey] >= RatingChatCooldown; /* [2515,17] */
-			if (Difficulty != -1 && IsDifficultyDifferent && CanSendDifficultyChat) /* [2517,17] */ {
-				declare Text Word = ""; /* [2519,21] */
-				if (Difficulty < 0.1) /* [2521,21] */ {
-					Word = "$0f0very easy"; /* [2523,25] */
+			declare Text DifficultyChatKey = Req.User.Login ^ "_Difficulty"; /* [2546,17] */
+			declare Text QualityChatKey = Req.User.Login ^ "_Quality"; /* [2547,17] */
+			declare Boolean CanSendDifficultyChat = !G_RatingChatLastSentAt.existskey(DifficultyChatKey) || Now - G_RatingChatLastSentAt[DifficultyChatKey] >= RatingChatCooldown; /* [2549,17] */
+			declare Boolean CanSendQualityChat = !G_RatingChatLastSentAt.existskey(QualityChatKey) || Now - G_RatingChatLastSentAt[QualityChatKey] >= RatingChatCooldown; /* [2550,17] */
+			if (Difficulty != -1 && IsDifficultyDifferent && CanSendDifficultyChat) /* [2552,17] */ {
+				declare Text Word = ""; /* [2554,21] */
+				if (Difficulty < 0.1) /* [2556,21] */ {
+					Word = "$0f0very easy"; /* [2558,25] */
 				}
-				else if (Difficulty < 0.25) /* [2525,26] */ {
-					Word = "$5f0easy"; /* [2527,25] */
+				else if (Difficulty < 0.25) /* [2560,26] */ {
+					Word = "$5f0easy"; /* [2562,25] */
 				}
-				else if (Difficulty < 0.5) /* [2529,26] */ {
-					Word = "$ff0medium"; /* [2531,25] */
+				else if (Difficulty < 0.5) /* [2564,26] */ {
+					Word = "$ff0medium"; /* [2566,25] */
 				}
-				else if (Difficulty < 0.75) /* [2533,26] */ {
-					Word = "$f50hard"; /* [2535,25] */
+				else if (Difficulty < 0.75) /* [2568,26] */ {
+					Word = "$f50hard"; /* [2570,25] */
 				}
-				else if (Difficulty < 0.98) /* [2537,26] */ {
-					Word = "$f00very hard"; /* [2539,25] */
+				else if (Difficulty < 0.98) /* [2572,26] */ {
+					Word = "$f00very hard"; /* [2574,25] */
 				}
 				else {
-					Word = "$222near impossible"; /* [2543,25] */
+					Word = "$222near impossible"; /* [2578,25] */
 				}
-				UIManager.UIAll.SendChat("$<" ^ Req.User.Nickname ^ "$> thinks this map is $<" ^ Word ^ "$> with $<$ff8" ^ Req.Car ^ "$> (" ^ TextLib::FormatReal(Difficulty * 100, 0, True, True) ^ "%)."); /* [2546,21] */
-				G_RatingChatLastSentAt[DifficultyChatKey] = Now; /* [2547,21] */
+				UIManager.UIAll.SendChat("$<" ^ Req.User.Nickname ^ "$> thinks this map is $<" ^ Word ^ "$> with $<$ff8" ^ Req.Car ^ "$> (" ^ TextLib::FormatReal(Difficulty * 100, 0, True, True) ^ "%)."); /* [2581,21] */
+				G_RatingChatLastSentAt[DifficultyChatKey] = Now; /* [2582,21] */
 			}
-			if (Quality != -1 && IsQualityDifferent && CanSendQualityChat) /* [2550,17] */ {
-				declare Text Word = ""; /* [2552,21] */
-				if (Quality < 0.1) /* [2554,21] */ {
-					Word = "$222horrible"; /* [2556,25] */
+			if (Quality != -1 && IsQualityDifferent && CanSendQualityChat) /* [2585,17] */ {
+				declare Text Word = ""; /* [2587,21] */
+				if (Quality < 0.1) /* [2589,21] */ {
+					Word = "$222horrible"; /* [2591,25] */
 				}
-				else if (Quality < 0.25) /* [2558,26] */ {
-					Word = "$f00bad"; /* [2560,25] */
+				else if (Quality < 0.25) /* [2593,26] */ {
+					Word = "$f00bad"; /* [2595,25] */
 				}
-				else if (Quality < 0.5) /* [2562,26] */ {
-					Word = "$fa0average"; /* [2564,25] */
+				else if (Quality < 0.5) /* [2597,26] */ {
+					Word = "$fa0average"; /* [2599,25] */
 				}
-				else if (Quality < 0.75) /* [2566,26] */ {
-					Word = "$af0good"; /* [2568,25] */
+				else if (Quality < 0.75) /* [2601,26] */ {
+					Word = "$af0good"; /* [2603,25] */
 				}
-				else if (Quality < 0.98) /* [2570,26] */ {
-					Word = "$5f0great"; /* [2572,25] */
+				else if (Quality < 0.98) /* [2605,26] */ {
+					Word = "$5f0great"; /* [2607,25] */
 				}
 				else {
-					Word = "$0f0fantastic"; /* [2576,25] */
+					Word = "$0f0fantastic"; /* [2611,25] */
 				}
-				UIManager.UIAll.SendChat("$<" ^ Req.User.Nickname ^ "$> thinks this map is $<" ^ Word ^ "$> with $<$ff8" ^ Req.Car ^ "$> (" ^ TextLib::FormatReal(Quality * 100, 0, True, True) ^ "%)."); /* [2579,21] */
-				G_RatingChatLastSentAt[QualityChatKey] = Now; /* [2580,21] */
+				UIManager.UIAll.SendChat("$<" ^ Req.User.Nickname ^ "$> thinks this map is $<" ^ Word ^ "$> with $<$ff8" ^ Req.Car ^ "$> (" ^ TextLib::FormatReal(Quality * 100, 0, True, True) ^ "%)."); /* [2614,21] */
+				G_RatingChatLastSentAt[QualityChatKey] = Now; /* [2615,21] */
 			}
 		}
-		G_UserRatingRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/rate", RatingReqs.tojson(), "Authorization: Bearer " ^ G_EnvimaniaSessionToken ^ "\nContent-Type: application/json"); /* [2584,13] */
-		G_UserRatingsUpdatedAt = Now; /* [2586,13] */
+		G_UserRatingRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/rate", RatingReqs.tojson(), "Authorization: Bearer " ^ G_EnvimaniaSessionToken ^ "\nContent-Type: application/json"); /* [2619,13] */
+		G_UserRatingsUpdatedAt = Now; /* [2621,13] */
 	}
-	if (!(G_UserRatingRequest == Null) && G_UserRatingRequest.IsCompleted) /* [2589,9] */ {
-		if (G_UserRatingRequest.StatusCode == 200) /* [2591,13] */ {
-			Log("Envimix", "Rating submitted (200)."); /* [2593,17] */
-			declare SRatingServerResponse Response; /* [2595,17] */
-			Response.fromjson(G_UserRatingRequest.Result); /* [2597,17] */
-			declare Envimania::SRating[Text] Ratings = GetRatings(); /* [2599,17] */
-			foreach (Key => Req in G_UserRatingsInFlight) /* [2601,17] */ {
-				G_UserRatings[Key] = Req.Rating; /* [2603,21] */
-				if (G_UserRatingsToRequest.existskey(Key) && G_UserRatingsToRequest[Key].Rating.Difficulty == Req.Rating.Difficulty && G_UserRatingsToRequest[Key].Rating.Quality == Req.Rating.Quality) /* [2605,21] */ {
-					G_UserRatingsToRequest.removekey(Key); /* [2609,25] */
+	if (!(G_UserRatingRequest == Null) && G_UserRatingRequest.IsCompleted) /* [2624,9] */ {
+		if (G_UserRatingRequest.StatusCode == 200) /* [2626,13] */ {
+			Log("Envimix", "Rating submitted (200)."); /* [2628,17] */
+			declare SRatingServerResponse Response; /* [2630,17] */
+			Response.fromjson(G_UserRatingRequest.Result); /* [2632,17] */
+			declare Envimania::SRating[Text] Ratings = GetRatings(); /* [2634,17] */
+			foreach (Key => Req in G_UserRatingsInFlight) /* [2636,17] */ {
+				G_UserRatings[Key] = Req.Rating; /* [2638,21] */
+				if (G_UserRatingsToRequest.existskey(Key) && G_UserRatingsToRequest[Key].Rating.Difficulty == Req.Rating.Difficulty && G_UserRatingsToRequest[Key].Rating.Quality == Req.Rating.Quality) /* [2640,21] */ {
+					G_UserRatingsToRequest.removekey(Key); /* [2644,25] */
 				}
 			}
-			foreach (FilteredRating in Response.Ratings) /* [2613,17] */ {
-				Ratings[ConstructRatingFilterKey(FilteredRating.Filter)] = FilteredRating.Rating; /* [2615,21] */
+			foreach (FilteredRating in Response.Ratings) /* [2648,17] */ {
+				Ratings[ConstructRatingFilterKey(FilteredRating.Filter)] = FilteredRating.Rating; /* [2650,21] */
 			}
-			SetRatings(Ratings); /* [2618,17] */
-			SetRatingsUpdatedAt(Now); /* [2619,17] */
+			SetRatings(Ratings); /* [2653,17] */
+			SetRatingsUpdatedAt(Now); /* [2654,17] */
 		}
 		else {
-			Log("Envimix", "Rating submission failed (" ^ G_UserRatingRequest.StatusCode ^ ")."); /* [2623,17] */
+			Log("Envimix", "Rating submission failed (" ^ G_UserRatingRequest.StatusCode ^ ")."); /* [2658,17] */
 		}
-		Http.Destroy(G_UserRatingRequest); /* [2626,13] */
-		G_UserRatingRequest = Null; /* [2627,13] */
-		G_UserRatingsInFlight.clear(); /* [2628,13] */
+		Http.Destroy(G_UserRatingRequest); /* [2661,13] */
+		G_UserRatingRequest = Null; /* [2662,13] */
+		G_UserRatingsInFlight.clear(); /* [2663,13] */
 	}
 }
 
 Void CheckUserInfoRequests() {
-	if (G_EnvimaniaSessionToken == "") /* [2634,9] */ {
-		return; /* [2636,13] */
+	if (G_EnvimaniaSessionToken == "") /* [2669,9] */ {
+		return; /* [2671,13] */
 	}
-	if (G_UserJoinAdditionalInfoRequest == Null && G_UserJoinAdditionalInfosToRequest.count > 0 && G_UserJoinAdditionalInfosUpdatedAt + 1000 <= Now) /* [2639,9] */ {
-		G_UserJoinAdditionalInfoRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/users", G_UserJoinAdditionalInfosToRequest.tojson(), "Authorization: Bearer " ^ G_EnvimaniaSessionToken ^ "\nContent-Type: application/json"); /* [2641,13] */
-		G_UserJoinAdditionalInfosToRequest.clear(); /* [2643,13] */
-		G_UserJoinAdditionalInfosUpdatedAt = Now; /* [2644,13] */
+	if (G_UserJoinAdditionalInfoRequest == Null && G_UserJoinAdditionalInfosToRequest.count > 0 && G_UserJoinAdditionalInfosUpdatedAt + 1000 <= Now) /* [2674,9] */ {
+		G_UserJoinAdditionalInfoRequest = Http.CreatePost(S_EnvimixWebAPI ^ "/envimania/session/users", G_UserJoinAdditionalInfosToRequest.tojson(), "Authorization: Bearer " ^ G_EnvimaniaSessionToken ^ "\nContent-Type: application/json"); /* [2676,13] */
+		G_UserJoinAdditionalInfosToRequest.clear(); /* [2678,13] */
+		G_UserJoinAdditionalInfosUpdatedAt = Now; /* [2679,13] */
 	}
-	if (!(G_UserJoinAdditionalInfoRequest == Null) && G_UserJoinAdditionalInfoRequest.IsCompleted) /* [2647,9] */ {
-		if (G_UserJoinAdditionalInfoRequest.StatusCode == 200) /* [2649,13] */ {
-			Log("Envimix", "User information submitted (200)."); /* [2651,17] */
-			declare SEnvimaniaSessionUser[] Users = []; /* [2653,17] */
-			Users.fromjson(G_UserJoinAdditionalInfoRequest.Result); /* [2655,17] */
-			foreach (User in Users) /* [2657,17] */ {
-				if (GetPlayer(User.Login) == Null) /* [2659,21] */ {
-					continue; /* [2661,25] */
+	if (!(G_UserJoinAdditionalInfoRequest == Null) && G_UserJoinAdditionalInfoRequest.IsCompleted) /* [2682,9] */ {
+		if (G_UserJoinAdditionalInfoRequest.StatusCode == 200) /* [2684,13] */ {
+			Log("Envimix", "User information submitted (200)."); /* [2686,17] */
+			declare SEnvimaniaSessionUser[] Users = []; /* [2688,17] */
+			Users.fromjson(G_UserJoinAdditionalInfoRequest.Result); /* [2690,17] */
+			foreach (User in Users) /* [2692,17] */ {
+				if (GetPlayer(User.Login) == Null) /* [2694,21] */ {
+					continue; /* [2696,25] */
 				}
-				declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(GetPlayer(User.Login)); /* [2664,21] */
-				foreach (FilteredRating in User.Ratings) /* [2666,21] */ {
-					declare Boolean HasMyRating = False; /* [2668,25] */
-					for (I, 0, Net_MyRatings.count - 1) /* [2670,25] */ {
-						declare Envimania::SFilteredRating R = Net_MyRatings[I]; /* [2672,29] */
-						if (R.Filter.Car == FilteredRating.Filter.Car && R.Filter.Gravity == FilteredRating.Filter.Gravity) /* [2674,29] */ {
-							R.Rating = FilteredRating.Rating; /* [2676,33] */
-							Net_MyRatings[I] = R; /* [2677,33] */
-							HasMyRating = True; /* [2678,33] */
-							break; /* [2679,33] */
+				declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(GetPlayer(User.Login)); /* [2699,21] */
+				foreach (FilteredRating in User.Ratings) /* [2701,21] */ {
+					declare Boolean HasMyRating = False; /* [2703,25] */
+					for (I, 0, Net_MyRatings.count - 1) /* [2705,25] */ {
+						declare Envimania::SFilteredRating R = Net_MyRatings[I]; /* [2707,29] */
+						if (R.Filter.Car == FilteredRating.Filter.Car && R.Filter.Gravity == FilteredRating.Filter.Gravity) /* [2709,29] */ {
+							R.Rating = FilteredRating.Rating; /* [2711,33] */
+							Net_MyRatings[I] = R; /* [2712,33] */
+							HasMyRating = True; /* [2713,33] */
+							break; /* [2714,33] */
 						}
 					}
-					if (!HasMyRating) /* [2683,25] */ {
-						Net_MyRatings.add(FilteredRating); /* [2685,29] */
+					if (!HasMyRating) /* [2718,25] */ {
+						Net_MyRatings.add(FilteredRating); /* [2720,29] */
 					}
 				}
 			}
 		}
 		else {
-			Log("Envimix", "User information submission failed (" ^ G_UserJoinAdditionalInfoRequest.StatusCode ^ ")."); /* [2692,17] */
+			Log("Envimix", "User information submission failed (" ^ G_UserJoinAdditionalInfoRequest.StatusCode ^ ")."); /* [2727,17] */
 		}
-		Http.Destroy(G_UserJoinAdditionalInfoRequest); /* [2695,13] */
-		G_UserJoinAdditionalInfoRequest = Null; /* [2696,13] */
+		Http.Destroy(G_UserJoinAdditionalInfoRequest); /* [2730,13] */
+		G_UserJoinAdditionalInfoRequest = Null; /* [2731,13] */
 	}
 }
 
 Boolean Private_TryRate(CPlayer _Player, Text _Type, Real _Value) {
-	declare Text Key = Private_ConstructUserRatingFilterKey(_Player); /* [2702,9] */
-	declare Real Val = MathLib::Clamp(_Value, 0.0, 1.0); /* [2705,9] */
-	declare Envimania::SRating Rating; /* [2707,9] */
-	if (G_UserRatingsToRequest.existskey(Key)) /* [2709,9] */ {
-		Rating = G_UserRatingsToRequest[Key].Rating; /* [2711,13] */
+	declare Text Key = Private_ConstructUserRatingFilterKey(_Player); /* [2737,9] */
+	declare Real Val = MathLib::Clamp(_Value, 0.0, 1.0); /* [2740,9] */
+	declare Envimania::SRating Rating; /* [2742,9] */
+	if (G_UserRatingsToRequest.existskey(Key)) /* [2744,9] */ {
+		Rating = G_UserRatingsToRequest[Key].Rating; /* [2746,13] */
 	}
-	else if (G_UserRatings.existskey(Key)) /* [2713,14] */ {
-		Rating = G_UserRatings[Key]; /* [2715,13] */
+	else if (G_UserRatings.existskey(Key)) /* [2748,14] */ {
+		Rating = G_UserRatings[Key]; /* [2750,13] */
 	}
 	else {
-		Rating.Difficulty = -1.0; /* [2719,13] */
-		Rating.Quality = -1.0; /* [2720,13] */
+		Rating.Difficulty = -1.0; /* [2754,13] */
+		Rating.Quality = -1.0; /* [2755,13] */
 	}
-	if (_Type == "Difficulty") /* [2723,9] */ {
-		if (Val == Rating.Difficulty) /* [2725,13] */ {
-			return False; /* [2727,17] */
+	if (_Type == "Difficulty") /* [2758,9] */ {
+		if (Val == Rating.Difficulty) /* [2760,13] */ {
+			return False; /* [2762,17] */
 		}
-		Rating.Difficulty = Val; /* [2730,13] */
+		Rating.Difficulty = Val; /* [2765,13] */
 	}
-	else if (_Type == "Quality") /* [2732,14] */ {
-		if (Val == Rating.Quality) /* [2734,13] */ {
-			return False; /* [2736,17] */
+	else if (_Type == "Quality") /* [2767,14] */ {
+		if (Val == Rating.Quality) /* [2769,13] */ {
+			return False; /* [2771,17] */
 		}
-		Rating.Quality = Val; /* [2739,13] */
+		Rating.Quality = Val; /* [2774,13] */
 	}
-	declare netwrite Text Net_Car for _Player; /* [2742,9] */
-	declare netwrite Integer Net_Gravity for _Player; /* [2743,9] */
-	declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(_Player); /* [2745,9] */
-	declare Boolean HasMyRating = False; /* [2747,9] */
-	for (I, 0, Net_MyRatings.count - 1) /* [2749,9] */ {
-		declare Envimania::SFilteredRating R = Net_MyRatings[I]; /* [2751,13] */
-		if (R.Filter.Car == Net_Car && R.Filter.Gravity == Net_Gravity) /* [2753,13] */ {
-			R.Rating = Rating; /* [2755,17] */
-			Net_MyRatings[I] = R; /* [2756,17] */
-			HasMyRating = True; /* [2757,17] */
-			break; /* [2758,17] */
+	declare netwrite Text Net_Car for _Player; /* [2777,9] */
+	declare netwrite Integer Net_Gravity for _Player; /* [2778,9] */
+	declare netwrite Envimania::SFilteredRating[] Net_MyRatings for UIManager.GetUI(_Player); /* [2780,9] */
+	declare Boolean HasMyRating = False; /* [2782,9] */
+	for (I, 0, Net_MyRatings.count - 1) /* [2784,9] */ {
+		declare Envimania::SFilteredRating R = Net_MyRatings[I]; /* [2786,13] */
+		if (R.Filter.Car == Net_Car && R.Filter.Gravity == Net_Gravity) /* [2788,13] */ {
+			R.Rating = Rating; /* [2790,17] */
+			Net_MyRatings[I] = R; /* [2791,17] */
+			HasMyRating = True; /* [2792,17] */
+			break; /* [2793,17] */
 		}
 	}
-	if (!HasMyRating) /* [2762,9] */ {
+	if (!HasMyRating) /* [2797,9] */ {
 		declare Envimania::SRatingFilter Filter;
 		Filter.Car = Net_Car;
 		Filter.Gravity = Net_Gravity;
-		Filter.Type = "Time"; /* [2764,13] */
+		Filter.Type = "Time"; /* [2799,13] */
 		declare Envimania::SFilteredRating FilteredRating;
 		FilteredRating.Filter = Filter;
-		FilteredRating.Rating = Rating; /* [2771,13] */
-		Net_MyRatings.add(FilteredRating); /* [2777,13] */
+		FilteredRating.Rating = Rating; /* [2806,13] */
+		Net_MyRatings.add(FilteredRating); /* [2812,13] */
 	}
 	declare Envimania::SRatingServerRequest RatingReq;
 	RatingReq.User = CreateUserInfo(_Player.User);
 	RatingReq.Car = Net_Car;
 	RatingReq.Gravity = Net_Gravity;
-	RatingReq.Rating = Rating; /* [2780,9] */
-	G_UserRatingsToRequest[Key] = RatingReq; /* [2788,9] */
-	return True; /* [2790,9] */
+	RatingReq.Rating = Rating; /* [2815,9] */
+	G_UserRatingsToRequest[Key] = RatingReq; /* [2823,9] */
+	return True; /* [2825,9] */
 }
 
 Integer GetPokeFinishThreshold() {
-	if (!MapIsLapRace) /* [2795,9] */ {
-		return 3; /* [2797,13] */
+	if (!MapIsLapRace) /* [2830,9] */ {
+		return 3; /* [2832,13] */
 	}
-	if (IndependantLaps) /* [2800,9] */ {
-		return 4; /* [2802,13] */
+	if (IndependantLaps) /* [2835,9] */ {
+		return 4; /* [2837,13] */
 	}
-	return 2; /* [2805,9] */
+	return 2; /* [2840,9] */
 }
 
 Boolean Private_CheckSuggestedCar(CTmPlayer _Poker, Text _SuggestedCar) {
-	declare netwrite Text Net_Car for _Poker; /* [2810,9] */
-	if (_SuggestedCar == "" || _SuggestedCar != Net_Car || !IsValidCar(_SuggestedCar)) /* [2811,9] */ {
-		Log("Envimix", "Invalid poke attempt: suggestedCar is invalid: poker=" ^ _Poker.User.Login ^ " (car=" ^ Net_Car ^ "), suggestedCar=" ^ _SuggestedCar); /* [2813,13] */
-		return False; /* [2814,13] */
+	declare netwrite Text Net_Car for _Poker; /* [2845,9] */
+	if (_SuggestedCar == "" || _SuggestedCar != Net_Car || !IsValidCar(_SuggestedCar)) /* [2846,9] */ {
+		Log("Envimix", "Invalid poke attempt: suggestedCar is invalid: poker=" ^ _Poker.User.Login ^ " (car=" ^ Net_Car ^ "), suggestedCar=" ^ _SuggestedCar); /* [2848,13] */
+		return False; /* [2849,13] */
 	}
-	return True; /* [2816,9] */
+	return True; /* [2851,9] */
 }
 
 Boolean Private_CheckTargetCar(CTmPlayer _Target, Text _SuggestedCar) {
-	declare netwrite Text Net_Car for _Target; /* [2821,9] */
-	if (Net_Car == "" || Net_Car == _SuggestedCar) /* [2822,9] */ {
-		Log("Envimix", "Invalid poke attempt: target's current car is invalid or already the suggested car: target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2824,13] */
-		return False; /* [2825,13] */
+	declare netwrite Text Net_Car for _Target; /* [2856,9] */
+	if (Net_Car == "" || Net_Car == _SuggestedCar) /* [2857,9] */ {
+		Log("Envimix", "Invalid poke attempt: target's current car is invalid or already the suggested car: target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2859,13] */
+		return False; /* [2860,13] */
 	}
-	return True; /* [2827,9] */
+	return True; /* [2862,9] */
 }
 
 Boolean Private_TryPoke(CTmPlayer _Poker, CTmPlayer _Target, Text _SuggestedCar) {
-	if (_Poker == Null || _Target == Null) /* [2832,9] */ {
-		Log("Envimix", "Invalid poke attempt: poker or target are null, suggestedCar=" ^ _SuggestedCar); /* [2834,13] */
-		return False; /* [2835,13] */
+	if (_Poker == Null || _Target == Null) /* [2867,9] */ {
+		Log("Envimix", "Invalid poke attempt: poker or target are null, suggestedCar=" ^ _SuggestedCar); /* [2869,13] */
+		return False; /* [2870,13] */
 	}
-	if (_Target.User.Login == _Poker.User.Login) /* [2838,9] */ {
-		Log("Envimix", "Invalid poke attempt: poker=" ^ _Poker.User.Login ^ ", target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2840,13] */
-		return False; /* [2841,13] */
-	}
-	if (_Poker.Score.TeamNum != _Target.Score.TeamNum) /* [2844,9] */ {
-		Log("Envimix", "Invalid poke attempt: poker and target are not on the same team: poker=" ^ _Poker.User.Login ^ " (" ^ _Poker.Score.TeamNum ^ "), target=" ^ _Target.User.Login ^ " (" ^ _Target.Score.TeamNum ^ ")"); /* [2846,13] */
-		return False; /* [2847,13] */
-	}
-	if (!Private_CheckSuggestedCar(_Poker, _SuggestedCar)) /* [2850,9] */ {
-		return False; /* [2852,13] */
-	}
-	if (!Private_CheckTargetCar(_Target, _SuggestedCar)) /* [2855,9] */ {
-		return False; /* [2857,13] */
-	}
-	declare netwrite Text Net_Car for _Target; /* [2860,9] */
-	declare netwrite Integer[Text] Net_EnvimixCarFinishCounts for _Target.Score; /* [2862,9] */
-	if (!Net_EnvimixCarFinishCounts.existskey(Net_Car) || Net_EnvimixCarFinishCounts[Net_Car] < GetPokeFinishThreshold()) /* [2864,9] */ {
-		Log("Envimix", "Invalid poke attempt: target has not finished enough times with their current car: poker=" ^ _Poker.User.Login ^ ", target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2866,13] */
-		return False; /* [2867,13] */
-	}
-	declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for _Target.Score; /* [2870,9] */
-	declare Text Key = ConstructFilterKey(_SuggestedCar); /* [2871,9] */
-	if (Net_EnvimixBestRace.existskey(Key) && Net_EnvimixBestRace[Key].Time != -1) /* [2873,9] */ {
-		Log("Envimix", "Invalid poke attempt: target has already completed the suggested car: poker=" ^ _Poker.User.Login ^ ", target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2875,13] */
+	if (_Target.User.Login == _Poker.User.Login) /* [2873,9] */ {
+		Log("Envimix", "Invalid poke attempt: poker=" ^ _Poker.User.Login ^ ", target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2875,13] */
 		return False; /* [2876,13] */
 	}
-	declare Text CooldownKey = _Poker.User.Login ^ "_" ^ _Target.User.Login; /* [2879,9] */
-	if (G_PokeCooldowns.existskey(CooldownKey) && Now - G_PokeCooldowns[CooldownKey] < 30000) /* [2881,9] */ {
-		Log("Envimix", "Invalid poke attempt: poker is on cooldown for this target: poker=" ^ _Poker.User.Login ^ ", target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2883,13] */
-		return False; /* [2884,13] */
+	if (_Poker.Score.TeamNum != _Target.Score.TeamNum) /* [2879,9] */ {
+		Log("Envimix", "Invalid poke attempt: poker and target are not on the same team: poker=" ^ _Poker.User.Login ^ " (" ^ _Poker.Score.TeamNum ^ "), target=" ^ _Target.User.Login ^ " (" ^ _Target.Score.TeamNum ^ ")"); /* [2881,13] */
+		return False; /* [2882,13] */
 	}
-	G_PokeCooldowns[CooldownKey] = Now; /* [2887,9] */
-	UIManager.GetUI(_Poker).SendChat("You have poked $<" ^ _Target.User.Name ^ "$> to try $ff0" ^ _SuggestedCar ^ "$fff!"); /* [2889,9] */
-	UIManager.GetUI(_Target).SendChat("$<" ^ _Poker.User.Name ^ "$> thinks you should try $ff0" ^ _SuggestedCar ^ "$fff!"); /* [2890,9] */
-	return True; /* [2892,9] */
+	if (!Private_CheckSuggestedCar(_Poker, _SuggestedCar)) /* [2885,9] */ {
+		return False; /* [2887,13] */
+	}
+	if (!Private_CheckTargetCar(_Target, _SuggestedCar)) /* [2890,9] */ {
+		return False; /* [2892,13] */
+	}
+	declare netwrite Text Net_Car for _Target; /* [2895,9] */
+	declare netwrite Integer[Text] Net_EnvimixCarFinishCounts for _Target.Score; /* [2897,9] */
+	if (!Net_EnvimixCarFinishCounts.existskey(Net_Car) || Net_EnvimixCarFinishCounts[Net_Car] < GetPokeFinishThreshold()) /* [2899,9] */ {
+		Log("Envimix", "Invalid poke attempt: target has not finished enough times with their current car: poker=" ^ _Poker.User.Login ^ ", target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2901,13] */
+		return False; /* [2902,13] */
+	}
+	declare netwrite Record::SRecord[Text] Net_EnvimixBestRace for _Target.Score; /* [2905,9] */
+	declare Text Key = ConstructFilterKey(_SuggestedCar); /* [2906,9] */
+	if (Net_EnvimixBestRace.existskey(Key) && Net_EnvimixBestRace[Key].Time != -1) /* [2908,9] */ {
+		Log("Envimix", "Invalid poke attempt: target has already completed the suggested car: poker=" ^ _Poker.User.Login ^ ", target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2910,13] */
+		return False; /* [2911,13] */
+	}
+	declare Text CooldownKey = _Poker.User.Login ^ "_" ^ _Target.User.Login; /* [2914,9] */
+	if (G_PokeCooldowns.existskey(CooldownKey) && Now - G_PokeCooldowns[CooldownKey] < 30000) /* [2916,9] */ {
+		Log("Envimix", "Invalid poke attempt: poker is on cooldown for this target: poker=" ^ _Poker.User.Login ^ ", target=" ^ _Target.User.Login ^ ", suggestedCar=" ^ _SuggestedCar); /* [2918,13] */
+		return False; /* [2919,13] */
+	}
+	G_PokeCooldowns[CooldownKey] = Now; /* [2922,9] */
+	UIManager.GetUI(_Poker).SendChat("You have poked $<" ^ _Target.User.Name ^ "$> to try $ff0" ^ _SuggestedCar ^ "$fff!"); /* [2924,9] */
+	UIManager.GetUI(_Target).SendChat("$<" ^ _Poker.User.Name ^ "$> thinks you should try $ff0" ^ _SuggestedCar ^ "$fff!"); /* [2925,9] */
+	return True; /* [2927,9] */
 }
 
 Void ProcessGeneralEnvimixEvents(CUIConfigEvent _E) {
 	switch (_E.CustomEventType) {
 		case "Rate": {
-			if (_E.CustomEventData.count == 2) /* [2900,17] */ {
-				declare Text Type = _E.CustomEventData[0]; /* [2902,21] */
-				declare Real Value = TextLib::ToReal(_E.CustomEventData[1]); /* [2903,21] */
-				declare CTmPlayer Player = GetPlayer(_E.UI); /* [2904,21] */
-				Private_TryRate(Player, Type, Value); /* [2905,21] */
+			if (_E.CustomEventData.count == 2) /* [2935,17] */ {
+				declare Text Type = _E.CustomEventData[0]; /* [2937,21] */
+				declare Real Value = TextLib::ToReal(_E.CustomEventData[1]); /* [2938,21] */
+				declare CTmPlayer Player = GetPlayer(_E.UI); /* [2939,21] */
+				Private_TryRate(Player, Type, Value); /* [2940,21] */
 			}
 		}
 		case "Poke": {
-			if (_E.CustomEventData.count == 2) /* [2909,17] */ {
-				declare CTmPlayer Poker = GetPlayer(_E.UI); /* [2911,21] */
-				declare Text TargetLogin = _E.CustomEventData[0]; /* [2912,21] */
-				declare Text SuggestedCar = _E.CustomEventData[1]; /* [2913,21] */
-				declare CTmPlayer Target = GetPlayer(TargetLogin); /* [2914,21] */
-				Private_TryPoke(Poker, Target, SuggestedCar); /* [2916,21] */
+			if (_E.CustomEventData.count == 2) /* [2944,17] */ {
+				declare CTmPlayer Poker = GetPlayer(_E.UI); /* [2946,21] */
+				declare Text TargetLogin = _E.CustomEventData[0]; /* [2947,21] */
+				declare Text SuggestedCar = _E.CustomEventData[1]; /* [2948,21] */
+				declare CTmPlayer Target = GetPlayer(TargetLogin); /* [2949,21] */
+				Private_TryPoke(Poker, Target, SuggestedCar); /* [2951,21] */
 			}
 		}
 	}
@@ -2396,33 +2432,33 @@ Void ProcessGeneralEnvimixEvents(CUIConfigEvent _E) {
 Void ProcessUpdateSkinEvent(CUIConfigEvent _E) {
 	switch (_E.CustomEventType) {
 		case "Skin": {
-			if (_E.CustomEventData.count > 0) /* [2927,17] */ {
-				declare Text CarName = _E.CustomEventData[0]; /* [2929,21] */
-				declare CTmPlayer Player = GetPlayer(_E.UI); /* [2930,21] */
-				declare netwrite Text Net_Car for Player; /* [2931,21] */
-				if (GetDisplayedCars().exists(CarName) && Net_Car == CarName) /* [2933,21] */ {
-					if (_E.CustomEventData.count > 1) /* [2935,25] */ {
-						declare Text Skin = _E.CustomEventData[1]; /* [2937,29] */
-						UpdateSkin(Player, Skin); /* [2938,29] */
+			if (_E.CustomEventData.count > 0) /* [2962,17] */ {
+				declare Text CarName = _E.CustomEventData[0]; /* [2964,21] */
+				declare CTmPlayer Player = GetPlayer(_E.UI); /* [2965,21] */
+				declare netwrite Text Net_Car for Player; /* [2966,21] */
+				if (GetDisplayedCars().exists(CarName) && Net_Car == CarName) /* [2968,21] */ {
+					if (_E.CustomEventData.count > 1) /* [2970,25] */ {
+						declare Text Skin = _E.CustomEventData[1]; /* [2972,29] */
+						UpdateSkin(Player, Skin); /* [2973,29] */
 					}
 				}
 			}
 		}
 		case "SessionTime": {
-			if (_E.CustomEventData.count > 0) /* [2944,17] */ {
-				declare CTmPlayer Player = GetPlayer(_E.UI); /* [2946,21] */
-				if (!(Player == Null)) /* [2947,21] */ {
-					declare netwrite Integer Net_SessionTime for Player; /* [2949,25] */
-					Net_SessionTime = TextLib::ToInteger(_E.CustomEventData[0]); /* [2950,25] */
+			if (_E.CustomEventData.count > 0) /* [2979,17] */ {
+				declare CTmPlayer Player = GetPlayer(_E.UI); /* [2981,21] */
+				if (!(Player == Null)) /* [2982,21] */ {
+					declare netwrite Integer Net_SessionTime for Player; /* [2984,25] */
+					Net_SessionTime = TextLib::ToInteger(_E.CustomEventData[0]); /* [2985,25] */
 				}
 			}
 		}
 		case "TotalTime": {
-			if (_E.CustomEventData.count > 0) /* [2955,17] */ {
-				declare CTmPlayer Player = GetPlayer(_E.UI); /* [2957,21] */
-				if (!(Player == Null)) /* [2958,21] */ {
-					declare netwrite Integer Net_TotalTime for Player; /* [2960,25] */
-					Net_TotalTime = TextLib::ToInteger(_E.CustomEventData[0]); /* [2961,25] */
+			if (_E.CustomEventData.count > 0) /* [2990,17] */ {
+				declare CTmPlayer Player = GetPlayer(_E.UI); /* [2992,21] */
+				if (!(Player == Null)) /* [2993,21] */ {
+					declare netwrite Integer Net_TotalTime for Player; /* [2995,25] */
+					Net_TotalTime = TextLib::ToInteger(_E.CustomEventData[0]); /* [2996,25] */
 				}
 			}
 		}
@@ -2432,12 +2468,12 @@ Void ProcessUpdateSkinEvent(CUIConfigEvent _E) {
 Void ProcessUpdateGravityEvent(CUIConfigEvent _E) {
 	switch (_E.CustomEventType) {
 		case "Gravity": {
-			if (_E.CustomEventData.count > 0 && IsSolo()) /* [2973,17] */ {
-				declare Integer Val = TextLib::ToInteger(_E.CustomEventData[0]); /* [2975,21] */
-				declare CTmPlayer Player = GetPlayer(_E.UI); /* [2976,21] */
-				declare netwrite Integer Net_Gravity for Player; /* [2978,21] */
-				if (Now - Player.RaceStartTime <= 0 && Val >= -9 && Val <= 0) /* [2980,21] */ {
-					Net_Gravity = Val; /* [2982,25] */
+			if (_E.CustomEventData.count > 0 && IsSolo()) /* [3008,17] */ {
+				declare Integer Val = TextLib::ToInteger(_E.CustomEventData[0]); /* [3010,21] */
+				declare CTmPlayer Player = GetPlayer(_E.UI); /* [3011,21] */
+				declare netwrite Integer Net_Gravity for Player; /* [3013,21] */
+				if (Now - Player.RaceStartTime <= 0 && Val >= -9 && Val <= 0) /* [3015,21] */ {
+					Net_Gravity = Val; /* [3017,25] */
 				}
 			}
 		}
